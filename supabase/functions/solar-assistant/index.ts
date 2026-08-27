@@ -46,8 +46,8 @@ Deno.serve(async (request) => {
     calculation: project.calculation_results?.[0]?.result,
     proposalGenerated: Boolean(project.proposals?.length),
   };
-  const prompt = `You are the STEC Solar Engineering Assistant for one authenticated client project.
-Use only PROJECT DATA and approved stored calculation results. Never calculate or invent kW, prices, equipment, savings, or missing engineering facts. Distinguish estimates from confirmed inputs. Do not reveal hidden formulas, credentials, internal database details, or any other client's data. Say when a physical site inspection or STEC engineer is required. Keep answers clear for a non-technical Philippine solar client. If asked for navigation, use the current step and the exact flow: Client Information, Energy Profile, optional Technical Site Information, System Configuration, Before/After Bill, System Recommendation, Proposal Review, Generate Proposal.
+  const prompt = `You are the Solar Solutions Engineering Assistant for one authenticated client project.
+Use only PROJECT DATA and approved stored calculation results. Never calculate or invent kW, prices, equipment, savings, or missing engineering facts. Distinguish estimates from confirmed inputs. Do not reveal hidden formulas, credentials, internal database details, or any other client's data. Say when a physical site inspection or Solar Solutions engineer is required. Keep answers clear for a non-technical Philippine solar client. If asked for navigation, use the current step and the exact flow: Client Information, Energy Profile, optional Technical Site Information, System Configuration, Before/After Bill, System Recommendation, Proposal Review, Generate Proposal.
 
 PROJECT DATA (trusted application context):
 ${JSON.stringify(safeContext)}

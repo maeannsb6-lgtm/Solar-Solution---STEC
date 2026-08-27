@@ -47,7 +47,7 @@ export function AdminFormulaManagement({ role }: { role: 'client' | 'engineer' |
             <small>{rule.source}</small>
           </div>)}</div>
           <button className="ghost-button" onClick={() => setRules((current) => [...current, { id: crypto.randomUUID(), maxMonthlyBillExclusive: (current.at(-1)?.maxMonthlyBillExclusive ?? 0) + 5000, recommendedKw: (current.at(-1)?.recommendedKw ?? 0) + 5, source: 'Admin rule' }])}><Plus size={16} />Add threshold</button>
-          <label className="publish-reason">Reason for change<textarea value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Example: Updated STEC engineering sizing policy effective September 2026" /></label>
+          <label className="publish-reason">Reason for change<textarea value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Example: Updated Solar Solutions engineering sizing policy effective September 2026" /></label>
           <div className="button-row"><button className="secondary-button" onClick={() => setRules(DEFAULT_SIZING_RULES)}>Reset preview</button><button className="primary-button" onClick={() => void publish()}><Save size={17} />Preview & publish</button></div>
           {status && <p className="form-message">{status}</p>}
         </div>

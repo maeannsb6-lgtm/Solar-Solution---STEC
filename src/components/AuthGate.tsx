@@ -47,7 +47,7 @@ export function AuthGate({ children }: { children: (context: AuthContextValue) =
     <main className="auth-shell">
       <section className="auth-card">
         <div className="brand-mark">S</div>
-        <p className="eyebrow">STEC SOLAR STUDIO</p>
+        <p className="eyebrow">SOLAR SOLUTIONS</p>
         <h1>Plan your solar project with confidence.</h1>
         <p>Sign in to save your assessment, upload bills securely, and generate a project-specific proposal.</p>
         <label>Email address<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.com" /></label>

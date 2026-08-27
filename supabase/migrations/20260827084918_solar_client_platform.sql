@@ -1,4 +1,4 @@
--- STEC Solar Client Platform
+-- Solar Solutions Client Platform
 -- Explicit grants are intentional: new Supabase projects no longer auto-expose public tables.
 
 create extension if not exists pgcrypto;
@@ -341,9 +341,9 @@ insert into public.equipment(category, brand, model, specifications) values
 ('battery','Pylontech','FIDUS FB-L','{"capacity_kwh":16,"voltage":51.2}');
 
 insert into public.pricing_rules(version_key, system_kw, system_type, panel_count, panel_wattage, inverter_model, inverter_rating_kw, battery_model, price, verified, source) values
-('verified-packages-v1',3,'hybrid',5,630,'SOLIS S6-EH1P5K-L-PLUS',5,'FOX ESS 5.76kWh Battery (100Ah) IP65',323590.39,true,'Verified STEC 3 kW hybrid package'),
-('verified-packages-v1',6,'hybrid',10,630,'SOLIS S6-EH1P6K-L-PLUS',6,'Pylontech FIDUS 16 kWh 51.2V FB-L',469608.89,true,'Verified STEC 6 kW hybrid package'),
-('verified-packages-v1',10,'hybrid',16,630,'SOLIS S6-EH1P10K-L-PLUS',10,'Pylontech FIDUS 16 kWh 51.2V FB-L',593876.66,true,'Verified STEC 10 kW hybrid package'),
+('verified-packages-v1',3,'hybrid',5,630,'SOLIS S6-EH1P5K-L-PLUS',5,'FOX ESS 5.76kWh Battery (100Ah) IP65',323590.39,true,'Verified Solar Solutions 3 kW hybrid package'),
+('verified-packages-v1',6,'hybrid',10,630,'SOLIS S6-EH1P6K-L-PLUS',6,'Pylontech FIDUS 16 kWh 51.2V FB-L',469608.89,true,'Verified Solar Solutions 6 kW hybrid package'),
+('verified-packages-v1',10,'hybrid',16,630,'SOLIS S6-EH1P10K-L-PLUS',10,'Pylontech FIDUS 16 kWh 51.2V FB-L',593876.66,true,'Verified Solar Solutions 10 kW hybrid package'),
 ('excel-assumption-v1',3,'ongrid',5,630,'Goodwe 3kW Grid-Tied',3,null,81000,false,'V10 D36 assumed material cost ₱27/W'),
 ('excel-assumption-v1',6,'ongrid',10,630,'Goodwe 6kW Grid-Tied',6,null,162000,false,'V10 D36 assumed material cost ₱27/W'),
 ('excel-assumption-v1',10,'ongrid',16,630,'Skyworth 10kW On-Grid',10,null,270000,false,'V10 D36 assumed material cost ₱27/W');

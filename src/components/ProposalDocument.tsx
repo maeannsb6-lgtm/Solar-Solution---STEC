@@ -23,7 +23,7 @@ export function ProposalDocument({ snapshot }: { snapshot: ProposalSnapshot }) {
       let y = 0;
       pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, y, width, height);
       while (height + y > pageHeight) { y -= pageHeight; pdf.addPage(); pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, y, width, height); }
-      pdf.save(`STEC-${client.name || 'Solar'}-${calculation.recommendedSystemKw ?? 'Review'}kW.pdf`);
+      pdf.save(`Solar-Solutions-${client.name || 'Solar'}-${calculation.recommendedSystemKw ?? 'Review'}kW.pdf`);
     } finally { setBusy(false); }
   };
 
@@ -43,7 +43,7 @@ export function ProposalDocument({ snapshot }: { snapshot: ProposalSnapshot }) {
       </div>
       <div className="proposal-actions"><button className="secondary-button" onClick={() => window.print()}><Printer size={17} />Print</button><button className="primary-button" disabled={busy} onClick={() => void downloadPdf()}><Download size={17} />{busy ? 'Preparing PDF…' : 'Download PDF'}</button></div>
       <div className="proposal-paper" ref={ref}>
-        <header className="proposal-header"><div className="brand-mark">S</div><div><strong>STEC SOLAR SOLUTIONS</strong><small>Solar PV Project Proposal</small></div><span>{new Date(snapshot.generatedAt).toLocaleDateString('en-PH', { dateStyle: 'long' })}</span></header>
+        <header className="proposal-header"><div className="brand-mark">S</div><div><strong>SOLAR SOLUTIONS</strong><small>Solar PV Project Proposal</small></div><span>{new Date(snapshot.generatedAt).toLocaleDateString('en-PH', { dateStyle: 'long' })}</span></header>
         <section className="proposal-hero"><div><p>RECOMMENDED SOLAR SYSTEM</p><h1>{calculation.recommendedSystemKw ?? 'Review'} <small>kW</small></h1><p>{configuration.systemType === 'hybrid' ? 'Hybrid with backup capability' : 'Grid-tied solar system'}</p></div><div><p>ESTIMATED INVESTMENT</p><h2>{peso(calculation.systemPrice)}</h2><small>Subject to final site validation</small></div></section>
         <section className="proposal-client"><div><span>Prepared for</span><strong>{client.name || 'Client name'}</strong><small>{client.projectName || 'Solar project'} · {client.location || 'Project location'}</small></div><div><span>Current monthly bill</span><strong>{peso(calculation.averageMonthlyBill)}</strong><small>{calculation.monthlyConsumptionKwh.toLocaleString()} kWh estimated consumption</small></div></section>
         <section><h3>System summary</h3><div className="proposal-grid">

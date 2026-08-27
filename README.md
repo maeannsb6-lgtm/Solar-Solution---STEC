@@ -1,4 +1,4 @@
-# STEC Solar Client Platform
+# Solar Solutions Client Platform
 
 The repository now contains a modern React/Vite solar-client platform while preserving the previous proposal implementation at `/legacy-proposal.html`. The Vite production build treats that legacy page as a second HTML entry, so its Visual Proposal and Two-Option Visual Proposal remain deployable alongside the new wizard.
 
@@ -84,7 +84,7 @@ Never expose an OpenAI key, Supabase secret key, or legacy `service_role` key in
 ## Security cleanup before production
 
 - The target repository currently has no tracked `.env` file and the automated scan checks tracked plus untracked source files.
-- If any secret was ever committed in another STEC repository, rotate/revoke it first; removing the file from the latest commit does not invalidate leaked credentials.
+- If any secret was ever committed in another Solar Solutions repository, rotate/revoke it first; removing the file from the latest commit does not invalidate leaked credentials.
 - Keep only `.env.example` in Git. Store production secrets in Supabase Edge Function secrets or the hosting provider’s encrypted environment settings.
 - Run Supabase Security and Performance Advisors after deploying, then test RLS as a client, the admin, and a second client account.
 - Confirm the project’s Data API settings because grants and RLS are separate controls in current Supabase projects.

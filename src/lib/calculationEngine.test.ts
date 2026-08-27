@@ -11,7 +11,7 @@ const energy = (bill: number): EnergyProfile => ({
   monthlyConsumptionKwh: null, loadUsage: 'Mixed / Both',
 });
 
-describe('STEC calculation engine', () => {
+describe('Solar Solutions calculation engine', () => {
   it.each([
     [2999.99, 3], [3000, 3.5], [5999.99, 5], [6000, 6],
     [11999.99, 10], [135000, null],

@@ -22,19 +22,19 @@ export const DEFAULT_PACKAGE_RULES: PackageRule[] = [
     systemKw: 3, systemType: 'hybrid', panelCount: 5, panelWattage: 630,
     inverterModel: 'SOLIS S6-EH1P5K-L-PLUS', inverterRatingKw: 5,
     batteryModel: 'FOX ESS 5.76kWh Battery (100Ah) IP65', price: 323590.39,
-    verified: true, source: 'Verified STEC 3 kW hybrid package',
+    verified: true, source: 'Verified Solar Solutions 3 kW hybrid package',
   },
   {
     systemKw: 6, systemType: 'hybrid', panelCount: 10, panelWattage: 630,
     inverterModel: 'SOLIS S6-EH1P6K-L-PLUS', inverterRatingKw: 6,
     batteryModel: 'Pylontech FIDUS 16 kWh 51.2V FB-L', price: 469608.89,
-    verified: true, source: 'Verified STEC 6 kW hybrid package',
+    verified: true, source: 'Verified Solar Solutions 6 kW hybrid package',
   },
   {
     systemKw: 10, systemType: 'hybrid', panelCount: 16, panelWattage: 630,
     inverterModel: 'SOLIS S6-EH1P10K-L-PLUS', inverterRatingKw: 10,
     batteryModel: 'Pylontech FIDUS 16 kWh 51.2V FB-L', price: 593876.66,
-    verified: true, source: 'Verified STEC 10 kW hybrid package',
+    verified: true, source: 'Verified Solar Solutions 10 kW hybrid package',
   },
   ...([3, 6, 10] as const).map((kw) => ({
     systemKw: kw,

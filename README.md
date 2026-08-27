@@ -1,6 +1,6 @@
 # STEC Solar Client Platform
 
-The repository now contains a modern React/Vite solar-client platform while preserving the previous proposal implementation at `/legacy-proposal.html`.
+The repository now contains a modern React/Vite solar-client platform while preserving the previous proposal implementation at `/legacy-proposal.html`. The Vite production build treats that legacy page as a second HTML entry, so its Visual Proposal and Two-Option Visual Proposal remain deployable alongside the new wizard.
 
 ## Implemented client flow
 

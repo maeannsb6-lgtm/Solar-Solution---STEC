@@ -1,4 +1,4 @@
-import { Download, Printer } from 'lucide-react';
+import { ArrowUpRight, Download, FileText, Printer, Rows3 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { ProposalSnapshot } from '../types';
 import { buildDynamicDisclaimer } from '../lib/calculationEngine';
@@ -29,6 +29,18 @@ export function ProposalDocument({ snapshot }: { snapshot: ProposalSnapshot }) {
 
   return (
     <section className="proposal-wrap">
+      <div className="proposal-format-picker" aria-label="Proposal formats">
+        <div className="proposal-format active">
+          <FileText size={20} />
+          <span><strong>Snapshot Proposal</strong><small>Current approved recommendation and frozen pricing</small></span>
+          <span className="format-status">OPEN</span>
+        </div>
+        <a className="proposal-format" href="./legacy-proposal.html">
+          <Rows3 size={20} />
+          <span><strong>Two-Option Proposal</strong><small>Compare the verified package options side by side</small></span>
+          <ArrowUpRight size={18} />
+        </a>
+      </div>
       <div className="proposal-actions"><button className="secondary-button" onClick={() => window.print()}><Printer size={17} />Print</button><button className="primary-button" disabled={busy} onClick={() => void downloadPdf()}><Download size={17} />{busy ? 'Preparing PDF…' : 'Download PDF'}</button></div>
       <div className="proposal-paper" ref={ref}>
         <header className="proposal-header"><div className="brand-mark">S</div><div><strong>STEC SOLAR SOLUTIONS</strong><small>Solar PV Project Proposal</small></div><span>{new Date(snapshot.generatedAt).toLocaleDateString('en-PH', { dateStyle: 'long' })}</span></header>

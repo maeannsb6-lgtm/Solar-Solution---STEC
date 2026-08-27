@@ -964,12 +964,11 @@
       <div style="display:flex;align-items:center;gap:10px">
         <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#E3A73B,#B9822A);flex-shrink:0"></div>
         <div>
-          <div style="font:800 17px 'Plus Jakarta Sans',sans-serif;color:#16232F">STEC Solar Solutions</div>
+          <div style="font:800 17px 'Plus Jakarta Sans',sans-serif;color:#16232F">Solar Solutions</div>
           <div style="font:600 9px Inter,sans-serif;color:#98A3AD;letter-spacing:.08em">RENEWABLE ENERGY SOLUTIONS</div>
         </div>
       </div>
       <div style="text-align:right">
-        <div style="font:600 10px Inter,sans-serif;color:#667485">Proposal {{ proposalNumber }}</div>
         <div style="font:500 10px Inter,sans-serif;color:#98A3AD">Issued {{ currentDateDisplay }} · Valid until {{ validityDisplay }}</div>
       </div>
     </div>
@@ -1094,12 +1093,11 @@
       <div style="display:flex;align-items:center;gap:10px">
         <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#E3A73B,#B9822A);flex-shrink:0"></div>
         <div>
-          <div style="font:800 17px 'Plus Jakarta Sans',sans-serif;color:#16232F">STEC Solar Solutions</div>
+          <div style="font:800 17px 'Plus Jakarta Sans',sans-serif;color:#16232F">Solar Solutions</div>
           <div style="font:600 9px Inter,sans-serif;color:#98A3AD;letter-spacing:.08em">SOLAR PACKAGE COMPARISON</div>
         </div>
       </div>
       <div style="text-align:right">
-        <div style="font:600 10px Inter,sans-serif;color:#667485">Proposal {{ proposalNumber }}</div>
         <div style="font:500 10px Inter,sans-serif;color:#98A3AD">Issued {{ currentDateDisplay }} · Valid until {{ validityDisplay }}</div>
       </div>
     </div>
@@ -1917,7 +1915,6 @@ class Component extends DCLogic {
       propertyLocationDisplay: src.customer.location || 'Philippines',
       propertyTypeDisplay: src.customer.propertyType || 'Residential',
       currentDateDisplay,
-      proposalNumber: 'SPG-' + today.getFullYear() + '-' + String(Math.max(1, (src.customer.name || '').length * 7 + src.bills.reduce((a,b)=>a+b,0) % 900)).padStart(3,'0'),
       validityDisplay: new Date(today.getTime() + 30*86400000).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
       packageTypeLabel: isHybrid ? 'HYBRID SOLAR PACKAGE' : 'ON-GRID SOLAR PACKAGE',
       selectedCostDisplay: isHybrid ? this.num(hybridCost, 0) : this.num(onGridCost, 0),

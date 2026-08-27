@@ -1130,7 +1130,7 @@
             </div>
 
             <div class="comparison-array" style="height:72px;border-radius:10px;background:linear-gradient(160deg,#EFEAE0,#E4DCCB);margin-bottom:10px;display:flex;align-items:center;justify-content:center;overflow:hidden">
-              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px">
+              <div style="{{ pkg.panelGridStyle }}">
                 <sc-for list="{{ pkg.panelDots }}" as="dot" hint-placeholder-count="8">
                   <div style="width:14px;height:9px;background:#16232F;border-radius:1px;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.15)"></div>
                 </sc-for>
@@ -1147,7 +1147,6 @@
               <div style="display:flex;justify-content:space-between"><span>Est. Monthly Production</span><b style="color:#16232F">{{ pkg.monthlyProductionDisplay }} kWh</b></div>
               <div style="display:flex;justify-content:space-between"><span>Est. Monthly Savings</span><b style="color:#215E45">₱{{ pkg.monthlySavingsDisplay }}</b></div>
               <div style="display:flex;justify-content:space-between"><span>Est. Annual Savings</span><b style="color:#16232F">₱{{ pkg.annualSavingsDisplay }}</b></div>
-              <div style="display:flex;justify-content:space-between"><span>Est. Electricity Offset</span><b style="color:#16232F">{{ pkg.offsetDisplay }}%</b></div>
               <div style="display:flex;justify-content:space-between"><span>Est. Payback</span><b style="color:#16232F">{{ pkg.paybackYearsDisplay }} yrs</b></div>
             </div>
 
@@ -1232,7 +1231,7 @@ class Component extends DCLogic {
   PACKAGES = {
     3: { panelCount: 5, hybridInverterModel: 'SOLIS S6-EH1P5K-L-PLUS Inverter', hybridInverterRating: 5, hybridInverterQty: 1, batteryModel: 'FOX ESS 5.76kWh Battery (100Ah) IP65', batterySpec: '5.76 kWh · 100Ah · IP65', batteryUnitCost: 57500, batteryQty: 1, hybridVatEx: 239696.58, hybridFinal: 323590.39 },
     6: { panelCount: 10, hybridInverterModel: 'SOLIS S6-EH1P6K-L-PLUS Inverter', hybridInverterRating: 6, hybridInverterQty: 1, batteryModel: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', batterySpec: '16 kWh · 51.2V', batteryUnitCost: 113000, batteryQty: 1, hybridVatEx: 342624.10, hybridFinal: 462542.54 },
-    10: { panelCount: 16, hybridInverterModel: 'SOLIS S6-EH1P6K-L-PLUS Inverter', hybridInverterRating: 6, hybridInverterQty: 2, batteryModel: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', batterySpec: '16 kWh · 51.2V', batteryUnitCost: 113000, batteryQty: 1, hybridVatEx: 452686.3066666667, hybridFinal: 611126.513 }
+    10: { panelCount: 16, hybridInverterModel: 'SOLIS S6-EH1P10K-L-PLUS Inverter', hybridInverterRating: 10, hybridInverterQty: 1, batteryModel: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', batterySpec: '16 kWh · 51.2V', batteryUnitCost: 113000, batteryQty: 1, hybridVatEx: 452686.3066666667, hybridFinal: 611126.513 }
   };
   ANCHOR_6 = { designKwp: 6.3, mounting: 8988, dcCables: 5506, acCables: 4170, conduits: 9524.25, grounding: 2937.4, protectiveHybrid: 20640, protectiveGrid: 3180 };
   ANCHOR_10 = { designKwp: 10.08, mounting: 14802, dcCables: 6691.2, acCables: 9030, conduits: 9524.25, grounding: 2937.4, protectiveHybrid: 20340, protectiveGrid: 3340 };
@@ -1729,7 +1728,6 @@ class Component extends DCLogic {
           const packageMonthlyProduction = kw * (src.capacityFactor / 100) * src.peakSunHours * 30;
           const packageMonthlySavings = packageMonthlyProduction * src.rate;
           const packageAnnualSavings = packageMonthlySavings * 12;
-          const packageOffsetPercent = monthlyKwh > 0 ? Math.min(100, (packageMonthlyProduction / monthlyKwh) * 100) : 0;
           const pbMonths = packageMonthlySavings > 0 ? boq.finalProposalPrice / packageMonthlySavings : 0;
           const recommended = !isCustomColumn && recommendedTier === kw;
           const tint = recommended ? 'background:#FBF1DC' : (isCustomColumn ? 'background:#F7F5EF' : '');
@@ -1743,7 +1741,8 @@ class Component extends DCLogic {
             boardCardStyle,
             priceStyle: recommended ? 'font:800 21px \'Plus Jakarta Sans\',sans-serif;color:#F47920' : 'font:800 21px \'Plus Jakarta Sans\',sans-serif;color:#16232F',
             panelDots: Array.from({ length: Math.min(pd.panelCount, 16) }, (_, i) => i),
-            dcCapacityDisplay: pd.designKwp.toFixed(2) + ' kWp',
+            panelGridStyle: 'display:grid;grid-template-columns:repeat(' + (pd.panelCount === 10 ? 5 : 4) + ',1fr);gap:3px',
+            dcCapacityDisplay: (kw === 6 || kw === 10 ? this.num(kw, 0) : this.num(pd.designKwp, 2)) + ' kWp',
             panelLine: pd.panelCount + ' × ' + this.PANEL.title,
             inverterLine: pd.hybridInverter.qty + ' × ' + pd.hybridInverter.model,
             batteryLine: pd.battery.qty + ' × ' + pd.battery.model,
@@ -1757,7 +1756,6 @@ class Component extends DCLogic {
             monthlyProductionDisplay: this.num(packageMonthlyProduction, 0),
             monthlySavingsDisplay: this.num(packageMonthlySavings, 0),
             annualSavingsDisplay: this.num(packageAnnualSavings, 0),
-            offsetDisplay: this.num(packageOffsetPercent, 0),
             paybackYearsDisplay: this.num(pbMonths / 12, 1),
             priceDisplay: this.num(boq.finalProposalPrice, 2)
           };

@@ -722,6 +722,16 @@
         </div>
       </div>
 
+      <div style="margin:-4px 0 18px;padding:12px;border:1px solid rgba(22,35,47,0.08);border-radius:12px;background:#F7F5EF">
+        <div style="font:700 10px Inter,sans-serif;color:#667485;letter-spacing:.04em;margin-bottom:8px">PACKAGES TO INCLUDE</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
+          <button onClick="{{ toggleComparison3 }}" style="{{ comparison3ToggleStyle }}">{{ comparison3ToggleLabel }}</button>
+          <button onClick="{{ toggleComparison6 }}" style="{{ comparison6ToggleStyle }}">{{ comparison6ToggleLabel }}</button>
+          <button onClick="{{ toggleComparison10 }}" style="{{ comparison10ToggleStyle }}">{{ comparison10ToggleLabel }}</button>
+        </div>
+        <div style="font:500 9px Inter,sans-serif;color:#98A3AD;margin-top:7px">Select at least two packages. Default: 6 kW and 10 kW.</div>
+      </div>
+
       <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:22px">
         <sc-for list="{{ comparisonProposalFeatures }}" as="f" hint-placeholder-count="4">
           <div style="display:flex;align-items:center;gap:8px">
@@ -926,7 +936,7 @@
         <p style="margin:0 0 6px;font:400 10px Inter,sans-serif;color:#8A6A22">Your calculated requirement is {{ recommendedSizeDisplay }} kW. Verified package options are shown below for comparison.</p>
       </sc-if>
 
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-top:20px">
+      <div style="{{ comparisonGridStyle }}">
         <sc-for list="{{ comparisonPackages }}" as="pkg" hint-placeholder-count="3">
           <div style="{{ pkg.boardCardStyle }}">
             <sc-if value="{{ pkg.isRecommended }}" hint-placeholder-val="{{ false }}">
@@ -954,7 +964,7 @@
 
             <div style="display:flex;flex-direction:column;gap:5px;padding:10px 0;border-top:1px solid rgba(22,35,47,0.08);border-bottom:1px solid rgba(22,35,47,0.08);margin-bottom:14px;font:500 10px Inter,sans-serif;color:#667485">
               <div style="display:flex;justify-content:space-between"><span>Est. Monthly Production</span><b style="color:#16232F">{{ pkg.monthlyProductionDisplay }} kWh</b></div>
-              <div style="display:flex;justify-content:space-between"><span>Est. Monthly Savings</span><b style="color:#215E45">₱{{ pkg.monthlySavingsDisplay }}</b></div>
+              <div style="display:flex;justify-content:space-between"><span>Est. Potential Monthly Savings</span><b style="color:#215E45">₱{{ pkg.monthlySavingsDisplay }}</b></div>
               <div style="display:flex;justify-content:space-between"><span>Est. Annual Savings</span><b style="color:#16232F">₱{{ pkg.annualSavingsDisplay }}</b></div>
               <div style="display:flex;justify-content:space-between"><span>Est. Electricity Offset</span><b style="color:#16232F">{{ pkg.offsetDisplay }}%</b></div>
               <div style="display:flex;justify-content:space-between"><span>Est. Payback</span><b style="color:#16232F">{{ pkg.paybackYearsDisplay }} yrs</b></div>
@@ -972,7 +982,7 @@
 
     <p style="margin:16px 0 0;font:500 10px Inter,sans-serif;color:#667485;position:relative;z-index:1;text-align:center">All verified packages include mounting, protection and professional installation. Warranty terms vary by component and are reflected in the selected package.</p>
 
-    <p style="margin:14px 0 0;font:400 9px/1.5 Inter,sans-serif;color:#A9A297;position:relative;z-index:1">Estimated production and savings are based on your calculated energy requirement and are shown identically across packages; actual amounts may vary with weather, shading, orientation and site conditions. Final configuration subject to site assessment. Internal costs and margins are not reflected above.</p>
+    <p style="margin:14px 0 0;font:400 9px/1.5 Inter,sans-serif;color:#A9A297;position:relative;z-index:1">Estimated production and potential savings are calculated separately for each package using its capacity, the configured capacity factor, peak-sun-hours and electricity rate. Actual bill savings may be limited by the client's consumption and may vary with weather, shading, orientation and site conditions. Final configuration subject to site assessment. Internal costs and margins are not reflected above.</p>
   </div>
   </sc-if>
 </div>
@@ -998,6 +1008,7 @@ class Component extends DCLogic {
     selectedFinance: 'hybrid',
     mode: 'recommended',
     customKw: 6,
+    comparisonPackageIds: [6, 10],
     showAdvanced: false,
     showAdmin: false,
     sidebarOpen: false,
@@ -1027,7 +1038,7 @@ class Component extends DCLogic {
   PACKAGES = {
     3: { panelCount: 5, hybridInverterModel: 'SOLIS S6-EH1P5K-L-PLUS Inverter', hybridInverterRating: 5, hybridInverterQty: 1, batteryModel: 'FOX ESS 5.76kWh Battery (100Ah) IP65', batterySpec: '5.76 kWh · 100Ah · IP65', batteryUnitCost: 57500, batteryQty: 1, hybridVatEx: 239696.58, hybridFinal: 323590.39 },
     6: { panelCount: 10, hybridInverterModel: 'SOLIS S6-EH1P6K-L-PLUS Inverter', hybridInverterRating: 6, hybridInverterQty: 1, batteryModel: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', batterySpec: '16 kWh · 51.2V', batteryUnitCost: 113000, batteryQty: 1, hybridVatEx: 342624.10, hybridFinal: 462542.54 },
-    10: { panelCount: 16, hybridInverterModel: 'SOLIS S6-EH1P6K-L-PLUS Inverter', hybridInverterRating: 6, hybridInverterQty: 2, batteryModel: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', batterySpec: '16 kWh · 51.2V', batteryUnitCost: 113000, batteryQty: 1, hybridVatEx: 465686.30, hybridFinal: 628676.51 }
+    10: { panelCount: 16, hybridInverterModel: 'SOLIS S6-EH1P6K-L-PLUS Inverter', hybridInverterRating: 6, hybridInverterQty: 2, batteryModel: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', batterySpec: '16 kWh · 51.2V', batteryUnitCost: 113000, batteryQty: 1, hybridVatEx: 452686.3066666667, hybridFinal: 611126.513 }
   };
   ANCHOR_6 = { designKwp: 6.3, mounting: 8988, dcCables: 5506, acCables: 4170, conduits: 9524.25, grounding: 2937.4, protectiveHybrid: 20640, protectiveGrid: 3180 };
   ANCHOR_10 = { designKwp: 10.08, mounting: 14802, dcCables: 6691.2, acCables: 9030, conduits: 9524.25, grounding: 2937.4, protectiveHybrid: 20340, protectiveGrid: 3340 };
@@ -1140,6 +1151,17 @@ class Component extends DCLogic {
   generateProposal = () => this.setState({ view: 'format' });
   chooseVisual = () => this.setState({ view: 'proposal' });
   chooseComparison = () => this.setState({ view: 'comparison' });
+  toggleComparisonPackage = (kw) => this.setState(s => {
+    const selected = s.comparisonPackageIds || [6, 10];
+    if (selected.includes(kw)) {
+      if (selected.length <= 2) return {};
+      return { comparisonPackageIds: selected.filter(id => id !== kw) };
+    }
+    return { comparisonPackageIds: [...selected, kw].sort((a, b) => a - b) };
+  });
+  toggleComparison3 = () => this.toggleComparisonPackage(3);
+  toggleComparison6 = () => this.toggleComparisonPackage(6);
+  toggleComparison10 = () => this.toggleComparisonPackage(10);
   backToFormats = () => this.setState({ view: 'format' });
   backToCalculator = () => this.setState({ view: 'calculator' });
   selectOnGrid = () => this.setState({ selectedFinance: 'ongrid' });
@@ -1205,6 +1227,12 @@ class Component extends DCLogic {
     const selectedKw = mode === 'custom' ? (s.customKw || recommendedDisplayKw) : recommendedDisplayKw;
     const selectedTier = (selectedKw === 3 || selectedKw === 6 || selectedKw === 10) ? selectedKw : 'custom';
     const needsCustomAssessment = selectedTier === 'custom' || (mode === 'recommended' && isInvalidRange);
+    const comparisonPackageIds = s.comparisonPackageIds || [6, 10];
+    const hasCustomComparison = mode === 'custom' && selectedTier === 'custom';
+    const comparisonColumnCount = comparisonPackageIds.length + (hasCustomComparison ? 1 : 0);
+    const comparisonToggleStyle = (selected) => 'font:700 11px Inter,sans-serif;border-radius:8px;padding:8px 4px;cursor:pointer;' + (selected
+      ? 'background:#16232F;color:#fff;border:1px solid #16232F'
+      : 'background:#fff;color:#667485;border:1px solid rgba(22,35,47,0.14)');
 
     const isHybrid = s.selectedFinance === 'hybrid';
     const pkgData = this.buildCustomPackage(selectedKw, needsCustomAssessment ? null : selectedTier);
@@ -1324,6 +1352,16 @@ class Component extends DCLogic {
       isComparisonView: s.view === 'comparison',
       chooseVisual: this.chooseVisual,
       chooseComparison: this.chooseComparison,
+      toggleComparison3: this.toggleComparison3,
+      toggleComparison6: this.toggleComparison6,
+      toggleComparison10: this.toggleComparison10,
+      comparison3ToggleLabel: (comparisonPackageIds.includes(3) ? '✓ ' : '+ ') + '3 kW',
+      comparison6ToggleLabel: (comparisonPackageIds.includes(6) ? '✓ ' : '+ ') + '6 kW',
+      comparison10ToggleLabel: (comparisonPackageIds.includes(10) ? '✓ ' : '+ ') + '10 kW',
+      comparison3ToggleStyle: comparisonToggleStyle(comparisonPackageIds.includes(3)),
+      comparison6ToggleStyle: comparisonToggleStyle(comparisonPackageIds.includes(6)),
+      comparison10ToggleStyle: comparisonToggleStyle(comparisonPackageIds.includes(10)),
+      comparisonGridStyle: 'display:grid;grid-template-columns:repeat(' + comparisonColumnCount + ',minmax(0,1fr));gap:20px;padding-top:20px;' + (comparisonColumnCount === 2 ? 'max-width:900px;margin-left:auto;margin-right:auto' : ''),
       backToFormats: this.backToFormats,
       visualTabStyle: s.view === 'proposal' ? 'background:#fff;color:#16232F;font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 12px;cursor:pointer' : 'background:transparent;color:#B7C0C9;font:600 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 12px;cursor:pointer',
       comparisonTabStyle: s.view === 'comparison' ? 'background:#fff;color:#16232F;font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 12px;cursor:pointer' : 'background:transparent;color:#B7C0C9;font:600 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 12px;cursor:pointer',
@@ -1331,7 +1369,11 @@ class Component extends DCLogic {
         const buildEntry = (kw, tier, isCustomColumn) => {
           const pd = this.buildCustomPackage(kw, tier);
           const boq = this.buildBoq(kw, 'hybrid', tier);
-          const pbMonths = monthlySavings > 0 ? boq.finalProposalPrice / monthlySavings : 0;
+          const packageMonthlyProduction = kw * (s.capacityFactor / 100) * s.peakSunHours * 30;
+          const packageMonthlySavings = packageMonthlyProduction * s.rate;
+          const packageAnnualSavings = packageMonthlySavings * 12;
+          const packageOffsetPercent = monthlyKwh > 0 ? Math.min(100, (packageMonthlyProduction / monthlyKwh) * 100) : 0;
+          const pbMonths = packageMonthlySavings > 0 ? boq.finalProposalPrice / packageMonthlySavings : 0;
           const recommended = !isCustomColumn && recommendedTier === kw;
           const tint = recommended ? 'background:#FBF1DC' : (isCustomColumn ? 'background:#F7F5EF' : '');
           const boardCardStyle = recommended
@@ -1349,15 +1391,15 @@ class Component extends DCLogic {
             inverterLine: pd.hybridInverter.qty + ' × ' + pd.hybridInverter.model,
             batteryLine: pd.battery.qty + ' × ' + pd.battery.model,
             batterySpec: pd.battery.spec,
-            monthlyProductionDisplay: this.num(monthlyProduction, 0),
-            monthlySavingsDisplay: this.num(monthlySavings, 0),
-            annualSavingsDisplay: this.num(annualSavings, 0),
-            offsetDisplay: this.num(offsetPercent, 0),
+            monthlyProductionDisplay: this.num(packageMonthlyProduction, 0),
+            monthlySavingsDisplay: this.num(packageMonthlySavings, 0),
+            annualSavingsDisplay: this.num(packageAnnualSavings, 0),
+            offsetDisplay: this.num(packageOffsetPercent, 0),
             paybackYearsDisplay: this.num(pbMonths / 12, 1),
             priceDisplay: this.num(boq.finalProposalPrice, 2)
           };
         };
-        const entries = [3, 6, 10].map(kw => buildEntry(kw, kw, false));
+        const entries = [3, 6, 10].filter(kw => comparisonPackageIds.includes(kw)).map(kw => buildEntry(kw, kw, false));
         if (mode === 'custom' && selectedTier === 'custom' && selectedKw !== 3 && selectedKw !== 6 && selectedKw !== 10) {
           entries.push(buildEntry(selectedKw, null, true));
         }

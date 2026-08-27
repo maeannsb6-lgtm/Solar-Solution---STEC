@@ -1,0 +1,199 @@
+// Supabase Edge Function: send-proposal-email
+//
+// Called from index.html's uploadAndSendProposal() with ONLY { proposal_id, recipient_email }.
+// It never receives price/recommendation/proposal-body fields from the browser — those are
+// looked up here, server-side, from the `proposals` row the frontend already persisted (with
+// the anon key, restricted by RLS to INSERT-only — see supabase/migrations/0001_proposal_email.sql).
+// This is the actual trust boundary: a tampered request can change *which* proposal_id is
+// requested, but not what gets emailed for it.
+//
+// Secrets used here (SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY) live ONLY in this function's
+// server-side environment (`supabase secrets set ...`) — never in frontend JS.
+//
+// Deploy: supabase functions deploy send-proposal-email
+// Required secrets:
+//   supabase secrets set RESEND_API_KEY=re_xxx
+//   supabase secrets set PROPOSAL_FROM_EMAIL="Solar Solutions <proposals@yourdomain.com>"
+// (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically to every Edge
+// Function by the Supabase runtime — no need to set them manually.)
+
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+  });
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
+  if (req.method !== 'POST') return json({ ok: false, message: 'Method not allowed' }, 405);
+
+  const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
+  const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+  const FROM_EMAIL = Deno.env.get('PROPOSAL_FROM_EMAIL') || 'Solar Solutions <onboarding@resend.dev>';
+
+  if (!RESEND_API_KEY) {
+    // Honest setup-required response — never fakes success when the email provider secret
+    // hasn't been configured yet.
+    return json({ ok: false, message: 'Email backend is not fully configured: RESEND_API_KEY is not set.' }, 501);
+  }
+
+  let payload: { proposal_id?: string; recipient_email?: string };
+  try {
+    payload = await req.json();
+  } catch {
+    return json({ ok: false, message: 'Invalid JSON body.' }, 400);
+  }
+
+  const proposalId = (payload.proposal_id || '').trim();
+  const recipientEmail = (payload.recipient_email || '').trim();
+  if (!proposalId || !recipientEmail || !EMAIL_RE.test(recipientEmail)) {
+    return json({ ok: false, message: 'proposal_id and a valid recipient_email are required.' }, 400);
+  }
+
+  // Service-role client: bypasses RLS, used ONLY server-side, never exposed to the browser.
+  const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+
+  // Practical abuse guard (section 23): a proposal_id is not an open invitation to relay
+  // unlimited mail. Reject once a proposal has already been sent 5+ times in the last 24h.
+  // This is intentionally simple (no external rate-limit service) — tighten with a Postgres
+  // function + IP/device fingerprint if abuse is observed in production.
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { count: recentSendCount } = await admin
+    .from('proposal_email_logs')
+    .select('id', { count: 'exact', head: true })
+    .eq('proposal_id', proposalId)
+    .gte('created_at', since);
+  if ((recentSendCount || 0) >= 5) {
+    return json({ ok: false, message: 'This proposal has already been emailed several times recently. Please try again later.' }, 429);
+  }
+
+  // Log the attempt as 'pending' before doing anything else, so there is always a record
+  // even if a later step throws.
+  const { data: logRow, error: logInsertErr } = await admin
+    .from('proposal_email_logs')
+    .insert({ project_id: null, proposal_id: proposalId, recipient_email: recipientEmail, delivery_status: 'pending' })
+    .select()
+    .single();
+  if (logInsertErr) {
+    return json({ ok: false, message: 'Could not create email log entry: ' + logInsertErr.message }, 500);
+  }
+
+  const markLog = (status: 'sent' | 'failed', extra: Record<string, unknown>) =>
+    admin.from('proposal_email_logs').update({ delivery_status: status, sent_at: status === 'sent' ? new Date().toISOString() : null, ...extra }).eq('id', logRow.id);
+
+  // 1. Authoritative lookup — never trusts anything about the proposal from the request body.
+  const { data: proposal, error: proposalErr } = await admin
+    .from('proposals')
+    .select('*')
+    .eq('id', proposalId)
+    .single();
+  if (proposalErr || !proposal) {
+    await markLog('failed', { failure_reason: 'Proposal not found' });
+    return json({ ok: false, message: 'Proposal not found.' }, 404);
+  }
+
+  // Backfill project_id on the log row now that we know it.
+  await admin.from('proposal_email_logs').update({ project_id: proposal.project_id }).eq('id', logRow.id);
+
+  // 2. Signed URL for the exact PDF the frontend uploaded in Storage — never publicly
+  //    accessible, expires in 7 days.
+  const { data: signedUrlData, error: signErr } = await admin.storage
+    .from('proposal-pdfs')
+    .createSignedUrl(proposal.pdf_storage_path, 60 * 60 * 24 * 7);
+  if (signErr || !signedUrlData) {
+    await markLog('failed', { failure_reason: 'Could not create signed PDF link: ' + (signErr?.message || 'unknown error') });
+    return json({ ok: false, message: 'Could not prepare the proposal PDF link.' }, 500);
+  }
+
+  // 3. Try to attach the PDF bytes directly (works well for typical proposal sizes); if that
+  //    download fails for any reason, fall back to the signed link only rather than failing
+  //    the whole send.
+  let attachmentBase64: string | null = null;
+  try {
+    const { data: pdfBlob } = await admin.storage.from('proposal-pdfs').download(proposal.pdf_storage_path);
+    if (pdfBlob) {
+      const buf = new Uint8Array(await pdfBlob.arrayBuffer());
+      let binary = '';
+      for (let i = 0; i < buf.length; i++) binary += String.fromCharCode(buf[i]);
+      attachmentBase64 = btoa(binary);
+    }
+  } catch {
+    attachmentBase64 = null; // signed link in the email body still works
+  }
+
+  const recommended = proposal.recommended_system || {};
+  const price = proposal.pricing?.finalProposalPrice;
+  const priceDisplay = typeof price === 'number' ? price.toLocaleString('en-PH', { maximumFractionDigits: 0 }) : 'N/A';
+
+  const html = `
+    <div style="font-family:Inter,Arial,sans-serif;background:#F7F5EF;padding:32px">
+      <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden">
+        <div style="background:#0B1B2B;padding:28px 32px">
+          <div style="color:#E3A73B;font:700 11px Inter,Arial,sans-serif;letter-spacing:.1em">STEC SOLAR SOLUTIONS</div>
+          <div style="color:#fff;font:800 20px 'Plus Jakarta Sans',Arial,sans-serif;margin-top:6px">Your Solar Proposal is Ready</div>
+        </div>
+        <div style="padding:28px 32px">
+          <p style="font:400 14px Inter,Arial,sans-serif;color:#3A4756;line-height:1.6">Hi ${escapeHtml(proposal.client_name || 'there')},</p>
+          <p style="font:400 14px Inter,Arial,sans-serif;color:#3A4756;line-height:1.6">Thank you for your interest in going solar${proposal.project_name ? ' for ' + escapeHtml(proposal.project_name) : ''}. Here is a summary of your recommended system:</p>
+          <div style="background:#F7F5EF;border-radius:12px;padding:18px 20px;margin:18px 0">
+            <div style="font:600 12px Inter,Arial,sans-serif;color:#667485">Recommended System</div>
+            <div style="font:800 18px 'Plus Jakarta Sans',Arial,sans-serif;color:#16232F;margin:4px 0 10px">${escapeHtml(String(recommended.kw ?? '—'))} kW ${recommended.isHybrid ? 'Hybrid' : 'Grid-Tied'} Solar PV System</div>
+            <div style="font:600 12px Inter,Arial,sans-serif;color:#667485">Estimated Investment</div>
+            <div style="font:800 18px 'Plus Jakarta Sans',Arial,sans-serif;color:#16232F">₱${priceDisplay}</div>
+          </div>
+          <p style="font:400 14px Inter,Arial,sans-serif;color:#3A4756;line-height:1.6">Your full proposal is attached${attachmentBase64 ? '' : ' — if the attachment does not come through,'} you can also view it securely here:</p>
+          <p style="margin:14px 0"><a href="${signedUrlData.signedUrl}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px Inter,Arial,sans-serif;text-decoration:none;padding:12px 22px;border-radius:10px;display:inline-block">View Proposal</a></p>
+          <p style="font:400 12px Inter,Arial,sans-serif;color:#98A3AD;line-height:1.6">This link expires in 7 days. Final configuration and pricing are subject to engineering/site validation. Proposal #${escapeHtml(proposalId)}.</p>
+        </div>
+      </div>
+    </div>`;
+
+  const resendPayload: Record<string, unknown> = {
+    from: FROM_EMAIL,
+    to: [recipientEmail],
+    subject: 'Your Solar Solutions Proposal is Ready',
+    html,
+  };
+  if (attachmentBase64) {
+    resendPayload.attachments = [{ filename: 'solar-proposal-' + proposalId + '.pdf', content: attachmentBase64 }];
+  }
+
+  let resendJson: { id?: string; message?: string } = {};
+  let resendOk = false;
+  try {
+    const resendResp = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + RESEND_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(resendPayload),
+    });
+    resendJson = await resendResp.json().catch(() => ({}));
+    resendOk = resendResp.ok;
+  } catch (err) {
+    resendJson = { message: err instanceof Error ? err.message : 'Network error calling email provider.' };
+    resendOk = false;
+  }
+
+  if (!resendOk) {
+    await markLog('failed', { failure_reason: resendJson.message || 'Email provider rejected the request.' });
+    return json({ ok: false, message: 'The email could not be sent. Please try again.' }, 502);
+  }
+
+  await markLog('sent', { provider_message_id: resendJson.id || null, failure_reason: null });
+  return json({ ok: true, message: 'Sent', provider_message_id: resendJson.id || null });
+});
+
+function escapeHtml(str: string): string {
+  return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+}

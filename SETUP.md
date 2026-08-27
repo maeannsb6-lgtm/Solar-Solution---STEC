@@ -1,0 +1,131 @@
+# STEC Solar Solutions — Backend Setup
+
+This app is a single static `index.html` (no build step, no `package.json`). Everything
+below is manual setup outside the code — nothing here can be automated by an assistant
+without your credentials. **No real secret values are written in this file — fill them into
+your own `.env`/Supabase secrets/Vercel project settings, never into a committed file.**
+
+---
+
+## 1. Supabase
+
+### 1.1 Create the project
+1. Go to https://supabase.com/dashboard → **New project**.
+2. Pick a name, a strong database password (save it somewhere safe — you won't need it for
+   this app directly, but you'll need it if you ever connect `psql`), and a region close to
+   your users.
+
+### 1.2 Find your Project URL and anon key
+1. In the project → **Settings → API**.
+2. Copy **Project URL** and the **anon / public** key (NOT the `service_role` key).
+3. Open `index.html`, find:
+   ```html
+   window.STEC_SUPABASE_URL = '';
+   window.STEC_SUPABASE_ANON_KEY = '';
+   ```
+   and fill both in. Re-run `cp "index.html" "Solar Proposal Generator.dc.html"` afterward
+   to keep the duplicate in sync (or ask your assistant to do it).
+4. The anon key is safe to commit — it's Supabase's public client key. The `service_role`
+   key is NOT — it only ever goes into Edge Function secrets (step 1.6), never into any file
+   in this repo.
+
+### 1.3 Run the migrations
+In the Supabase Dashboard → **SQL Editor**, run these files **in order** (copy/paste each,
+or use the CLI — see 1.5):
+1. `supabase/migrations/0001_proposal_email.sql`
+2. `supabase/migrations/0002_proposal_pdf_storage.sql`
+3. `supabase/migrations/0003_core_schema.sql`
+4. `supabase/migrations/0004_rls_policies.sql`
+5. `supabase/migrations/0005_storage_buckets.sql`
+6. `supabase/seed/0001_seed_current_values.sql` — seeds calculation_rules/pricing_packages/
+   products with the exact values currently hardcoded in `index.html`, so switching the
+   frontend over to Supabase changes nothing until you actually edit something in Admin.
+
+### 1.4 Create your first admin user
+1. Dashboard → **Authentication → Users → Add user** (or have them sign up once the app
+   supports it — currently there's no public sign-up flow, admins are provisioned manually).
+2. Set an email + password. Copy the generated **User UID**.
+3. In **SQL Editor**, run (replace the UUID and name):
+   ```sql
+   insert into admin_profiles (user_id, full_name, role, active)
+   values ('PASTE-USER-UID-HERE', 'Your Name', 'admin', true);
+   ```
+4. That user can now sign in from the app's Admin / Engineering panel (sidebar → "Admin /
+   Engineering" → sign in).
+
+### 1.5 Link the Supabase CLI (needed for 1.6)
+```
+npm install -g supabase
+supabase login
+supabase link --project-ref YOUR-PROJECT-REF   # find this in Settings -> General
+```
+You can also run the migrations from 1.3 via `supabase db push` instead of the SQL Editor,
+once linked.
+
+### 1.6 Deploy the email Edge Function
+```
+supabase functions deploy send-proposal-email
+```
+
+### 1.7 Set Edge Function secrets
+```
+supabase secrets set RESEND_API_KEY=your_resend_api_key_here
+supabase secrets set PROPOSAL_FROM_EMAIL="Solar Solutions <proposals@yourdomain.com>"
+```
+`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically by the Supabase
+runtime into every Edge Function — you don't set those yourself.
+
+---
+
+## 2. Resend (email provider)
+
+1. Create an account at https://resend.com.
+2. **Domains → Add Domain**, add the DNS records it gives you (SPF/DKIM) at your DNS
+   provider, and wait for it to verify. Sending from an unverified domain will fail or land
+   in spam.
+3. **API Keys → Create API Key** — this is the value for `RESEND_API_KEY` in step 1.7.
+4. Set `PROPOSAL_FROM_EMAIL` (step 1.7) to an address on your verified domain, e.g.
+   `Solar Solutions <proposals@yourdomain.com>`. Until a domain is verified, you can test
+   with Resend's shared `onboarding@resend.dev` sender (already the code's default if
+   `PROPOSAL_FROM_EMAIL` is unset), but real production sending needs your own domain.
+
+---
+
+## 3. Vercel
+
+1. Import this repository into Vercel (no framework preset needed — it's detected as a
+   static site; `vercel.json` in the repo root pins `/` to `index.html`).
+2. **Settings → Environment Variables**: this app has no *build-time* environment
+   variables (the Supabase URL/anon key are hardcoded directly into `index.html` per step
+   1.2, since there's no build step to inject them at deploy time). Nothing to add here for
+   the app itself.
+3. **Settings → Git**: confirm the **Production Branch** is `main`. Confirm no other branch
+   is set to deploy to the production domain.
+4. **Deployments** tab: identify which deployment is bound to your primary production
+   domain (Settings → Domains shows which deployment a domain points to). If you're seeing
+   an old/different UI at your production URL, it's almost always because the domain is
+   still pointed at an old deployment, or a preview-branch deployment was promoted to
+   production by mistake — re-promote the latest `main` deployment from the Deployments tab.
+5. There is intentionally no `package.json`/build step — do not add a framework (React/
+   Next/Vite) just to wire in Supabase; the CDN-script approach used here (`supabase-js`,
+   `xlsx`, `html2canvas`, `jspdf` all loaded via `<script>` tags) keeps this a zero-build
+   static site.
+
+---
+
+## Verifying it all works
+
+1. Open the deployed site → fill in Client Information with a real email you can check →
+   go through Energy Profile → (skip or complete) Technical Inspection → System
+   Configuration → Financial Analysis → System Recommendation → Continue to Review →
+   Generate Proposal.
+2. On the Generate Proposal step → Preview Proposal → **Download PDF** → confirm it opens
+   as landscape A4 with nothing clipped.
+3. From the same preview screen → **Email My Proposal** → confirm your email is pre-filled
+   → Send → confirm you receive it (check spam if using `onboarding@resend.dev`) and that
+   the attached/linked PDF is the same landscape document.
+4. Sign in to Admin / Engineering (sidebar) with the account from step 1.4 → Recommendation
+   Rules tab → edit one rule → Save → start a **new** browser session (or clear
+   localStorage) → confirm the new value is reflected in System Recommendation immediately,
+   while a proposal generated *before* the edit still shows its original price if you reopen
+   it (this is the historical-snapshot behavior — see `proposals.snapshot`).

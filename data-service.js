@@ -1,0 +1,198 @@
+// Single service layer for every Supabase call the app makes — nothing in index.html talks
+// to Supabase directly except through window.DataService. All functions degrade gracefully
+// (return null/[]/false, never throw into the UI) when Supabase isn't configured, so the
+// hardcoded-values fallback path in index.html keeps working with zero credentials.
+(function () {
+  function client() { return window.STECSupabase || null; }
+  function configured() { return !!(window.STECSupabaseConfigured && client()); }
+
+  // ---------------------------------------------------------------------
+  // Public config reads (RLS: anon may SELECT active=true rows only)
+  // ---------------------------------------------------------------------
+  async function loadCalculationRules() {
+    if (!configured()) return null;
+    const { data, error } = await client().from('calculation_rules').select('*').eq('active', true).order('priority', { ascending: true });
+    if (error) { console.warn('[DataService] loadCalculationRules failed', error.message); return null; }
+    return data;
+  }
+  async function loadPricingPackages() {
+    if (!configured()) return null;
+    const { data, error } = await client().from('pricing_packages').select('*').eq('active', true).order('system_kw', { ascending: true });
+    if (error) { console.warn('[DataService] loadPricingPackages failed', error.message); return null; }
+    return data;
+  }
+  async function loadProducts() {
+    if (!configured()) return null;
+    const { data, error } = await client().from('products').select('*').eq('active', true);
+    if (error) { console.warn('[DataService] loadProducts failed', error.message); return null; }
+    return data;
+  }
+
+  // ---------------------------------------------------------------------
+  // Public project persistence (token-gated RPCs — see 0004_rls_policies.sql)
+  // ---------------------------------------------------------------------
+  const TOKEN_KEY = 'stec_supabase_access_token';
+
+  async function ensureProject() {
+    if (!configured()) return null;
+    let token = null;
+    try { token = localStorage.getItem(TOKEN_KEY); } catch (e) {}
+    if (token) {
+      const { data, error } = await client().rpc('get_project_by_token', { p_access_token: token });
+      if (!error && data) return { id: data.id, accessToken: token, projectCode: data.project_code, progressData: data.progress_data || {} };
+      // token invalid/expired server-side — fall through and mint a new project
+    }
+    const { data: created, error: createErr } = await client().rpc('create_project');
+    if (createErr || !created || !created[0]) { console.warn('[DataService] ensureProject failed', createErr && createErr.message); return null; }
+    const row = created[0];
+    try { localStorage.setItem(TOKEN_KEY, row.access_token); } catch (e) {}
+    return { id: row.id, accessToken: row.access_token, projectCode: row.project_code, progressData: {} };
+  }
+
+  async function saveProgress(accessToken, progressObj) {
+    if (!configured() || !accessToken) return false;
+    const { data, error } = await client().rpc('save_project_progress', { p_access_token: accessToken, p_progress: progressObj });
+    if (error) { console.warn('[DataService] saveProgress failed', error.message); return false; }
+    return !!data;
+  }
+
+  async function finalizeProject(accessToken, parts) {
+    if (!configured() || !accessToken) return false;
+    const { data, error } = await client().rpc('finalize_project', {
+      p_access_token: accessToken,
+      p_client: parts.client || {}, p_energy: parts.energy || {}, p_technical: parts.technical || {},
+      p_config: parts.config || {}, p_recommendation: parts.recommendation || {},
+    });
+    if (error) { console.warn('[DataService] finalizeProject failed', error.message); return false; }
+    return !!data;
+  }
+
+  // ---------------------------------------------------------------------
+  // Files
+  // ---------------------------------------------------------------------
+  async function uploadProjectFile(accessToken, file, fileKind) {
+    if (!configured() || !accessToken || !file) return { ok: false };
+    const bucket = fileKind === 'site_image' ? 'site-images' : 'project-uploads';
+    const path = accessToken + '/' + Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const { error: uploadErr } = await client().storage.from(bucket).upload(path, file, { contentType: file.type || undefined });
+    if (uploadErr) { console.warn('[DataService] uploadProjectFile failed', uploadErr.message); return { ok: false, error: uploadErr.message }; }
+    const { data: recorded, error: rpcErr } = await client().rpc('record_project_file', {
+      p_access_token: accessToken, p_filename: file.name, p_storage_path: bucket + '/' + path, p_mime_type: file.type || null, p_file_kind: fileKind || 'other',
+    });
+    if (rpcErr) { console.warn('[DataService] record_project_file failed', rpcErr.message); }
+    return { ok: !!recorded, path: bucket + '/' + path };
+  }
+
+  // Same PDF blob buildProposalPdf() produced for Download PDF — uploaded verbatim, never
+  // regenerated for email. Kept as a direct storage call (not a new RPC) since the
+  // proposal-pdfs bucket policy (0002) is already anon insert-only, matching this need exactly.
+  async function uploadProposalPdf(proposalId, pdfBlob) {
+    if (!configured()) return { ok: false };
+    const path = 'proposals/' + proposalId + '.pdf';
+    const { error } = await client().storage.from('proposal-pdfs').upload(path, pdfBlob, { contentType: 'application/pdf', upsert: true });
+    if (error) { console.warn('[DataService] uploadProposalPdf failed', error.message); return { ok: false, error: error.message }; }
+    return { ok: true, path };
+  }
+
+  async function createProposalRecord(row) {
+    if (!configured()) return { ok: false };
+    const { error } = await client().from('proposals').upsert(row, { onConflict: 'id' });
+    if (error) { console.warn('[DataService] createProposalRecord failed', error.message); return { ok: false, error: error.message }; }
+    return { ok: true };
+  }
+
+  async function sendProposalEmail(proposalId, recipientEmail) {
+    if (!configured()) return { ok: false, message: 'Email backend is not configured.' };
+    const { data, error } = await client().functions.invoke('send-proposal-email', { body: { proposal_id: proposalId, recipient_email: recipientEmail } });
+    if (error) return { ok: false, message: (data && data.message) || error.message || 'The email could not be sent.' };
+    return data || { ok: false, message: 'No response from email service.' };
+  }
+
+  // ---------------------------------------------------------------------
+  // Admin auth
+  // ---------------------------------------------------------------------
+  async function adminSignIn(email, password) {
+    if (!configured()) return { ok: false, error: 'Supabase is not configured.' };
+    const { error } = await client().auth.signInWithPassword({ email, password });
+    if (error) return { ok: false, error: error.message };
+    return getAdminSession();
+  }
+  async function adminSignOut() {
+    if (!configured()) return;
+    await client().auth.signOut();
+  }
+  // Real admin gate: authenticated Supabase user AND a matching admin_profiles row with
+  // role='admin' and active=true. Never just "is a button hidden" — every admin write also
+  // re-checked server-side by RLS's is_active_admin(), so this check is defense-in-depth for
+  // the UI, not the actual security boundary.
+  async function getAdminSession() {
+    if (!configured()) return { ok: false, isAdmin: false };
+    const { data: sessionData } = await client().auth.getSession();
+    const session = sessionData && sessionData.session;
+    if (!session) return { ok: true, isAdmin: false };
+    const { data: profile, error } = await client().from('admin_profiles').select('*').eq('user_id', session.user.id).eq('active', true).eq('role', 'admin').maybeSingle();
+    if (error || !profile) return { ok: true, isAdmin: false, email: session.user.email };
+    return { ok: true, isAdmin: true, email: session.user.email, fullName: profile.full_name };
+  }
+
+  // ---------------------------------------------------------------------
+  // Admin CRUD (RLS additionally enforces is_active_admin() server-side on every call)
+  // ---------------------------------------------------------------------
+  function crud(table, orderCol) {
+    return {
+      list: async () => {
+        const { data, error } = await client().from(table).select('*').order(orderCol || 'created_at', { ascending: true });
+        if (error) return { ok: false, error: error.message, data: [] };
+        return { ok: true, data };
+      },
+      save: async (row) => {
+        const { data, error } = await client().from(table).upsert(row).select().single();
+        if (error) return { ok: false, error: error.message };
+        return { ok: true, data };
+      },
+      remove: async (id) => {
+        const { error } = await client().from(table).delete().eq('id', id);
+        if (error) return { ok: false, error: error.message };
+        return { ok: true };
+      },
+    };
+  }
+  const adminRules = () => crud('calculation_rules', 'priority');
+  const adminPricing = () => crud('pricing_packages', 'system_kw');
+  const adminProducts = () => crud('products', 'category');
+
+  async function adminListAuditLogs(limit) {
+    if (!configured()) return { ok: false, data: [] };
+    const { data, error } = await client().from('audit_logs').select('*').order('created_at', { ascending: false }).limit(limit || 100);
+    if (error) return { ok: false, error: error.message, data: [] };
+    return { ok: true, data };
+  }
+
+  // Admin-only Excel import: rows are already parsed/mapped/previewed client-side (SheetJS,
+  // in index.html's admin Excel-import UI); this just persists the admin-approved rows.
+  // `kind` selects the target table; RLS's is_active_admin() is the actual enforcement.
+  async function adminImportRows(kind, rows) {
+    if (!configured() || !rows || !rows.length) return { ok: false, inserted: 0 };
+    const table = kind === 'rules' ? 'calculation_rules' : kind === 'pricing' ? 'pricing_packages' : 'products';
+    const { data, error } = await client().from(table).insert(rows).select();
+    if (error) return { ok: false, error: error.message, inserted: 0 };
+    return { ok: true, inserted: (data || []).length };
+  }
+  async function uploadExcelImportFile(file) {
+    if (!configured() || !file) return { ok: false };
+    const path = Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const { error } = await client().storage.from('excel-imports').upload(path, file, { contentType: file.type || undefined });
+    if (error) return { ok: false, error: error.message };
+    return { ok: true, path: 'excel-imports/' + path };
+  }
+
+  window.DataService = {
+    isConfigured: configured,
+    loadCalculationRules, loadPricingPackages, loadProducts,
+    ensureProject, saveProgress, finalizeProject,
+    uploadProjectFile, uploadProposalPdf, uploadExcelImportFile,
+    createProposalRecord, sendProposalEmail,
+    adminSignIn, adminSignOut, getAdminSession,
+    adminRules, adminPricing, adminProducts, adminListAuditLogs, adminImportRows,
+  };
+})();

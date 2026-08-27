@@ -1,0 +1,4 @@
+-- Local development seed. Replace the email with an existing auth user before use.
+-- The partial unique index enforces the single-admin business rule.
+-- update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'admin@example.com');
+-- Then publish the initial formula rules through the Admin UI, which creates version history and an audit trail.

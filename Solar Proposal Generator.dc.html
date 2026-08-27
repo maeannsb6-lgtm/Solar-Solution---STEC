@@ -34,6 +34,7 @@
   }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </helmet>
 
 <sc-if value="{{ isCalculatorView }}" hint-placeholder-val="{{ true }}">
@@ -57,7 +58,7 @@
     <div style="flex:1;overflow-y:auto;padding:20px 14px">
       <div style="font:700 10px Inter,sans-serif;color:#5B6B7A;letter-spacing:.1em;padding:0 10px;margin-bottom:8px">PROPOSAL BUILDER</div>
       <nav style="display:flex;flex-direction:column;gap:2px;margin-bottom:26px">
-        <sc-for list="{{ builderSteps }}" as="step" hint-placeholder-count="6">
+        <sc-for list="{{ builderSteps }}" as="step" hint-placeholder-count="8">
           <button onClick="{{ step.onClick }}" style="{{ step.style }}">
             <span style="{{ step.numStyle }}">{{ step.badge }}</span>
             <span>{{ step.label }}</span>
@@ -105,12 +106,15 @@
         <div style="font:800 19px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ currentStepTitle }}</div>
       </div>
       <div style="{{ progressBarWrapStyle }}">
-        <sc-for list="{{ progressSteps }}" as="p" hint-placeholder-count="6">
+        <sc-for list="{{ progressSteps }}" as="p" hint-placeholder-count="8">
           <button onClick="{{ p.onClick }}" style="{{ p.style }}">{{ p.label }}</button>
         </sc-for>
       </div>
       <div style="display:flex;align-items:center;gap:10px;margin-left:auto;flex-shrink:0">
         <span style="{{ statusBadgeStyle }}">{{ statusBadgeLabel }}</span>
+        <sc-if value="{{ showTopbarContinueReview }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ goToReview }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 12px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:10px;padding:10px 18px;cursor:pointer">Continue to Review →</button>
+        </sc-if>
         <sc-if value="{{ showTopbarGenerate }}" hint-placeholder-val="{{ false }}">
           <button onClick="{{ generateProposal }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 12px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:10px;padding:10px 18px;cursor:pointer">Generate Proposal →</button>
         </sc-if>
@@ -504,14 +508,87 @@
         </div>
 
         <div style="background:#0B1B2B;border-radius:20px;padding:32px;text-align:center;color:#fff">
-          <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;margin-bottom:8px">Ready to present this to your customer?</div>
-          <p style="margin:0 0 22px;font:400 13px Inter,sans-serif;color:#B7C0C9">Generate a polished, presentation-ready proposal from these calculations.</p>
+          <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;margin-bottom:8px">Ready to review this proposal?</div>
+          <p style="margin:0 0 22px;font:400 13px Inter,sans-serif;color:#B7C0C9">Continue to a final review before generating the client-ready proposal.</p>
           <sc-if value="{{ configValid }}" hint-placeholder-val="{{ true }}">
-            <button onClick="{{ generateProposal }}" style="width:100%;max-width:360px;margin:0 auto;display:block;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 14px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:16px 0;cursor:pointer">Generate Proposal →</button>
+            <button onClick="{{ goToReview }}" style="width:100%;max-width:360px;margin:0 auto;display:block;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 14px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:16px 0;cursor:pointer">Continue to Review →</button>
           </sc-if>
           <sc-if value="{{ configInvalid }}" hint-placeholder-val="{{ false }}">
             <div style="background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:12px 16px;font:600 12px Inter,sans-serif;color:#933333;max-width:420px;margin:0 auto">{{ configMismatchMessage }}</div>
           </sc-if>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- ============ STEP 07 — PROPOSAL REVIEW ============ -->
+      <sc-if value="{{ isStepReviewReady }}" hint-placeholder-val="{{ false }}">
+      <div id="sec-review" data-screen-label="Proposal Review" style="display:flex;flex-direction:column;gap:24px;animation:fadeUp .3s ease">
+        <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F">Proposal Review</div>
+        <p style="margin:-10px 0 0;font:400 13px Inter,sans-serif;color:#667485">Everything below is what will appear on the generated proposal. Review before continuing.</p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:26px">
+            <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:14px">Client &amp; Project</div>
+            <div style="display:flex;flex-direction:column;gap:10px;font:500 13px Inter,sans-serif;color:#3A4756">
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Client</span><span>{{ customerNameDisplay }}</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Project</span><span>{{ customer.project }}</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Property Type</span><span>{{ customer.propertyType }}</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Location</span><span>{{ propertyLocationDisplay }}</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Phone</span><span>{{ customer.phone }}</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Email</span><span>{{ customer.email }}</span></div>
+            </div>
+          </div>
+
+          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:26px">
+            <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:14px">Energy Profile &amp; Technical Inspection</div>
+            <div style="display:flex;flex-direction:column;gap:10px;font:500 13px Inter,sans-serif;color:#3A4756">
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Average Monthly Bill</span><span>₱{{ avgBillDisplay }}</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Load Usage</span><span>{{ loadUsage }}</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#667485">Technical Inspection</span><span style="{{ inspectionBadgeStyle }}">{{ inspectionBadgeLabel }}</span></div>
+              <p style="margin:0;font:400 12px Inter,sans-serif;color:#98A3AD;line-height:1.5">{{ technicalSummaryText }}</p>
+            </div>
+          </div>
+
+          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:26px">
+            <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:14px">System Configuration &amp; Recommendation</div>
+            <div style="display:flex;flex-direction:column;gap:10px;font:500 13px Inter,sans-serif;color:#3A4756">
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Selected System</span><span>{{ recommendedSizeDisplay }} kW <sc-if value="{{ isCustomSelection }}" hint-placeholder-val="{{ false }}">· CUSTOM</sc-if></span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Panels</span><span>{{ panel.count }} × {{ panel.wattage }}W</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Inverter</span><span>{{ inverter.qty }} × {{ inverter.model }}</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Battery</span><span>{{ configSummaryBatteryDisplay }}</span></div>
+            </div>
+          </div>
+
+          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:26px">
+            <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:14px">Financial Analysis</div>
+            <div style="display:flex;flex-direction:column;gap:10px;font:500 13px Inter,sans-serif;color:#3A4756">
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Monthly Savings</span><span>₱{{ monthlySavingsDisplay }}</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Annual Savings</span><span>₱{{ annualSavingsDisplay }}</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Solar Offset</span><span>{{ offsetPercentDisplay }}%</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Payback Period</span><span>{{ selectedPaybackYearsDisplay }} yrs</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#16232F;border-radius:18px;padding:26px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+          <div>
+            <div style="font:700 10px Inter,sans-serif;color:#8CA0B3;letter-spacing:.04em;margin-bottom:6px">FINAL CURRENT PRICE</div>
+            <div style="font:800 28px 'Plus Jakarta Sans',sans-serif;color:#fff">₱{{ selectedCostDisplay }}</div>
+          </div>
+          <button onClick="{{ generateProposal }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 14px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:15px 28px;cursor:pointer">Generate Proposal →</button>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- ============ STEP 08 — GENERATE PROPOSAL ============ -->
+      <sc-if value="{{ isStepGenerateReady }}" hint-placeholder-val="{{ false }}">
+      <div id="sec-generate" data-screen-label="Generate Proposal" style="display:flex;flex-direction:column;gap:24px;animation:fadeUp .3s ease;align-items:center;text-align:center">
+        <div style="background:#0B1B2B;border-radius:22px;padding:44px;max-width:560px;width:100%;color:#fff">
+          <div style="display:inline-block;background:rgba(227,167,59,0.16);color:#E3A73B;font:700 11px Inter,sans-serif;padding:7px 14px;border-radius:999px;letter-spacing:.03em;margin-bottom:16px">PROPOSAL READY</div>
+          <div style="font:800 24px 'Plus Jakarta Sans',sans-serif;margin-bottom:8px">{{ recommendedSizeDisplay }} kW system for {{ customerNameDisplay }}</div>
+          <div style="font:800 32px 'Plus Jakarta Sans',sans-serif;color:#E3A73B;margin-bottom:24px">₱{{ selectedCostDisplay }}</div>
+          <button onClick="{{ chooseComparison }}" style="width:100%;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 14px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:15px 0;cursor:pointer;margin-bottom:12px">Preview Proposal →</button>
+          <p style="margin:0;font:400 12px Inter,sans-serif;color:#8CA0B3;line-height:1.6">Download PDF and Email My Proposal are available from the preview screen.</p>
         </div>
       </div>
       </sc-if>
@@ -707,6 +784,33 @@
     </nav>
     </sc-if>
   </div>
+
+  <!-- ===================== EMAIL MY PROPOSAL ===================== -->
+  <sc-if value="{{ showEmailProposal }}" hint-placeholder-val="{{ false }}">
+  <div data-noprint style="position:fixed;inset:0;background:rgba(11,27,43,0.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box">
+    <div style="background:#fff;border-radius:20px;padding:32px;max-width:420px;width:100%;box-sizing:border-box">
+      <div style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px">Email My Proposal</div>
+
+      <sc-if value="{{ emailStepIsEdit }}" hint-placeholder-val="{{ true }}">
+        <p style="margin:0 0 16px;font:400 13px Inter,sans-serif;color:#667485;line-height:1.5">Confirm the email address for this proposal.</p>
+        <input type="email" value="{{ proposalEmail }}" onChange="{{ onProposalEmailChange }}" placeholder="juan@email.com" style="width:100%;border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:13px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box;margin-bottom:18px"></input>
+        <div style="display:flex;gap:10px">
+          <button onClick="{{ cancelEmailProposal }}" style="flex:1;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:13px 0;cursor:pointer">Cancel</button>
+          <button onClick="{{ sendProposalEmail }}" style="flex:1;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:13px 0;cursor:pointer">Send Proposal</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ emailStepIsSending }}" hint-placeholder-val="{{ false }}">
+        <p style="margin:0;font:500 13px Inter,sans-serif;color:#667485">Sending to {{ proposalEmail }}…</p>
+      </sc-if>
+
+      <sc-if value="{{ emailStepIsUnavailable }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:12px;padding:14px 16px;margin-bottom:16px;font:500 13px Inter,sans-serif;color:#8A6A22;line-height:1.5">Email delivery isn't connected yet — this feature needs a backend/email service to be configured. Your proposal is still ready to download in the meantime.</div>
+        <button onClick="{{ cancelEmailProposal }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:13px 0;cursor:pointer">Close</button>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
 
   <!-- ===================== ADMIN DRAWERS ===================== -->
   <sc-if value="{{ showAdvanced }}" hint-placeholder-val="{{ false }}">
@@ -948,8 +1052,10 @@
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button onClick="{{ backToCalculator }}" style="font:600 12px Inter,sans-serif;color:#16232F;background:#fff;border:none;border-radius:9px;padding:8px 14px;cursor:pointer">Edit Inputs</button>
-      <button onClick="{{ downloadImage }}" style="font:600 12px Inter,sans-serif;color:#16232F;background:#E3A73B;border:none;border-radius:9px;padding:8px 14px;cursor:pointer">Download Image</button>
-      <button onClick="{{ printProposal }}" style="font:600 12px Inter,sans-serif;color:#fff;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:9px;padding:8px 14px;cursor:pointer">Print / PDF</button>
+      <button onClick="{{ downloadPdf }}" style="font:600 12px Inter,sans-serif;color:#16232F;background:#E3A73B;border:none;border-radius:9px;padding:8px 14px;cursor:pointer">Download PDF</button>
+      <button onClick="{{ downloadImage }}" style="font:600 12px Inter,sans-serif;color:#fff;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:9px;padding:8px 14px;cursor:pointer">Download Image</button>
+      <button onClick="{{ printProposal }}" style="font:600 12px Inter,sans-serif;color:#fff;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:9px;padding:8px 14px;cursor:pointer">Print</button>
+      <button onClick="{{ openEmailProposal }}" style="font:600 12px Inter,sans-serif;color:#fff;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:9px;padding:8px 14px;cursor:pointer">Email My Proposal</button>
     </div>
   </div>
 
@@ -1206,7 +1312,9 @@ class Component extends DCLogic {
     assistantOpen: false,
     systemVisualMode: 'day',
     energyFlowOpen: false,
-    snapshot: null
+    snapshot: null,
+    emailStep: 'idle',
+    proposalEmail: ''
   };
 
   constructor(props) {
@@ -1218,10 +1326,53 @@ class Component extends DCLogic {
     this.handleResize = () => this.setState({ isMobile: window.innerWidth < 900 });
     this.handleResize();
     window.addEventListener('resize', this.handleResize);
+    this.projectId = this.loadOrCreateProjectId();
+    this.restoreSession();
   }
   componentWillUnmount() {
     if (this.handleResize) window.removeEventListener('resize', this.handleResize);
   }
+  componentDidUpdate() {
+    this.persistSession();
+  }
+
+  // No-login public flow: a random id in localStorage stands in for a project/session
+  // identifier so a refresh doesn't lose the client's in-progress inputs. Once Supabase
+  // is wired up (see CLAUDE.md follow-up), this id becomes the `projects` row key.
+  loadOrCreateProjectId = () => {
+    try {
+      let id = localStorage.getItem('stec_project_id');
+      if (!id) {
+        id = (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : ('proj_' + Date.now() + '_' + Math.random().toString(36).slice(2));
+        localStorage.setItem('stec_project_id', id);
+      }
+      return id;
+    } catch (e) { return 'proj_local'; }
+  };
+  restoreSession = () => {
+    try {
+      const raw = localStorage.getItem('stec_session_' + this.projectId);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      this.setState(s => ({ ...s, ...saved, sidebarOpen: false, showAdvanced: false, showAdmin: false, assistantOpen: false }));
+    } catch (e) {}
+  };
+  persistSession = () => {
+    try {
+      const s = this.state;
+      const persistable = {
+        customer: s.customer, billLabels: s.billLabels, bills: s.bills, rate: s.rate,
+        manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage,
+        technicalInspection: s.technicalInspection, capacityFactor: s.capacityFactor,
+        peakSunHours: s.peakSunHours, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct,
+        laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost,
+        selectedFinance: s.selectedFinance, mode: s.mode, customKw: s.customKw,
+        comparisonPackageIds: s.comparisonPackageIds, activeStep: s.activeStep,
+        proposalEmail: s.proposalEmail, snapshot: s.snapshot
+      };
+      localStorage.setItem('stec_session_' + this.projectId, JSON.stringify(persistable));
+    } catch (e) {}
+  };
 
   PANEL = { brand: 'JA Solar', model: 'JAM66D45 LB', title: 'JA Solar 630W', spec: 'N-Type · Double Glass · Bifacial', wattage: 630, unitCost: 6000, image: 'data:image/svg+xml,%3Csvg width="200" height="200" xmlns="http://www.w3.org/2000/svg"%3E%3Crect fill="%231a3a52" width="200" height="200"/%3E%3Ctext x="50%" y="50%" font-size="18" fill="%23fff" text-anchor="middle" dominant-baseline="middle"%3ESolar Panel%3C/text%3E%3C/svg%3E' };
   BATTERY = { title: 'Pylontech FIDUS Battery', model: 'FB-L', spec: '16 kWh · 51.2V', unitCost: 113000, image: 'data:image/svg+xml,%3Csvg width="200" height="200" xmlns="http://www.w3.org/2000/svg"%3E%3Crect fill="%235a6a7a" width="200" height="200"/%3E%3Ctext x="50%" y="50%" font-size="16" fill="%23fff" text-anchor="middle" dominant-baseline="middle"%3EBattery Unit%3C/text%3E%3C/svg%3E' };
@@ -1360,7 +1511,7 @@ class Component extends DCLogic {
       technicalInspection: { ...s.technicalInspection },
       generatedAt: Date.now()
     };
-    this.setState({ view: 'comparison', snapshot, comparisonPackageIds: [6, 10] });
+    this.setState(s2 => ({ activeStep: 'generate', snapshot, comparisonPackageIds: [6, 10], proposalEmail: s2.proposalEmail || s2.customer.email || '' }));
   };
   chooseVisual = () => this.setState({ view: 'proposal' });
   chooseComparison = () => this.setState({ view: 'comparison' });
@@ -1393,6 +1544,41 @@ class Component extends DCLogic {
       link.click();
     });
   };
+  downloadPdf = () => {
+    const el = document.getElementById(this.state.view === 'comparison' ? 'comparison-page' : 'proposal-page');
+    if (!el || !window.html2canvas || !window.jspdf) return;
+    window.html2canvas(el, { scale: 2, useCORS: true }).then(canvas => {
+      const { jsPDF } = window.jspdf;
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const imgWidth = pageWidth;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      let heightLeft = imgHeight;
+      let position = 0;
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+      pdf.save((this.state.view === 'comparison' ? 'solar-comparison' : 'solar-proposal') + '.pdf');
+    });
+  };
+  // Email My Proposal: the confirm/edit/send state machine works today; actual delivery
+  // requires a server-side secret and is intentionally NOT faked here (see CLAUDE.md
+  // follow-up for the planned Supabase Edge Function). Ending state is honest: 'unavailable',
+  // never a fabricated 'sent'.
+  openEmailProposal = () => this.setState(s => ({ emailStep: 'edit', proposalEmail: s.proposalEmail || s.customer.email || '' }));
+  onProposalEmailChange = (e) => this.setState({ proposalEmail: e.target.value });
+  sendProposalEmail = () => {
+    this.setState({ emailStep: 'sending' });
+    setTimeout(() => this.setState({ emailStep: 'unavailable' }), 350);
+  };
+  cancelEmailProposal = () => this.setState({ emailStep: 'idle' });
   toggleSidebar = () => this.setState(s => ({ sidebarOpen: !s.sidebarOpen }));
   closeSidebar = () => this.setState({ sidebarOpen: false });
   toggleAssistant = () => this.setState(s => ({ assistantOpen: !s.assistantOpen }));
@@ -1403,6 +1589,8 @@ class Component extends DCLogic {
   goToConfiguration = () => this.setState({ activeStep: 'configuration', sidebarOpen: false });
   goToFinance = () => this.setState({ activeStep: 'finance', sidebarOpen: false });
   goToSummary = () => this.setState({ activeStep: 'summary', sidebarOpen: false });
+  goToReview = () => this.setState({ activeStep: 'review', sidebarOpen: false });
+  goToGenerate = () => this.setState({ activeStep: 'generate', sidebarOpen: false });
   setVisualDay = () => this.setState({ systemVisualMode: 'day' });
   setVisualEvening = () => this.setState({ systemVisualMode: 'evening' });
   setVisualNight = () => this.setState({ systemVisualMode: 'night' });
@@ -1636,14 +1824,16 @@ class Component extends DCLogic {
     const showSidebarBackdrop = isMobile && sidebarOpen;
     const progressBarWrapStyle = isMobile ? 'display:none' : 'display:flex;gap:6px;align-items:center;flex-wrap:wrap';
 
-    const stepOrder = ['client', 'energy', 'technical', 'configuration', 'finance', 'recommendation'];
+    const stepOrder = ['client', 'energy', 'technical', 'configuration', 'finance', 'recommendation', 'review', 'generate'];
     const stepMeta = {
       client: { label: 'Client Information', title: 'Client Information', go: this.goToClient },
       energy: { label: 'Energy Profile', title: 'Energy Profile', go: this.goToEnergy },
       technical: { label: 'Technical Site Inspection', title: 'Technical Site Inspection', go: this.goToTechnical },
       configuration: { label: 'System Configuration', title: 'System Configuration', go: this.goToConfiguration },
       finance: { label: 'Financial Analysis', title: 'Financial Analysis', go: this.goToFinance },
-      recommendation: { label: 'System Recommendation', title: 'System Recommendation & Final Review', go: this.goToRecommendation }
+      recommendation: { label: 'System Recommendation', title: 'System Recommendation', go: this.goToRecommendation },
+      review: { label: 'Proposal Review', title: 'Proposal Review', go: this.goToReview },
+      generate: { label: 'Generate Proposal', title: 'Generate Proposal', go: this.goToGenerate }
     };
     const curIdx = stepOrder.indexOf(s.activeStep);
     const builderSteps = stepOrder.map((id, i) => {
@@ -1662,7 +1852,7 @@ class Component extends DCLogic {
         numStyle: 'width:20px;height:20px;border-radius:6px;font:700 10px Inter,sans-serif;display:flex;align-items:center;justify-content:center;flex-shrink:0;' + (active ? 'background:#E3A73B;color:#16232F' : completed ? 'background:#2E7D5B;color:#fff' : 'background:rgba(255,255,255,0.08);color:#8CA0B3')
       };
     });
-    const progressShortLabels = { client: 'Client', energy: 'Energy', technical: 'Technical', configuration: 'Config', finance: 'Finance', recommendation: 'Review' };
+    const progressShortLabels = { client: 'Client', energy: 'Energy', technical: 'Technical', configuration: 'Config', finance: 'Finance', recommendation: 'Recommend', review: 'Review', generate: 'Generate' };
     const progressSteps = stepOrder.map((id, i) => ({
       label: progressShortLabels[id],
       onClick: stepMeta[id].go,
@@ -1673,9 +1863,10 @@ class Component extends DCLogic {
     const adminNavBtnStyleDisabled = 'width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:none;border:none;color:#5B6B7A;font:600 13px Inter,sans-serif;cursor:not-allowed;display:flex;align-items:center';
     const statusBadgeLabel = !hasEnoughData ? 'AWAITING DATA' : (configCheck.ok ? 'READY TO GENERATE' : 'REVIEW REQUIRED');
     const statusBadgeStyle = 'font:700 10px Inter,sans-serif;letter-spacing:.04em;padding:7px 12px;border-radius:999px;' + (!hasEnoughData ? 'color:#98A3AD;background:#F0EDE5' : (configCheck.ok ? 'color:#2E7D5B;background:#E8F3EC' : 'color:#933333;background:#FBEAEA'));
-    const showTopbarGenerate = s.activeStep === 'recommendation' && (!isHybrid || configCheck.ok);
+    const showTopbarContinueReview = s.activeStep === 'recommendation' && (!isHybrid || configCheck.ok);
+    const showTopbarGenerate = s.activeStep === 'review';
 
-    const needsEnergyFirst = !hasEnoughData && ['recommendation', 'configuration', 'finance'].includes(s.activeStep);
+    const needsEnergyFirst = !hasEnoughData && ['recommendation', 'review', 'generate', 'configuration', 'finance'].includes(s.activeStep);
 
     const completionPct = (() => {
       const clientKeys = ['name', 'location', 'phone', 'email'];
@@ -1939,7 +2130,7 @@ class Component extends DCLogic {
       ].concat(isHybrid ? [pkgData.battery.qty + ' × ' + pkgData.battery.model] : []),
       sidebarStyle, sidebarCloseStyle, hamburgerStyle, showSidebarBackdrop, progressBarWrapStyle,
       builderSteps, progressSteps, adminNavBtnStyle, adminNavBtnStyleDisabled, statusBadgeLabel, statusBadgeStyle,
-      currentStepTitle, showTopbarGenerate,
+      currentStepTitle, showTopbarGenerate, showTopbarContinueReview,
       resourceLinks: ['Why Solar?', 'Products', 'FAQ'],
       visualProposalFeatures: ['Personalized client summary', 'Recommended solar system', 'Savings and payback', 'Equipment overview', 'Investment summary'],
       comparisonProposalFeatures: ['Side by side system comparison', 'Equipment differences', 'Investment comparison', 'Recommended package highlight'],
@@ -1956,12 +2147,27 @@ class Component extends DCLogic {
       isStepRecommendationReady: s.activeStep === 'recommendation' && hasEnoughData,
       isStepConfigurationReady: s.activeStep === 'configuration' && hasEnoughData,
       isStepFinanceReady: s.activeStep === 'finance' && hasEnoughData,
+      isStepReviewReady: s.activeStep === 'review' && hasEnoughData,
+      isStepGenerateReady: s.activeStep === 'generate' && hasEnoughData,
       goToClient: this.goToClient,
       goToEnergy: this.goToEnergy,
       goToTechnical: this.goToTechnical,
       goToRecommendation: this.goToRecommendation,
       goToConfiguration: this.goToConfiguration,
       goToFinance: this.goToFinance,
+      goToReview: this.goToReview,
+      goToGenerate: this.goToGenerate,
+      downloadPdf: this.downloadPdf,
+      showEmailProposal: s.emailStep !== 'idle',
+      emailStepIsEdit: s.emailStep === 'edit',
+      emailStepIsSending: s.emailStep === 'sending',
+      emailStepIsUnavailable: s.emailStep === 'unavailable',
+      proposalEmail: s.proposalEmail,
+      openEmailProposal: this.openEmailProposal,
+      onProposalEmailChange: this.onProposalEmailChange,
+      sendProposalEmail: this.sendProposalEmail,
+      cancelEmailProposal: this.cancelEmailProposal,
+      technicalSummaryText: ti.status === 'skipped' ? 'Skipped by user — proposal generated without on-site inspection data.' : (ti.status === 'completed' ? 'Completed.' : 'Not completed — treated as skipped for this proposal.'),
       completionPct,
       loadUsage: s.loadUsage,
       onLoadUsageChange: this.onLoadUsageChange,

@@ -40,7 +40,26 @@ or use the CLI — see 1.5):
 6. `supabase/migrations/0006_client_location.sql` — adds the property-location columns
    (`location_lat`, `location_lng`, `google_place_id`, `location_notes`) to
    `client_information` and updates `finalize_project()` to persist them.
-7. `supabase/seed/0001_seed_current_values.sql` — seeds calculation_rules/pricing_packages/
+7. `supabase/migrations/0007_assistant_conversations.sql` — adds `assistant_messages`
+   (project + session + timestamp scoped conversation history for the floating Solar Engineer
+   Assistant; see section 1.8).
+8. `supabase/migrations/0008_assistant_conversation_retention.sql` — **required, supersedes
+   0007's original assistant_messages shape.** Adds `assistant_conversations` (one row per
+   project+session, with `expires_at`) and switches `assistant_messages` to belong to a
+   conversation via `conversation_id` (`ON DELETE CASCADE`) instead of a bare session string.
+   Enforces the 1-hour-since-last-activity chat retention rule end to end: every read goes
+   through `assistant_get_active_conversation()` (requires `expires_at > now()`, database time
+   only), every question extends the window via `assistant_touch_conversation()`, and
+   `assistant_cleanup_expired()` deletes expired conversations (cascading their messages). Also
+   drops the admin read policy 0007 granted on `assistant_messages` — ordinary client
+   conversations are not made permanently visible to admins. If the `pg_cron` extension is
+   available on your project/plan, this migration schedules `assistant_cleanup_expired()` to run
+   every 15 minutes automatically; if not, it skips that step gracefully (`RAISE NOTICE`, not an
+   error) and `assistant-chat` still runs the same cleanup opportunistically (~10% of requests)
+   so expired rows don't accumulate indefinitely either way. This migration `TRUNCATE`s
+   `assistant_messages` — safe here because chat history is explicitly not project data and this
+   app has not been deployed with real chat traffic yet.
+9. `supabase/seed/0001_seed_current_values.sql` — seeds calculation_rules/pricing_packages/
    products with the exact values currently hardcoded in `index.html`, so switching the
    frontend over to Supabase changes nothing until you actually edit something in Admin.
 
@@ -77,6 +96,39 @@ supabase secrets set PROPOSAL_FROM_EMAIL="Solar Solutions <proposals@yourdomain.
 ```
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically by the Supabase
 runtime into every Edge Function — you don't set those yourself.
+
+### 1.8 Deploy the Solar Engineer Assistant Edge Function
+
+The floating "Solar Engineer Assistant" chat widget (bottom-right of the app) calls this
+function instead of talking to any AI provider directly from the browser. It authorizes the
+request against the project's `access_token`, reads only that project's data from Supabase,
+adds a few relevant snippets from a **curated engineering-knowledge fallback / export**
+(`supabase/functions/assistant-chat/knowledge.json` — a small hand-written file, *not* a live
+Graphify integration; `graphify-out/graph.json`, the repo-development graph, is never deployed
+or exposed to the browser), and calls Gemini. A real knowledge-ingestion workflow — approved
+engineering documents indexed and exported from Graphify into a file like this one — is future
+work.
+
+Chat history (`assistant_conversations` / `assistant_messages`, see migration 0008) expires 1
+hour after the conversation's last activity, enforced server-side by database timestamps — see
+0008's own comments for the exact mechanism. Nothing about that retention window is
+configurable from the browser.
+
+```
+supabase functions deploy assistant-chat
+supabase secrets set GEMINI_API_KEY=your_gemini_api_key_here
+```
+Optional — override the model (defaults to `gemini-2.0-flash` if unset):
+```
+supabase secrets set GEMINI_MODEL=gemini-2.0-flash
+```
+Get a Gemini API key from https://aistudio.google.com/apikey. It is never written to any file
+in this repo and never sent to the browser — it only ever lives in this function's Supabase
+secrets, read server-side via `Deno.env.get('GEMINI_API_KEY')`.
+
+If this secret is left unset, the assistant panel still opens and the suggestion chips still
+show, but asking a question returns a friendly "isn't fully configured yet" message instead of
+failing silently or fabricating an answer.
 
 ---
 

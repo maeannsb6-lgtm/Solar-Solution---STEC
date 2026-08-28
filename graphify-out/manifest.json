@@ -1,19 +1,19 @@
 {
   ".claude/settings.json": {
-    "mtime": 1787848781.0867403,
-    "seen": 1787852064.8329554,
+    "mtime": 1787879681.678048,
+    "seen": 1787882977.426002,
     "ast_hash": "fce52dad89ede1e180a7b85587842a62",
     "semantic_hash": "fce52dad89ede1e180a7b85587842a62"
   },
   "image-slot.js": {
-    "mtime": 1787845193.803234,
-    "seen": 1787852064.8329608,
+    "mtime": 1787879681.736939,
+    "seen": 1787880266.828616,
     "ast_hash": "b3cf2653e9f24314238636b114f550f9",
     "semantic_hash": "b3cf2653e9f24314238636b114f550f9"
   },
   "support.js": {
-    "mtime": 1787845193.8068342,
-    "seen": 1787852064.8329628,
+    "mtime": 1787879681.7504277,
+    "seen": 1787880266.8286233,
     "ast_hash": "79a00a888581bb1e5ca5d64252898d88",
     "semantic_hash": "79a00a888581bb1e5ca5d64252898d88"
   },
@@ -191,12 +191,6 @@
     "ast_hash": "70c1a850d8ecf5e3f56a42c2870be1e5",
     "semantic_hash": "70c1a850d8ecf5e3f56a42c2870be1e5"
   },
-  ".claude/settings.local.json": {
-    "mtime": 1787859474.4171708,
-    "seen": 1787859499.9818354,
-    "ast_hash": "b207c0e526fe5c0d9ac0da29677a5db2",
-    "semantic_hash": ""
-  },
   "uploads/pasted-1787557590650-0.png": {
     "mtime": 1787845193.8631852,
     "seen": 1787854059.8906736,
@@ -204,33 +198,69 @@
     "semantic_hash": ""
   },
   "supabase/functions/send-proposal-email/index.ts": {
-    "mtime": 1787858961.4996064,
-    "seen": 1787859499.9821155,
-    "ast_hash": "f201366d9e756a2f0c9411a8b184ac08",
-    "semantic_hash": ""
+    "mtime": 1787879681.742916,
+    "seen": 1787880266.8286216,
+    "ast_hash": "6129d31edaf22c6af7b0ffc82da3efd1",
+    "semantic_hash": "6129d31edaf22c6af7b0ffc82da3efd1"
   },
   "data-service.js": {
-    "mtime": 1787858563.4372275,
-    "seen": 1787859499.981839,
-    "ast_hash": "b740da3e6d9c13494a1eebf7f9db1389",
-    "semantic_hash": ""
+    "mtime": 1787879681.6916926,
+    "seen": 1787880266.828609,
+    "ast_hash": "ac3a26dab019ebf7a38cd2dfc21b890c",
+    "semantic_hash": "ac3a26dab019ebf7a38cd2dfc21b890c"
   },
   "supabase-client.js": {
-    "mtime": 1787858260.700006,
-    "seen": 1787859499.9821131,
-    "ast_hash": "3d073be7c01e9fec8c05dfcda0adc649",
-    "semantic_hash": ""
+    "mtime": 1787879681.7388012,
+    "seen": 1787880266.8286195,
+    "ast_hash": "214150c0dee57477f271c39c407228c8",
+    "semantic_hash": "214150c0dee57477f271c39c407228c8"
   },
   "vercel.json": {
-    "mtime": 1787858966.4235768,
-    "seen": 1787859499.982338,
-    "ast_hash": "92d11c055e0393766c2c1c9d77b7fda3",
-    "semantic_hash": ""
+    "mtime": 1787879681.8426557,
+    "seen": 1787880266.828625,
+    "ast_hash": "74d21a0bab20aeecc348eb0427da9a75",
+    "semantic_hash": "74d21a0bab20aeecc348eb0427da9a75"
   },
   "SETUP.md": {
     "mtime": 1787858996.4563794,
     "seen": 1787859499.9825494,
     "ast_hash": "3aa14d21734e6e19a7945e25e4cb2500",
     "semantic_hash": ""
+  },
+  "supabase/migrations/0001_proposal_email.sql": {
+    "mtime": 1787879681.7439165,
+    "seen": 1787882977.4266748,
+    "ast_hash": "ff86356a0408cf9536e0af3fbd4d401d",
+    "semantic_hash": "ff86356a0408cf9536e0af3fbd4d401d"
+  },
+  "supabase/migrations/0002_proposal_pdf_storage.sql": {
+    "mtime": 1787879681.7449164,
+    "seen": 1787882977.4266763,
+    "ast_hash": "23aabf4e10981ce5809392b65fdeb25e",
+    "semantic_hash": "23aabf4e10981ce5809392b65fdeb25e"
+  },
+  "supabase/migrations/0003_core_schema.sql": {
+    "mtime": 1787879681.7459166,
+    "seen": 1787882977.4266775,
+    "ast_hash": "60635ff8fa27d0edc22d0f5ed6c047c8",
+    "semantic_hash": "60635ff8fa27d0edc22d0f5ed6c047c8"
+  },
+  "supabase/migrations/0004_rls_policies.sql": {
+    "mtime": 1787879681.7459166,
+    "seen": 1787882977.426679,
+    "ast_hash": "4d8cb8e3a5d887cf5c38dd5749a89cc2",
+    "semantic_hash": "4d8cb8e3a5d887cf5c38dd5749a89cc2"
+  },
+  "supabase/migrations/0005_storage_buckets.sql": {
+    "mtime": 1787879681.7474213,
+    "seen": 1787882977.4266798,
+    "ast_hash": "aa82fd0246e91903c30325003126a51c",
+    "semantic_hash": "aa82fd0246e91903c30325003126a51c"
+  },
+  "supabase/seed/0001_seed_current_values.sql": {
+    "mtime": 1787879681.749427,
+    "seen": 1787882977.4266832,
+    "ast_hash": "92f4aee98b8f7f4ab33d44b1113a7f1d",
+    "semantic_hash": "92f4aee98b8f7f4ab33d44b1113a7f1d"
   }
 }

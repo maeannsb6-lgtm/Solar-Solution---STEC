@@ -150,8 +150,8 @@
               </select>
             </label>
             <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="font:600 12px Inter,sans-serif;color:#667485">Location</span>
-              <input name="location" value="{{ customer.location }}" onChange="{{ onCustomerChange }}" placeholder="Quezon City, Philippines" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:13px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
+              <span style="font:600 12px Inter,sans-serif;color:#667485">Property Address</span>
+              <input id="stec-location-search" autocomplete="off" name="location" value="{{ customer.location }}" onChange="{{ onCustomerChange }}" placeholder="Quezon City, Philippines" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:13px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
             </label>
             <label style="display:flex;flex-direction:column;gap:6px">
               <span style="font:600 12px Inter,sans-serif;color:#667485">Contact Number</span>
@@ -162,6 +162,36 @@
               <input name="email" value="{{ customer.email }}" onChange="{{ onCustomerChange }}" placeholder="juan@email.com" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:13px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
             </label>
           </div>
+
+          <div style="margin-top:28px;padding-top:24px;border-top:1px solid rgba(22,35,47,0.08)">
+            <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:4px">Property / Installation Location</div>
+            <p style="margin:0 0 14px;font:400 13px Inter,sans-serif;color:#667485">Search the address above, then fine-tune the pin to the exact building or roof. This location is shared with Technical Inspection and the proposal — no need to enter it twice.</p>
+
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+              <button onClick="{{ useCurrentLocation }}" style="background:#F0EDE5;color:#3A4756;font:700 12px Inter,sans-serif;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;white-space:nowrap">{{ useCurrentLocationLabel }}</button>
+              <sc-if value="{{ geoLocationError }}" hint-placeholder-val="{{ false }}">
+                <span style="font:500 12px Inter,sans-serif;color:#933333">{{ geoLocationError }}</span>
+              </sc-if>
+            </div>
+
+            <sc-if value="{{ mapsAvailable }}" hint-placeholder-val="{{ false }}">
+              <div id="stec-location-map" style="width:100%;height:280px;border-radius:14px;border:1px solid rgba(22,35,47,0.12);box-sizing:border-box"></div>
+              <p style="margin:8px 0 0;font:400 11px Inter,sans-serif;color:#98A3AD">Drag the pin to the exact building/roof location — the address above updates automatically.</p>
+            </sc-if>
+            <sc-if value="{{ mapsUnavailable }}" hint-placeholder-val="{{ true }}">
+              <div style="background:#FAF8F3;border:1px dashed rgba(22,35,47,0.14);border-radius:14px;padding:16px;font:500 12px Inter,sans-serif;color:#667485">Map preview isn't available right now — you can still type the address above and continue. Your entry is saved either way.</div>
+            </sc-if>
+
+            <sc-if value="{{ hasLocationCoords }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:10px;font:600 11px Inter,sans-serif;color:#667485">Pinned coordinates: {{ locationCoordsDisplay }}</div>
+            </sc-if>
+
+            <label style="display:flex;flex-direction:column;gap:6px;margin-top:16px">
+              <span style="font:600 12px Inter,sans-serif;color:#667485">Landmark / Location Notes (optional)</span>
+              <input name="locationNotes" value="{{ customer.locationNotes }}" onChange="{{ onCustomerChange }}" placeholder="e.g. blue gate, near the water tank" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:13px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
+            </label>
+          </div>
+
           <div style="margin-top:28px;display:flex;justify-content:flex-end">
             <button onClick="{{ goToEnergy }}" style="background:#16232F;color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:13px 24px;cursor:pointer">Continue to Energy Profile →</button>
           </div>
@@ -255,6 +285,16 @@
             </div>
             <span style="{{ inspectionBadgeStyle }}">{{ inspectionBadgeLabel }}</span>
           </div>
+
+          <sc-if value="{{ hasSavedLocation }}" hint-placeholder-val="{{ false }}">
+            <div style="margin:14px 0 0;background:#F0F4F2;border:1px solid rgba(46,125,91,0.15);border-radius:12px;padding:14px 16px">
+              <div style="font:700 11px Inter,sans-serif;color:#667485;letter-spacing:.04em;margin-bottom:4px">PROPERTY LOCATION (FROM CLIENT INFORMATION)</div>
+              <div style="font:600 13px Inter,sans-serif;color:#16232F">{{ customer.location }}</div>
+              <sc-if value="{{ customer.locationNotes }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:2px;font:400 12px Inter,sans-serif;color:#667485">{{ customer.locationNotes }}</div>
+              </sc-if>
+            </div>
+          </sc-if>
 
           <div style="margin:20px 0;border:1.5px dashed rgba(184,92,72,0.3);border-radius:14px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:rgba(184,92,72,0.03)">
             <div>
@@ -1504,15 +1544,30 @@
   // and deploying the Edge Function.
   window.STEC_SUPABASE_URL = '';
   window.STEC_SUPABASE_ANON_KEY = '';
+
+  // Google Maps JavaScript SDK key (Maps + Places + Geocoding), for the Client Information
+  // property-location picker. Same pattern as the Supabase config above: no build step in
+  // this repo, so `VITE_GOOGLE_MAPS_API_KEY` / import.meta.env is not applicable here — this
+  // plain global is read by google-maps-loader.js. Unlike the Supabase anon key, do not
+  // commit a real value here; leave blank and fill in only in your deployed environment
+  // (see SETUP.md). A blank key means the location picker degrades to manual address entry
+  // — Client Information keeps working either way. Restrict this key by HTTP referrer to
+  // your domain(s) in Google Cloud Console; it is a browser key by design, not a secret.
+  window.STEC_GOOGLE_MAPS_API_KEY = '';
 </script>
 <script src="./supabase-client.js"></script>
 <script src="./data-service.js"></script>
+<script src="./google-maps-loader.js"></script>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
   state = {
     view: 'calculator',
     activeStep: 'client',
-    customer: { name: '', project: '', propertyType: 'Residential', location: '', phone: '', email: '' },
+    // locationLat/locationLng/googlePlaceId/locationNotes live on `customer` (not separate
+    // top-level state) so the existing customer spreads — snapshot.customer, the
+    // finalizeProject `client` payload, cloud autosave — carry the property location for
+    // free, with no new persistence path needed.
+    customer: { name: '', project: '', propertyType: 'Residential', location: '', phone: '', email: '', locationLat: null, locationLng: null, googlePlaceId: '', locationNotes: '' },
     billLabels: ['January', 'February', 'March', 'April', 'May'],
     bills: [3500, 2600, 3000, 4500, 5000],
     rate: 10,
@@ -1554,6 +1609,7 @@ class Component extends DCLogic {
 
     // --- Admin auth (replaces the old insecure showAdmin toggle)
     adminSession: { isAdmin: false },
+    adminSessionLoading: true, // true until the initial Supabase session check (refreshAdminSession) resolves
     showAdminLogin: false,
     adminLoginEmail: '',
     adminLoginPassword: '',
@@ -1581,7 +1637,12 @@ class Component extends DCLogic {
     // --- AI assistant (now a real chat, see askAssistant())
     assistantMessages: [],
     assistantInput: '',
-    assistantBusy: false
+    assistantBusy: false,
+
+    // --- Property/installation location (Client Information section) ---
+    mapsAvailable: false,   // true once the Google Maps SDK has actually loaded
+    geoLocationBusy: false,
+    geoLocationError: '',
   };
 
   constructor(props) {
@@ -1602,13 +1663,20 @@ class Component extends DCLogic {
     this.loadDbConfig();
     this.initSupabaseProject();
     this.refreshAdminSession();
+    this.subscribeAdminAuth();
+    this.initGoogleMaps();
   }
   componentWillUnmount() {
     if (this.handleResize) window.removeEventListener('resize', this.handleResize);
+    if (this.adminAuthSub) this.adminAuthSub.unsubscribe();
   }
   componentDidUpdate() {
     this.persistSession();
     this.debouncedCloudAutosave();
+    // Idempotent — mountLocationMap() no-ops once this._map exists. Runs on every update
+    // (same pattern as the two calls above) so it catches both "SDK finished loading" and
+    // "user navigated to the client step" without needing a dedicated effect system.
+    if (this.state.mapsAvailable && this.state.activeStep === 'client') this.mountLocationMap();
   }
 
   // Loads approved calculation_rules/pricing_packages/products from Supabase, if configured.
@@ -1643,11 +1711,115 @@ class Component extends DCLogic {
       ...(project.progressData && Object.keys(project.progressData).length && !s.customer.name ? project.progressData : {}),
     }));
   };
+  // Real admin-authorization check: re-derives adminSession from the live Supabase session
+  // + admin_profiles every time it's called (mount, auth-state-change, post-login), never
+  // trusts a previously-cached client value. adminSessionLoading covers the window before
+  // the first result lands so a reload doesn't render "not authorized" prematurely.
   refreshAdminSession = async () => {
-    if (!window.DataService || !window.DataService.isConfigured()) return;
+    if (!window.DataService || !window.DataService.isConfigured()) { this.setState({ adminSessionLoading: false }); return; }
     const session = await window.DataService.getAdminSession();
-    if (session && session.ok) this.setState({ adminSession: { isAdmin: !!session.isAdmin, email: session.email } });
+    if (session && session.ok) this.setState({ adminSession: { isAdmin: !!session.isAdmin, email: session.email }, adminSessionLoading: false });
+    else this.setState({ adminSession: { isAdmin: false }, adminSessionLoading: false });
   };
+  // Reacts to the Supabase session changing outside of submitAdminLogin/adminLogout (token
+  // expiry, sign-out in another tab, revoked session) so stale frontend admin state can't
+  // outlive the real session. On SIGNED_OUT / no session, revoke immediately without a round
+  // trip; on anything else, re-verify against admin_profiles via refreshAdminSession.
+  subscribeAdminAuth = () => {
+    if (!window.DataService || !window.DataService.isConfigured() || !window.DataService.onAdminAuthStateChange) return;
+    this.adminAuthSub = window.DataService.onAdminAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || !session) { this.clearAdminAccess(); return; }
+      this.refreshAdminSession();
+    });
+  };
+  // Single place that revokes frontend admin access: closes the panel and drops every
+  // admin-only list/draft from state so a former admin's data doesn't linger after logout
+  // or an expired session (frontend hygiene only — RLS is the actual data boundary).
+  clearAdminAccess = () => this.setState({
+    adminSession: { isAdmin: false }, showAdmin: false,
+    adminRulesList: [], adminPricingList: [], adminProductsList: [], adminAuditLogs: [],
+    adminRuleDraft: null, adminPricingDraft: null, adminProductDraft: null,
+  });
+  // ---------------------------------------------------------------------
+  // Property / installation location (Client Information)
+  // ---------------------------------------------------------------------
+  // Best-effort SDK load — resolves to false (never throws/rejects) on a missing key or any
+  // failure, per google-maps-loader.js. Client Information must keep working either way, so
+  // this only ever flips mapsAvailable on success; it never blocks anything on failure.
+  initGoogleMaps = () => {
+    if (!window.STECMaps) return;
+    window.STECMaps.load().then((ok) => { if (ok) this.setState({ mapsAvailable: true }); });
+  };
+  // Creates the map/marker/autocomplete exactly once (guarded by this._map) against the
+  // #stec-location-map / #stec-location-search DOM nodes rendered by the client-info sc-if
+  // block. Safe to call repeatedly from componentDidUpdate — every call after the first is a
+  // no-op check.
+  mountLocationMap = () => {
+    if (this._map || !window.google || !window.google.maps) return;
+    const mapEl = document.getElementById('stec-location-map');
+    if (!mapEl) return;
+    const c = this.state.customer;
+    const hasCoords = typeof c.locationLat === 'number' && typeof c.locationLng === 'number';
+    const center = hasCoords ? { lat: c.locationLat, lng: c.locationLng } : { lat: 14.5995, lng: 120.9842 }; // Metro Manila default when nothing saved yet
+    this._map = new google.maps.Map(mapEl, { center, zoom: hasCoords ? 18 : 11, streetViewControl: false, mapTypeControl: false, fullscreenControl: false });
+    this._marker = new google.maps.Marker({ position: center, map: this._map, draggable: true });
+    this._marker.addListener('dragend', () => {
+      const pos = this._marker.getPosition();
+      this.handleMarkerMoved(pos.lat(), pos.lng());
+    });
+    this._geocoder = new google.maps.Geocoder();
+    const searchInput = document.getElementById('stec-location-search');
+    if (searchInput && window.google.maps.places) {
+      this._autocomplete = new google.maps.places.Autocomplete(searchInput, { fields: ['formatted_address', 'geometry', 'place_id'] });
+      this._autocomplete.addListener('place_changed', () => {
+        const place = this._autocomplete.getPlace();
+        if (!place || !place.geometry || !place.geometry.location) return; // user hit Enter without picking a suggestion — leave as free text
+        this.applySelectedPlace(place);
+      });
+    }
+  };
+  applySelectedPlace = (place) => {
+    const lat = place.geometry.location.lat();
+    const lng = place.geometry.location.lng();
+    if (this._map && this._marker) { this._map.setCenter({ lat, lng }); this._map.setZoom(18); this._marker.setPosition({ lat, lng }); }
+    this.setState(s => ({ customer: { ...s.customer, location: place.formatted_address || s.customer.location, locationLat: lat, locationLng: lng, googlePlaceId: place.place_id || '' } }));
+  };
+  // Shared by marker drag and "Use My Current Location": stores the coordinates immediately,
+  // then reverse-geocodes best-effort to fill in the formatted address/place id. A failed or
+  // slow geocode still leaves the coordinates saved — coordinates are the source of truth for
+  // the pin, the address text is a convenience derived from them.
+  handleMarkerMoved = (lat, lng) => {
+    this.setState(s => ({ customer: { ...s.customer, locationLat: lat, locationLng: lng } }));
+    if (!this._geocoder) return;
+    this._geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+      if (status === 'OK' && results && results[0]) {
+        this.setState(s => ({ customer: { ...s.customer, location: results[0].formatted_address, locationLat: lat, locationLng: lng, googlePlaceId: results[0].place_id || '' } }));
+      }
+    });
+  };
+  useCurrentLocation = () => {
+    if (!navigator.geolocation) { this.setState({ geoLocationError: "This browser can't share your location — you can still search or type the address above." }); return; }
+    this.setState({ geoLocationBusy: true, geoLocationError: '' });
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude, lng = pos.coords.longitude;
+        this.setState({ geoLocationBusy: false });
+        if (this._map && this._marker) { this._map.setCenter({ lat, lng }); this._map.setZoom(18); this._marker.setPosition({ lat, lng }); }
+        this.handleMarkerMoved(lat, lng);
+      },
+      (err) => {
+        const denied = err && err.code === 1; // GeolocationPositionError.PERMISSION_DENIED
+        this.setState({
+          geoLocationBusy: false,
+          geoLocationError: denied
+            ? "Location access was denied — you can still search or type the address above."
+            : "We couldn't get your current location — you can still search or type the address above.",
+        });
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
   // Throttled cloud autosave riding the same componentDidUpdate tick as the existing
   // localStorage persistSession() — one autosave mechanism, two destinations, not two
   // separate autosave systems.
@@ -1901,7 +2073,7 @@ class Component extends DCLogic {
   };
   adminLogout = async () => {
     if (window.DataService) await window.DataService.adminSignOut();
-    this.setState({ adminSession: { isAdmin: false }, showAdmin: false });
+    this.clearAdminAccess();
   };
 
   // Loads every admin editor's list + the audit log, then refreshes the live calculation
@@ -2285,7 +2457,12 @@ class Component extends DCLogic {
     const avgBill = validBills.length ? validBills.reduce((a, b) => a + b, 0) / validBills.length : 0;
     const pkg = s.snapshot ? this.getSnapshotPackage() : null;
     return {
-      client: { name: s.customer.name || null, project: s.customer.project || null, propertyType: s.customer.propertyType, location: s.customer.location || null },
+      client: {
+        name: s.customer.name || null, project: s.customer.project || null, propertyType: s.customer.propertyType,
+        location: s.customer.location || null, locationNotes: s.customer.locationNotes || null,
+        coordinates: (typeof s.customer.locationLat === 'number' && typeof s.customer.locationLng === 'number')
+          ? { lat: s.customer.locationLat, lng: s.customer.locationLng } : null,
+      },
       energyProfile: { averageMonthlyBill: Math.round(avgBill), loadUsage: s.loadUsage },
       technicalInspection: { status: s.technicalInspection.status },
       systemConfiguration: { mode: s.mode, selectedFinance: s.selectedFinance, customKw: s.mode === 'custom' ? s.customKw : null },
@@ -2704,6 +2881,17 @@ class Component extends DCLogic {
       customer: s.customer,
       propertyTypes: this.propertyTypes,
       onCustomerChange: this.onCustomerChange,
+
+      // --- Property / installation location ---
+      mapsAvailable: s.mapsAvailable,
+      mapsUnavailable: !s.mapsAvailable,
+      geoLocationError: s.geoLocationError,
+      useCurrentLocation: this.useCurrentLocation,
+      useCurrentLocationLabel: s.geoLocationBusy ? 'Locating…' : 'Use My Current Location',
+      hasLocationCoords: typeof s.customer.locationLat === 'number' && typeof s.customer.locationLng === 'number',
+      locationCoordsDisplay: (typeof s.customer.locationLat === 'number' && typeof s.customer.locationLng === 'number')
+        ? s.customer.locationLat.toFixed(6) + ', ' + s.customer.locationLng.toFixed(6) : '',
+      hasSavedLocation: !!s.customer.location,
       billsView: s.bills.map((amount, i) => ({
         index: i, label: s.billLabels[i], amount, amountDisplay: this.num(amount, 0),
         barHeightPct: Math.max(6, (amount / maxBill) * 100)
@@ -2729,7 +2917,12 @@ class Component extends DCLogic {
         { label: 'Annual Electricity Cost', value: '₱' + this.num(annualCost, 0) }
       ],
       showAdvanced: s.showAdvanced,
-      showAdminAndAllowed: s.showAdmin && (this.props.showAdminPanel ?? true),
+      // Host feature flag can only RESTRICT the admin entry point (drawer + login form);
+      // it never grants access on its own — a missing/undefined prop must never be read as
+      // authorization. Real authorization for the admin content itself is isAdminAuthenticated
+      // below (Supabase Auth session + an active admin_profiles row, verified server-side by
+      // getAdminSession() / RLS's is_active_admin() — never just this client flag).
+      showAdminAndAllowed: s.showAdmin && (this.props.showAdminPanel !== false),
       toggleAdvanced: this.toggleAdvanced,
       toggleAdmin: this.toggleAdmin,
       closeAdminPanel: this.closeAdminPanel,

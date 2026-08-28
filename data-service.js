@@ -135,6 +135,16 @@
     return { ok: true, isAdmin: true, email: session.user.email, fullName: profile.full_name };
   }
 
+  // Lets the app react when the Supabase session itself changes (sign-out in another tab,
+  // token refresh failure, expiry) instead of only re-checking on demand. The callback is
+  // handed the raw (event, session) pair; callers decide what "no longer admin" means by
+  // re-running getAdminSession() themselves — this function never assumes admin status.
+  function onAdminAuthStateChange(callback) {
+    if (!configured() || typeof callback !== 'function') return { unsubscribe: () => {} };
+    const { data } = client().auth.onAuthStateChange((event, session) => callback(event, session));
+    return { unsubscribe: () => data && data.subscription && data.subscription.unsubscribe() };
+  }
+
   // ---------------------------------------------------------------------
   // Admin CRUD (RLS additionally enforces is_active_admin() server-side on every call)
   // ---------------------------------------------------------------------
@@ -192,7 +202,7 @@
     ensureProject, saveProgress, finalizeProject,
     uploadProjectFile, uploadProposalPdf, uploadExcelImportFile,
     createProposalRecord, sendProposalEmail,
-    adminSignIn, adminSignOut, getAdminSession,
+    adminSignIn, adminSignOut, getAdminSession, onAdminAuthStateChange,
     adminRules, adminPricing, adminProducts, adminListAuditLogs, adminImportRows,
   };
 })();

@@ -1,0 +1,45 @@
+// Thin loader for the Google Maps JavaScript SDK (Maps + Places + Geocoding), mirroring
+// supabase-client.js's role for Supabase: reads its key from a plain global
+// (window.STEC_GOOGLE_MAPS_API_KEY, set in index.html — no Vite/build step in this repo, so
+// import.meta.env is not available here) and exposes a single load() entry point.
+//
+// Guarantees the <script> tag is inserted at most once no matter how many times load() is
+// called (repeated calls share the same in-flight/resolved promise), and never attempts to
+// load with a blank/missing key. Resolves to `false` (never rejects) on a missing key or any
+// load failure, so callers can treat "Maps unavailable" as a normal, expected outcome and
+// fall back to manual address entry.
+(function () {
+  var loadPromise = null;
+
+  function load() {
+    if (loadPromise) return loadPromise;
+    var key = window.STEC_GOOGLE_MAPS_API_KEY;
+    if (!key) { loadPromise = Promise.resolve(false); return loadPromise; }
+    if (window.google && window.google.maps && window.google.maps.places) {
+      loadPromise = Promise.resolve(true);
+      return loadPromise;
+    }
+    loadPromise = new Promise(function (resolve) {
+      var existing = document.getElementById('stec-google-maps-sdk');
+      if (existing) {
+        existing.addEventListener('load', function () { resolve(!!(window.google && window.google.maps)); });
+        existing.addEventListener('error', function () { resolve(false); });
+        return;
+      }
+      var script = document.createElement('script');
+      script.id = 'stec-google-maps-sdk';
+      script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&libraries=places&loading=async';
+      script.async = true;
+      script.defer = true;
+      script.onload = function () { resolve(!!(window.google && window.google.maps)); };
+      script.onerror = function () { resolve(false); };
+      document.head.appendChild(script);
+    });
+    return loadPromise;
+  }
+
+  window.STECMaps = {
+    load: load,
+    isConfigured: function () { return !!window.STEC_GOOGLE_MAPS_API_KEY; },
+  };
+})();

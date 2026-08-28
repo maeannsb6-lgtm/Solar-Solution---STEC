@@ -37,7 +37,10 @@ or use the CLI — see 1.5):
 3. `supabase/migrations/0003_core_schema.sql`
 4. `supabase/migrations/0004_rls_policies.sql`
 5. `supabase/migrations/0005_storage_buckets.sql`
-6. `supabase/seed/0001_seed_current_values.sql` — seeds calculation_rules/pricing_packages/
+6. `supabase/migrations/0006_client_location.sql` — adds the property-location columns
+   (`location_lat`, `location_lng`, `google_place_id`, `location_notes`) to
+   `client_information` and updates `finalize_project()` to persist them.
+7. `supabase/seed/0001_seed_current_values.sql` — seeds calculation_rules/pricing_packages/
    products with the exact values currently hardcoded in `index.html`, so switching the
    frontend over to Supabase changes nothing until you actually edit something in Admin.
 
@@ -91,7 +94,29 @@ runtime into every Edge Function — you don't set those yourself.
 
 ---
 
-## 3. Vercel
+## 3. Google Maps (optional — property location picker in Client Information)
+
+1. In Google Cloud Console, create/select a project and enable **Maps JavaScript API**,
+   **Places API**, and **Geocoding API**.
+2. **Credentials → Create Credentials → API Key**. This is a browser key by design (same
+   trust level as the Supabase anon key) — restrict it to **HTTP referrers** for your
+   deployed domain(s) so it can't be used from elsewhere.
+3. Open `index.html`, find:
+   ```html
+   window.STEC_GOOGLE_MAPS_API_KEY = '';
+   ```
+   and fill it in **in your deployed environment only** — unlike the Supabase anon key, do
+   not commit a real value here (see the comment above that line in `index.html`).
+4. This repo has no build step, so there is no `VITE_GOOGLE_MAPS_API_KEY` / `import.meta.env`
+   — the key is read from that plain global by `google-maps-loader.js`.
+5. If this key is left blank, or the Maps SDK fails to load, Client Information still works —
+   the address/notes fields are plain text input and nothing blocks the wizard.
+6. Run `supabase/migrations/0006_client_location.sql` (see 1.3, step 6) so the location
+   fields persist to `client_information`.
+
+---
+
+## 4. Vercel
 
 1. Import this repository into Vercel (no framework preset needed — it's detected as a
    static site; `vercel.json` in the repo root pins `/` to `index.html`).

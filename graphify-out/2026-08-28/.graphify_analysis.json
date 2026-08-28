@@ -1,0 +1,622 @@
+{
+  "communities": {
+    "0": [
+      "support",
+      "support_cdnscriptfor",
+      "support_collectprops",
+      "support_compileattr",
+      "support_compiletemplate",
+      "support_componentdidmount",
+      "support_componentdidupdate",
+      "support_componentwillunmount",
+      "support_constructor",
+      "support_contentkey",
+      "support_csstoobj",
+      "support_dcnamefrompath",
+      "support_encodecamelattrs",
+      "support_encodecase",
+      "support_evaldclogic",
+      "support_findtoplevelequality",
+      "support_forceupdate",
+      "support_getreact",
+      "support_hiderawtemplate",
+      "support_hinttomin",
+      "support_hostpositionstyle",
+      "support_importantify",
+      "support_isdeckmounttag",
+      "support_kebabtocamel",
+      "support_loadreactumd",
+      "support_loadscript",
+      "support_parenswrapwhole",
+      "support_renderdeckkids",
+      "support_rendervals",
+      "support_resolve",
+      "support_resolvepath",
+      "support_rootnamefordocument",
+      "support_safedecode",
+      "support_scanunquotedurl",
+      "support_setstate",
+      "support_shallowequal",
+      "support_stripcomments",
+      "support_walk",
+      "support_walkchildren",
+      "support_walkcomponent",
+      "support_walkdeckchildren",
+      "support_walkelement",
+      "support_walkfor",
+      "support_walkif",
+      "support_walktext",
+      "support_walkximport",
+      "support_warnunresolved"
+    ],
+    "1": [
+      "support_boot",
+      "support_boot_standaloneroot",
+      "support_bundledblob",
+      "support_createcomponentfactory",
+      "support_createcomponentfactory_getdc",
+      "support_createcomponentfactory_getdc_dispatcher",
+      "support_createexternalmodules",
+      "support_createexternalmodules_ensurebabel",
+      "support_createexternalmodules_geterror",
+      "support_createexternalmodules_load",
+      "support_createexternalmodules_resolve2",
+      "support_createexternalmodules_resolveglobal",
+      "support_createexternalmodules_waitforglobal",
+      "support_createhelmetmanager",
+      "support_createhelmetmanager_applycanvasbg",
+      "support_createhelmetmanager_compile",
+      "support_createhelmetmanager_postdesignmode",
+      "support_createhelmetmanager_setdesigndocmode",
+      "support_createpseudosheet",
+      "support_createregistry",
+      "support_createregistry_bump",
+      "support_createregistry_get",
+      "support_createruntime",
+      "support_createruntime_adoptparsed",
+      "support_createruntime_dcupdate",
+      "support_createruntime_ensurefetched",
+      "support_createruntime_setprops",
+      "support_createruntime_setstreaming",
+      "support_createruntime_updatehtml",
+      "support_createruntime_updatejs",
+      "support_createstreamtracker",
+      "support_getreactdom",
+      "support_init",
+      "support_iselementclass",
+      "support_isrenderabletype",
+      "support_parsedataprops",
+      "support_parsedcdocument",
+      "support_parsedctext",
+      "support_placeholder",
+      "support_resolvedottedpath"
+    ],
+    "2": [
+      "image_slot",
+      "image_slot_flushnow",
+      "image_slot_getslot",
+      "image_slot_imageslot",
+      "image_slot_imageslot_applyview",
+      "image_slot_imageslot_attributechangedcallback",
+      "image_slot_imageslot_clampview",
+      "image_slot_imageslot_cloneslot",
+      "image_slot_imageslot_commitview",
+      "image_slot_imageslot_connectedcallback",
+      "image_slot_imageslot_constructor",
+      "image_slot_imageslot_disconnectedcallback",
+      "image_slot_imageslot_enterreframe",
+      "image_slot_imageslot_esc",
+      "image_slot_imageslot_exitreframe",
+      "image_slot_imageslot_geom",
+      "image_slot_imageslot_handleevent",
+      "image_slot_imageslot_ingest",
+      "image_slot_imageslot_observedattributes",
+      "image_slot_imageslot_openfilepicker",
+      "image_slot_imageslot_outside",
+      "image_slot_imageslot_pagehide",
+      "image_slot_imageslot_reframes",
+      "image_slot_imageslot_releasemask",
+      "image_slot_imageslot_render",
+      "image_slot_imageslot_reposition",
+      "image_slot_imageslot_seterror",
+      "image_slot_imageslot_signalreframe",
+      "image_slot_imageslot_subfn",
+      "image_slot_imageslot_watch",
+      "image_slot_load",
+      "image_slot_save",
+      "image_slot_setslot",
+      "image_slot_todataurl"
+    ],
+    "3": [
+      "uploads_pasted_1787560337250_0",
+      "uploads_pasted_1787560337250_0_boq_total",
+      "uploads_pasted_1787560337250_0_ja_solar_630w_panel",
+      "uploads_pasted_1787560337250_0_major_components_subtotal",
+      "uploads_pasted_1787560337250_0_solis_inverter",
+      "uploads_pasted_1787626261641_0",
+      "uploads_pasted_1787626261641_0_fox_ess_battery",
+      "uploads_pasted_1787626261641_0_grounding_system",
+      "uploads_pasted_1787626261641_0_ja_solar_630w_panel",
+      "uploads_pasted_1787626261641_0_major_components",
+      "uploads_pasted_1787626261641_0_project_header",
+      "uploads_pasted_1787626261641_0_project_totals",
+      "uploads_pasted_1787626261641_0_solis_inverter",
+      "uploads_pasted_1787626280323_0",
+      "uploads_pasted_1787626280323_0_6kw_hybrid_system",
+      "uploads_pasted_1787626280323_0_pricing_summary",
+      "uploads_pasted_1787626280323_0_solis_inverter",
+      "uploads_pasted_1787626306900_0",
+      "uploads_pasted_1787626306900_0_hybrid_system_type",
+      "uploads_pasted_1787626306900_0_ja_solar_panel",
+      "uploads_pasted_1787626306900_0_pylontech_battery",
+      "uploads_pasted_1787626306900_0_solis_inverter",
+      "uploads_pasted_1787626306900_0_total_cost",
+      "uploads_pasted_1787643187169_0",
+      "uploads_pasted_1787643187169_0_comparison_proposal_format",
+      "uploads_pasted_1787643187169_0_ja_solar_630w_panel",
+      "uploads_pasted_1787643187169_0_package_10kw_hybrid",
+      "uploads_pasted_1787643187169_0_package_3kw_hybrid",
+      "uploads_pasted_1787643187169_0_package_6kw_hybrid",
+      "uploads_pasted_1787643187169_0_stec_solar_solutions"
+    ],
+    "4": [
+      "auth_users",
+      "supabase_migrations_0003_core_schema",
+      "supabase_migrations_0003_core_schema_admin_profiles",
+      "supabase_migrations_0003_core_schema_app_settings",
+      "supabase_migrations_0003_core_schema_audit_logs",
+      "supabase_migrations_0003_core_schema_calculation_rules",
+      "supabase_migrations_0003_core_schema_client_information",
+      "supabase_migrations_0003_core_schema_energy_profiles",
+      "supabase_migrations_0003_core_schema_fn_audit_log",
+      "supabase_migrations_0003_core_schema_pricing_packages",
+      "supabase_migrations_0003_core_schema_products",
+      "supabase_migrations_0003_core_schema_project_files",
+      "supabase_migrations_0003_core_schema_projects",
+      "supabase_migrations_0003_core_schema_system_configurations",
+      "supabase_migrations_0003_core_schema_system_recommendations",
+      "supabase_migrations_0003_core_schema_technical_inspections",
+      "supabase_migrations_0003_core_schema_trg_audit_app_settings",
+      "supabase_migrations_0003_core_schema_trg_audit_calculation_rules",
+      "supabase_migrations_0003_core_schema_trg_audit_pricing_packages",
+      "supabase_migrations_0003_core_schema_trg_audit_products",
+      "supabase_migrations_0004_rls_policies",
+      "supabase_migrations_0004_rls_policies_create_project",
+      "supabase_migrations_0004_rls_policies_finalize_project",
+      "supabase_migrations_0004_rls_policies_get_project_by_token",
+      "supabase_migrations_0004_rls_policies_is_active_admin",
+      "supabase_migrations_0004_rls_policies_record_project_file",
+      "supabase_migrations_0004_rls_policies_save_project_progress"
+    ],
+    "5": [
+      "data_service",
+      "data_service_adminimportrows",
+      "data_service_adminlistauditlogs",
+      "data_service_adminsignin",
+      "data_service_adminsignout",
+      "data_service_client",
+      "data_service_configured",
+      "data_service_createproposalrecord",
+      "data_service_crud",
+      "data_service_ensureproject",
+      "data_service_finalizeproject",
+      "data_service_getadminsession",
+      "data_service_loadcalculationrules",
+      "data_service_loadpricingpackages",
+      "data_service_loadproducts",
+      "data_service_saveprogress",
+      "data_service_sendproposalemail",
+      "data_service_uploadexcelimportfile",
+      "data_service_uploadprojectfile",
+      "data_service_uploadproposalpdf"
+    ],
+    "6": [
+      "custom_package_interpolation",
+      "index_component_anchor_10",
+      "index_component_anchor_6",
+      "index_component_battery",
+      "index_component_bill_brackets",
+      "index_component_buildboq",
+      "index_component_buildcustompackage",
+      "index_component_getrecommendedkw",
+      "index_component_getsystempackagefromaveragebill",
+      "index_component_grid_inverters",
+      "index_component_hybrid_inverters",
+      "index_component_lerp",
+      "index_component_packages",
+      "index_component_panel",
+      "index_component_pickinverter",
+      "index_component_rendervals",
+      "index_component_selectcapacity",
+      "index_component_validateconfiguration",
+      "verified_package_pricing"
+    ],
+    "7": [
+      "concept_excel_component_database",
+      "concept_solar_proposal_component_section",
+      "concept_solar_proposal_components_section",
+      "goodwe_5kw_gridtie_inverter",
+      "ja_solar_630w_panel",
+      "uploads_pasted_1787560353138_0",
+      "uploads_pasted_1787560508691_0",
+      "uploads_pasted_1787561218788_0",
+      "uploads_pasted_1787561517464_0",
+      "uploads_pasted_1787562043439_0",
+      "uploads_pasted_1787562104471_0",
+      "uploads_pasted_1787562104471_0_grid_tied_inverter_component",
+      "uploads_pasted_1787562104471_0_ja_solar_630w_component"
+    ],
+    "8": [
+      "setup",
+      "setup_1_1_create_the_project",
+      "setup_1_2_find_your_project_url_and_anon_key",
+      "setup_1_3_run_the_migrations",
+      "setup_1_4_create_your_first_admin_user",
+      "setup_1_5_link_the_supabase_cli_needed_for_1_6",
+      "setup_1_6_deploy_the_email_edge_function",
+      "setup_1_7_set_edge_function_secrets",
+      "setup_1_supabase",
+      "setup_2_resend_email_provider",
+      "setup_3_vercel",
+      "setup_stec_solar_solutions_backend_setup",
+      "setup_verifying_it_all_works"
+    ],
+    "9": [
+      "uploads_pasted_1787555870681_0",
+      "uploads_pasted_1787555870681_0_12kw_grid_tie_package",
+      "uploads_pasted_1787555870681_0_5kw_grid_tie_package",
+      "uploads_pasted_1787555870681_0_8kw_grid_tie_package",
+      "uploads_pasted_1787555870681_0_genx_engineering_services",
+      "uploads_pasted_1787555870681_0_solax_inverter",
+      "uploads_pasted_1787557249726_0_12kw_package",
+      "uploads_pasted_1787557249726_0_5kw_package",
+      "uploads_pasted_1787557249726_0_8kw_package",
+      "uploads_pasted_1787557249726_0_canadian_solar_panel",
+      "uploads_pasted_1787557249726_0_genx_engineering",
+      "uploads_pasted_1787557249726_0_net_metering_terms",
+      "uploads_pasted_1787557249726_0_quotation"
+    ],
+    "10": [
+      "uploads_pasted_1787557179896_0",
+      "uploads_pasted_1787557179896_0_10_year_warranty",
+      "uploads_pasted_1787557179896_0_ac_dc_wires_protection",
+      "uploads_pasted_1787557179896_0_bifacial_solar_panel_600w",
+      "uploads_pasted_1787557179896_0_installation_service",
+      "uploads_pasted_1787557179896_0_mounting_accessories",
+      "uploads_pasted_1787557179896_0_price_550000",
+      "uploads_pasted_1787557179896_0_solana_power",
+      "uploads_pasted_1787557179896_0_solar_package_12kw_16kwh",
+      "uploads_pasted_1787557179896_0_solax_battery_ld160",
+      "uploads_pasted_1787557179896_0_solax_inverter_x1_lite_12_0_lv"
+    ],
+    "11": [
+      "uploads_pasted_1787557196159_0_6kwp_package",
+      "uploads_pasted_1787557196159_0_8kwp_package",
+      "uploads_pasted_1787557196159_0_additional_battery_option",
+      "uploads_pasted_1787557196159_0_image",
+      "uploads_pasted_1787557196159_0_ja_solar_panel",
+      "uploads_pasted_1787557196159_0_lampara",
+      "uploads_pasted_1787557196159_0_other_services",
+      "uploads_pasted_1787557196159_0_sigenergy",
+      "uploads_pasted_1787557196159_0_sigenergy_battery",
+      "uploads_pasted_1787557196159_0_supplier_page",
+      "uploads_pasted_1787557196159_0_warranty"
+    ],
+    "12": [
+      "ai_site_survey_extraction",
+      "index",
+      "index_component_applyalldetected",
+      "index_component_filetobase64",
+      "index_component_handlesurveyfile",
+      "self_extracting_bundle_security",
+      "solar_proposal_generator_dc",
+      "solar_proposal_generator_standalone"
+    ],
+    "13": [
+      "uploads_pasted_1787639311980_0",
+      "uploads_pasted_1787639311980_0_3d_energy_flow_explorer",
+      "uploads_pasted_1787639311980_0_admin_dashboard",
+      "uploads_pasted_1787639311980_0_mobile_view_client",
+      "uploads_pasted_1787639311980_0_products_3d_view",
+      "uploads_pasted_1787639311980_0_proposal_preview_client_view",
+      "uploads_pasted_1787639311980_0_system_config_summary",
+      "uploads_pasted_1787639311980_0_system_recommendation_step"
+    ],
+    "14": [
+      "uploads_pasted_1787555002360_0_average_consumption_calculation",
+      "uploads_pasted_1787555002360_0_electricity_bill_input",
+      "uploads_pasted_1787555002360_0_hybrid_setup_cost",
+      "uploads_pasted_1787555002360_0_ongrid_roi_calculation",
+      "uploads_pasted_1787555002360_0_peak_sun_hours_note",
+      "uploads_pasted_1787555002360_0_peso_per_kwhr_note",
+      "uploads_pasted_1787555002360_0_suggested_solar_pv_setup"
+    ],
+    "15": [
+      "uploads_pasted_1787557203555_0",
+      "uploads_pasted_1787557203555_0_12_60kw_package",
+      "uploads_pasted_1787557203555_0_18_20kw_package",
+      "uploads_pasted_1787557203555_0_23_80kw_package",
+      "uploads_pasted_1787557203555_0_deye_inverter",
+      "uploads_pasted_1787557203555_0_northlight_energy_solutions",
+      "uploads_pasted_1787557203555_0_osda_panel"
+    ],
+    "16": [
+      "uploads_pasted_1787560444447_0",
+      "uploads_pasted_1787560444447_0_submitted_by_subcontractor",
+      "uploads_pasted_1787560444447_0_subtotal_g",
+      "uploads_pasted_1787560444447_0_total_vat_ex",
+      "uploads_pasted_1787560444447_0_total_vat_inc",
+      "uploads_pasted_1787560444447_0_total_with_profit"
+    ],
+    "17": [
+      "vercel",
+      "vercel_cleanurls",
+      "vercel_headers",
+      "vercel_rewrites",
+      "vercel_schema",
+      "vercel_trailingslash"
+    ],
+    "18": [
+      "concept_inverter_deye_sun5k_sg04lp3_eu",
+      "concept_mounting_system_rails_clamps",
+      "concept_protection_system_breakers_spds",
+      "concept_solar_panels_580w",
+      "uploads_pasted_1787556909257_0"
+    ],
+    "19": [
+      "solar_proposal_3_2kw_hybrid_package_concept",
+      "solar_proposal_equipment_images_concept",
+      "solar_proposal_estimated_monthly_savings_concept",
+      "solar_proposal_handwritten_annotation_concept",
+      "uploads_pasted_1787560660136_0"
+    ],
+    "20": [
+      "uploads_pasted_1787555002360_0_sheet_tab_hybrid_ongrid",
+      "uploads_pasted_1787555002360_0_sheet_tab_important_notice",
+      "uploads_pasted_1787555002360_0_sheet_tab_inverter_specs",
+      "uploads_pasted_1787555002360_0_sheet_tab_offgrid",
+      "uploads_pasted_1787555002360_0_system_sizing_calculator"
+    ],
+    "21": [
+      "uploads_pasted_1787556683903_0",
+      "uploads_pasted_1787556683903_0_inverter_component",
+      "uploads_pasted_1787556683903_0_mounting_system_component",
+      "uploads_pasted_1787556683903_0_protection_system_component",
+      "uploads_pasted_1787556683903_0_solar_panels_component"
+    ],
+    "22": [
+      "supabase_functions_send_proposal_email_index",
+      "supabase_functions_send_proposal_email_index_cors_headers",
+      "supabase_functions_send_proposal_email_index_escapehtml",
+      "supabase_functions_send_proposal_email_index_json"
+    ],
+    "23": [
+      "supabase_migrations_0001_proposal_email",
+      "supabase_migrations_0001_proposal_email_proposal_email_logs",
+      "supabase_migrations_0001_proposal_email_proposals"
+    ],
+    "24": [
+      "uploads_pasted_1787641378075_0",
+      "uploads_pasted_1787641378075_0_comparison_proposal_option",
+      "uploads_pasted_1787641378075_0_visual_proposal_option"
+    ],
+    "25": [
+      "uploads_pasted_1787641414203_0",
+      "uploads_pasted_1787641414203_0_comparison_proposal",
+      "uploads_pasted_1787641414203_0_visual_proposal"
+    ],
+    "26": [
+      "claude",
+      "claude_graphify_workflow"
+    ],
+    "27": [
+      "index_component_generateproposal",
+      "index_component_snapshot_finance"
+    ],
+    "28": [
+      "supabase_client",
+      "supabase_client_init"
+    ],
+    "29": [
+      "index_component"
+    ],
+    "30": [
+      "index_component_downloadimage"
+    ],
+    "31": [
+      "supabase_migrations_0002_proposal_pdf_storage"
+    ],
+    "32": [
+      "supabase_migrations_0005_storage_buckets"
+    ],
+    "33": [
+      "supabase_seed_0001_seed_current_values"
+    ],
+    "34": [
+      "uploads_pasted_1787642831418_0"
+    ]
+  },
+  "cohesion": {
+    "0": 0.09435707678075855,
+    "1": 0.12307692307692308,
+    "2": 0.1319073083778966,
+    "3": 0.11494252873563218,
+    "4": 0.10541310541310542,
+    "5": 0.28421052631578947,
+    "6": 0.12280701754385964,
+    "7": 0.2948717948717949,
+    "8": 0.15384615384615385,
+    "9": 0.3333333333333333,
+    "10": 0.21818181818181817,
+    "11": 0.2727272727272727,
+    "12": 0.25,
+    "13": 0.42857142857142855,
+    "14": 0.3333333333333333,
+    "15": 0.6190476190476191,
+    "16": 0.5333333333333333,
+    "17": 0.3333333333333333,
+    "18": 0.7,
+    "19": 0.7,
+    "20": 0.4,
+    "21": 0.7,
+    "22": 0.5,
+    "23": 1.0,
+    "24": 1.0,
+    "25": 1.0,
+    "26": 1.0,
+    "27": 1.0,
+    "28": 1.0,
+    "29": 1.0,
+    "30": 1.0,
+    "31": 1.0,
+    "32": 1.0,
+    "33": 1.0,
+    "34": 1.0
+  },
+  "gods": [
+    {
+      "id": "image_slot_imageslot",
+      "label": "ImageSlot",
+      "degree": 27
+    },
+    {
+      "id": "support_createregistry_get",
+      "label": "get()",
+      "degree": 23
+    },
+    {
+      "id": "support_createruntime",
+      "label": "createRuntime()",
+      "degree": 22
+    },
+    {
+      "id": "data_service_client",
+      "label": "client()",
+      "degree": 19
+    },
+    {
+      "id": "data_service_configured",
+      "label": "configured()",
+      "degree": 18
+    },
+    {
+      "id": "support_boot",
+      "label": "boot()",
+      "degree": 12
+    },
+    {
+      "id": "index_component_buildcustompackage",
+      "label": "Component.buildCustomPackage",
+      "degree": 11
+    },
+    {
+      "id": "uploads_pasted_1787557179896_0_solar_package_12kw_16kwh",
+      "label": "Complete Solar Package 12kW + 16kWh",
+      "degree": 10
+    },
+    {
+      "id": "support_getreact",
+      "label": "getReact()",
+      "degree": 9
+    },
+    {
+      "id": "support_walk",
+      "label": "walk()",
+      "degree": 9
+    }
+  ],
+  "surprises": [
+    {
+      "source": "AI-Assisted Site Survey Field Extraction",
+      "target": "Self-Extracting Bundle Frame-Origin Security",
+      "source_files": [
+        "index.html",
+        "Solar Proposal Generator (Standalone).html"
+      ],
+      "confidence": "INFERRED",
+      "relation": "semantically_similar_to",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; semantically similar concepts with no structural link"
+    },
+    {
+      "source": "Major Components (Section H)",
+      "target": "JA Solar 630W JAM66D45 LB N-Type Double Glass Bifacial Panel (x16)",
+      "source_files": [
+        "uploads/pasted-1787626261641-0.png",
+        "uploads/pasted-1787626306900-0.png"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "peripheral node `JA Solar 630W JAM66D45 LB N-Type Double Glass Bifacial Panel (x16)` unexpectedly reaches hub `Major Components (Section H)`"
+    },
+    {
+      "source": "Pylontech FIDUS 16kWH 51.2V FB-L Battery",
+      "target": "SOLIS S6-EH1P6K-L-PLUS Inverter",
+      "source_files": [
+        "uploads/pasted-1787626306900-0.png",
+        "uploads/pasted-1787560337250-0.png"
+      ],
+      "confidence": "INFERRED",
+      "relation": "conceptually_related_to",
+      "why": "inferred connection - not explicitly stated in source"
+    },
+    {
+      "source": "Major Components (Section H)",
+      "target": "SOLIS S6-EH1P6K-L-PLUS Inverter (x2)",
+      "source_files": [
+        "uploads/pasted-1787626261641-0.png",
+        "uploads/pasted-1787626306900-0.png"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "peripheral node `SOLIS S6-EH1P6K-L-PLUS Inverter (x2)` unexpectedly reaches hub `Major Components (Section H)`"
+    },
+    {
+      "source": "Solar Proposal 'What's Included' Section",
+      "target": "Excel Component Database",
+      "source_files": [
+        "uploads/pasted-1787561218788-0.png",
+        "uploads/pasted-1787560353138-0.png"
+      ],
+      "confidence": "INFERRED",
+      "relation": "shares_data_with",
+      "why": "inferred connection - not explicitly stated in source"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `createRuntime()` connect `get` to `support.js`?",
+      "why": "High betweenness centrality (0.006) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `get()` connect `get` to `support.js`?",
+      "why": "High betweenness centrality (0.004) - this node is a cross-community bridge."
+    },
+    {
+      "type": "verify_inferred",
+      "question": "Are the 7 inferred relationships involving `createRuntime()` (e.g. with `adoptParsed()` and `dcUpdate()`) actually correct?",
+      "why": "`createRuntime()` has 7 INFERRED edges - model-reasoned connections that need verification."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `cleanUrls`, `headers`, `rewrites` to the rest of the system?",
+      "why": "63 weakly-connected nodes found - possible documentation gaps or missing edges."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `support.js` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.09435707678075855 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `get` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.12307692307692308 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `ImageSlot` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.1319073083778966 - nodes in this community are weakly interconnected."
+    }
+  ]
+}

@@ -3,14 +3,20 @@
 -- proposal_email_logs) and 0002_proposal_pdf_storage.sql (proposal-pdfs bucket) — this
 -- migration does not touch those, only extends `proposals` at the bottom.
 
-create extension if not exists pgcrypto;
+-- pgcrypto ships in the `extensions` schema on Supabase, not `public` — `with schema
+-- extensions` here is a no-op if it's already there (as it almost always is on a fresh
+-- Supabase project) and harmless either way. The line below alone does NOT guarantee
+-- `extensions` is on the executing role's search_path, which is exactly what caused
+-- `gen_random_bytes` to fail below — so that call is schema-qualified explicitly instead
+-- of relying on search_path.
+create extension if not exists pgcrypto with schema extensions;
 
 -- ============================================================================
 -- PROJECTS (no client login — token-gated public access, see 0004 RPCs)
 -- ============================================================================
 create table if not exists projects (
   id uuid primary key default gen_random_uuid(),
-  access_token text unique not null default encode(gen_random_bytes(24), 'base64'),
+  access_token text unique not null default encode(extensions.gen_random_bytes(24), 'base64'),
   project_code text unique not null default ('STEC-' || upper(substr(md5(random()::text), 1, 8))),
   status text not null default 'in_progress' check (status in ('in_progress', 'generated', 'abandoned')),
   progress_data jsonb not null default '{}'::jsonb, -- live wizard autosave blob (client/energy/technical/config draft)

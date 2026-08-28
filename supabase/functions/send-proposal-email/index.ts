@@ -80,10 +80,13 @@ Deno.serve(async (req) => {
   }
 
   // Log the attempt as 'pending' before doing anything else, so there is always a record
-  // even if a later step throws.
+  // even if a later step throws. project_id (legacy) is left unset here rather than passed as
+  // an explicit null — proposals created via finalize_proposal() (migration 0007) never have a
+  // legacy project_id to inherit; project_uuid (backfilled below, from the proposal itself) is
+  // the real linkage now. See migration 0008.
   const { data: logRow, error: logInsertErr } = await admin
     .from('proposal_email_logs')
-    .insert({ project_id: null, proposal_id: proposalId, recipient_email: recipientEmail, delivery_status: 'pending' })
+    .insert({ proposal_id: proposalId, recipient_email: recipientEmail, delivery_status: 'pending' })
     .select()
     .single();
   if (logInsertErr) {
@@ -104,8 +107,9 @@ Deno.serve(async (req) => {
     return json({ ok: false, message: 'Proposal not found.' }, 404);
   }
 
-  // Backfill project_id on the log row now that we know it.
-  await admin.from('proposal_email_logs').update({ project_id: proposal.project_id }).eq('id', logRow.id);
+  // Backfill project_uuid on the log row now that we know it — proposal.project_uuid, not the
+  // legacy project_id, since that's what finalize_proposal() actually populates (see 0007/0008).
+  await admin.from('proposal_email_logs').update({ project_uuid: proposal.project_uuid }).eq('id', logRow.id);
 
   // 2. Signed URL for the exact PDF the frontend uploaded in Storage — never publicly
   //    accessible, expires in 7 days.

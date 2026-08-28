@@ -1544,19 +1544,24 @@
   // and deploying the Edge Function.
   window.STEC_SUPABASE_URL = '';
   window.STEC_SUPABASE_ANON_KEY = '';
-
-  // Google Maps JavaScript SDK key (Maps + Places + Geocoding), for the Client Information
-  // property-location picker. Same pattern as the Supabase config above: no build step in
-  // this repo, so `VITE_GOOGLE_MAPS_API_KEY` / import.meta.env is not applicable here — this
-  // plain global is read by google-maps-loader.js. Unlike the Supabase anon key, do not
-  // commit a real value here; leave blank and fill in only in your deployed environment
-  // (see SETUP.md). A blank key means the location picker degrades to manual address entry
-  // — Client Information keeps working either way. Restrict this key by HTTP referrer to
-  // your domain(s) in Google Cloud Console; it is a browser key by design, not a secret.
-  window.STEC_GOOGLE_MAPS_API_KEY = '';
 </script>
 <script src="./supabase-client.js"></script>
 <script src="./data-service.js"></script>
+<!--
+  Google Maps browser key: unlike the Supabase anon key above, this is NOT hardcoded here.
+  runtime-config.js is a generated, gitignored file that sets window.STEC_GOOGLE_MAPS_API_KEY
+  — produced by generate-runtime-config.cjs from the STEC_GOOGLE_MAPS_API_KEY Vercel
+  environment variable at deploy time (see vercel.json's buildCommand and SETUP.md). It is a
+  browser-restricted key by design (protected via Google Cloud HTTP referrer restrictions,
+  not secrecy), but keeping it out of committed source still avoids hand-editing index.html
+  on every deploy and avoids leaking it into `git log`/forks/PRs.
+  If runtime-config.js is missing (not yet generated, or a plain local file:// open with no
+  build step run), the inline fallback below still defines the global as blank so
+  google-maps-loader.js's existing "no key -> Maps unavailable, fall back to manual entry"
+  path runs cleanly instead of hitting an undefined global.
+-->
+<script src="./runtime-config.js"></script>
+<script>window.STEC_GOOGLE_MAPS_API_KEY = window.STEC_GOOGLE_MAPS_API_KEY || '';</script>
 <script src="./google-maps-loader.js"></script>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {

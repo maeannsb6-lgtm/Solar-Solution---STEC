@@ -96,23 +96,38 @@ runtime into every Edge Function — you don't set those yourself.
 
 ## 3. Google Maps (optional — property location picker in Client Information)
 
+Unlike the Supabase anon key, this key is **not** hardcoded into `index.html` — it's injected
+at deploy time from a Vercel environment variable by a small generator script
+(`generate-runtime-config.cjs`, run via `vercel.json`'s `buildCommand`), which writes a
+gitignored `runtime-config.js` that `index.html` loads before `google-maps-loader.js`. See
+`generate-runtime-config.cjs` for exactly how this works.
+
 1. In Google Cloud Console, create/select a project and enable **Maps JavaScript API**,
    **Places API**, and **Geocoding API**.
 2. **Credentials → Create Credentials → API Key**. This is a browser key by design (same
    trust level as the Supabase anon key) — restrict it to **HTTP referrers** for your
-   deployed domain(s) so it can't be used from elsewhere.
-3. Open `index.html`, find:
-   ```html
-   window.STEC_GOOGLE_MAPS_API_KEY = '';
-   ```
-   and fill it in **in your deployed environment only** — unlike the Supabase anon key, do
-   not commit a real value here (see the comment above that line in `index.html`).
-4. This repo has no build step, so there is no `VITE_GOOGLE_MAPS_API_KEY` / `import.meta.env`
-   — the key is read from that plain global by `google-maps-loader.js`.
-5. If this key is left blank, or the Maps SDK fails to load, Client Information still works —
-   the address/notes fields are plain text input and nothing blocks the wizard.
+   deployed domain(s) (e.g. `https://your-domain.com/*`) so it can't be used from elsewhere.
+   Do not treat it like a server secret; the referrer restriction is what protects it.
+3. In Vercel → **Settings → Environment Variables**, add:
+   - Name: `STEC_GOOGLE_MAPS_API_KEY`
+   - Value: the key from step 2
+   - Environments: Production (and Preview/Development if you want Maps working there too)
+4. Redeploy. The build runs `node generate-runtime-config.cjs`, which reads that env var and
+   writes `runtime-config.js` (`window.STEC_GOOGLE_MAPS_API_KEY = "..."`) into the deployed
+   static output, alongside `index.html`.
+5. If this variable is left unset, or the Maps SDK fails to load, Client Information still
+   works — the address/notes fields are plain text input and nothing blocks the wizard.
 6. Run `supabase/migrations/0006_client_location.sql` (see 1.3, step 6) so the location
    fields persist to `client_information`.
+
+### Local development
+
+Either:
+- Run the generator yourself: `STEC_GOOGLE_MAPS_API_KEY=your_key_here node generate-runtime-config.cjs`
+  (omit the env var for a blank key / manual-fallback mode), or
+- Copy the template: `cp runtime-config.example.js runtime-config.js` and edit the copy.
+
+`runtime-config.js` is gitignored either way — never commit a real key into it.
 
 ---
 
@@ -120,10 +135,10 @@ runtime into every Edge Function — you don't set those yourself.
 
 1. Import this repository into Vercel (no framework preset needed — it's detected as a
    static site; `vercel.json` in the repo root pins `/` to `index.html`).
-2. **Settings → Environment Variables**: this app has no *build-time* environment
-   variables (the Supabase URL/anon key are hardcoded directly into `index.html` per step
-   1.2, since there's no build step to inject them at deploy time). Nothing to add here for
-   the app itself.
+2. **Settings → Environment Variables**: the Supabase URL/anon key are still hardcoded
+   directly into `index.html` (step 1.2) — nothing to add here for those. The **one**
+   build-time variable this app uses is `STEC_GOOGLE_MAPS_API_KEY` (see section 3) — add it
+   here if you want the property-location map to work.
 3. **Settings → Git**: confirm the **Production Branch** is `main`. Confirm no other branch
    is set to deploy to the production domain.
 4. **Deployments** tab: identify which deployment is bound to your primary production
@@ -131,10 +146,13 @@ runtime into every Edge Function — you don't set those yourself.
    an old/different UI at your production URL, it's almost always because the domain is
    still pointed at an old deployment, or a preview-branch deployment was promoted to
    production by mistake — re-promote the latest `main` deployment from the Deployments tab.
-5. There is intentionally no `package.json`/build step — do not add a framework (React/
-   Next/Vite) just to wire in Supabase; the CDN-script approach used here (`supabase-js`,
-   `xlsx`, `html2canvas`, `jspdf` all loaded via `<script>` tags) keeps this a zero-build
-   static site.
+5. There is still no `package.json`/framework — do not add one (React/Next/Vite) just to
+   wire in Supabase or Maps; the CDN-script approach used here (`supabase-js`, `xlsx`,
+   `html2canvas`, `jspdf`, Google Maps, all loaded via `<script>` tags) keeps this a
+   zero-framework static site. The **only** build step is `vercel.json`'s
+   `buildCommand: "node generate-runtime-config.cjs"`, a single dependency-free script that
+   writes `runtime-config.js` from the environment variable in step 2 — it does not bundle,
+   transpile, or touch anything else in the deploy.
 
 ---
 

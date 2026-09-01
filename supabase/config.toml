@@ -1,0 +1,22 @@
+# For detailed configuration reference documentation, visit:
+# https://supabase.com/docs/guides/local-development/cli/config
+project_id = "stec-solar-solution"
+
+# assistant-chat reads graphify-knowledge.json (preferred, Graphify-generated) and knowledge.json
+# (curated fallback) at runtime via Deno.readTextFile(new URL('./<file>', import.meta.url)) — see
+# supabase/functions/assistant-chat/index.ts. The CLI's default bundler only includes files that
+# are statically imported by the entrypoint, so these two runtime-read JSON assets must be listed
+# here explicitly or they are silently left out of the deployed bundle (they will not exist under
+# /var/tmp/sb-compile-edge-runtime/assistant-chat/ at runtime, and the function falls back to
+# empty knowledge — never a hard failure, but with no engineering knowledge grounding at all).
+# Both files stay server-side only: static_files controls what ships inside the Edge Function
+# bundle, which the browser never has direct access to — only this function's own JSON responses
+# do, and it never echoes the raw file contents back to the client.
+[functions.assistant-chat]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/assistant-chat/index.ts"
+static_files = [
+  "./functions/assistant-chat/knowledge.json",
+  "./functions/assistant-chat/graphify-knowledge.json",
+]

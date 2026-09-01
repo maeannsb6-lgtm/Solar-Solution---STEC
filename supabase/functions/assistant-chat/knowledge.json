@@ -1,0 +1,98 @@
+[
+  {
+    "id": "sizing-methodology",
+    "tags": ["sizing", "recommendation", "kw", "size", "bill", "recommend", "recommendation"],
+    "title": "How system size is recommended",
+    "content": "System size is estimated from the client's average monthly electricity bill: higher average usage maps to a larger recommended kW tier so the array can offset more of that consumption. The exact tier boundaries and kW values are configured by an administrator and can change — always quote the specific recommendation shown for this project, not a general rule of thumb."
+  },
+  {
+    "id": "ongrid-vs-hybrid",
+    "tags": ["hybrid", "ongrid", "on-grid", "grid-tie", "battery", "backup", "finance", "configuration"],
+    "title": "On-Grid vs Hybrid",
+    "content": "An On-Grid (grid-tied) system has no battery: it offsets daytime electricity use and typically has no backup power during an outage. A Hybrid system adds a battery bank so it can store excess solar energy and power essential loads during a grid outage. Hybrid systems cost more upfront because of the battery and hybrid inverter, but add resilience and evening/night usage from stored energy."
+  },
+  {
+    "id": "panels-basics",
+    "tags": ["panel", "panels", "module", "wattage", "equipment", "bifacial", "monocrystalline"],
+    "title": "Solar panels",
+    "content": "Solar panels convert sunlight into DC electricity. Wattage per panel (e.g. 580W, 610W, 630W) and panel count together determine the array's total DC capacity. Bifacial panels can capture some reflected light on their rear side for a small generation boost in the right mounting conditions. Panel brand/wattage for this project is whatever is listed in the recommended or selected configuration — always refer to that instead of guessing a generic spec."
+  },
+  {
+    "id": "inverter-basics",
+    "tags": ["inverter", "equipment", "hybrid inverter", "string inverter"],
+    "title": "Inverters",
+    "content": "The inverter converts the DC electricity produced by the panels (and drawn from a battery, in hybrid systems) into AC electricity usable by the home and the grid. A hybrid inverter additionally manages battery charge/discharge and can power backup loads during an outage; a standard grid-tie inverter cannot. Inverter capacity (kW) should be matched to the array size and expected loads — that matching is handled by the configuration this project already recommends."
+  },
+  {
+    "id": "battery-basics",
+    "tags": ["battery", "backup", "storage", "kwh", "hybrid"],
+    "title": "Batteries",
+    "content": "Batteries store excess solar energy generated during the day for use at night or during a grid outage. Battery capacity is measured in kWh (energy stored) — larger capacity means longer backup runtime for essential loads, at higher cost. Battery sizing depends on which loads the client wants backed up and for how long, which is a site-specific decision best confirmed during technical inspection or with the sales/engineering team."
+  },
+  {
+    "id": "roof-technical-inspection",
+    "tags": ["technical", "inspection", "roof", "rafter", "roof type", "roof condition", "site survey"],
+    "title": "Why technical inspection matters",
+    "content": "The technical inspection captures roof type, age, and condition, rafter size/spacing, and the electrical panel's breaker capacity, voltage, and phase. These determine whether the roof can safely support the mounting system and whether the existing electrical panel can accept the new solar circuit without upgrades. Skipping inspection doesn't block generating a proposal, but the final configuration and pricing remain subject to on-site engineering validation."
+  },
+  {
+    "id": "skip-inspection",
+    "tags": ["skip", "inspection", "technical", "pending"],
+    "title": "Skipping the technical inspection",
+    "content": "A client can skip the technical inspection step and still get a proposal, but it will carry an 'Engineering Review Required' note: the recommended configuration and final pricing are preliminary until a site engineer verifies the roof and electrical panel in person. This protects against quoting a configuration the actual roof or panel can't support."
+  },
+  {
+    "id": "payback-savings",
+    "tags": ["savings", "payback", "roi", "monthly savings", "annual savings", "offset"],
+    "title": "Savings and payback period",
+    "content": "Estimated monthly and annual savings come from how much of the client's current electricity usage the solar system is expected to offset, at their current per-kWh rate. Payback period is the estimated time for accumulated savings to equal the system's investment cost. These are estimates based on the inputs on file (bill history, rate, assumed sun hours) — actual results vary with real usage, weather, utility rate changes, and system performance, so always describe them as estimates, never guarantees."
+  },
+  {
+    "id": "investment-breakdown",
+    "tags": ["price", "pricing", "investment", "cost", "vat", "markup", "labor"],
+    "title": "What's in the investment amount",
+    "content": "The estimated investment for a system typically bundles equipment (panels, inverter, battery if hybrid), mounting and protection hardware, labor/installation, and applicable VAT and markup. The exact formula and rates are configured by an administrator; this assistant can explain what a number represents but cannot change any pricing, formula, or rate — that requires administrator access in the Admin / Engineering panel."
+  },
+  {
+    "id": "proposal-contents",
+    "tags": ["proposal", "explain proposal", "generate", "document", "review"],
+    "title": "What's in the proposal",
+    "content": "A generated proposal typically includes the client and property details, the recommended (or selected) system configuration, equipment overview, estimated investment, and estimated savings/payback. Two formats are available: a single Visual Proposal presenting one recommended system, and a Two-Option Visual Proposal comparing two package sizes side by side so the client can weigh trade-offs."
+  },
+  {
+    "id": "two-option-proposal",
+    "tags": ["two-option", "comparison", "compare", "packages", "3kw", "6kw", "10kw"],
+    "title": "Two-Option Visual Proposal",
+    "content": "The Two-Option Visual Proposal compares two (or more) verified package sizes — typically 6 kW and 10 kW by default, with 3 kW also selectable — side by side, showing each package's equipment and investment so the client can compare before deciding. It's useful when a client is undecided between a smaller, lower-cost system and a larger one with more headroom."
+  },
+  {
+    "id": "mounting-protection",
+    "tags": ["mounting", "rails", "clamps", "breakers", "spd", "protection", "wiring"],
+    "title": "Mounting and protection components",
+    "content": "Beyond panels, inverter, and battery, a complete installation includes a mounting system (rails and clamps to secure panels to the roof) and a protection system (breakers and surge protection devices, plus AC/DC wiring) to safely connect the array to the home's electrical system per code."
+  },
+  {
+    "id": "financing-options",
+    "tags": ["finance", "financing", "payment", "cash", "on-grid", "hybrid"],
+    "title": "Finance / system type selection",
+    "content": "The Finance step lets the client choose between On-Grid and Hybrid system types, which changes both the equipment list and the estimated investment. This assistant can explain the trade-offs but any change to the selected type should be made using the On-Grid / Hybrid toggle in the Configuration step, not requested through chat."
+  },
+  {
+    "id": "generation-factors",
+    "tags": ["generation", "output", "peak sun hours", "shading", "orientation", "kwh produced"],
+    "title": "What affects solar energy generation",
+    "content": "Actual energy generation depends on panel wattage and count, roof orientation and tilt, shading from nearby structures or trees, local peak sun hours, and panel/inverter efficiency and losses over time. Calculations in this app use an assumed peak sun hours figure appropriate for the region; real-world output will vary day to day and season to season."
+  },
+  {
+    "id": "client-property-info",
+    "tags": ["client", "property", "location", "address", "map", "pin"],
+    "title": "Client and property information",
+    "content": "Client information (name, contact details) and property information (type, address, and a map pin of the exact installation location) are used to prepare the recommendation and proposal, and are shared with the technical inspection step so the client doesn't have to re-enter the address."
+  },
+  {
+    "id": "assistant-limits",
+    "tags": ["change", "edit", "modify", "admin", "settings", "price change"],
+    "title": "What this assistant can and cannot do",
+    "content": "This assistant can explain recommendations, configuration, savings, and proposal contents for the current project. It cannot modify pricing, formulas, products, admin settings, or client records. Any requested change should be made using the relevant editable field in the wizard, or by an administrator in the Admin / Engineering panel."
+  }
+]

@@ -18,16 +18,25 @@ your own `.env`/Supabase secrets/Vercel project settings, never into a committed
 ### 1.2 Find your Project URL and anon key
 1. In the project → **Settings → API**.
 2. Copy **Project URL** and the **anon / public** key (NOT the `service_role` key).
-3. Open `index.html`, find:
-   ```html
-   window.STEC_SUPABASE_URL = '';
-   window.STEC_SUPABASE_ANON_KEY = '';
-   ```
-   and fill both in. Re-run `cp "index.html" "Solar Proposal Generator.dc.html"` afterward
-   to keep the duplicate in sync (or ask your assistant to do it).
-4. The anon key is safe to commit — it's Supabase's public client key. The `service_role`
-   key is NOT — it only ever goes into Edge Function secrets (step 1.6), never into any file
-   in this repo.
+3. These are supplied at deploy time via environment variables, the same mechanism as the
+   Google Maps key (see section 3) — **not** hand-edited into `index.html`. In Vercel →
+   **Settings → Environment Variables**, add:
+   - `STEC_SUPABASE_URL` = the Project URL from step 2
+   - `STEC_SUPABASE_ANON_KEY` = the anon/public key from step 2
+   Redeploy; `generate-runtime-config.cjs` (via `vercel.json`'s `buildCommand`) writes both
+   into the deployed `runtime-config.js`, which `index.html` loads before any Supabase-backed
+   script. For local development, either run
+   `STEC_SUPABASE_URL=... STEC_SUPABASE_ANON_KEY=... node generate-runtime-config.cjs`
+   yourself, or copy `runtime-config.example.js` to `runtime-config.js` and fill it in.
+4. The anon key is safe to ship to the browser — it's Supabase's public client key, and RLS
+   (0004_rls_policies.sql), not secrecy, is the actual access boundary. The `service_role`
+   key is NOT safe to ship — it only ever goes into Edge Function secrets (step 1.6), never
+   into any file in this repo, and never into `runtime-config.js`.
+5. Leaving these unset is a supported, non-broken state: `supabase-client.js`'s
+   `isConfigured()` check returns false, and the app runs in local-only mode (localStorage
+   session, no cloud autosave, Admin panel shows "Supabase is not configured", and the
+   floating Solar Engineer Assistant shows a friendly "not available" message instead of
+   silently failing) rather than throwing.
 
 ### 1.3 Run the migrations
 In the Supabase Dashboard → **SQL Editor**, run these files **in order** (copy/paste each,
@@ -102,12 +111,9 @@ runtime into every Edge Function — you don't set those yourself.
 The floating "Solar Engineer Assistant" chat widget (bottom-right of the app) calls this
 function instead of talking to any AI provider directly from the browser. It authorizes the
 request against the project's `access_token`, reads only that project's data from Supabase,
-adds a few relevant snippets from a **curated engineering-knowledge fallback / export**
-(`supabase/functions/assistant-chat/knowledge.json` — a small hand-written file, *not* a live
-Graphify integration; `graphify-out/graph.json`, the repo-development graph, is never deployed
-or exposed to the browser), and calls Gemini. A real knowledge-ingestion workflow — approved
-engineering documents indexed and exported from Graphify into a file like this one — is future
-work.
+retrieves a few relevant engineering-knowledge facts (see 1.8.1 below), and calls Gemini.
+`graphify-out/graph.json` (the repo-development graph — internal code structure, screenshots,
+dev artifacts) is never deployed with this function and never exposed to the browser.
 
 Chat history (`assistant_conversations` / `assistant_messages`, see migration 0008) expires 1
 hour after the conversation's last activity, enforced server-side by database timestamps — see
@@ -130,6 +136,48 @@ If this secret is left unset, the assistant panel still opens and the suggestion
 show, but asking a question returns a friendly "isn't fully configured yet" message instead of
 failing silently or fabricating an answer.
 
+#### 1.8.1 Engineering knowledge sources (curated fallback vs. Graphify export)
+
+Two distinct knowledge sources feed the assistant's answers, both retrieved in small, targeted
+excerpts per question — never sent to Gemini in full:
+
+- **`supabase/functions/assistant-chat/knowledge.json`** — a small, hand-curated fallback
+  (sizing methodology, equipment basics, savings/payback explanation, etc.). Always present,
+  used whenever the Graphify export below doesn't yield a relevant match.
+- **`supabase/functions/assistant-chat/graphify-knowledge.json`** — a GENERATED, sanitized
+  export (nodes + relationships: product `compatible_with` inverter, system size
+  `recommended_component` product, technical condition `requires` engineering rule, etc.) built
+  from the approved source tree at the repo root, `assistant-knowledge/**/*.md`. This is
+  preferred over the curated fallback whenever it matches. It is a **separate build step**, not
+  something Edge Functions or the browser runs — regenerate it after editing
+  `assistant-knowledge/`:
+  ```
+  node scripts/build-assistant-knowledge.cjs
+  ```
+  then redeploy: `supabase functions deploy assistant-chat`. Deploying does NOT read from your
+  working directory beyond what's bundled at deploy time — editing `assistant-knowledge/`
+  alone does not update an already-deployed function; you must rebuild and redeploy.
+  `graphify-knowledge.json` is not gitignored — commit it like any other generated-but-tracked
+  artifact (similar to how a compiled asset is checked in for a build-less static site) so a
+  fresh clone + `supabase functions deploy` works without an extra build step, though running
+  the generator after any `assistant-knowledge/` edit is still required to keep it in sync.
+  If it's missing or fails to parse, the function logs `graphify-knowledge.json not available`
+  and falls back to `knowledge.json` only — never a hard failure.
+
+#### 1.8.2 Diagnosing "Solar Assistant isn't available"
+
+If the widget shows a generic unavailable/error message, check (in order):
+1. **Browser console** — `[SolarAssistant] <CODE>` lines distinguish `SUPABASE_NOT_CONFIGURED`
+   (STEC_SUPABASE_URL/STEC_SUPABASE_ANON_KEY unset — see section 1.2), `NO_PROJECT_SESSION`
+   (Supabase configured but the project session hasn't initialized yet), `NETWORK_ERROR`, or an
+   Edge Function `code` (see next).
+2. **Supabase Dashboard → Edge Functions → assistant-chat → Logs** — `[assistant-chat] <CATEGORY>
+   — <detail>` lines: `AUTHORIZATION ERROR`, `DATABASE / MIGRATION ERROR` (a query/RPC failed
+   outright — almost always migration 0007/0008 not applied), `GEMINI CONFIGURATION ERROR`
+   (`GEMINI_API_KEY` unset), or `GEMINI API ERROR` (Gemini reachable but rejected the request, or
+   was unreachable). A `knowledge source used: ...` line on every successful answer shows whether
+   `graphify` or the `curated fallback` actually answered that question.
+
 ---
 
 ## 2. Resend (email provider)
@@ -148,10 +196,10 @@ failing silently or fabricating an answer.
 
 ## 3. Google Maps (optional — property location picker in Client Information)
 
-Unlike the Supabase anon key, this key is **not** hardcoded into `index.html` — it's injected
-at deploy time from a Vercel environment variable by a small generator script
-(`generate-runtime-config.cjs`, run via `vercel.json`'s `buildCommand`), which writes a
-gitignored `runtime-config.js` that `index.html` loads before `google-maps-loader.js`. See
+Like the Supabase URL/anon key above, this key is injected at deploy time from a Vercel
+environment variable by the same generator script (`generate-runtime-config.cjs`, run via
+`vercel.json`'s `buildCommand`), which writes a gitignored `runtime-config.js` that
+`index.html` loads before `supabase-client.js`/`google-maps-loader.js`. See
 `generate-runtime-config.cjs` for exactly how this works.
 
 1. In Google Cloud Console, create/select a project and enable **Maps JavaScript API**,
@@ -175,11 +223,12 @@ gitignored `runtime-config.js` that `index.html` loads before `google-maps-loade
 ### Local development
 
 Either:
-- Run the generator yourself: `STEC_GOOGLE_MAPS_API_KEY=your_key_here node generate-runtime-config.cjs`
-  (omit the env var for a blank key / manual-fallback mode), or
+- Run the generator yourself with whichever env vars you need, e.g.
+  `STEC_GOOGLE_MAPS_API_KEY=your_key_here STEC_SUPABASE_URL=https://xxx.supabase.co STEC_SUPABASE_ANON_KEY=your_anon_key node generate-runtime-config.cjs`
+  (omit any of them for that feature's blank/fallback mode), or
 - Copy the template: `cp runtime-config.example.js runtime-config.js` and edit the copy.
 
-`runtime-config.js` is gitignored either way — never commit a real key into it.
+`runtime-config.js` is gitignored either way — never commit real values into it.
 
 ---
 
@@ -187,10 +236,9 @@ Either:
 
 1. Import this repository into Vercel (no framework preset needed — it's detected as a
    static site; `vercel.json` in the repo root pins `/` to `index.html`).
-2. **Settings → Environment Variables**: the Supabase URL/anon key are still hardcoded
-   directly into `index.html` (step 1.2) — nothing to add here for those. The **one**
-   build-time variable this app uses is `STEC_GOOGLE_MAPS_API_KEY` (see section 3) — add it
-   here if you want the property-location map to work.
+2. **Settings → Environment Variables**: add the three build-time variables this app uses —
+   `STEC_SUPABASE_URL`, `STEC_SUPABASE_ANON_KEY` (section 1.2), and, if you want the
+   property-location map to work, `STEC_GOOGLE_MAPS_API_KEY` (section 3).
 3. **Settings → Git**: confirm the **Production Branch** is `main`. Confirm no other branch
    is set to deploy to the production domain.
 4. **Deployments** tab: identify which deployment is bound to your primary production

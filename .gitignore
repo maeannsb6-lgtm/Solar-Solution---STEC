@@ -1,6 +1,7 @@
-# Generated at build/deploy time by generate-runtime-config.js from the
-# STEC_GOOGLE_MAPS_API_KEY environment variable — never commit the real key.
-# See runtime-config.example.js for the local-development template.
+# Generated at build/deploy time by generate-runtime-config.cjs from the
+# STEC_GOOGLE_MAPS_API_KEY / STEC_SUPABASE_URL / STEC_SUPABASE_ANON_KEY environment
+# variables — never commit real values. See runtime-config.example.js for the
+# local-development template.
 runtime-config.js
 
 # Local Vercel CLI state

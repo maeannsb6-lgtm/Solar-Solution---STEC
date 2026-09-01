@@ -33,6 +33,11 @@
     #comparison-page .comparison-facts{flex-direction:column!important;gap:6px!important}
     #generate-format-grid{grid-template-columns:1fr!important}
   }
+  @media (max-width:900px){
+    #sec-energy{grid-template-columns:1fr!important}
+    #sec-energy>div{min-width:0!important}
+    #energy-kpi-grid{grid-template-columns:1fr 1fr!important}
+  }
   .assistant-fab{transition:transform .15s ease, box-shadow .15s ease}
   .assistant-fab:hover{transform:scale(1.06);box-shadow:0 14px 34px rgba(185,130,42,0.5)}
   .assistant-fab-tooltip{opacity:0;transform:translateY(4px);transition:opacity .15s ease, transform .15s ease;pointer-events:none}
@@ -241,45 +246,91 @@
       <sc-if value="{{ isStepEnergy }}" hint-placeholder-val="{{ false }}">
       <div id="sec-energy" data-screen-label="Energy Profile" style="display:grid;grid-template-columns:1fr 1.3fr;gap:28px;align-items:start;animation:fadeUp .3s ease">
         <div id="monthly-bill-section" data-review-anchor="monthly-bill" style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:20px;padding:32px">
-          <div style="font:800 20px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px">Electricity Usage</div>
-          <p style="margin:0 0 18px;font:400 13px Inter,sans-serif;color:#667485">Enter at least three previous electricity bills for a reliable estimate.</p>
-          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
-            <sc-for list="{{ billsView }}" as="bill" hint-placeholder-count="5">
-              <div style="display:flex;align-items:center;gap:12px">
-                <input value="{{ bill.label }}" data-index="{{ bill.index }}" onChange="{{ onBillLabelChange }}" style="width:100px;border:1px solid rgba(22,35,47,0.12);border-radius:12px;padding:12px 12px;font:600 13px Inter,sans-serif;color:#667485;background:#FAF8F3;min-height:44px;box-sizing:border-box"></input>
-                <div style="flex:1;position:relative;display:flex;align-items:center">
-                  <span style="position:absolute;left:16px;font:700 15px Inter,sans-serif;color:#98A3AD">₱</span>
-                  <input type="number" value="{{ bill.amount }}" data-index="{{ bill.index }}" onChange="{{ onBillChange }}" style="width:100%;border:1.5px solid rgba(22,35,47,0.14);border-radius:12px;padding:14px 16px 14px 34px;font:700 17px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
-                </div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px">
+            <div style="font:800 20px 'Plus Jakarta Sans',sans-serif;color:#16232F">Electricity Usage</div>
+            <div style="flex-shrink:0;font:700 11px Inter,sans-serif;color:{{ billsStatusColor }};background:{{ billsStatusBg }};padding:6px 12px;border-radius:999px;white-space:nowrap">{{ billsStatusLabel }}</div>
+          </div>
+          <p style="margin:0 0 22px;font:400 13px Inter,sans-serif;color:#667485">Enter at least three (3) previous months of electricity bills for a reliable estimate.</p>
+
+          <!-- 1. Utility & Power Reliability -->
+          <div style="border-top:1px solid rgba(22,35,47,0.08);padding-top:20px;margin-bottom:24px">
+            <div style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.03em;margin-bottom:14px">UTILITY &amp; POWER RELIABILITY</div>
+            <label style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
+              <span style="font:600 12px Inter,sans-serif;color:#667485">Electric Cooperative / Utility Provider</span>
+              <select value="{{ utilityProvider }}" onChange="{{ onUtilityProviderChange }}" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:12px 14px;font:500 14px Inter,sans-serif;color:#16232F;background:#fff;min-height:44px;box-sizing:border-box">
+                <option value="">Select provider…</option>
+                <sc-for list="{{ utilityProviderOptions }}" as="up" hint-placeholder-count="3">
+                  <option value="{{ up }}">{{ up }}</option>
+                </sc-for>
+              </select>
+              <sc-if value="{{ isOtherUtilityProvider }}" hint-placeholder-val="{{ false }}">
+                <span style="font:600 12px Inter,sans-serif;color:#667485;margin-top:8px">Other Electric Cooperative / Utility Provider</span>
+                <input value="{{ otherUtilityProvider }}" onChange="{{ onOtherUtilityProviderChange }}" placeholder="ENTER PROVIDER NAME" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:12px 14px;font:500 14px Inter,sans-serif;color:#16232F;background:#fff;min-height:44px;box-sizing:border-box;text-transform:uppercase"></input>
+              </sc-if>
+            </label>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+              <span style="font:600 12px Inter,sans-serif;color:#667485">Brownout Frequency</span>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <sc-for list="{{ brownoutOptions }}" as="bo" hint-placeholder-count="5">
+                  <button onClick="{{ bo.onClick }}" style="{{ bo.style }}">{{ bo.label }}</button>
+                </sc-for>
               </div>
-            </sc-for>
+            </div>
+            <div style="background:#F7F5EF;border-radius:10px;padding:10px 12px;font:500 12px Inter,sans-serif;color:#667485;line-height:1.5">Frequent outages may favor a Hybrid system.</div>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-            <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="font:600 12px Inter,sans-serif;color:#667485">Electricity Rate (₱/kWh)</span>
-              <input type="number" value="{{ rate }}" onChange="{{ onRateChange }}" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:12px 14px;font:600 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="font:600 12px Inter,sans-serif;color:#667485">Known Daily Consumption (optional)</span>
-              <input type="number" value="{{ manualDailyKwh }}" onChange="{{ onManualDailyChange }}" placeholder="kWh/day" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:12px 14px;font:600 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
-            </label>
+
+          <!-- 2. Monthly Electricity Bills -->
+          <div style="border-top:1px solid rgba(22,35,47,0.08);padding-top:20px;margin-bottom:24px">
+            <div style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.03em;margin-bottom:12px">MONTHLY ELECTRICITY BILLS</div>
+            <div style="display:flex;justify-content:space-between;padding:0 6px 6px;font:600 10px Inter,sans-serif;color:#98A3AD;letter-spacing:.03em">
+              <span>MONTH</span>
+              <span>AVERAGE MONTHLY BILL (₱)</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <sc-for list="{{ billsView }}" as="bill" hint-placeholder-count="5">
+                <div style="display:flex;align-items:center;gap:10px;background:#FAF8F3;border-radius:10px;padding:6px 8px 6px 4px">
+                  <input value="{{ bill.label }}" data-index="{{ bill.index }}" onChange="{{ onBillLabelChange }}" style="width:92px;flex-shrink:0;border:none;background:transparent;border-radius:8px;padding:8px 6px;font:600 12px Inter,sans-serif;color:#667485;box-sizing:border-box"></input>
+                  <div style="flex:1;position:relative;display:flex;align-items:center">
+                    <span style="position:absolute;left:12px;font:700 13px Inter,sans-serif;color:#98A3AD">₱</span>
+                    <input type="number" value="{{ bill.amount }}" data-index="{{ bill.index }}" onChange="{{ onBillChange }}" style="width:100%;border:1px solid rgba(22,35,47,0.1);background:#fff;border-radius:8px;padding:9px 12px 9px 28px;font:700 14px Inter,sans-serif;color:#16232F;box-sizing:border-box"></input>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
           </div>
-          <div style="margin-top:14px;display:inline-flex;align-items:center;gap:6px;font:600 11px Inter,sans-serif;color:{{ dailySourceColor }};background:{{ dailySourceBg }};padding:6px 12px;border-radius:999px">{{ dailySourceLabel }}</div>
-          <sc-if value="{{ showValidation }}" hint-placeholder-val="{{ false }}">
-            <div style="margin-top:16px;background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:12px 16px;font:500 13px Inter,sans-serif;color:#933333">{{ validationMessage }}</div>
-          </sc-if>
+
+          <!-- 3. Additional Consumption Information -->
+          <div style="border-top:1px solid rgba(22,35,47,0.08);padding-top:20px">
+            <div style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.03em;margin-bottom:14px">ADDITIONAL CONSUMPTION INFORMATION</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+              <label style="display:flex;flex-direction:column;gap:6px">
+                <span style="font:600 12px Inter,sans-serif;color:#667485">Electricity Rate (₱/kWh)</span>
+                <input type="number" value="{{ rate }}" onChange="{{ onRateChange }}" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:12px 14px;font:600 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:6px">
+                <span style="font:600 12px Inter,sans-serif;color:#667485">Known Daily Consumption <span style="color:#98A3AD;font-weight:500">(Optional)</span></span>
+                <input type="number" value="{{ manualDailyKwh }}" onChange="{{ onManualDailyChange }}" placeholder="kWh/day" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:12px 14px;font:600 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
+              </label>
+            </div>
+            <p style="margin:8px 0 0;font:400 11px Inter,sans-serif;color:#98A3AD">Leave blank if unknown.</p>
+            <div style="margin-top:14px;display:inline-flex;align-items:center;gap:6px;font:600 11px Inter,sans-serif;color:{{ dailySourceColor }};background:{{ dailySourceBg }};padding:6px 12px;border-radius:999px">{{ dailySourceLabel }}</div>
+            <sc-if value="{{ showValidation }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:16px;background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:12px 16px;font:500 13px Inter,sans-serif;color:#933333">{{ validationMessage }}</div>
+            </sc-if>
+          </div>
         </div>
 
         <div>
-          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:20px">
+          <div id="energy-kpi-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:20px">
             <sc-for list="{{ kpiCards }}" as="kpi" hint-placeholder-count="4">
               <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:16px;padding:20px">
                 <div style="font:600 11px Inter,sans-serif;color:#667485;margin-bottom:8px">{{ kpi.label }}</div>
                 <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ kpi.value }}</div>
+                <div style="margin-top:4px;font:500 10px Inter,sans-serif;color:#98A3AD">{{ kpi.hint }}</div>
               </div>
             </sc-for>
           </div>
-          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:24px">
+          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:24px;margin-bottom:20px">
             <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px">
               <div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">Electricity Bill History</div>
               <div style="font:600 11px Inter,sans-serif;color:#667485">5-Mo Avg: <b style="color:#16232F">₱{{ avgBillDisplay }}</b></div>
@@ -294,8 +345,24 @@
               </sc-for>
             </div>
           </div>
+
+          <!-- Power Reliability Insight -->
+          <div style="background:#E8F3EC;border:1px solid rgba(46,125,91,0.28);border-radius:16px;padding:20px 22px;margin-bottom:20px;display:flex;gap:14px;align-items:flex-start">
+            <div style="flex-shrink:0;width:36px;height:36px;border-radius:10px;background:#fff;border:1px solid rgba(46,125,91,0.3);display:flex;align-items:center;justify-content:center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" stroke="#2E7D5B" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+            </div>
+            <div style="min-width:0">
+              <div style="font:800 13px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:8px">Power Reliability Insight</div>
+              <p style="margin:0;font:400 12px Inter,sans-serif;color:#3A4756;line-height:1.6">Brownout frequency will be considered when selecting the most suitable solar system.</p>
+              <sc-if value="{{ hasBrownoutSelection }}" hint-placeholder-val="{{ false }}">
+                <p style="margin:10px 0 0;font:700 12px Inter,sans-serif;color:#16232F;line-height:1.5">{{ brownoutInsightLine }}</p>
+                <p style="margin:6px 0 0;font:500 11px Inter,sans-serif;color:{{ reliabilityFollowUpColor }};line-height:1.5">{{ reliabilityFollowUpLine }}</p>
+              </sc-if>
+            </div>
+          </div>
+
           <sc-if value="{{ hasEnoughData }}" hint-placeholder-val="{{ true }}">
-            <div style="margin-top:20px;display:flex;justify-content:flex-end">
+            <div style="display:flex;justify-content:flex-end">
               <button onClick="{{ goToTechnical }}" style="background:#16232F;color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:13px 24px;cursor:pointer">Continue to Technical Inspection →</button>
             </div>
           </sc-if>
@@ -1700,6 +1767,16 @@ class Component extends DCLogic {
     bills: [3500, 2600, 3000, 4500, 5000],
     rate: 10,
     manualDailyKwh: '',
+    // Energy Profile UI-only fields (Utility & Power Reliability subsection). Not sent to
+    // Supabase (saveProgress/finalizeProject) and never read by any calculation/recommendation
+    // logic — purely informational context for the client-facing Power Reliability Insight
+    // panel.
+    utilityProvider: '',
+    // Free-text provider name, only shown/used when utilityProvider === 'Other'. Same
+    // UI-only scope as utilityProvider above — not sent to Supabase, not read by any
+    // calculation/recommendation logic.
+    otherUtilityProvider: '',
+    brownoutFrequency: '',
     loadUsage: 'Mixed / Both',
     technicalInspection: { status: 'pending', floors: '', roofArea: '', roofType: '', roofAge: '', roofCondition: '', rafterSize: '', rafterSpacing: '', breakerAT: '', voltage: '', phase: '', breakerSpace: '', remarks: '' },
     extraction: { status: 'idle', fileName: '', message: '', detected: [] },
@@ -2321,6 +2398,15 @@ class Component extends DCLogic {
   };
   onRateChange = (e) => this.setState({ rate: parseFloat(e.target.value) || 0 });
   onManualDailyChange = (e) => this.setState({ manualDailyKwh: e.target.value });
+  // Utility & Power Reliability — UI-only, informational (see state comment above). Never
+  // read by getRecommendedKw/buildCustomPackage/buildBoq or sent to Supabase.
+  onUtilityProviderChange = (e) => this.setState({ utilityProvider: e.target.value });
+  // Uppercases as the user types (so "romelco" becomes "ROMELCO" without them needing Caps
+  // Lock) and strips only LEADING spaces — trimming trailing/internal spaces on every
+  // keystroke would make it impossible to type a space between words (e.g. "BATANGAS
+  // ELECTRIC"). Value is only ever shown/used while utilityProvider === 'Other'.
+  onOtherUtilityProviderChange = (e) => this.setState({ otherUtilityProvider: e.target.value.toUpperCase().replace(/^\s+/, '') });
+  setBrownoutFrequency = (value) => this.setState({ brownoutFrequency: value });
   onCapacityFactorChange = (e) => this.setState({ capacityFactor: parseFloat(e.target.value) || 0 });
   onPeakSunHoursChange = (e) => this.setState({ peakSunHours: parseFloat(e.target.value) || 0 });
   onVatRateChange = (e) => this.setState({ vatRatePct: parseFloat(e.target.value) || 0 });
@@ -3422,16 +3508,48 @@ class Component extends DCLogic {
       showValidation: !hasEnoughData,
       validationMessage,
       hasEnoughData,
+      // Small status indicator on the Electricity Usage card header — purely a display of
+      // already-computed validBills/hasEnoughData, no new business logic.
+      billsStatusLabel: hasEnoughData ? 'Enough data for estimate' : (validBills + ' of 3 months entered'),
+      billsStatusColor: hasEnoughData ? '#2E7D5B' : '#8A6A22',
+      billsStatusBg: hasEnoughData ? '#E8F3EC' : '#FBF1DC',
       avgBillDisplay: this.num(avgBill, 0),
       monthlyKwhDisplay: this.num(monthlyKwh, 0),
       dailyKwhDisplay: this.num(dailyKwh, 1),
       annualCostDisplay: this.num(annualCost, 0),
       kpiCards: [
-        { label: 'Average Monthly Bill', value: '₱' + this.num(avgBill, 0) },
-        { label: 'Monthly Consumption', value: this.num(monthlyKwh, 0) + ' kWh' },
-        { label: 'Daily Consumption', value: this.num(dailyKwh, 1) + ' kWh' },
-        { label: 'Annual Electricity Cost', value: '₱' + this.num(annualCost, 0) }
+        { label: 'Average Monthly Bill', value: '₱' + this.num(avgBill, 0), hint: 'Based on entered bills' },
+        { label: 'Monthly Consumption', value: this.num(monthlyKwh, 0) + ' kWh', hint: 'Estimated' },
+        { label: 'Daily Consumption', value: this.num(dailyKwh, 1) + ' kWh', hint: useManual ? 'Manually entered' : 'Estimated' },
+        { label: 'Annual Electricity Cost', value: '₱' + this.num(annualCost, 0), hint: 'Estimated' }
       ],
+      // Utility & Power Reliability — UI-only (see state comment). Never touches
+      // getRecommendedKw/buildCustomPackage/buildBoq or the System Recommendation step.
+      utilityProvider: s.utilityProvider,
+      onUtilityProviderChange: this.onUtilityProviderChange,
+      utilityProviderOptions: ['TIELCO', 'MERALCO', 'Other'],
+      isOtherUtilityProvider: s.utilityProvider === 'Other',
+      otherUtilityProvider: s.otherUtilityProvider,
+      onOtherUtilityProviderChange: this.onOtherUtilityProviderChange,
+      brownoutFrequency: s.brownoutFrequency,
+      brownoutOptions: ['Never', 'Rarely', 'Sometimes', 'Often', 'Very Often'].map(label => ({
+        label,
+        style: modeBtnLight(s.brownoutFrequency === label),
+        onClick: () => this.setBrownoutFrequency(label)
+      })),
+      hasBrownoutSelection: !!s.brownoutFrequency,
+      brownoutInsightLine: 'You selected "' + s.brownoutFrequency + '" for brownouts.',
+      // Display-only follow-up copy for the Power Reliability Insight card — never touches
+      // getRecommendedKw/buildCustomPackage/buildBoq, never auto-selects Hybrid, never
+      // changes Best Value logic. Purely which sentence/color to show based on the already-
+      // selected brownoutFrequency.
+      reliabilityFollowUpLine: (() => {
+        if (!s.brownoutFrequency) return '';
+        return ['Sometimes', 'Often', 'Very Often'].includes(s.brownoutFrequency)
+          ? 'This may be a good candidate for a Hybrid system to ensure reliable power.'
+          : 'Grid reliability appears relatively stable based on the selected brownout frequency.';
+      })(),
+      reliabilityFollowUpColor: ['Sometimes', 'Often', 'Very Often'].includes(s.brownoutFrequency) ? '#8A6A22' : '#667485',
       showAdvanced: s.showAdvanced,
       // Host feature flag can only RESTRICT the admin entry point (drawer + login form);
       // it never grants access on its own — a missing/undefined prop must never be read as

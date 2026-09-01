@@ -153,6 +153,33 @@
     return data || { ok: false, message: 'No response from email service.' };
   }
 
+  // Solar Engineer Assistant chat — the browser only ever sends the project's access_token,
+  // session id, wizard step, and the question text. Project data and the Gemini API key never
+  // leave the assistant-chat Edge Function; see supabase/functions/assistant-chat/index.ts.
+  async function askAssistant(accessToken, sessionId, wizardStep, question) {
+    if (!configured()) return { ok: false, message: "The Solar Assistant isn't available right now." };
+    if (!accessToken) return { ok: false, message: "The Solar Assistant isn't available right now — your session isn't ready yet." };
+    const { data, error } = await client().functions.invoke('assistant-chat', {
+      body: { access_token: accessToken, session_id: sessionId, wizard_step: wizardStep, question },
+    });
+    if (error) return { ok: false, message: (data && data.message) || error.message || "The Solar Assistant is temporarily unavailable." };
+    return data || { ok: false, message: 'No response from the Solar Assistant.' };
+  }
+
+  // Restores the assistant's active (not-yet-expired, server-enforced) conversation for this
+  // project+session, if one exists — used when the floating widget mounts/reopens so a reload
+  // within the 1-hour retention window still shows the prior turns. Returns
+  // { ok:true, conversation: null } (not an error) when there is nothing to restore, e.g. the
+  // conversation expired — the caller should treat that as "start fresh", not report a failure.
+  async function fetchAssistantHistory(accessToken, sessionId) {
+    if (!configured() || !accessToken) return { ok: true, conversation: null };
+    const { data, error } = await client().functions.invoke('assistant-chat', {
+      body: { access_token: accessToken, session_id: sessionId, mode: 'history' },
+    });
+    if (error) return { ok: true, conversation: null };
+    return data || { ok: true, conversation: null };
+  }
+
   // ---------------------------------------------------------------------
   // Admin auth
   // ---------------------------------------------------------------------
@@ -246,7 +273,7 @@
     loadCalculationRules, loadPricingPackages, loadProducts,
     ensureProject, saveProgress, finalizeProject,
     uploadProjectFile, uploadProposalPdf, uploadExcelImportFile,
-    finalizeProposal, recordProposalPdf, sendProposalEmail,
+    finalizeProposal, recordProposalPdf, sendProposalEmail, askAssistant, fetchAssistantHistory,
     adminSignIn, adminSignOut, getAdminSession, onAdminAuthStateChange,
     adminRules, adminPricing, adminProducts, adminListAuditLogs, adminImportRows,
   };

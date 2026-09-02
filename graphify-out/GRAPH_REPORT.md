@@ -1,15 +1,16 @@
-# Graph Report - Solar-Solution---STEC  (2026-08-28)
+# Graph Report - Solar-Solution---STEC  (2026-09-01)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 54 files · ~380,428 words
+- Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 365 nodes · 643 edges · 35 communities (28 shown, 7 thin omitted)
+- 445 nodes · 702 edges · 67 communities (59 shown, 8 thin omitted)
 - Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 60 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4a01655c`
+- Built from commit: `259e3579`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -45,30 +46,33 @@
 - Component (DCLogic app class)
 - Component.downloadImage
 - Rooftop Solar Panel Array Photo
+- assistant-chat/index.ts
+- build-assistant-knowledge.cjs
+- generate-runtime-config.cjs
 
 ## God Nodes (most connected - your core abstractions)
 1. `ImageSlot` - 27 edges
 2. `get()` - 23 edges
-3. `createRuntime()` - 22 edges
-4. `client()` - 19 edges
-5. `configured()` - 18 edges
+3. `client()` - 22 edges
+4. `createRuntime()` - 22 edges
+5. `configured()` - 21 edges
 6. `boot()` - 12 edges
 7. `Component.buildCustomPackage` - 11 edges
-8. `Complete Solar Package 12kW + 16kWh` - 10 edges
-9. `getReact()` - 9 edges
-10. `walk()` - 9 edges
+8. `projects` - 10 edges
+9. `Complete Solar Package 12kW + 16kWh` - 10 edges
+10. `getReact()` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `AI-Assisted Site Survey Field Extraction` --semantically_similar_to--> `Self-Extracting Bundle Frame-Origin Security`  [INFERRED] [semantically similar]
   index.html → Solar Proposal Generator (Standalone).html
+- `finalize_project()` --reads_from--> `projects`  [EXTRACTED]
+  supabase/migrations/0006_client_location.sql → supabase/migrations/0003_core_schema.sql
+- `assistant_messages` --references--> `projects`  [EXTRACTED]
+  supabase/migrations/0007_assistant_conversations.sql → supabase/migrations/0003_core_schema.sql
 - `Pylontech FIDUS 16kWH 51.2V FB-L Battery` --conceptually_related_to--> `SOLIS S6-EH1P6K-L-PLUS Inverter`  [INFERRED]
   uploads/pasted-1787626306900-0.png → uploads/pasted-1787560337250-0.png
 - `Major Components (Section H)` --references--> `JA Solar 630W JAM66D45 LB N-Type Double Glass Bifacial Panel (x16)`  [EXTRACTED]
   uploads/pasted-1787626261641-0.png → uploads/pasted-1787626306900-0.png
-- `Major Components (Section H)` --references--> `SOLIS S6-EH1P6K-L-PLUS Inverter (x2)`  [EXTRACTED]
-  uploads/pasted-1787626261641-0.png → uploads/pasted-1787626306900-0.png
-- `Solar Proposal 'What's Included' Section` --shares_data_with--> `Excel Component Database`  [INFERRED]
-  uploads/pasted-1787561218788-0.png → uploads/pasted-1787560353138-0.png
 
 ## Import Cycles
 - None detected.
@@ -90,7 +94,7 @@
 - **Duplicate / Bundled Proposal Generator Exports** — index, solar_proposal_generator_dc, solar_proposal_generator_standalone [INFERRED 0.85]
 - **Solar Sizing & BOQ Pricing Pipeline** — index_component_getrecommendedkw, index_component_buildcustompackage, index_component_buildboq, index_component_rendervals [INFERRED 0.85]
 
-## Communities (35 total, 7 thin omitted)
+## Communities (67 total, 8 thin omitted)
 
 ### Community 0 - "support.js"
 Cohesion: 0.09
@@ -109,12 +113,12 @@ Cohesion: 0.11
 Nodes (30): BOQ Major Components Pricing Screenshot, BOQ Total (VAT Ex/Inc, with 25% Profit), JA Solar 630W JAM66D45 LB N-Type Double Glass Bifacial Panel, Major Components Sub-Total (228,000.00), SOLIS S6-EH1P6K-L-PLUS Inverter, 3kW Hybrid Solar BOQ Spreadsheet, FOX ESS 5.76kWh Battery (100Ah) IP65, Grounding System (Section G) (+22 more)
 
 ### Community 4 - "0003_core_schema.sql"
-Cohesion: 0.11
-Nodes (20): auth.users, admin_profiles, app_settings, audit_logs, calculation_rules, client_information, energy_profiles, fn_audit_log() (+12 more)
+Cohesion: 0.07
+Nodes (24): auth.users, admin_profiles, app_settings, audit_logs, calculation_rules, client_information, energy_profiles, fn_audit_log() (+16 more)
 
 ### Community 5 - "data-service.js"
-Cohesion: 0.28
-Nodes (19): adminImportRows(), adminListAuditLogs(), adminSignIn(), adminSignOut(), client(), configured(), createProposalRecord(), crud() (+11 more)
+Cohesion: 0.25
+Nodes (22): adminImportRows(), adminListAuditLogs(), adminSignIn(), adminSignOut(), askAssistant(), client(), configured(), createProposalRecord() (+14 more)
 
 ### Community 6 - "Component.buildCustomPackage"
 Cohesion: 0.12
@@ -125,8 +129,8 @@ Cohesion: 0.29
 Nodes (13): Excel Component Database, Solar Proposal 'What's Included' Section, Solar Proposal 'Included Components' UI Section, Goodwe 5kW Grid-Tied Inverter, JA Solar 630W Panel (JAM66D45 LB), What's Included in Your Solar System (UI Screenshot), What's Included in Your Solar System (Proposal Section), What's Included in Your Solar System (UI Screenshot) (+5 more)
 
 ### Community 8 - "1. Supabase"
-Cohesion: 0.15
-Nodes (12): 1.1 Create the project, 1.2 Find your Project URL and anon key, 1.3 Run the migrations, 1.4 Create your first admin user, 1.5 Link the Supabase CLI (needed for 1.6), 1.6 Deploy the email Edge Function, 1.7 Set Edge Function secrets, 1. Supabase (+4 more)
+Cohesion: 0.11
+Nodes (17): 1.1 Create the project, 1.2 Find your Project URL and anon key, 1.3 Run the migrations, 1.4 Create your first admin user, 1.5 Link the Supabase CLI (needed for 1.6), 1.6 Deploy the email Edge Function, 1.7 Set Edge Function secrets, 1.8.1 Engineering knowledge sources (curated fallback vs. Graphify export) (+9 more)
 
 ### Community 9 - "Solax Inverter Brand"
 Cohesion: 0.33
@@ -161,8 +165,8 @@ Cohesion: 0.53
 Nodes (6): BOQ Sub-Total and VAT Summary Screenshot, Submitted by / Sub-Contractor signature block, SUB-TOTAL (G) = 228,000.00, TOTAL VAT EX = 340,765.65, TOTAL VAT INC = 381,657.53, Total with Profit (35%) = 460,033.6275
 
 ### Community 17 - "vercel.json"
-Cohesion: 0.33
-Nodes (5): cleanUrls, headers, rewrites, $schema, trailingSlash
+Cohesion: 0.25
+Nodes (7): buildCommand, cleanUrls, headers, outputDirectory, rewrites, $schema, trailingSlash
 
 ### Community 18 - "System Components UI Section"
 Cohesion: 0.70
@@ -188,22 +192,30 @@ Nodes (3): Choose Proposal Format Screen, Comparison Proposal Option, Visual Pro
 Cohesion: 1.00
 Nodes (3): Choose Proposal Format Screen, Comparison Proposal Format Option, Visual Proposal Format Option
 
+### Community 35 - "assistant-chat/index.ts"
+Cohesion: 0.12
+Nodes (11): callGemini(), CORS_HEADERS, GRAPHIFY_NODES, GRAPHIFY_RELATIONSHIPS, GraphNode, GraphRelationship, json(), KNOWLEDGE (+3 more)
+
+### Community 36 - "build-assistant-knowledge.cjs"
+Cohesion: 0.27
+Nodes (9): build(), fs, OUT_FILE, parseFrontmatter(), parseRelationship(), path, ROOT, SOURCE_DIR (+1 more)
+
 ## Knowledge Gaps
-- **63 isolated node(s):** `cleanUrls`, `headers`, `rewrites`, `$schema`, `trailingSlash` (+58 more)
+- **83 isolated node(s):** `fs`, `path`, `fs`, `path`, `ROOT` (+78 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `createRuntime()` connect `get` to `support.js`?**
-  _High betweenness centrality (0.006) - this node is a cross-community bridge._
-- **Why does `get()` connect `get` to `support.js`?**
   _High betweenness centrality (0.004) - this node is a cross-community bridge._
+- **Why does `get()` connect `get` to `support.js`?**
+  _High betweenness centrality (0.003) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `createRuntime()` (e.g. with `adoptParsed()` and `dcUpdate()`) actually correct?**
   _`createRuntime()` has 7 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `cleanUrls`, `headers`, `rewrites` to the rest of the system?**
-  _63 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **What connects `fs`, `path`, `fs` to the rest of the system?**
+  _83 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `support.js` be split into smaller, more focused modules?**
   _Cohesion score 0.09435707678075855 - nodes in this community are weakly interconnected._
 - **Should `get` be split into smaller, more focused modules?**

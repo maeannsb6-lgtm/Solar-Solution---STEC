@@ -1022,59 +1022,6 @@
     </sc-if>
   </div>
 
-  <!-- ===================== EMAIL MY PROPOSAL ===================== -->
-  <sc-if value="{{ showEmailProposal }}" hint-placeholder-val="{{ false }}">
-  <div data-noprint style="position:fixed;inset:0;background:rgba(11,27,43,0.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box">
-    <div style="background:#fff;border-radius:20px;padding:32px;max-width:420px;width:100%;box-sizing:border-box">
-      <div style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px">Email My Proposal</div>
-
-      <sc-if value="{{ emailStepIsEdit }}" hint-placeholder-val="{{ true }}">
-        <p style="margin:0 0 16px;font:400 13px Inter,sans-serif;color:#667485;line-height:1.5">Confirm the email address for this proposal.</p>
-        <input type="email" value="{{ proposalEmail }}" onChange="{{ onProposalEmailChange }}" placeholder="juan@email.com" style="width:100%;border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:13px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
-        <sc-if value="{{ hasEmailError }}" hint-placeholder-val="{{ false }}">
-          <p style="margin:8px 0 0;font:600 12px Inter,sans-serif;color:#933333">{{ emailError }}</p>
-        </sc-if>
-        <div style="display:flex;gap:10px;margin-top:18px">
-          <button onClick="{{ cancelEmailProposal }}" style="flex:1;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:13px 0;cursor:pointer">Cancel</button>
-          <button onClick="{{ sendProposalEmail }}" style="flex:1;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:13px 0;cursor:pointer">Send Proposal</button>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ emailStepIsSending }}" hint-placeholder-val="{{ false }}">
-        <p style="margin:0;font:500 13px Inter,sans-serif;color:#667485">Sending to {{ proposalEmail }}…</p>
-      </sc-if>
-
-      <sc-if value="{{ emailStepIsSent }}" hint-placeholder-val="{{ false }}">
-        <div style="background:#E8F3EC;border:1px solid rgba(46,125,91,0.25);border-radius:12px;padding:14px 16px;margin-bottom:18px">
-          <div style="font:700 13px Inter,sans-serif;color:#215E45;margin-bottom:4px">Proposal sent successfully</div>
-          <div style="font:500 12px Inter,sans-serif;color:#2E7D5B">Sent to: {{ proposalEmail }}</div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <button onClick="{{ reopenEmailForm }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Send Again</button>
-          <button onClick="{{ downloadPdf }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Download PDF</button>
-          <button onClick="{{ cancelEmailProposal }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Return to Proposal</button>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ emailStepIsFailed }}" hint-placeholder-val="{{ false }}">
-        <div style="background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:14px 16px;margin-bottom:18px;font:500 13px Inter,sans-serif;color:#933333;line-height:1.5">{{ emailError }}</div>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <button onClick="{{ retryEmail }}" style="width:100%;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Retry Email</button>
-          <button onClick="{{ reopenEmailForm }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Change Email Address</button>
-          <button onClick="{{ downloadPdf }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Download PDF</button>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ emailStepIsSetupRequired }}" hint-placeholder-val="{{ false }}">
-        <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:12px;padding:14px 16px;margin-bottom:16px;font:500 13px Inter,sans-serif;color:#8A6A22;line-height:1.5">Email delivery isn't connected yet — this feature needs a Supabase project and email provider to be configured (see supabase/functions/send-proposal-email). Your proposal is still ready to download in the meantime.</div>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <button onClick="{{ downloadPdf }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Download PDF</button>
-          <button onClick="{{ cancelEmailProposal }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Close</button>
-        </div>
-      </sc-if>
-    </div>
-  </div>
-  </sc-if>
 
   <!-- ===================== ADMIN DRAWERS ===================== -->
   <sc-if value="{{ showAdvanced }}" hint-placeholder-val="{{ false }}">
@@ -1391,6 +1338,60 @@
 </div>
 </sc-if>
 
+  <!-- ===================== EMAIL MY PROPOSAL ===================== -->
+  <sc-if value="{{ showEmailProposal }}" hint-placeholder-val="{{ false }}">
+  <div data-noprint style="position:fixed;inset:0;background:rgba(11,27,43,0.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box">
+    <div style="background:#fff;border-radius:20px;padding:32px;max-width:420px;width:100%;box-sizing:border-box">
+      <div style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px">Email My Proposal</div>
+
+      <sc-if value="{{ emailStepIsEdit }}" hint-placeholder-val="{{ true }}">
+        <p style="margin:0 0 16px;font:400 13px Inter,sans-serif;color:#667485;line-height:1.5">Confirm the email address for this proposal.</p>
+        <input type="email" value="{{ proposalEmail }}" onChange="{{ onProposalEmailChange }}" placeholder="juan@email.com" style="width:100%;border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:13px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
+        <sc-if value="{{ hasEmailError }}" hint-placeholder-val="{{ false }}">
+          <p style="margin:8px 0 0;font:600 12px Inter,sans-serif;color:#933333">{{ emailError }}</p>
+        </sc-if>
+        <div style="display:flex;gap:10px;margin-top:18px">
+          <button onClick="{{ cancelEmailProposal }}" style="flex:1;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:13px 0;cursor:pointer">Cancel</button>
+          <button onClick="{{ sendProposalEmail }}" style="flex:1;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:13px 0;cursor:pointer">Send Proposal</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ emailStepIsSending }}" hint-placeholder-val="{{ false }}">
+        <p style="margin:0;font:500 13px Inter,sans-serif;color:#667485">Sending to {{ proposalEmail }}…</p>
+      </sc-if>
+
+      <sc-if value="{{ emailStepIsSent }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#E8F3EC;border:1px solid rgba(46,125,91,0.25);border-radius:12px;padding:14px 16px;margin-bottom:18px">
+          <div style="font:700 13px Inter,sans-serif;color:#215E45;margin-bottom:4px">Proposal sent successfully</div>
+          <div style="font:500 12px Inter,sans-serif;color:#2E7D5B">Sent to: {{ proposalEmail }}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button onClick="{{ reopenEmailForm }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Send Again</button>
+          <button onClick="{{ downloadPdf }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Download PDF</button>
+          <button onClick="{{ cancelEmailProposal }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Return to Proposal</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ emailStepIsFailed }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:14px 16px;margin-bottom:18px;font:500 13px Inter,sans-serif;color:#933333;line-height:1.5">{{ emailError }}</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button onClick="{{ retryEmail }}" style="width:100%;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Retry Email</button>
+          <button onClick="{{ reopenEmailForm }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Change Email Address</button>
+          <button onClick="{{ downloadPdf }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Download PDF</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ emailStepIsSetupRequired }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:12px;padding:14px 16px;margin-bottom:16px;font:500 13px Inter,sans-serif;color:#8A6A22;line-height:1.5">Email delivery isn't connected yet — this feature needs a Supabase project and email provider to be configured (see supabase/functions/send-proposal-email). Your proposal is still ready to download in the meantime.</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button onClick="{{ downloadPdf }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Download PDF</button>
+          <button onClick="{{ cancelEmailProposal }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Close</button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+
 <!-- ============ PROPOSAL PREVIEW (Visual + Comparison) ============ -->
 <sc-if value="{{ isPreviewView }}" hint-placeholder-val="{{ false }}">
 <div style="max-width:1200px;margin:0 auto;padding-bottom:60px">
@@ -1636,24 +1637,34 @@
 
 </x-dc>
 <!--
-  Runtime config (Supabase URL/anon key + Google Maps browser key): none of these are
-  hardcoded here. runtime-config.js is a generated, gitignored file that sets
-  window.STEC_SUPABASE_URL / STEC_SUPABASE_ANON_KEY / STEC_GOOGLE_MAPS_API_KEY — produced by
-  generate-runtime-config.cjs from environment variables of the same names at deploy time (see
-  vercel.json's buildCommand and SETUP.md). The anon key and the Maps key are both
-  browser-safe-by-design public keys (RLS / HTTP-referrer restrictions are the actual
-  boundary, not secrecy) — this is a deploy-convenience mechanism, not a secret store, and
-  keeps every environment's real values out of committed source and `git log`/forks/PRs.
-  Loaded FIRST, before supabase-client.js/data-service.js/google-maps-loader.js, so those
-  scripts see the real values immediately. If runtime-config.js is missing (not yet
-  generated, or a plain local file:// open with no build step run), the inline fallbacks
-  below still define blank globals so isConfigured()/Maps's existing "not configured ->
-  degrade gracefully" paths run cleanly instead of hitting an undefined global.
+  Runtime config: only the Google Maps browser key is sourced from runtime-config.js here.
+  runtime-config.js is a generated, gitignored file that sets window.STEC_GOOGLE_MAPS_API_KEY —
+  produced by generate-runtime-config.cjs from the STEC_GOOGLE_MAPS_API_KEY environment variable
+  at deploy time (see vercel.json's buildCommand and SETUP.md). It is a browser-restricted key
+  by design (Google Cloud HTTP-referrer restrictions, not secrecy), but keeping it out of
+  committed source still avoids hand-editing index.html on every deploy and avoids leaking it
+  into `git log`/forks/PRs. Loaded FIRST, before supabase-client.js/data-service.js/
+  google-maps-loader.js. If runtime-config.js is missing (not yet generated, or a plain local
+  file:// open with no build step run), the inline fallback below still defines the global as
+  blank so google-maps-loader.js's existing "no key -> Maps unavailable, fall back to manual
+  entry" path runs cleanly instead of hitting an undefined global.
+
+  Supabase URL/anon key remain a literal value below (not sourced from runtime-config.js/a
+  Vercel env var) — this project's proposal finalization, admin auth, and Solar Assistant all
+  depend on Supabase connectivity, and a missing/misnamed Vercel environment variable must not
+  be able to silently take those dark in production. generate-runtime-config.cjs is capable of
+  emitting STEC_SUPABASE_URL/STEC_SUPABASE_ANON_KEY too (see that file) if this project later
+  wants env-var-driven Supabase config across environments, but that switch is deliberately not
+  made here.
 -->
 <script src="./runtime-config.js"></script>
 <script>
-  window.STEC_SUPABASE_URL = window.STEC_SUPABASE_URL || '';
-  window.STEC_SUPABASE_ANON_KEY = window.STEC_SUPABASE_ANON_KEY || '';
+  // Supabase project config for the proposal-email/finalize-proposal backend. The anon key is
+  // the public/publishable client key — safe to ship in frontend JS by Supabase's own design.
+  // It is NOT the service role key, which only ever lives in the Edge Functions' server-side
+  // environment (see supabase/functions/send-proposal-email, supabase/functions/assistant-chat).
+  window.STEC_SUPABASE_URL = 'https://yntqntptdxbqddcwxhgs.supabase.co';
+  window.STEC_SUPABASE_ANON_KEY = 'sb_publishable_r5mf4DienNiDt_goJQOojg_2RDlGC3U';
   window.STEC_GOOGLE_MAPS_API_KEY = window.STEC_GOOGLE_MAPS_API_KEY || '';
 </script>
 <script src="./supabase-client.js"></script>
@@ -1685,10 +1696,6 @@ class Component extends DCLogic {
     // default whenever this is null, so existing pricing is unaffected until a client explicitly
     // customizes it.
     selectedInverterQty: null,
-    // Guards the automatic "email the generated proposal to the client" trigger (Change 3) so
-    // re-rendering, tab-switching between Visual/Two-Option, or reopening the same preview never
-    // fires a second send for the same proposalId.
-    autoEmailSentForProposalId: null,
     billLabels: ['January', 'February', 'March', 'April', 'May'],
     bills: [3500, 2600, 3000, 4500, 5000],
     rate: 10,
@@ -1734,6 +1741,10 @@ class Component extends DCLogic {
     emailStep: 'idle',
     emailError: '',
     proposalEmail: '',
+    // --- Automatic first-send (background, silent — never drives the manual modal's
+    // emailStep/showEmailProposal). See maybeAutoSendProposal().
+    autoEmailStatus: 'idle', // idle | sending | sent | failed
+    autoEmailSentTo: '',
 
     // --- Supabase-backed config (Fix-3 spec). null = not loaded/unavailable -> the
     // hardcoded PACKAGES/BILL_BRACKETS/etc below remain authoritative, unchanged behavior.
@@ -1819,10 +1830,7 @@ class Component extends DCLogic {
     // (same pattern as the two calls above) so it catches both "SDK finished loading" and
     // "user navigated to the client step" without needing a dedicated effect system.
     if (this.state.mapsAvailable && this.state.activeStep === 'client') this.mountLocationMap();
-    // Change 3 — idempotent per proposalId, same "runs every update, no-ops once done" shape as
-    // mountLocationMap() above. Fires only once the preview DOM (#proposal-page/#comparison-page)
-    // actually exists, since componentDidUpdate runs after the view change has already committed.
-    this.maybeAutoSendProposalEmail();
+    this.maybeAutoSendProposal();
     // Change 1/2/4 — focuses an invalid field after a validation bounce, or scrolls/focuses a
     // Review "Edit" deep-link target, once each time its target changes (not on every render).
     this.scrollToPendingTarget();
@@ -2069,7 +2077,7 @@ class Component extends DCLogic {
         selectedFinance: s.selectedFinance, mode: s.mode, customKw: s.customKw,
         comparisonPackageIds: s.comparisonPackageIds, activeStep: s.activeStep,
         proposalEmail: s.proposalEmail, snapshot: s.snapshot, proposalId: s.proposalId,
-        selectedInverterQty: s.selectedInverterQty, autoEmailSentForProposalId: s.autoEmailSentForProposalId
+        selectedInverterQty: s.selectedInverterQty
       };
       localStorage.setItem('stec_session_' + this.projectId, JSON.stringify(persistable));
     } catch (e) {}
@@ -2519,7 +2527,26 @@ class Component extends DCLogic {
     // render) whenever view !== 'calculator', which is what keeps the PDF and the emailed
     // data numerically identical — both are built from this frozen object, never recomputed
     // separately.
-    const proposalId = 'SPG-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    // Reuse the SAME proposal id (rather than minting a new one) when nothing that actually
+    // affects the quotation has changed since the last Generate — this is what makes a rapid
+    // double-click, or a network retry that re-invokes Generate, resolve to ONE proposal
+    // (finalize_proposal()'s upsert-by-id below just updates the same row) instead of two.
+    // Only a real change to the inputs — "Edit Inputs", a sidebar step jump, tweaking a toggle
+    // on the Review step, etc. — changes this fingerprint and mints a genuinely new id, i.e. a
+    // new version, per the product rule for this flow.
+    const inputFingerprint = JSON.stringify({
+      customer: s.customer, billLabels: s.billLabels, bills: s.bills, rate: s.rate,
+      manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage, mode: s.mode, customKw: s.customKw,
+      selectedFinance: s.selectedFinance, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct,
+      laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost,
+      capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours, technicalInspection: s.technicalInspection,
+    });
+    const isSameGeneration = !!(this._lastProposalInputFingerprint === inputFingerprint && this._lastProposalId);
+    const proposalId = isSameGeneration
+      ? this._lastProposalId
+      : 'SPG-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    this._lastProposalInputFingerprint = inputFingerprint;
+    this._lastProposalId = proposalId;
     // Stamp which approved rule/pricing row (if any) drove this recommendation — section 11's
     // "rule IDs/version used". Old proposals keep pointing at these exact ids even after an
     // admin later edits or deactivates the row, since the ids (and the rest of this object)
@@ -2552,7 +2579,13 @@ class Component extends DCLogic {
       ruleId: matchedRule ? matchedRule.id : null,
       pricingPackageId: matchedPricingId
     };
-    this.setState(s2 => ({ activeStep: 'generate', snapshot, proposalId, comparisonPackageIds: [6, 10], proposalEmail: s2.proposalEmail || s2.customer.email || '' }));
+    this.setState(s2 => ({
+      activeStep: 'generate', snapshot, proposalId, comparisonPackageIds: [6, 10],
+      proposalEmail: s2.proposalEmail || s2.customer.email || '',
+      // A genuinely new proposal id (an actual input change, not a reused double-click/retry
+      // id) must not inherit the previous version's auto-send outcome.
+      ...(isSameGeneration ? {} : { autoEmailStatus: 'idle', autoEmailSentTo: '' }),
+    }));
 
     // Best-effort normalization into client_information/energy_profiles/technical_inspections/
     // system_configurations/system_recommendations (section 12/9) — never blocks proposal
@@ -2560,12 +2593,29 @@ class Component extends DCLogic {
     // snapshot above is already the thing every downstream screen actually renders from.
     if (window.DataService && window.DataService.isConfigured() && this.state.supabaseAccessToken) {
       const isHybridNow = s.selectedFinance === 'hybrid';
+      // Computed once, up front, so both calls below share the exact same authoritative final
+      // price — the same figure getSnapshotPackage() already produces for proposals.pricing —
+      // rather than recomputing or duplicating the pricing logic here.
+      const genPkg = this.getSnapshotPackage(snapshot);
       window.DataService.finalizeProject(this.state.supabaseAccessToken, {
         client: s.customer,
         energy: { billLabels: s.billLabels, bills: s.bills, rate: s.rate, manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage },
         technical: s.technicalInspection,
         config: { mode: s.mode, customKw: s.customKw, selectedFinance: s.selectedFinance, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct, laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost, capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours },
-        recommendation: { kw: selectedKwNow, tier: selectedTierNow || 'custom', isHybrid: isHybridNow, ruleId: matchedRule ? matchedRule.id : null, pricingPackageId: matchedPricingId },
+        recommendation: { kw: selectedKwNow, tier: selectedTierNow || 'custom', isHybrid: isHybridNow, ruleId: matchedRule ? matchedRule.id : null, pricingPackageId: matchedPricingId, finalPrice: genPkg.pricing.finalProposalPrice },
+      }).catch(() => {});
+
+      // Persist the proposal itself immediately at generation time — not gated behind the
+      // customer choosing to email it (see migration 0007's rationale). Built from the local
+      // `snapshot` object above, not this.state.snapshot (setState above hasn't committed
+      // yet), so this call and the on-screen snapshot are guaranteed to agree. Best-effort:
+      // uploadAndSendProposal() re-finalizes with the actual send-to email later, so a failure
+      // here never blocks Generate — it only means the row appears a little later than usual.
+      window.DataService.finalizeProposal(this.state.supabaseAccessToken, {
+        id: proposalId, clientName: genPkg.client_name, clientEmail: genPkg.client_email,
+        projectName: genPkg.project_name, recommendedSystem: genPkg.recommended_system,
+        pricing: genPkg.pricing, financialAnalysis: genPkg.financial_analysis,
+        ruleId: genPkg.rule_id, pricingPackageId: genPkg.pricing_package_id, snapshot: genPkg.full_snapshot,
       }).catch(() => {});
     }
   };
@@ -2643,8 +2693,8 @@ class Component extends DCLogic {
   // uses (getRecommendedKw/buildCustomPackage/buildBoq), applied to the frozen
   // state.snapshot — never live state — so these numbers match what's on screen and in the
   // PDF at generate time, not whatever the form holds if the user keeps editing afterward.
-  getSnapshotPackage = () => {
-    const src = this.state.snapshot || this.state;
+  getSnapshotPackage = (srcOverride) => {
+    const src = srcOverride || this.state.snapshot || this.state;
     const { recommendedDisplayKw, isInvalidRange } = this.getRecommendedKw(src);
     const mode = src.mode || 'recommended';
     const selectedKw = mode === 'custom' ? (src.customKw || recommendedDisplayKw) : recommendedDisplayKw;
@@ -2680,7 +2730,16 @@ class Component extends DCLogic {
   // success. If the project isn't configured yet (no URL/anon key — see window.STEC_SUPABASE_*
   // at the top of this file), this returns the honest 'setup_required' state instead of
   // pretending to send, per the explicit requirement to never fake success.
-  openEmailProposal = () => this.setState(s => ({ emailStep: 'edit', emailError: '', proposalEmail: s.proposalEmail || s.customer.email || '' }));
+  // If the background auto-send (maybeAutoSendProposal, below) already sent this exact
+  // proposal, opening the manual modal jumps straight to the 'sent' state instead of 'edit' —
+  // so the customer sees "already sent" and gets Send Again/Download/Return as their options,
+  // rather than unknowingly triggering a second send. A failed or not-yet-attempted auto-send
+  // (no email on file yet, etc.) falls through to the normal manual 'edit' flow, unchanged.
+  openEmailProposal = () => this.setState(s => (
+    s.autoEmailStatus === 'sent'
+      ? { emailStep: 'sent', emailError: '', proposalEmail: s.autoEmailSentTo || s.proposalEmail }
+      : { emailStep: 'edit', emailError: '', proposalEmail: s.proposalEmail || s.customer.email || '' }
+  ));
   onProposalEmailChange = (e) => this.setState({ proposalEmail: e.target.value, emailError: '' });
   reopenEmailForm = () => this.setState({ emailStep: 'edit', emailError: '' });
   retryEmail = () => this.sendProposalEmail();
@@ -2701,55 +2760,82 @@ class Component extends DCLogic {
       .then(() => this.setState({ emailStep: 'sent' }))
       .catch(err => this.setState({ emailStep: 'failed', emailError: (err && err.message) || 'Something went wrong while sending. Please try again.' }));
   };
-  // Change 3 — automatic proposal email. Reuses sendProposalEmail() (and therefore the exact
-  // same buildProposalPdf() -> uploadAndSendProposal() -> Supabase Edge Function pipeline the
-  // manual "Email My Proposal" button already uses — no second email system) instead of the
-  // client needing to click Email My Proposal themselves. Guarded by
-  // autoEmailSentForProposalId so it only ever fires once per proposalId: switching between the
-  // Visual/Two-Option preview tabs, reopening the same preview, or any extra re-render all call
-  // this again, but every one of those after the first is a no-op (Change 3's duplicate-send
-  // protection / test T).
-  maybeAutoSendProposalEmail = () => {
-    const s = this.state;
-    if ((s.view !== 'proposal' && s.view !== 'comparison') || !s.proposalId) return;
-    if (s.autoEmailSentForProposalId === s.proposalId) return;
-    if (s.emailStep !== 'idle') return; // an email flow is already active (manual open, or this same auto-send already in flight) — never take it over mid-flight
-    if (!this.isEmailBackendConfigured()) return; // stays generated/saved; no forced setup_required popup
-    const email = (s.customer.email || '').trim();
-    if (!this.isValidEmailFormat(email)) return; // Change 2 already prevents reaching here without one; stays defensive
-    this.setState({ autoEmailSentForProposalId: s.proposalId, proposalEmail: email });
-    this.sendProposalEmail();
-  };
   // Every Supabase call below goes through window.DataService (supabase-client.js +
   // data-service.js) — no raw fetch()/REST URLs here, so this is the only place in
   // index.html that talks to proposal storage/DB/email, per the "small service layer,
   // not scattered calls" requirement.
   uploadAndSendProposal = async (pdfBlob, email) => {
     const proposalId = this.state.proposalId;
+    const accessToken = this.state.supabaseAccessToken;
+    if (!accessToken) throw new Error('Your session is still connecting — please wait a moment and try again.');
 
-    // 1. Upload the exact PDF blob just built by buildProposalPdf() — the same bytes
+    // 1. Persist the authoritative snapshot server-side via finalize_proposal() (see migration
+    //    0007) — the validated, token-gated replacement for the old raw `.from('proposals')
+    //    .upsert(...)`. Uses the email the customer is actually sending to (may differ from
+    //    customer.email on the form), since that's the value that must end up in the emailed
+    //    proposal. Idempotent by id with the generateProposal()-time call above, so this just
+    //    updates that same row in place.
+    const pkg = this.getSnapshotPackage();
+    const finalizeResult = await window.DataService.finalizeProposal(accessToken, {
+      id: proposalId, clientName: pkg.client_name, clientEmail: email, projectName: pkg.project_name,
+      recommendedSystem: pkg.recommended_system, pricing: pkg.pricing, financialAnalysis: pkg.financial_analysis,
+      ruleId: pkg.rule_id, pricingPackageId: pkg.pricing_package_id, snapshot: pkg.full_snapshot,
+    });
+    if (!finalizeResult.ok) throw new Error('Could not save the proposal record' + (finalizeResult.error ? ': ' + finalizeResult.error : '.'));
+
+    // 2. Upload the exact PDF blob just built by buildProposalPdf() — the same bytes
     //    Download PDF would have saved — so the emailed document can never drift from it.
+    //    Then attach its storage path to the row just finalized above.
     const uploadResult = await window.DataService.uploadProposalPdf(proposalId, pdfBlob);
     if (!uploadResult.ok) throw new Error('Could not upload the proposal PDF' + (uploadResult.error ? ': ' + uploadResult.error : '.'));
+    await window.DataService.recordProposalPdf(accessToken, proposalId, uploadResult.path);
 
-    // 2. Persist the authoritative snapshot (including rule_id/pricing_package_id and the
-    //    full frozen snapshot blob) the Edge Function will read back by id — this is the
-    //    trust boundary: step 3 never sends price/recommendation data in the request body,
-    //    only proposal_id + recipient_email, so a tampered browser request can't alter what
-    //    gets emailed.
-    const pkg = this.getSnapshotPackage();
-    const createResult = await window.DataService.createProposalRecord({
-      id: proposalId, project_id: this.projectId, project_uuid: this.state.supabaseProjectId || null,
-      client_name: pkg.client_name, client_email: email, project_name: pkg.project_name,
-      recommended_system: pkg.recommended_system, pricing: pkg.pricing, financial_analysis: pkg.financial_analysis,
-      rule_id: pkg.rule_id, pricing_package_id: pkg.pricing_package_id, snapshot: pkg.full_snapshot,
-      pdf_storage_path: uploadResult.path, created_at: new Date().toISOString(),
-    });
-    if (!createResult.ok) throw new Error('Could not save the proposal record' + (createResult.error ? ': ' + createResult.error : '.'));
-
-    // 3. Trigger the real send.
+    // 3. Trigger the real send — this is the trust boundary: it never sends price/
+    //    recommendation data in the request body, only proposal_id + recipient_email, so a
+    //    tampered browser request can't alter what the Edge Function reads back and emails.
     const sendResult = await window.DataService.sendProposalEmail(proposalId, email);
     if (!sendResult.ok) throw new Error(sendResult.message || 'The email could not be sent.');
+  };
+  // Automatically sends the FIRST quotation email once the customer reaches a preview (Visual
+  // or Comparison view) with a valid email already on file — finalize_proposal() has already
+  // persisted the proposal at Generate time (see generateProposal()), so by the time a preview
+  // is showing there's a real document to send; this is just that natural next step happening
+  // without the customer having to open "Email My Proposal" themselves.
+  //
+  // Deliberately silent/background: this drives ONLY autoEmailStatus/autoEmailSentTo, never
+  // emailStep — emailStep is what shows the "Email My Proposal" modal (showEmailProposal: s.
+  // emailStep !== 'idle'), and popping that open unprompted the instant a preview renders
+  // would hijack the manual flow instead of leaving it as an optional retry/resend, which is
+  // the explicit requirement here. openEmailProposal() is what bridges the two: it opens
+  // straight into the 'sent' state when autoEmailStatus is already 'sent'.
+  //
+  // Guarded by an instance var (not state) so it fires at most once per proposalId regardless
+  // of how many re-renders happen while the preview is open (switching Visual/Comparison,
+  // autosave ticks, etc.) — same idempotent-mount pattern as mountLocationMap(). Never fires
+  // while a manual send is already in flight or resolved (emailStep !== 'idle'), and silently
+  // does nothing if there's no valid email on file yet — the manual "Email My Proposal" flow
+  // is exactly how that case is meant to be handled.
+  maybeAutoSendProposal = () => {
+    const s = this.state;
+    const isPreview = s.view === 'proposal' || s.view === 'comparison';
+    if (!isPreview || !s.proposalId) return;
+    if (this._autoEmailTriggeredFor === s.proposalId) return;
+    if (s.emailStep !== 'idle') return; // a manual send is already in flight/resolved — never clobber it
+    if (!this.isEmailBackendConfigured()) return;
+    const email = (s.proposalEmail || s.customer.email || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return; // nothing to auto-send to yet
+    this._autoEmailTriggeredFor = s.proposalId;
+    this.setState({ autoEmailStatus: 'sending' });
+    // Short delay so the just-mounted proposal/comparison DOM (webfonts, layout) has actually
+    // painted before html2canvas captures it — the manual "Send Proposal" button has natural
+    // human delay for this; firing on the same tick as the view switching in does not.
+    setTimeout(() => {
+      this.buildProposalPdf()
+        .then(pdf => pdf.output('blob'))
+        .then(pdfBlob => this.uploadAndSendProposal(pdfBlob, email))
+        .then(() => this.setState({ autoEmailStatus: 'sent', autoEmailSentTo: email }))
+        .catch(() => this.setState({ autoEmailStatus: 'failed' })); // silent — manual "Email My Proposal" is the visible retry path
+    }, 300);
   };
   cancelEmailProposal = () => this.setState({ emailStep: 'idle', emailError: '' });
   toggleSidebar = () => this.setState(s => ({ sidebarOpen: !s.sidebarOpen }));

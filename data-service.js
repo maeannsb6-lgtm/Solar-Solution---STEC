@@ -85,20 +85,65 @@
 
   // Same PDF blob buildProposalPdf() produced for Download PDF — uploaded verbatim, never
   // regenerated for email. Kept as a direct storage call (not a new RPC) since the
-  // proposal-pdfs bucket policy (0002) is already anon insert-only, matching this need exactly.
+  // proposal-pdfs bucket policy (0002) is anon insert-only — deliberately no anon UPDATE
+  // policy, so anon can never overwrite an existing file's contents. upsert MUST be false to
+  // respect that: upsert:true compiles to INSERT ... ON CONFLICT DO UPDATE server-side, which
+  // Postgres RLS requires an UPDATE-satisfying policy for regardless of whether a conflict
+  // actually occurs — anon has none, so upsert:true always fails here (confirmed empirically).
+  //
+  // With upsert:false, a genuine retry/"Send Again" for the same proposalId — which re-uploads
+  // to this function's same deterministic path — now hits Storage's own duplicate-key
+  // rejection (statusCode '409', code 'KeyAlreadyExists') instead of succeeding outright. That
+  // specific, unambiguous case is treated as success: the PDF is already there, byte-identical
+  // (buildProposalPdf() is deterministic from the same frozen snapshot, so there's nothing new
+  // to upload), and the path is already known deterministically — no need to look it up. Any
+  // other error still fails normally; this never grants anon the ability to overwrite content.
   async function uploadProposalPdf(proposalId, pdfBlob) {
     if (!configured()) return { ok: false };
     const path = 'proposals/' + proposalId + '.pdf';
-    const { error } = await client().storage.from('proposal-pdfs').upload(path, pdfBlob, { contentType: 'application/pdf', upsert: true });
-    if (error) { console.warn('[DataService] uploadProposalPdf failed', error.message); return { ok: false, error: error.message }; }
+    const { error } = await client().storage.from('proposal-pdfs').upload(path, pdfBlob, { contentType: 'application/pdf', upsert: false });
+    if (error) {
+      const isDuplicate = error.statusCode === '409' || error.code === 'KeyAlreadyExists';
+      if (!isDuplicate) { console.warn('[DataService] uploadProposalPdf failed', error.message); return { ok: false, error: error.message }; }
+    }
     return { ok: true, path };
   }
 
-  async function createProposalRecord(row) {
-    if (!configured()) return { ok: false };
-    const { error } = await client().from('proposals').upsert(row, { onConflict: 'id' });
-    if (error) { console.warn('[DataService] createProposalRecord failed', error.message); return { ok: false, error: error.message }; }
-    return { ok: true };
+  // Replaces the old raw `.from('proposals').upsert(...)` — proposals has no anon insert/update
+  // policy any more (see migration 0007), so this token-gated, server-validated RPC is now the
+  // only way a proposals row gets created or updated. Idempotent by id: a second call for the
+  // same id from the same project (e.g. Generate, then Send with an edited recipient email)
+  // updates that row in place rather than erroring or duplicating.
+  async function finalizeProposal(accessToken, proposal) {
+    if (!configured() || !accessToken) return { ok: false, error: 'not_configured' };
+    const { data, error } = await client().rpc('finalize_proposal', {
+      p_access_token: accessToken,
+      p_id: proposal.id,
+      p_client_name: proposal.clientName,
+      p_client_email: proposal.clientEmail,
+      p_project_name: proposal.projectName,
+      p_recommended_system: proposal.recommendedSystem,
+      p_pricing: proposal.pricing,
+      p_financial_analysis: proposal.financialAnalysis,
+      p_rule_id: proposal.ruleId || null,
+      p_pricing_package_id: proposal.pricingPackageId || null,
+      p_snapshot: proposal.snapshot,
+    });
+    if (error) { console.warn('[DataService] finalizeProposal failed', error.message); return { ok: false, error: error.message }; }
+    const row = data && data[0];
+    return { ok: true, proposalNumber: row ? row.proposal_number : null };
+  }
+
+  // Attaches the PDF's storage path after the fact, once uploadProposalPdf() finishes —
+  // decoupled from finalizeProposal() so the row can exist (and be emailed) even if this
+  // particular call fails; see migration 0007's record_proposal_pdf().
+  async function recordProposalPdf(accessToken, proposalId, pdfStoragePath) {
+    if (!configured() || !accessToken) return false;
+    const { data, error } = await client().rpc('record_proposal_pdf', {
+      p_access_token: accessToken, p_proposal_id: proposalId, p_pdf_storage_path: pdfStoragePath,
+    });
+    if (error) { console.warn('[DataService] recordProposalPdf failed', error.message); return false; }
+    return !!data;
   }
 
   async function sendProposalEmail(proposalId, recipientEmail) {
@@ -228,7 +273,7 @@
     loadCalculationRules, loadPricingPackages, loadProducts,
     ensureProject, saveProgress, finalizeProject,
     uploadProjectFile, uploadProposalPdf, uploadExcelImportFile,
-    createProposalRecord, sendProposalEmail, askAssistant, fetchAssistantHistory,
+    finalizeProposal, recordProposalPdf, sendProposalEmail, askAssistant, fetchAssistantHistory,
     adminSignIn, adminSignOut, getAdminSession, onAdminAuthStateChange,
     adminRules, adminPricing, adminProducts, adminListAuditLogs, adminImportRows,
   };

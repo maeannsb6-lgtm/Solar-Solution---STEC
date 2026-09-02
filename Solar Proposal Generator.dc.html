@@ -1084,7 +1084,7 @@
     <!-- Not signed in as an active admin: show the login form, nothing else. -->
     <sc-if value="{{ isAdminNotAuthenticated }}" hint-placeholder-val="{{ true }}">
     <div>
-      <sc-if value="{{ adminBackendConfigured }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ !adminBackendConfigured }}" hint-placeholder-val="{{ false }}">
         <p style="margin:16px 0 0;font:500 13px Inter,sans-serif;color:#933333;background:#FBEAEA;border:1px solid #E8B4B4;border-radius:10px;padding:12px 14px">Supabase is not configured yet (see SETUP.md) — admin sign-in is unavailable until it is.</p>
       </sc-if>
       <p style="margin:16px 0 14px;font:400 13px Inter,sans-serif;color:#667485">Sign in with your admin account. Access also requires an active <code>admin_profiles</code> row — being able to sign in to Supabase alone is not enough.</p>

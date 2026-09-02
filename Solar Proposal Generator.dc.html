@@ -1320,12 +1320,18 @@
         <div style="{{ m.bubbleStyle }}">{{ m.text }}</div>
       </sc-for>
       <sc-if value="{{ assistantBusy }}" hint-placeholder-val="{{ false }}">
-        <div style="font:500 12px Inter,sans-serif;color:#98A3AD">Thinking…</div>
+        <div style="font:500 12px Inter,sans-serif;color:#98A3AD">Solar Assistant is thinking…</div>
+      </sc-if>
+      <sc-if value="{{ hasAssistantError }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:11px 13px;margin-top:4px">
+          <div style="font:500 12px Inter,sans-serif;color:#933333;margin-bottom:8px">{{ assistantErrorMessage }}</div>
+          <button onClick="{{ retryAssistant }}" disabled="{{ assistantBusy }}" style="background:none;border:1px solid #D99;border-radius:8px;color:#933333;font:700 11px Inter,sans-serif;padding:7px 12px;cursor:pointer">Retry</button>
+        </div>
       </sc-if>
     </div>
     <div style="padding:14px 16px;border-top:1px solid rgba(22,35,47,0.08);display:flex;gap:8px;flex-shrink:0">
       <input value="{{ assistantInput }}" onChange="{{ onAssistantInputChange }}" placeholder="Ask about your solar system…" style="flex:1;min-width:0;border:1px solid rgba(22,35,47,0.14);border-radius:10px;padding:11px 12px;font:500 13px Inter,sans-serif;color:#16232F;box-sizing:border-box"></input>
-      <button onClick="{{ sendAssistantMessage }}" style="background:#E3A73B;color:#16232F;font:700 12px Inter,sans-serif;border:none;border-radius:10px;padding:0 16px;cursor:pointer;flex-shrink:0">Send</button>
+      <button onClick="{{ sendAssistantMessage }}" disabled="{{ assistantSendDisabled }}" style="background:#E3A73B;color:#16232F;font:700 12px Inter,sans-serif;border:none;border-radius:10px;padding:0 16px;cursor:pointer;flex-shrink:0">Send</button>
     </div>
   </div>
   </sc-if>
@@ -1630,34 +1636,39 @@
 </sc-if>
 
 </x-dc>
+<!--
+  Runtime config: only the Google Maps browser key is sourced from runtime-config.js here.
+  runtime-config.js is a generated, gitignored file that sets window.STEC_GOOGLE_MAPS_API_KEY —
+  produced by generate-runtime-config.cjs from the STEC_GOOGLE_MAPS_API_KEY environment variable
+  at deploy time (see vercel.json's buildCommand and SETUP.md). It is a browser-restricted key
+  by design (Google Cloud HTTP-referrer restrictions, not secrecy), but keeping it out of
+  committed source still avoids hand-editing index.html on every deploy and avoids leaking it
+  into `git log`/forks/PRs. Loaded FIRST, before supabase-client.js/data-service.js/
+  google-maps-loader.js. If runtime-config.js is missing (not yet generated, or a plain local
+  file:// open with no build step run), the inline fallback below still defines the global as
+  blank so google-maps-loader.js's existing "no key -> Maps unavailable, fall back to manual
+  entry" path runs cleanly instead of hitting an undefined global.
+
+  Supabase URL/anon key remain a literal value below (not sourced from runtime-config.js/a
+  Vercel env var) — this project's proposal finalization, admin auth, and Solar Assistant all
+  depend on Supabase connectivity, and a missing/misnamed Vercel environment variable must not
+  be able to silently take those dark in production. generate-runtime-config.cjs is capable of
+  emitting STEC_SUPABASE_URL/STEC_SUPABASE_ANON_KEY too (see that file) if this project later
+  wants env-var-driven Supabase config across environments, but that switch is deliberately not
+  made here.
+-->
+<script src="./runtime-config.js"></script>
 <script>
-  // Supabase project config for the proposal-email backend (Fix 1). The anon key is the
-  // public/publishable client key — safe to ship in frontend JS by Supabase's own design.
-  // It is NOT the service role key, which only ever lives in the Edge Function's server-side
-  // environment (see supabase/functions/send-proposal-email). Leave both blank until the
-  // Supabase project exists; Email My Proposal will then show "setup required" instead of
-  // pretending to send. Fill in after running supabase/migrations/0001_proposal_email.sql
-  // and deploying the Edge Function.
+  // Supabase project config for the proposal-email/finalize-proposal backend. The anon key is
+  // the public/publishable client key — safe to ship in frontend JS by Supabase's own design.
+  // It is NOT the service role key, which only ever lives in the Edge Functions' server-side
+  // environment (see supabase/functions/send-proposal-email, supabase/functions/assistant-chat).
   window.STEC_SUPABASE_URL = 'https://yntqntptdxbqddcwxhgs.supabase.co';
   window.STEC_SUPABASE_ANON_KEY = 'sb_publishable_r5mf4DienNiDt_goJQOojg_2RDlGC3U';
+  window.STEC_GOOGLE_MAPS_API_KEY = window.STEC_GOOGLE_MAPS_API_KEY || '';
 </script>
 <script src="./supabase-client.js"></script>
 <script src="./data-service.js"></script>
-<!--
-  Google Maps browser key: unlike the Supabase anon key above, this is NOT hardcoded here.
-  runtime-config.js is a generated, gitignored file that sets window.STEC_GOOGLE_MAPS_API_KEY
-  — produced by generate-runtime-config.cjs from the STEC_GOOGLE_MAPS_API_KEY Vercel
-  environment variable at deploy time (see vercel.json's buildCommand and SETUP.md). It is a
-  browser-restricted key by design (protected via Google Cloud HTTP referrer restrictions,
-  not secrecy), but keeping it out of committed source still avoids hand-editing index.html
-  on every deploy and avoids leaking it into `git log`/forks/PRs.
-  If runtime-config.js is missing (not yet generated, or a plain local file:// open with no
-  build step run), the inline fallback below still defines the global as blank so
-  google-maps-loader.js's existing "no key -> Maps unavailable, fall back to manual entry"
-  path runs cleanly instead of hitting an undefined global.
--->
-<script src="./runtime-config.js"></script>
-<script>window.STEC_GOOGLE_MAPS_API_KEY = window.STEC_GOOGLE_MAPS_API_KEY || '';</script>
 <script src="./google-maps-loader.js"></script>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
@@ -1775,6 +1786,11 @@ class Component extends DCLogic {
     assistantMessages: [],
     assistantInput: '',
     assistantBusy: false,
+    // Set only on a FAILED turn — { question, code }. Deliberately NOT an assistantMessages
+    // bubble: a friendly single error state with Retry, not a growing stack of duplicate error
+    // bubbles on repeated failures/retries (see askAssistant/retryAssistant/performAssistantRequest).
+    // Cleared on the next successful answer.
+    assistantError: null,
 
     // --- Property/installation location (Client Information section) ---
     mapsAvailable: false,   // true once the Google Maps SDK has actually loaded
@@ -2835,21 +2851,69 @@ class Component extends DCLogic {
   // behind adminRules()/adminPricing()/adminProducts() in data-service.js, which this method
   // never touches) — so the restriction is structural, not just a prompt instruction.
   onAssistantInputChange = (e) => this.setState({ assistantInput: e.target.value });
-  askAssistant = async (presetQuestion) => {
-    const question = (presetQuestion || this.state.assistantInput || '').trim();
-    if (!question || this.state.assistantBusy) return;
-    this.setState(s => ({ assistantMessages: [...s.assistantMessages, { role: 'user', text: question }], assistantInput: '', assistantBusy: true }));
-    if (!window.DataService || !window.DataService.isConfigured() || !this.state.supabaseAccessToken) {
-      this.setState(s => ({ assistantMessages: [...s.assistantMessages, { role: 'assistant', text: "The Solar Assistant isn't available right now — please try again in a moment." }], assistantBusy: false }));
+  // Dev-facing diagnostic categories (never shown to the client — see performAssistantRequest's
+  // single friendly UI message below). Distinguishes exactly the failure classes the assistant
+  // integration needs to be debuggable by: a frontend-only pre-flight state (Supabase not
+  // configured / no project session yet — the request never leaves the browser) vs. whatever
+  // `code` the assistant-chat Edge Function itself returned (AUTH_ERROR, RATE_LIMITED, DB_ERROR,
+  // GEMINI_NOT_CONFIGURED, GEMINI_API_ERROR, GEMINI_CALL_FAILED — see index.ts) vs. a transport
+  // failure that never reached the function at all (NETWORK_ERROR).
+  logAssistantDiagnostic = (code, detail) => {
+    try { console.warn('[SolarAssistant] ' + code + (detail ? ' — ' + detail : '')); } catch (e) {}
+  };
+  // Shared by both a fresh question (askAssistant) and a Retry (retryAssistant) — the ONE place
+  // that actually calls DataService.askAssistant() and interprets the result, so both paths can
+  // never disagree about what counts as success/failure or how a failure is surfaced. Does NOT
+  // push the user's question bubble (callers do that, since a retry must not duplicate it).
+  performAssistantRequest = async (question) => {
+    this.setState({ assistantBusy: true });
+    if (!window.DataService) {
+      this.logAssistantDiagnostic('DATASERVICE_MISSING', 'data-service.js did not load — check the script tag/network');
+      this.setState({ assistantBusy: false, assistantError: { question, code: 'DATASERVICE_MISSING' } });
+      return;
+    }
+    if (!window.DataService.isConfigured()) {
+      this.logAssistantDiagnostic('SUPABASE_NOT_CONFIGURED', 'window.STEC_SUPABASE_URL/STEC_SUPABASE_ANON_KEY are unset — see SETUP.md section 1.2');
+      this.setState({ assistantBusy: false, assistantError: { question, code: 'SUPABASE_NOT_CONFIGURED' } });
+      return;
+    }
+    if (!this.state.supabaseAccessToken) {
+      this.logAssistantDiagnostic('NO_PROJECT_SESSION', 'supabaseAccessToken not set yet — ensureProject() has not completed');
+      this.setState({ assistantBusy: false, assistantError: { question, code: 'NO_PROJECT_SESSION' } });
       return;
     }
     try {
       const resp = await window.DataService.askAssistant(this.state.supabaseAccessToken, this.state.assistantSessionId, this.state.activeStep, question);
-      const text = (resp && resp.ok) ? (resp.answer || "Sorry, I couldn't generate a response.") : ((resp && resp.message) || 'Something went wrong answering that — please try again.');
-      this.setState(s => ({ assistantMessages: [...s.assistantMessages, { role: 'assistant', text }], assistantBusy: false }));
+      if (resp && resp.ok) {
+        const text = resp.answer || "Sorry, I couldn't generate a response.";
+        this.setState(s => ({ assistantMessages: [...s.assistantMessages, { role: 'assistant', text }], assistantBusy: false, assistantError: null }));
+        return;
+      }
+      // Edge function reached and responded, but with ok:false — surface its own `code` (see
+      // Task 3's index.ts changes) when present, otherwise a generic edge-function-error tag.
+      const code = (resp && resp.code) || 'EDGE_FUNCTION_ERROR';
+      this.logAssistantDiagnostic(code, resp && resp.message);
+      this.setState({ assistantBusy: false, assistantError: { question, code, message: resp && resp.message } });
     } catch (err) {
-      this.setState(s => ({ assistantMessages: [...s.assistantMessages, { role: 'assistant', text: 'Something went wrong answering that — please try again.' }], assistantBusy: false }));
+      // functions.invoke() normally resolves with { error } rather than throwing (see
+      // data-service.js's askAssistant), so reaching here means an actual transport failure.
+      this.logAssistantDiagnostic('NETWORK_ERROR', err && err.message);
+      this.setState({ assistantBusy: false, assistantError: { question, code: 'NETWORK_ERROR' } });
     }
+  };
+  askAssistant = (presetQuestion) => {
+    const question = (presetQuestion || this.state.assistantInput || '').trim();
+    if (!question || this.state.assistantBusy) return;
+    this.setState(s => ({ assistantMessages: [...s.assistantMessages, { role: 'user', text: question }], assistantInput: '', assistantError: null }));
+    this.performAssistantRequest(question);
+  };
+  // Re-runs the SAME failed question without re-pushing a duplicate user bubble (already shown)
+  // or stacking a second error bubble — performAssistantRequest() replaces assistantError in
+  // place, so retrying a still-failing request just updates the one error state, never grows it.
+  retryAssistant = () => {
+    const failed = this.state.assistantError;
+    if (!failed || this.state.assistantBusy) return;
+    this.performAssistantRequest(failed.question);
   };
   preventDefault = (e) => e.preventDefault();
   // Central "may the client leave Client Information right now" guard. Every forward-navigation
@@ -3650,8 +3714,21 @@ class Component extends DCLogic {
       noAssistantMessages: s.assistantMessages.length === 0,
       assistantInput: s.assistantInput,
       assistantBusy: s.assistantBusy,
+      assistantSendDisabled: s.assistantBusy,
       onAssistantInputChange: this.onAssistantInputChange,
       sendAssistantMessage: () => this.askAssistant(),
+      // Section 14 — one concise friendly message + Retry, never a growing stack of duplicate
+      // error bubbles. Frontend-only failure codes (request never reached the Edge Function) get
+      // a specific-but-safe message; anything the Edge Function itself returned a `message` for
+      // (already written to be safe for display — see index.ts) is shown as-is.
+      hasAssistantError: !!s.assistantError,
+      assistantErrorMessage: s.assistantError ? ({
+        SUPABASE_NOT_CONFIGURED: "Solar Assistant isn't available in this environment yet.",
+        NO_PROJECT_SESSION: "Solar Assistant is still getting your session ready — please try again in a moment.",
+        DATASERVICE_MISSING: 'Solar Assistant failed to load — please refresh the page.',
+        NETWORK_ERROR: "Solar Assistant couldn't respond right now.",
+      }[s.assistantError.code] || s.assistantError.message || "Solar Assistant couldn't respond right now.") : '',
+      retryAssistant: this.retryAssistant,
       preventDefault: this.preventDefault,
       isStepClient: s.activeStep === 'client',
       isStepEnergy: s.activeStep === 'energy',

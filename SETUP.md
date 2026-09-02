@@ -40,9 +40,37 @@ or use the CLI — see 1.5):
 6. `supabase/migrations/0006_client_location.sql` — adds the property-location columns
    (`location_lat`, `location_lng`, `google_place_id`, `location_notes`) to
    `client_information` and updates `finalize_project()` to persist them.
-7. `supabase/seed/0001_seed_current_values.sql` — seeds calculation_rules/pricing_packages/
-   products with the exact values currently hardcoded in `index.html`, so switching the
-   frontend over to Supabase changes nothing until you actually edit something in Admin.
+7. `supabase/migrations/0007_secure_proposal_finalization.sql` — adds the server-issued
+   `finalize_proposal()` RPC (server-generated human-readable proposal number, unconditional
+   and regeneration-safe persistence, no duplicate rows from a double-click or re-Generate)
+   that `data-service.js`'s `finalizeProposal()`/`recordProposalPdf()` call instead of the old
+   client-side `.from('proposals').upsert(...)`.
+8. `supabase/migrations/0008_fix_proposal_email_logs.sql` — fixes a pre-existing bug where
+   every `send-proposal-email` call's first write violated `proposal_email_logs.project_id`'s
+   `not null` constraint from 0001, so failed sends were never even logged.
+9. `supabase/migrations/0009_fix_role_privileges.sql` — grants the base table-level privileges
+   (SELECT/INSERT/UPDATE/DELETE) that no prior migration ever issued to anon/authenticated/
+   service_role, and adds the missing `storage.buckets` RLS policies.
+10. `supabase/migrations/0010_assistant_conversations.sql` — adds `assistant_messages`
+    (project + session + timestamp scoped conversation history for the floating Solar Engineer
+    Assistant; see section 1.8).
+11. `supabase/migrations/0011_assistant_conversation_retention.sql` — **required, supersedes
+    0010's original assistant_messages shape.** Adds `assistant_conversations` (one row per
+    project+session, with `expires_at`) and switches `assistant_messages` to belong to a
+    conversation via `conversation_id` (`ON DELETE CASCADE`) instead of a bare session string.
+    Enforces the 1-hour-since-last-activity chat retention rule end to end: every read goes
+    through `assistant_get_active_conversation()` (requires `expires_at > now()`, database time
+    only), every question extends the window via `assistant_touch_conversation()`, and
+    `assistant_cleanup_expired()` deletes expired conversations (cascading their messages). Also
+    drops the admin read policy 0010 granted on `assistant_messages` — ordinary client
+    conversations are not made permanently visible to admins. If the `pg_cron` extension is
+    available on your project/plan, this migration schedules `assistant_cleanup_expired()` to
+    run every 15 minutes automatically; if not, it skips that step gracefully (`RAISE NOTICE`,
+    not an error) and `assistant-chat` still runs the same cleanup opportunistically (~10% of
+    requests) so expired rows don't accumulate indefinitely either way.
+12. `supabase/seed/0001_seed_current_values.sql` — seeds calculation_rules/pricing_packages/
+    products with the exact values currently hardcoded in `index.html`, so switching the
+    frontend over to Supabase changes nothing until you actually edit something in Admin.
 
 ### 1.4 Create your first admin user
 1. Dashboard → **Authentication → Users → Add user** (or have them sign up once the app
@@ -77,6 +105,82 @@ supabase secrets set PROPOSAL_FROM_EMAIL="Solar Solutions <proposals@yourdomain.
 ```
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically by the Supabase
 runtime into every Edge Function — you don't set those yourself.
+
+### 1.8 Deploy the Solar Engineer Assistant Edge Function
+
+The floating "Solar Engineer Assistant" chat widget (bottom-right of the app) calls this
+function instead of talking to any AI provider directly from the browser. It authorizes the
+request against the project's `access_token`, reads only that project's data from Supabase,
+retrieves a few relevant engineering-knowledge facts (see 1.8.1 below), and calls Gemini.
+`graphify-out/graph.json` (the repo-development graph — internal code structure, screenshots,
+dev artifacts) is never deployed with this function and never exposed to the browser.
+
+Chat history (`assistant_conversations` / `assistant_messages`, see migration 0011) expires 1
+hour after the conversation's last activity, enforced server-side by database timestamps — see
+0011's own comments for the exact mechanism. Nothing about that retention window is
+configurable from the browser.
+
+```
+supabase functions deploy assistant-chat
+supabase secrets set GEMINI_API_KEY=your_gemini_api_key_here
+```
+Optional — override the model (defaults to `gemini-2.0-flash` if unset):
+```
+supabase secrets set GEMINI_MODEL=gemini-2.0-flash
+```
+Get a Gemini API key from https://aistudio.google.com/apikey. It is never written to any file
+in this repo and never sent to the browser — it only ever lives in this function's Supabase
+secrets, read server-side via `Deno.env.get('GEMINI_API_KEY')`.
+
+If this secret is left unset, the assistant panel still opens and the suggestion chips still
+show, but asking a question returns a friendly "isn't fully configured yet" message instead of
+failing silently or fabricating an answer.
+
+#### 1.8.1 Engineering knowledge sources (curated fallback vs. Graphify export)
+
+Two distinct knowledge sources feed the assistant's answers, both retrieved in small, targeted
+excerpts per question — never sent to Gemini in full:
+
+- **`supabase/functions/assistant-chat/knowledge.json`** — a small, hand-curated fallback
+  (sizing methodology, equipment basics, savings/payback explanation, etc.). Always present,
+  used whenever the Graphify export below doesn't yield a relevant match.
+- **`supabase/functions/assistant-chat/graphify-knowledge.json`** — a GENERATED, sanitized
+  export (nodes + relationships: product `compatible_with` inverter, system size
+  `recommended_component` product, technical condition `requires` engineering rule, etc.) built
+  from the approved source tree at the repo root, `assistant-knowledge/**/*.md`. This is
+  preferred over the curated fallback whenever it matches. It is a **separate build step**, not
+  something Edge Functions or the browser runs — regenerate it after editing
+  `assistant-knowledge/`:
+  ```
+  node scripts/build-assistant-knowledge.cjs
+  ```
+  then redeploy: `supabase functions deploy assistant-chat`. Deploying does NOT read from your
+  working directory beyond what's bundled at deploy time — editing `assistant-knowledge/`
+  alone does not update an already-deployed function; you must rebuild and redeploy.
+  `graphify-knowledge.json` is not gitignored — commit it like any other generated-but-tracked
+  artifact (similar to how a compiled asset is checked in for a build-less static site) so a
+  fresh clone + `supabase functions deploy` works without an extra build step, though running
+  the generator after any `assistant-knowledge/` edit is still required to keep it in sync.
+  If it's missing or fails to parse, the function logs `graphify-knowledge.json not available`
+  and falls back to `knowledge.json` only — never a hard failure.
+
+`supabase/config.toml`'s `[functions.assistant-chat]` block lists both JSON files under
+`static_files` — required so the Supabase CLI's bundler (which otherwise only includes files
+statically imported by the entrypoint) actually ships them with the deployed function.
+
+#### 1.8.2 Diagnosing "Solar Assistant isn't available"
+
+If the widget shows a generic unavailable/error message, check (in order):
+1. **Browser console** — `[SolarAssistant] <CODE>` lines distinguish `SUPABASE_NOT_CONFIGURED`
+   (STEC_SUPABASE_URL/STEC_SUPABASE_ANON_KEY unset — see section 1.2), `NO_PROJECT_SESSION`
+   (Supabase configured but the project session hasn't initialized yet), `NETWORK_ERROR`, or an
+   Edge Function `code` (see next).
+2. **Supabase Dashboard → Edge Functions → assistant-chat → Logs** — `[assistant-chat] <CATEGORY>
+   — <detail>` lines: `AUTHORIZATION ERROR`, `DATABASE / MIGRATION ERROR` (a query/RPC failed
+   outright — almost always migration 0010/0011 not applied), `GEMINI CONFIGURATION ERROR`
+   (`GEMINI_API_KEY` unset), or `GEMINI API ERROR` (Gemini reachable but rejected the request, or
+   was unreachable). A `knowledge source used: ...` line on every successful answer shows whether
+   `graphify` or the `curated fallback` actually answered that question.
 
 ---
 

@@ -1,0 +1,683 @@
+{
+  "generatedAt": "2026-09-01T07:11:59.349Z",
+  "sourceDir": "assistant-knowledge/",
+  "nodeCount": 27,
+  "relationshipCount": 47,
+  "nodes": [
+    {
+      "id": "compatibility-inverter-battery",
+      "type": "compatibility_rule",
+      "title": "Inverter <-> battery compatibility",
+      "tags": [
+        "compatible",
+        "compatibility",
+        "inverter",
+        "battery",
+        "hybrid",
+        "pairing"
+      ],
+      "content": "Batteries only pair with HYBRID inverters in this app's catalog — a grid-tie (On-Grid) inverter\nhas no battery-management capability, so battery products are only ever included when the system\ntype is set to Hybrid. Switching System Configuration from Hybrid to On-Grid removes the battery\nfrom the equipment list and configuration entirely; switching back to Hybrid restores it. Which\nspecific battery model/quantity is used follows the same verified-tier or interpolated-custom\nlogic as the rest of the package (see system-size-tiers), not an independent free choice.",
+      "sourceFile": "assistant-knowledge/compatibility/inverter-battery-compatibility.md"
+    },
+    {
+      "id": "compatibility-panel-inverter",
+      "type": "compatibility_rule",
+      "title": "Panel <-> inverter compatibility",
+      "tags": [
+        "compatible",
+        "compatibility",
+        "panel",
+        "inverter",
+        "match",
+        "matching"
+      ],
+      "content": "Panel and inverter compatibility in this app is handled by SIZING, not by manually pairing\nspecific model numbers: the panel count and wattage determine the array's total design kWp, and\nthe app automatically selects the smallest catalog inverter (hybrid or grid-tie, depending on\nsystem type) whose rated capacity covers that design kWp. A client cannot select an\nunder-sized inverter for a given panel count through the normal wizard flow — that pairing is\nengineering-validated automatically (validateConfiguration).\n\nAn inspector-recommended panel/inverter pairing is checked against this same sizing logic before\nbeing applied to System Configuration — if the recommended inverter doesn't match what the\ncurrent system size would actually select, the app flags it for review rather than silently\napplying a mismatched pair.",
+      "sourceFile": "assistant-knowledge/compatibility/panel-inverter-compatibility.md"
+    },
+    {
+      "id": "system_size-10kw",
+      "type": "system_size",
+      "title": "10kW verified Hybrid package",
+      "tags": [
+        "10kw",
+        "10 kw",
+        "tier",
+        "package",
+        "large"
+      ],
+      "content": "The 10kW verified Hybrid package pairs 16× JA Solar 630W panels with a SOLIS S6-EH1P10K-L-PLUS\nhybrid inverter and a Pylontech FIDUS 16 kWh battery. It's the largest verified tier and the\nother default size shown in the Two-Option Visual Proposal comparison, typically recommended for\nhigher average monthly electricity bills. Exact pricing is administrator-configured and shown\nlive in the app.",
+      "sourceFile": "assistant-knowledge/compatibility/system-size-10kw.md"
+    },
+    {
+      "id": "system_size-3kw",
+      "type": "system_size",
+      "title": "3kW verified Hybrid package",
+      "tags": [
+        "3kw",
+        "3 kw",
+        "small",
+        "tier",
+        "package"
+      ],
+      "content": "The 3kW verified Hybrid package pairs 5× JA Solar 630W panels with a SOLIS S6-EH1P5K-L-PLUS\nhybrid inverter (5kW-rated — the smallest unit in the catalog, giving this tier some headroom)\nand a FOX ESS 5.76 kWh battery. It is typically recommended for lower average monthly\nelectricity bills. Exact pricing is administrator-configured and shown live in the app; this\nknowledge entry describes composition, not current price.",
+      "sourceFile": "assistant-knowledge/compatibility/system-size-3kw.md"
+    },
+    {
+      "id": "system_size-6kw",
+      "type": "system_size",
+      "title": "6kW verified Hybrid package",
+      "tags": [
+        "6kw",
+        "6 kw",
+        "tier",
+        "package"
+      ],
+      "content": "The 6kW verified Hybrid package pairs 10× JA Solar 630W panels with a SOLIS S6-EH1P6K-L-PLUS\nhybrid inverter and a Pylontech FIDUS 16 kWh battery. It's a common mid-range recommendation and\none of the two default sizes shown in the Two-Option Visual Proposal comparison. Exact pricing is\nadministrator-configured and shown live in the app.",
+      "sourceFile": "assistant-knowledge/compatibility/system-size-6kw.md"
+    },
+    {
+      "id": "system_size-tiers-overview",
+      "type": "engineering_concept",
+      "title": "Verified system-size tiers (3kW / 6kW / 10kW) vs. custom sizing",
+      "tags": [
+        "tier",
+        "package",
+        "verified",
+        "3kw",
+        "6kw",
+        "10kw",
+        "custom",
+        "system size"
+      ],
+      "content": "This app has three \"verified\" package tiers with a fixed, pre-approved bill of materials and\nflat package pricing: 3kW, 6kW, and 10kW. Any recommended or selected size that doesn't land\nexactly on one of these three is built as an interpolated \"custom\" configuration (panel count\nscaled to the target kW, mounting/wiring/protection costs interpolated between the 6kW and 10kW\nanchor packages) and is flagged \"Engineering Review Required\" — its final configuration and\npricing are preliminary until an engineer validates them on site, unlike the three verified\ntiers which are pre-approved.",
+      "sourceFile": "assistant-knowledge/compatibility/system-size-tiers.md"
+    },
+    {
+      "id": "engineering-generation-factors",
+      "type": "engineering_concept",
+      "title": "What affects solar energy generation",
+      "tags": [
+        "generation",
+        "output",
+        "peak sun hours",
+        "shading",
+        "orientation",
+        "kwh produced",
+        "capacity factor"
+      ],
+      "content": "Actual energy generation depends on panel wattage and count, roof orientation and tilt, shading\nfrom nearby structures or trees, local peak sun hours, and panel/inverter efficiency and losses\nover time. This app estimates daily production as effective capacity (system kW × an assumed\ncapacity factor) × an assumed peak sun hours figure appropriate for the region, then scales that\nto monthly/annual figures and estimated savings at the client's electricity rate.\n\nThese are planning-stage estimates, not a guaranteed output. Real-world output varies day to day\nand season to season with weather, shading changes, and actual roof orientation/tilt — always\ndescribe generation and savings numbers as estimates.",
+      "sourceFile": "assistant-knowledge/engineering/generation-factors.md"
+    },
+    {
+      "id": "engineering-ongrid-vs-hybrid",
+      "type": "engineering_concept",
+      "title": "On-Grid vs Hybrid systems",
+      "tags": [
+        "hybrid",
+        "ongrid",
+        "on-grid",
+        "grid-tie",
+        "battery",
+        "backup",
+        "finance",
+        "configuration"
+      ],
+      "content": "An On-Grid (grid-tied) system has no battery: it offsets daytime electricity use by feeding\nsolar production directly into the home's circuits (and typically the grid), and has no backup\npower during a utility outage — when the grid goes down, an on-grid inverter shuts off by\ndesign for safety (anti-islanding).\n\nA Hybrid system adds a battery bank and a hybrid inverter capable of managing battery charge and\ndischarge, so it can store excess daytime solar energy and power essential loads during a grid\noutage or after sunset. Hybrid systems cost more upfront because of the battery and hybrid\ninverter, but add resilience and evening/night usage from stored energy.\n\nWhich type is active is a per-project toggle (Finance / System Configuration step); switching it\nchanges both the equipment list (battery included or not) and the estimated investment.",
+      "sourceFile": "assistant-knowledge/engineering/ongrid-vs-hybrid.md"
+    },
+    {
+      "id": "engineering-sizing-methodology",
+      "type": "engineering_concept",
+      "title": "How system size is recommended",
+      "tags": [
+        "sizing",
+        "recommendation",
+        "kw",
+        "size",
+        "bill",
+        "recommend",
+        "average",
+        "methodology"
+      ],
+      "content": "System size is estimated from the client's average monthly electricity bill: the app buckets\nthat average bill against a bracket table (an administrator-configurable set of bill-to-kW\npairs) and returns the smallest recommended kW that comfortably covers that consumption level.\nThree of those sizes — 3kW, 6kW, and 10kW — are \"verified\" packages with a fixed, pre-approved\nbill of materials and pricing (see system-size-tiers). Any other recommended size falls back to\nan interpolated \"custom\" configuration built from the two nearest verified anchors, and is\nflagged for engineering review rather than treated as a fixed catalog package.\n\nThe exact bracket boundaries and kW values are configured by an administrator and can change —\nalways quote the specific recommendation shown for this project, not a general rule of thumb.",
+      "sourceFile": "assistant-knowledge/engineering/sizing-methodology.md"
+    },
+    {
+      "id": "faq-common-questions",
+      "type": "faq",
+      "title": "Frequently asked client questions",
+      "tags": [
+        "faq",
+        "question",
+        "common",
+        "client",
+        "property",
+        "location",
+        "map",
+        "assistant",
+        "limits",
+        "change",
+        "edit",
+        "modify",
+        "admin",
+        "settings",
+        "price change"
+      ],
+      "content": "\"What information do I need to get started?\" — Client name/contact details and property\ninformation (type, address, and optionally a map pin of the exact installation location). These\nare shared with the technical inspection step automatically, so the address only needs to be\nentered once.\n\n\"Can I change the recommended system myself?\" — Within limits: System Configuration lets a\nclient choose On-Grid vs Hybrid, pick among capacity options, and customize inverter quantity\nwithin an administrator-set maximum. Anything beyond that (pricing, formulas, the product\ncatalog, admin settings, or another client's records) is outside what this assistant or the\nclient wizard can change — that requires administrator access in the Admin / Engineering panel.\n\n\"What can this assistant do?\" — It can explain recommendations, configuration, savings, and\nproposal contents for the CURRENT project only. It cannot modify pricing, formulas, products,\nadmin settings, or client records, and it cannot see or answer about any other client's project.",
+      "sourceFile": "assistant-knowledge/faq/common-questions.md"
+    },
+    {
+      "id": "installation-electrical-breaker-requirements",
+      "type": "engineering_rule",
+      "title": "Electrical panel / breaker requirements",
+      "tags": [
+        "breaker",
+        "electrical",
+        "voltage",
+        "phase",
+        "panel board",
+        "breaker space",
+        "main breaker"
+      ],
+      "content": "The technical inspection also captures the main breaker's ampere rating (AT), the supply\nvoltage, phase (single or three phase), and available breaker space in the panel board. These\ndetermine whether the existing electrical panel can accept the new solar circuit breaker without\nan upgrade, and whether the inverter's output matches the property's electrical service.\n\nIf available breaker space is insufficient, or the panel's rating/phase doesn't match what the\nrecommended inverter needs, that's an engineering condition to resolve (e.g. a panel upgrade or\nsub-panel) before the system can be installed as configured — not something the wizard or this\nassistant can resolve automatically.",
+      "sourceFile": "assistant-knowledge/installation/electrical-breaker-requirements.md"
+    },
+    {
+      "id": "engineering_rule-panel-upgrade",
+      "type": "engineering_rule",
+      "title": "Panel/breaker upgrade may be required",
+      "tags": [
+        "panel upgrade",
+        "sub-panel",
+        "breaker upgrade"
+      ],
+      "content": "Insufficient breaker space typically means either a panel board upgrade or an added sub-panel is\nneeded to safely accommodate the new solar circuit breaker. This is confirmed by the inspecting\nengineer during the site visit, not decided automatically by the sizing/configuration logic.",
+      "sourceFile": "assistant-knowledge/installation/engineering-rule-panel-upgrade.md"
+    },
+    {
+      "id": "engineering_rule-reroof-before-install",
+      "type": "engineering_rule",
+      "title": "Roof repair/replacement should precede mounting",
+      "tags": [
+        "reroof",
+        "roof repair",
+        "before installation"
+      ],
+      "content": "A roof in poor condition or needing repair should be addressed (repaired or, if necessary,\nreplaced) before the mounting system is installed on it. Installing solar mounting on a\ncompromised roof structure risks both the roof and the array, and typically voids workmanship\nwarranties. This is a site-specific determination made by the inspecting engineer, not an\nautomatic system output.",
+      "sourceFile": "assistant-knowledge/installation/engineering-rule-reroof.md"
+    },
+    {
+      "id": "installation-roof-requirements",
+      "type": "engineering_rule",
+      "title": "Roof requirements for mounting",
+      "tags": [
+        "roof",
+        "rafter",
+        "roof type",
+        "roof condition",
+        "roof age",
+        "mounting",
+        "installation"
+      ],
+      "content": "The technical inspection captures roof type (e.g. long-span metal, tile, concrete), age,\ncondition, and rafter size/spacing. These determine whether the roof structure can safely\nsupport the mounting system (rails and clamps) that secures the panel array, and whether any\nroof work is needed before installation. Rafter spacing in particular affects how mounting\nattachment points are laid out across the array.\n\nA roof reported in poor condition or needing repair should be flagged for engineering review\nbefore installation proceeds — mounting to a compromised roof structure is a safety and warranty\nrisk regardless of how well-sized the electrical system is.",
+      "sourceFile": "assistant-knowledge/installation/roof-requirements.md"
+    },
+    {
+      "id": "technical_condition-breaker-space-insufficient",
+      "type": "technical_condition",
+      "title": "Insufficient available breaker space",
+      "tags": [
+        "breaker space",
+        "no space",
+        "panel full",
+        "breaker upgrade"
+      ],
+      "content": "When the technical inspection records little or no available breaker space in the existing\npanel board, the new solar circuit may not fit without changes to the panel.",
+      "sourceFile": "assistant-knowledge/installation/technical-condition-breaker.md"
+    },
+    {
+      "id": "technical_condition-roof-condition-poor",
+      "type": "technical_condition",
+      "title": "Roof condition reported as poor / needs repair",
+      "tags": [
+        "roof condition",
+        "needs repair",
+        "poor",
+        "unsafe roof"
+      ],
+      "content": "When the technical inspection records roof condition as \"Needs Repair\" (or similarly poor), the\nroof should not be treated as install-ready as-is.",
+      "sourceFile": "assistant-knowledge/installation/technical-condition-roof-poor.md"
+    },
+    {
+      "id": "installation-technical-inspection-guidance",
+      "type": "engineering_concept",
+      "title": "Why technical inspection matters, and what happens if it's skipped",
+      "tags": [
+        "technical",
+        "inspection",
+        "site survey",
+        "skip",
+        "pending",
+        "inspector",
+        "recommendation"
+      ],
+      "content": "The Technical Site Inspection step captures roof and electrical-panel details (see\nroof-requirements and electrical-breaker-requirements) so the final configuration and mounting\nplan can be engineering-validated before installation. It is OPTIONAL: a client can skip it and\nstill get a proposal, but that proposal carries an \"Engineering Review Required\" note — the\nrecommended configuration and final pricing remain preliminary until a site engineer verifies the\nroof and electrical panel in person. Skipping never blocks generating a proposal.\n\nDuring inspection, an inspector may also record equipment recommendations (preferred panel,\ninverter, and battery, with quantities and notes) as inspection-time guidance. That\nrecommendation is shown on System Configuration for the client to explicitly Apply or Ignore —\nit is never applied automatically, and applying it still runs through the same panel/inverter/\nbattery compatibility rules as any other configuration change (see the compatibility_rule\nentries) rather than bypassing them.",
+      "sourceFile": "assistant-knowledge/installation/technical-inspection-guidance.md"
+    },
+    {
+      "id": "maintenance-panel-basics",
+      "type": "engineering_concept",
+      "title": "General solar panel maintenance",
+      "tags": [
+        "maintenance",
+        "cleaning",
+        "upkeep",
+        "inspection",
+        "dust",
+        "debris"
+      ],
+      "content": "Solar panels are largely low-maintenance, but performance can gradually drop from accumulated\ndust, pollen, or debris, or from shading by growing vegetation. A periodic visual check and\noccasional cleaning (especially in dry, dusty climates or after storms) helps sustain expected\noutput. Any physical damage, loose mounting hardware, or inverter fault indicators should be\nreported to a qualified technician rather than self-serviced. This app does not track a\nmaintenance schedule or service history — that is outside its current scope.",
+      "sourceFile": "assistant-knowledge/maintenance/panel-maintenance-basics.md"
+    },
+    {
+      "id": "product-battery-fox-ess",
+      "type": "product",
+      "category": "battery",
+      "title": "FOX ESS 5.76 kWh (100Ah, IP65)",
+      "tags": [
+        "battery",
+        "backup",
+        "storage",
+        "kwh",
+        "fox ess",
+        "hybrid",
+        "3kw"
+      ],
+      "content": "FOX ESS 5.76 kWh (100Ah, IP65-rated for outdoor mounting) is the default battery used in the\nverified 3kW Hybrid package — a smaller-capacity unit sized to that tier's smaller array and\ntypical essential-load backup needs, rather than the larger Pylontech unit used in the 6kW/10kW\ntiers.",
+      "sourceFile": "assistant-knowledge/products/battery-fox-ess.md"
+    },
+    {
+      "id": "product-battery-pylontech-fidus",
+      "type": "product",
+      "category": "battery",
+      "title": "Pylontech FIDUS 16 kWh (51.2V FB-L)",
+      "tags": [
+        "battery",
+        "backup",
+        "storage",
+        "kwh",
+        "pylontech",
+        "fidus",
+        "hybrid"
+      ],
+      "content": "Pylontech FIDUS 16 kWh (51.2V, model FB-L) is the default battery used in the verified 6kW and\n10kW Hybrid packages. Battery capacity is measured in kWh (energy stored) — this unit's 16 kWh\nprovides evening/night usage and outage backup runtime for the loads a client chooses to keep on\nthe battery-backed circuit.\n\nBattery sizing (how many units, and which loads are backed up) is a site-specific decision best\nconfirmed during technical inspection or with the sales/engineering team — this assistant can\nexplain what a battery does but cannot change which battery or how many units are configured.",
+      "sourceFile": "assistant-knowledge/products/battery-pylontech-fidus.md"
+    },
+    {
+      "id": "product-inverter-goodwe-skyworth-grid",
+      "type": "product",
+      "category": "inverter",
+      "title": "Goodwe / Skyworth grid-tie inverter catalog",
+      "tags": [
+        "inverter",
+        "grid-tie",
+        "goodwe",
+        "skyworth",
+        "on-grid"
+      ],
+      "content": "For On-Grid (no battery) configurations, the app selects from a grid-tie inverter catalog\n(Goodwe units from 3kW up to 8kW, and a Skyworth 10kW unit for the largest verified tier),\nagain picking the smallest unit whose rating covers the array's design kWp.\n\nA grid-tie inverter converts panel DC into AC synchronized with the utility grid, but has no\nbattery-management capability and shuts off during a grid outage for safety (anti-islanding) —\nit cannot power backup loads. This is the key functional difference from the hybrid inverter\nlineup used in Hybrid systems.",
+      "sourceFile": "assistant-knowledge/products/inverter-goodwe-skyworth-grid.md"
+    },
+    {
+      "id": "product-inverter-solis-hybrid-lineup",
+      "type": "product",
+      "category": "inverter",
+      "title": "Solis hybrid inverter lineup",
+      "tags": [
+        "inverter",
+        "hybrid inverter",
+        "solis",
+        "s6-eh1p"
+      ],
+      "content": "The Solis S6-EH1P hybrid inverter family is the default hybrid inverter catalog for Hybrid\nsystems, ranging from 5kW up to 16kW-rated units (5, 6, 8, 10, 12, 16kW). The app picks the\nsmallest catalog unit whose rating covers the array's design kWp, so larger arrays automatically\nselect a higher-rated unit from this same family — this is why the 3kW verified package actually\nuses a 5kW-rated inverter (there is no smaller unit in the catalog, and headroom is intentional).\n\nA hybrid inverter converts DC from the panels (and the battery) into AC for the home/grid, and\nadditionally manages battery charge/discharge and can power backup loads during a grid outage —\nunlike a standard grid-tie inverter. Inverter capacity should stay matched to the array size and\nexpected loads; that matching is handled automatically by this app's configuration logic, not by\nmanually picking an inverter, though the recommended inverter QUANTITY (how many parallel units)\nis a supported client customization within an administrator-set maximum.",
+      "sourceFile": "assistant-knowledge/products/inverter-solis-hybrid-lineup.md"
+    },
+    {
+      "id": "product-ja-solar-630w",
+      "type": "product",
+      "category": "panel",
+      "title": "JA Solar 630W (JAM66D45 LB)",
+      "tags": [
+        "panel",
+        "panels",
+        "module",
+        "ja solar",
+        "630w",
+        "bifacial",
+        "jam66d45",
+        "n-type"
+      ],
+      "content": "JA Solar 630W (model JAM66D45 LB) is the default solar panel used across this app's verified\npackages: N-Type, double-glass, bifacial construction. Bifacial panels can capture a small\namount of additional generation from reflected light on their rear side under the right mounting\nconditions (e.g. elevated racking over a light-colored roof or ground).\n\nWattage per panel and panel count together determine the array's total DC capacity — e.g. the\nverified 6kW package uses 10 of these panels. The actual panel product/wattage/pricing for a\ngiven deployment can be changed by an administrator in the product catalog; always defer to the\nspecific panel listed in this project's configuration rather than assuming this default.",
+      "sourceFile": "assistant-knowledge/products/panel-ja-solar-630w.md"
+    },
+    {
+      "id": "proposals-terminology",
+      "type": "proposal_concept",
+      "title": "What's in the proposal",
+      "tags": [
+        "proposal",
+        "explain proposal",
+        "generate",
+        "document",
+        "review",
+        "mounting",
+        "protection"
+      ],
+      "content": "A generated proposal typically includes the client and property details, the recommended (or\nselected) system configuration, an equipment overview, estimated investment, and estimated\nsavings/payback. Beyond panels, inverter, and battery, a complete installation includes a\nmounting system (rails and clamps securing panels to the roof) and a protection system\n(breakers, surge protection devices, and AC/DC wiring) to safely connect the array to the home's\nelectrical system per code — these are always included, not optional add-ons.",
+      "sourceFile": "assistant-knowledge/proposals/proposal-terminology.md"
+    },
+    {
+      "id": "proposals-savings-payback",
+      "type": "proposal_concept",
+      "title": "Savings and payback period",
+      "tags": [
+        "savings",
+        "payback",
+        "roi",
+        "monthly savings",
+        "annual savings",
+        "offset",
+        "investment"
+      ],
+      "content": "Estimated monthly and annual savings come from how much of the client's current electricity\nusage the solar system is expected to offset, at their current per-kWh rate. Payback period is\nthe estimated time for accumulated savings to equal the system's investment cost. These are\nestimates based on the inputs on file (bill history, rate, assumed sun hours/capacity factor) —\nactual results vary with real usage, weather, utility rate changes, and system performance, so\nalways describe them as estimates, never guarantees.\n\nThe estimated investment amount typically bundles equipment (panels, inverter, battery if\nHybrid), mounting and protection hardware, labor/installation, and applicable VAT and markup.\nThe exact formula and rates are administrator-configured; this assistant can explain what a\nnumber represents but cannot change any pricing, formula, or rate.",
+      "sourceFile": "assistant-knowledge/proposals/savings-payback-explanation.md"
+    },
+    {
+      "id": "proposals-two-option",
+      "type": "proposal_concept",
+      "title": "Visual Proposal vs. Two-Option Visual Proposal",
+      "tags": [
+        "two-option",
+        "comparison",
+        "compare",
+        "packages",
+        "3kw",
+        "6kw",
+        "10kw",
+        "visual proposal"
+      ],
+      "content": "Two proposal formats are available. A single Visual Proposal presents one recommended system. A\nTwo-Option Visual Proposal compares two (or more) verified package sizes — typically 6kW and\n10kW by default, with 3kW also selectable — side by side, showing each package's equipment and\ninvestment so the client can weigh trade-offs between a smaller, lower-cost system and a larger\none with more headroom, before deciding.",
+      "sourceFile": "assistant-knowledge/proposals/two-option-proposal.md"
+    },
+    {
+      "id": "warranties-general-note",
+      "type": "proposal_concept",
+      "title": "Warranty terms",
+      "tags": [
+        "warranty",
+        "warranties",
+        "guarantee",
+        "terms"
+      ],
+      "content": "Warranty terms vary by component (panels, inverter, battery) and are reflected in the specific\npackage selected for a project — there is no single blanket warranty figure to quote generically.\nFor the exact warranty terms on a given proposal, refer to what's shown on that proposal itself\nor confirm with the sales/engineering team; this assistant does not have a separate warranty\ndatabase to draw from and should not state specific warranty durations it isn't given in the\ncurrent project context.",
+      "sourceFile": "assistant-knowledge/warranties/warranty-general-note.md"
+    }
+  ],
+  "relationships": [
+    {
+      "subject": "compatibility-inverter-battery",
+      "predicate": "governs",
+      "object": "product-inverter-solis-hybrid-lineup"
+    },
+    {
+      "subject": "compatibility-inverter-battery",
+      "predicate": "governs",
+      "object": "product-battery-pylontech-fidus"
+    },
+    {
+      "subject": "compatibility-inverter-battery",
+      "predicate": "governs",
+      "object": "product-battery-fox-ess"
+    },
+    {
+      "subject": "compatibility-panel-inverter",
+      "predicate": "governs",
+      "object": "product-ja-solar-630w"
+    },
+    {
+      "subject": "compatibility-panel-inverter",
+      "predicate": "governs",
+      "object": "product-inverter-solis-hybrid-lineup"
+    },
+    {
+      "subject": "compatibility-panel-inverter",
+      "predicate": "governs",
+      "object": "product-inverter-goodwe-skyworth-grid"
+    },
+    {
+      "subject": "system_size-10kw",
+      "predicate": "recommended_component",
+      "object": "product-ja-solar-630w",
+      "note": "16 panels."
+    },
+    {
+      "subject": "system_size-10kw",
+      "predicate": "recommended_component",
+      "object": "product-inverter-solis-hybrid-lineup",
+      "note": "SOLIS S6-EH1P10K-L-PLUS."
+    },
+    {
+      "subject": "system_size-10kw",
+      "predicate": "recommended_component",
+      "object": "product-battery-pylontech-fidus",
+      "note": "Pylontech FIDUS 16 kWh."
+    },
+    {
+      "subject": "system_size-3kw",
+      "predicate": "recommended_component",
+      "object": "product-ja-solar-630w",
+      "note": "5 panels."
+    },
+    {
+      "subject": "system_size-3kw",
+      "predicate": "recommended_component",
+      "object": "product-inverter-solis-hybrid-lineup",
+      "note": "SOLIS S6-EH1P5K-L-PLUS (5kW-rated)."
+    },
+    {
+      "subject": "system_size-3kw",
+      "predicate": "recommended_component",
+      "object": "product-battery-fox-ess",
+      "note": "FOX ESS 5.76 kWh."
+    },
+    {
+      "subject": "system_size-6kw",
+      "predicate": "recommended_component",
+      "object": "product-ja-solar-630w",
+      "note": "10 panels."
+    },
+    {
+      "subject": "system_size-6kw",
+      "predicate": "recommended_component",
+      "object": "product-inverter-solis-hybrid-lineup",
+      "note": "SOLIS S6-EH1P6K-L-PLUS."
+    },
+    {
+      "subject": "system_size-6kw",
+      "predicate": "recommended_component",
+      "object": "product-battery-pylontech-fidus",
+      "note": "Pylontech FIDUS 16 kWh."
+    },
+    {
+      "subject": "system_size-tiers-overview",
+      "predicate": "recommended_component",
+      "object": "system_size-3kw"
+    },
+    {
+      "subject": "system_size-tiers-overview",
+      "predicate": "recommended_component",
+      "object": "system_size-6kw"
+    },
+    {
+      "subject": "system_size-tiers-overview",
+      "predicate": "recommended_component",
+      "object": "system_size-10kw"
+    },
+    {
+      "subject": "engineering-ongrid-vs-hybrid",
+      "predicate": "requires",
+      "object": "product-battery-pylontech-fidus",
+      "note": "A Hybrid system needs a battery bank; an On-Grid system does not."
+    },
+    {
+      "subject": "engineering-ongrid-vs-hybrid",
+      "predicate": "requires",
+      "object": "product-inverter-solis-hybrid-lineup",
+      "note": "Hybrid systems use a hybrid inverter that can manage battery charge/discharge."
+    },
+    {
+      "subject": "engineering-sizing-methodology",
+      "predicate": "explains",
+      "object": "system_size-3kw",
+      "note": "Lower average monthly bills map to the 3kW verified tier."
+    },
+    {
+      "subject": "engineering-sizing-methodology",
+      "predicate": "explains",
+      "object": "system_size-6kw",
+      "note": "Mid-range average monthly bills map to the 6kW verified tier."
+    },
+    {
+      "subject": "engineering-sizing-methodology",
+      "predicate": "explains",
+      "object": "system_size-10kw",
+      "note": "Higher average monthly bills map to the 10kW verified tier."
+    },
+    {
+      "subject": "installation-electrical-breaker-requirements",
+      "predicate": "requires",
+      "object": "technical_condition-breaker-space-insufficient"
+    },
+    {
+      "subject": "installation-roof-requirements",
+      "predicate": "requires",
+      "object": "technical_condition-roof-condition-poor"
+    },
+    {
+      "subject": "technical_condition-breaker-space-insufficient",
+      "predicate": "requires",
+      "object": "engineering_rule-panel-upgrade"
+    },
+    {
+      "subject": "technical_condition-roof-condition-poor",
+      "predicate": "requires",
+      "object": "engineering_rule-reroof-before-install"
+    },
+    {
+      "subject": "installation-technical-inspection-guidance",
+      "predicate": "requires",
+      "object": "installation-roof-requirements"
+    },
+    {
+      "subject": "installation-technical-inspection-guidance",
+      "predicate": "requires",
+      "object": "installation-electrical-breaker-requirements"
+    },
+    {
+      "subject": "product-battery-fox-ess",
+      "predicate": "compatible_with",
+      "object": "product-inverter-solis-hybrid-lineup"
+    },
+    {
+      "subject": "product-battery-fox-ess",
+      "predicate": "used_in",
+      "object": "system_size-3kw"
+    },
+    {
+      "subject": "product-battery-pylontech-fidus",
+      "predicate": "compatible_with",
+      "object": "product-inverter-solis-hybrid-lineup"
+    },
+    {
+      "subject": "product-battery-pylontech-fidus",
+      "predicate": "used_in",
+      "object": "system_size-6kw"
+    },
+    {
+      "subject": "product-battery-pylontech-fidus",
+      "predicate": "used_in",
+      "object": "system_size-10kw"
+    },
+    {
+      "subject": "product-inverter-goodwe-skyworth-grid",
+      "predicate": "compatible_with",
+      "object": "product-ja-solar-630w"
+    },
+    {
+      "subject": "product-inverter-solis-hybrid-lineup",
+      "predicate": "compatible_with",
+      "object": "product-ja-solar-630w"
+    },
+    {
+      "subject": "product-inverter-solis-hybrid-lineup",
+      "predicate": "compatible_with",
+      "object": "product-battery-pylontech-fidus",
+      "note": "Manages battery charge/discharge for Hybrid systems."
+    },
+    {
+      "subject": "product-inverter-solis-hybrid-lineup",
+      "predicate": "used_in",
+      "object": "system_size-3kw",
+      "note": "SOLIS S6-EH1P5K-L-PLUS (5kW-rated, sized above the 3kW array for headroom)."
+    },
+    {
+      "subject": "product-inverter-solis-hybrid-lineup",
+      "predicate": "used_in",
+      "object": "system_size-6kw",
+      "note": "SOLIS S6-EH1P6K-L-PLUS."
+    },
+    {
+      "subject": "product-inverter-solis-hybrid-lineup",
+      "predicate": "used_in",
+      "object": "system_size-10kw",
+      "note": "SOLIS S6-EH1P10K-L-PLUS."
+    },
+    {
+      "subject": "product-ja-solar-630w",
+      "predicate": "compatible_with",
+      "object": "product-inverter-solis-hybrid-lineup",
+      "note": "Default panel used with the Solis hybrid inverter lineup in the verified 3/6/10kW packages."
+    },
+    {
+      "subject": "product-ja-solar-630w",
+      "predicate": "compatible_with",
+      "object": "product-inverter-goodwe-skyworth-grid",
+      "note": "Also used with the grid-tie inverter catalog for On-Grid configurations."
+    },
+    {
+      "subject": "product-ja-solar-630w",
+      "predicate": "used_in",
+      "object": "system_size-3kw"
+    },
+    {
+      "subject": "product-ja-solar-630w",
+      "predicate": "used_in",
+      "object": "system_size-6kw"
+    },
+    {
+      "subject": "product-ja-solar-630w",
+      "predicate": "used_in",
+      "object": "system_size-10kw"
+    },
+    {
+      "subject": "proposals-two-option",
+      "predicate": "compares",
+      "object": "system_size-6kw"
+    },
+    {
+      "subject": "proposals-two-option",
+      "predicate": "compares",
+      "object": "system_size-10kw"
+    }
+  ]
+}

@@ -1,4 +1,30 @@
 <!DOCTYPE html>
+<!--
+  ============================================================================
+  LEGACY — NOT THE LIVE APPLICATION. DO NOT EDIT FOR NEW FEATURES.
+  ============================================================================
+  The live app is `index.html`. This file is a stale DCLogic component export
+  that no runtime, build, export or deployment path references.
+
+  Evidence (verified 2 September 2026):
+    * SETUP.md line 3: "This app is a single static `index.html` (no build
+      step, no package.json)." Every integration in SETUP.md — runtime-config,
+      Supabase, Google Maps, the products catalog — names index.html only.
+    * vercel.json: buildCommand is `node generate-runtime-config.cjs` and the
+      only rewrite is  "/" -> "/index.html". Nothing loads this file.
+    * Zero references to "Solar Proposal Generator.dc" exist anywhere in the
+      repository's code, config or documentation.
+    * Last functional change: commit 4a01655 (2026-08-28). index.html has had
+      7 commits since and has diverged substantially — this file predates
+      selectedInverterQty, the qtyMismatch pricing path, proposal
+      alternatives, the component catalogs and the corrected recommendation
+      mapping.
+
+  Because it is not on a production path it is deliberately NOT kept in sync.
+  Porting features into it would mean maintaining a second, unreachable
+  implementation of the pricing engine. If it is ever revived, treat it as a
+  fork of index.html at 4a01655, not as a current twin.
+-->
 <html>
 <head>
 <meta charset="utf-8">
@@ -82,7 +108,6 @@
       <nav style="display:flex;flex-direction:column;gap:2px">
         <button onClick="{{ toggleAdvanced }}" style="{{ adminNavBtnStyle }}">Advanced Settings</button>
         <button onClick="{{ toggleAdmin }}" style="{{ adminNavBtnStyle }}">Admin / Engineering</button>
-        <button onClick="{{ preventDefault }}" style="{{ adminNavBtnStyleDisabled }}">Conversations <span style="font:700 8px Inter,sans-serif;color:#5B6B7A;border:1px solid rgba(255,255,255,0.14);padding:2px 6px;border-radius:999px;margin-left:6px">SOON</span></button>
       </nav>
     </div>
 
@@ -107,13 +132,7 @@
         <div style="font:700 10px Inter,sans-serif;color:#B9822A;letter-spacing:.1em;margin-bottom:2px">STEC SOLAR SOLUTIONS</div>
         <div style="font:800 19px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ currentStepTitle }}</div>
       </div>
-      <div style="{{ progressBarWrapStyle }}">
-        <sc-for list="{{ progressSteps }}" as="p" hint-placeholder-count="8">
-          <button onClick="{{ p.onClick }}" style="{{ p.style }}">{{ p.label }}</button>
-        </sc-for>
-      </div>
       <div style="display:flex;align-items:center;gap:10px;margin-left:auto;flex-shrink:0">
-        <span style="{{ statusBadgeStyle }}">{{ statusBadgeLabel }}</span>
         <sc-if value="{{ showTopbarContinueReview }}" hint-placeholder-val="{{ false }}">
           <button onClick="{{ goToReview }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 12px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:10px;padding:10px 18px;cursor:pointer">Continue to Review →</button>
         </sc-if>
@@ -360,6 +379,41 @@
               </select>
             </label>
           </div>
+
+          <!-- Electrical Runs & Critical Loads — sits directly under the Voltage/Phase/Breaker/
+               Load Usage electrical fields it belongs with. Same label, input, spacing and
+               border tokens as the grid above; only the column count is responsive. -->
+          <div style="margin-top:22px">
+            <div style="{{ techCardTitleStyle }};margin-bottom:4px">Electrical Runs &amp; Critical Loads</div>
+            <p style="margin:0 0 14px;font:400 12px Inter,sans-serif;color:#9C5A4B;line-height:1.5">Measure the physical route distance for each run — not the combined length of the individual conductors. Cable pricing already accounts for the conductors in each route.</p>
+            <div style="{{ techSubGridStyle }}">
+              <label style="display:flex;flex-direction:column;gap:6px">
+                <span style="{{ techLabelStyle }}">Distance of AC Wire (m)</span>
+                <input name="acWireDistanceM" type="number" min="0" step="0.1" inputmode="decimal" value="{{ ti.acWireDistanceM }}" onChange="{{ onTechChange }}" placeholder="e.g. 15" style="{{ acWireFieldStyle }}"></input>
+                <span style="font:400 11px Inter,sans-serif;color:#B08276">One-way route length; the 3-conductor cost is already in the rate.</span>
+                <sc-if value="{{ hasAcWireError }}" hint-placeholder-val="{{ false }}">
+                  <span style="font:600 11px Inter,sans-serif;color:#933333">{{ nonNegativeNumberError }}</span>
+                </sc-if>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:6px">
+                <span style="{{ techLabelStyle }}">Distance of DC Wire (m)</span>
+                <input name="dcWireDistanceM" type="number" min="0" step="0.1" inputmode="decimal" value="{{ ti.dcWireDistanceM }}" onChange="{{ onTechChange }}" placeholder="e.g. 20" style="{{ dcWireFieldStyle }}"></input>
+                <span style="font:400 11px Inter,sans-serif;color:#B08276">One-way route length for the dual-core (+/−) PV cable.</span>
+                <sc-if value="{{ hasDcWireError }}" hint-placeholder-val="{{ false }}">
+                  <span style="font:600 11px Inter,sans-serif;color:#933333">{{ nonNegativeNumberError }}</span>
+                </sc-if>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:6px">
+                <span style="{{ techLabelStyle }}">Total Critical Loads (W)</span>
+                <input name="totalCriticalLoadsW" type="number" min="0" step="1" inputmode="numeric" value="{{ ti.totalCriticalLoadsW }}" onChange="{{ onTechChange }}" placeholder="e.g. 2500" style="{{ criticalLoadsFieldStyle }}"></input>
+                <span style="font:400 11px Inter,sans-serif;color:#B08276">Load that must stay powered during an outage.</span>
+                <sc-if value="{{ hasCriticalLoadsError }}" hint-placeholder-val="{{ false }}">
+                  <span style="font:600 11px Inter,sans-serif;color:#933333">{{ nonNegativeNumberError }}</span>
+                </sc-if>
+              </label>
+            </div>
+          </div>
+
           <label style="display:flex;flex-direction:column;gap:6px;margin-top:16px">
             <span style="{{ techLabelStyle }}">Remarks</span>
             <textarea name="remarks" value="{{ ti.remarks }}" onChange="{{ onTechChange }}" placeholder="Any other site observations…" rows="3" style="border:1px solid rgba(184,92,72,0.22);border-radius:12px;padding:12px 14px;font:500 14px Inter,sans-serif;color:#16232F;box-sizing:border-box;resize:vertical;width:100%;font-family:Inter,sans-serif"></textarea>
@@ -547,6 +601,18 @@
               <div style="display:flex;justify-content:space-between"><span style="color:#667485">Average Monthly Bill</span><span>₱{{ avgBillDisplay }}</span></div>
               <div style="display:flex;justify-content:space-between"><span style="color:#667485">Load Usage</span><span>{{ loadUsage }}</span></div>
               <div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#667485">Technical Inspection</span><span style="{{ inspectionBadgeStyle }}">{{ inspectionBadgeLabel }}</span></div>
+              <sc-if value="{{ hasAcWireDistance }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;justify-content:space-between"><span style="color:#667485">AC Wire Distance</span><span>{{ acWireDistanceDisplay }}</span></div>
+              </sc-if>
+              <sc-if value="{{ hasDcWireDistance }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;justify-content:space-between"><span style="color:#667485">DC Wire Distance</span><span>{{ dcWireDistanceDisplay }}</span></div>
+              </sc-if>
+              <sc-if value="{{ hasCriticalLoads }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;justify-content:space-between"><span style="color:#667485">Total Critical Loads</span><span>{{ totalCriticalLoadsDisplay }}</span></div>
+              </sc-if>
+              <sc-if value="{{ hasMeasuredWireCost }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;justify-content:space-between"><span style="color:#667485">Wire Run Cost</span><span>₱{{ totalWireCostDisplay }}</span></div>
+              </sc-if>
               <p style="margin:0;font:400 12px Inter,sans-serif;color:#98A3AD;line-height:1.5">{{ technicalSummaryText }}</p>
             </div>
           </div>
@@ -887,6 +953,34 @@
           <span style="color:#B7C0C9;font:500 13px Inter,sans-serif">₱</span>
           <input type="number" value="{{ laborRatePerKwp }}" onChange="{{ onLaborRateChange }}" style="width:100px;background:#1F2E3B;border:1px solid rgba(255,255,255,0.14);border-radius:10px;color:#fff;font:600 15px Inter,sans-serif;padding:11px 10px;min-height:44px;box-sizing:border-box"></input>
         </div>
+      </div>
+      <div>
+        <div style="font:600 12px Inter,sans-serif;color:#B7C0C9;margin-bottom:2px">AC Wire Rate / route-metre</div>
+        <div style="font:400 10px Inter,sans-serif;color:#8CA0B3;margin-bottom:8px;line-height:1.5">Material only — {{ acWireRateSpecNote }}</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="color:#B7C0C9;font:500 13px Inter,sans-serif">₱</span>
+          <input type="number" min="0" step="0.01" value="{{ acWireRatePerMeter }}" onChange="{{ onAcWireRateChange }}" style="width:100px;background:#1F2E3B;border:1px solid rgba(255,255,255,0.14);border-radius:10px;color:#fff;font:600 15px Inter,sans-serif;padding:11px 10px;min-height:44px;box-sizing:border-box"></input>
+          <span style="color:#B7C0C9;font:500 13px Inter,sans-serif">/ route-m</span>
+        </div>
+      </div>
+      <div>
+        <div style="font:600 12px Inter,sans-serif;color:#B7C0C9;margin-bottom:2px">DC Wire Rate / route-metre</div>
+        <div style="font:400 10px Inter,sans-serif;color:#8CA0B3;margin-bottom:8px;line-height:1.5">Material only — {{ dcWireRateSpecNote }}</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="color:#B7C0C9;font:500 13px Inter,sans-serif">₱</span>
+          <input type="number" min="0" step="0.01" value="{{ dcWireRatePerMeter }}" onChange="{{ onDcWireRateChange }}" style="width:100px;background:#1F2E3B;border:1px solid rgba(255,255,255,0.14);border-radius:10px;color:#fff;font:600 15px Inter,sans-serif;padding:11px 10px;min-height:44px;box-sizing:border-box"></input>
+          <span style="color:#B7C0C9;font:500 13px Inter,sans-serif">/ route-m</span>
+        </div>
+      </div>
+      <!-- Engineering provenance for the two rates above. Internal only: this drawer is reached
+           from ADMIN / ENGINEERING and is data-noprint, so it never reaches a client proposal. -->
+      <div style="font:500 11px Inter,sans-serif;color:#8CA0B3;line-height:1.6;background:rgba(255,255,255,0.05);border-radius:10px;padding:12px 14px">
+        <div style="font:700 10px Inter,sans-serif;color:#B7C0C9;letter-spacing:.06em;margin-bottom:6px">RATE SOURCES · LAST VERIFIED {{ wireRateLastVerified }}</div>
+        <div style="margin-bottom:6px">Material prices only — labor, conduit, connectors, delivery and wastage are not included, and VAT/markup are applied later by the pricing pipeline.</div>
+        <sc-for list="{{ wireRateSourceLines }}" as="srcline" hint-placeholder-count="2">
+          <div style="margin-bottom:4px">{{ srcline }}</div>
+        </sc-for>
+        <div style="margin-top:6px;color:#6C7C8C">Supplier pricing changes — both rates stay editable above.</div>
       </div>
     </div>
   </div>
@@ -1518,13 +1612,25 @@ class Component extends DCLogic {
     rate: 10,
     manualDailyKwh: '',
     loadUsage: 'Mixed / Both',
-    technicalInspection: { status: 'pending', floors: '', roofArea: '', roofType: '', roofAge: '', roofCondition: '', rafterSize: '', rafterSpacing: '', breakerAT: '', voltage: '', phase: '', breakerSpace: '', remarks: '' },
+    // acWireDistanceM/dcWireDistanceM/totalCriticalLoadsW are kept as raw input STRINGS here,
+    // exactly like every other technicalInspection field, so a half-typed or cleared value round
+    // trips through the form untouched. They are converted to numbers at the calculation/storage
+    // boundary only — see normalizeNonNegativeNumber() and computeWiringCost().
+    technicalInspection: { status: 'pending', floors: '', roofArea: '', roofType: '', roofAge: '', roofCondition: '', rafterSize: '', rafterSpacing: '', breakerAT: '', voltage: '', phase: '', breakerSpace: '', acWireDistanceM: '', dcWireDistanceM: '', totalCriticalLoadsW: '', remarks: '' },
     extraction: { status: 'idle', fileName: '', message: '', detected: [] },
     capacityFactor: 80,
     peakSunHours: 4,
     vatRatePct: 12,
     markupRatePct: 35,
     laborRatePerKwp: 5000,
+    // Per-ROUTE-meter AC/DC wire rates for the distances captured in the Technical Site
+    // Inspection. MATERIAL ONLY — no labor, conduit, connectors, delivery, wastage, markup or
+    // VAT is baked in here; those keep coming from the existing pricing pipeline exactly once.
+    // Seeded from WIRE_RATE_SOURCES below; both stay editable in Advanced Settings because
+    // supplier pricing moves. See WIRE_RATE_SOURCES for the conductor counts these already
+    // account for — never multiply a route distance by conductor count again.
+    acWireRatePerMeter: 180,
+    dcWireRatePerMeter: 150,
     batteryLaborCost: 5000,
     selectedFinance: 'hybrid',
     mode: 'recommended',
@@ -1634,14 +1740,22 @@ class Component extends DCLogic {
     if (!window.DataService || !window.DataService.isConfigured()) return;
     const project = await window.DataService.ensureProject();
     if (!project) return;
-    this.setState(s => ({
-      supabaseAccessToken: project.accessToken,
-      supabaseProjectCode: project.projectCode,
-      supabaseProjectId: project.id,
+    this.setState(s => {
       // Only adopt server progress if this browser has nothing more recent locally (avoids
       // clobbering an in-progress local edit with a stale server copy on first load).
-      ...(project.progressData && Object.keys(project.progressData).length && !s.customer.name ? project.progressData : {}),
-    }));
+      const adopted = (project.progressData && Object.keys(project.progressData).length && !s.customer.name) ? project.progressData : {};
+      return {
+        supabaseAccessToken: project.accessToken,
+        supabaseProjectCode: project.projectCode,
+        supabaseProjectId: project.id,
+        ...adopted,
+        // Same seeding rule as restoreSession(), applied only to the progress actually adopted:
+        // cloud data saved before these rates existed must not restore them as undefined, but a
+        // configured rate — server-side or already in state — is never overwritten.
+        acWireRatePerMeter: this.seedWireRate(adopted.acWireRatePerMeter, s.acWireRatePerMeter),
+        dcWireRatePerMeter: this.seedWireRate(adopted.dcWireRatePerMeter, s.dcWireRatePerMeter),
+      };
+    });
   };
   refreshAdminSession = async () => {
     if (!window.DataService || !window.DataService.isConfigured()) return;
@@ -1682,7 +1796,15 @@ class Component extends DCLogic {
       const raw = localStorage.getItem('stec_session_' + this.projectId);
       if (!raw) return;
       const saved = JSON.parse(raw);
-      this.setState(s => ({ ...s, ...saved, sidebarOpen: false, showAdvanced: false, showAdmin: false, assistantOpen: false }));
+      this.setState(s => ({
+        ...s, ...saved,
+        // Sessions saved before the wire rates existed carry no rate keys at all, and a corrupted
+        // one could carry a null/NaN/negative. Seed those from the shipped defaults; a rate the
+        // admin actually configured (including a deliberate 0) is passed through untouched.
+        acWireRatePerMeter: this.seedWireRate(saved.acWireRatePerMeter, this.WIRE_RATE_SOURCES.ac.rate),
+        dcWireRatePerMeter: this.seedWireRate(saved.dcWireRatePerMeter, this.WIRE_RATE_SOURCES.dc.rate),
+        sidebarOpen: false, showAdvanced: false, showAdmin: false, assistantOpen: false
+      }));
     } catch (e) {}
   };
   persistSession = () => {
@@ -1694,6 +1816,7 @@ class Component extends DCLogic {
         technicalInspection: s.technicalInspection, capacityFactor: s.capacityFactor,
         peakSunHours: s.peakSunHours, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct,
         laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost,
+        acWireRatePerMeter: s.acWireRatePerMeter, dcWireRatePerMeter: s.dcWireRatePerMeter,
         selectedFinance: s.selectedFinance, mode: s.mode, customKw: s.customKw,
         comparisonPackageIds: s.comparisonPackageIds, activeStep: s.activeStep,
         proposalEmail: s.proposalEmail, snapshot: s.snapshot, proposalId: s.proposalId
@@ -1831,24 +1954,144 @@ class Component extends DCLogic {
     return { ok, message: ok ? '' : 'Configuration mismatch detected. Please review system components.' };
   }
 
+  // Provenance for the shipped default wire rates. Non-client-facing: this is surfaced only in
+  // the Advanced Settings drawer (data-noprint, reached from the ADMIN / ENGINEERING sidebar
+  // section) and never appears on a proposal. Nothing here is fetched at runtime — these are
+  // static figures transcribed from the listings below on the date recorded.
+  //
+  // Both rates are per ROUTE-metre and already include their conductor count, so the route
+  // distance a surveyor measures is multiplied by the rate once and never again:
+  //   AC  3 × 5.5 mm² THHN/THWN copper (line + neutral + PE) @ ~₱60/conductor-m = ₱180/route-m
+  //   DC  1 × 6 mm² dual-core PV solar cable (positive + negative in one jacket) = ₱150/route-m
+  WIRE_RATE_SOURCES = {
+    lastVerified: 'September 2, 2026',
+    ac: {
+      rate: 180,
+      spec: '5.5 mm² THHN/THWN copper',
+      conductors: '3 conductors per route (line, neutral, protective earth)',
+      basis: '3 × ₱60 per conductor-metre',
+      urls: [
+        'https://www.ricahardware.com/products/phelps-dodge-thhn-thwn-2-2-0mm-str-blue',
+        'https://www.topmosthardware.ph/product/royu-thhn-wire-3-5mm/'
+      ]
+    },
+    dc: {
+      rate: 150,
+      spec: '6 mm² dual-core PV solar cable',
+      conductors: '1 dual-core cable per route (positive + negative in one jacket)',
+      basis: '₱150 per dual-core route-metre — not doubled for the two cores',
+      urls: [
+        'https://letovo.com.ph/products/6mm2-dual-core-solar-cable-red-black',
+        'https://store.bolinao.solar/products/suntree-pv-cable-twin-solar-cable-4mm-6mm-per-meter'
+      ]
+    }
+  };
+
+  // A saved rate is only replaced by the shipped default when it is missing/null/undefined/NaN/
+  // Infinite/negative — i.e. never actually configured. A deliberate 0 IS preserved, so an admin
+  // who wants a conductor to carry no material charge keeps that choice across reloads.
+  seedWireRate = (saved, fallback) => {
+    const n = Number(saved);
+    return (saved === '' || saved == null || !Number.isFinite(n) || n < 0) ? fallback : n;
+  };
+
+  // AC/DC wire runs measured during the Technical Site Inspection, priced at their own separate
+  // per-meter rates. The BOQ ALREADY carries a cabling allowance for these very same conductors
+  // (pkg.acCables / pkg.dcCables, interpolated by kWp between ANCHOR_6 and ANCHOR_10), so a
+  // measured run REPLACES its own allowance instead of being added on top of it — adding would
+  // bill the same wire twice. The two conductors are reconciled independently, so changing the
+  // AC distance can never move the DC line and vice versa.
+  //
+  // "Measured" requires BOTH a distance and a configured rate. With no rate set (the shipped
+  // default — see state.acWireRatePerMeter) the existing allowance is kept untouched, so this
+  // feature cannot quietly re-price anything before the business rates are confirmed.
+  computeWiringCost(srcState, pkg) {
+    const ti = (srcState && srcState.technicalInspection) || {};
+    const acMeters = this.normalizeNonNegativeNumber(ti.acWireDistanceM);
+    const dcMeters = this.normalizeNonNegativeNumber(ti.dcWireDistanceM);
+    const acRate = this.normalizeNonNegativeNumber(srcState && srcState.acWireRatePerMeter);
+    const dcRate = this.normalizeNonNegativeNumber(srcState && srcState.dcWireRatePerMeter);
+    const acWireCost = acMeters * acRate;
+    const dcWireCost = dcMeters * dcRate;
+    const acMeasured = acMeters > 0 && acRate > 0;
+    const dcMeasured = dcMeters > 0 && dcRate > 0;
+    // What the BOQ actually charges for each conductor: the measured run when there is one,
+    // otherwise the untouched kWp-interpolated allowance.
+    const acLineCost = acMeasured ? acWireCost : pkg.acCables;
+    const dcLineCost = dcMeasured ? dcWireCost : pkg.dcCables;
+    return {
+      acMeters, dcMeters, acRate, dcRate,
+      acWireCost, dcWireCost, totalWireCost: acWireCost + dcWireCost,
+      acLineCost, dcLineCost,
+      acAllowance: pkg.acCables, dcAllowance: pkg.dcCables,
+      // Pure VAT-exclusive DIFFERENCE between what the wire now costs and the allowance it
+      // replaces. This is what a flat pre-approved package total is adjusted by, so the package
+      // keeps its own arithmetic and only its wire portion moves — panels, inverter, battery,
+      // mounting, labor and everything else stay exactly as priced. Zero when nothing is
+      // measured, which makes the whole feature a no-op on existing quotes.
+      allowanceDelta: (acLineCost - pkg.acCables) + (dcLineCost - pkg.dcCables),
+      acBasis: acMeasured ? 'measured' : 'allowance',
+      dcBasis: dcMeasured ? 'measured' : 'allowance',
+      hasMeasuredRun: acMeasured || dcMeasured
+    };
+  }
+
   buildBoq(kw, systemType, tier, srcState) {
     const s = srcState || this.state;
     const pkg = this.buildCustomPackage(kw, tier);
+    const wiring = this.computeWiringCost(s, pkg);
     const isHybrid = systemType === 'hybrid';
+    // A verified tier keeps its flat pre-approved total and is adjusted only by
+    // wiring.allowanceDelta — the difference between the measured cable and the cable allowance
+    // already inside that total. The package's own arithmetic is preserved, the original
+    // allowance is reconciled rather than double-counted, and every other line (panels,
+    // inverter, battery, mounting, labor) is untouched.
     if (isHybrid && pkg.verified) {
       const p = this.getEffectivePackages()[tier];
-      return { pkg, isHybrid, vatExclusive: p.hybridVatEx, vatInclusive: p.hybridVatEx * (1 + s.vatRatePct / 100), finalProposalPrice: p.hybridFinal, verified: true };
+      // The delta rides the SAME layers the allowance it replaces already rode: it lands in the
+      // VAT-exclusive subtotal, then VAT and markup are each applied to it exactly once, at the
+      // same rates. hybridFinal is adjusted rather than recomputed so a zero delta reproduces
+      // the stored pre-approved figure to the centavo.
+      const vatExclusive = p.hybridVatEx + wiring.allowanceDelta;
+      const vatInclusive = vatExclusive * (1 + s.vatRatePct / 100);
+      const finalProposalPrice = p.hybridFinal + wiring.allowanceDelta * (1 + s.markupRatePct / 100);
+      return { pkg, wiring, isHybrid, vatExclusive, vatInclusive, finalProposalPrice, verified: true };
     }
     const generalReq = 4500 + 5000 + 10000 + 5000 + (s.laborRatePerKwp * pkg.designKwp) + (isHybrid ? s.batteryLaborCost : 0);
     const protective = isHybrid ? pkg.protectiveHybrid : pkg.protectiveGrid;
     const majorComponentsCost = (pkg.panelCount * this.getEffectivePanelUnitCost()) + (isHybrid ? pkg.hybridInverter.cost * pkg.hybridInverter.qty : pkg.gridInverter.cost * pkg.gridInverter.qty) + (isHybrid ? pkg.battery.unitCost * pkg.battery.qty : 0);
-    const vatExclusive = generalReq + pkg.mounting + pkg.dcCables + pkg.acCables + pkg.conduits + protective + pkg.grounding + majorComponentsCost;
+    // wiring.dcLineCost/acLineCost stand in for pkg.dcCables/pkg.acCables — the measured run when
+    // the surveyor supplied one, otherwise the identical allowance this line always used. VAT,
+    // markup and labor still run afterwards, once, in their existing order.
+    const vatExclusive = generalReq + pkg.mounting + wiring.dcLineCost + wiring.acLineCost + pkg.conduits + protective + pkg.grounding + majorComponentsCost;
     const vatInclusive = vatExclusive * (1 + s.vatRatePct / 100);
     const finalProposalPrice = vatExclusive * (1 + s.markupRatePct / 100);
-    return { pkg, isHybrid, vatExclusive, vatInclusive, finalProposalPrice, verified: false };
+    return { pkg, wiring, isHybrid, vatExclusive, vatInclusive, finalProposalPrice, verified: false };
   }
 
   propertyTypes = ['Residential', 'Commercial', 'Industrial'];
+
+  // Single conversion boundary for the optional numeric site-survey inputs (AC/DC wire runs,
+  // total critical loads). Blank stays blank in the form; everything that CALCULATES reads
+  // through here, so a blank, a stray letter, a negative, NaN or Infinity can never reach the
+  // BOQ — each of those collapses to 0, which contributes exactly zero cost.
+  // Number(), not parseFloat(): parseFloat('12abc') would silently accept 12, which is exactly
+  // the "letters are rejected" case this has to catch.
+  normalizeNonNegativeNumber = (raw) => {
+    const text = String(raw == null ? '' : raw).trim();
+    if (text === '') return 0;
+    const n = Number(text);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  };
+  // "Did the user type something that is not a usable non-negative number?" — drives the inline
+  // validation message only. Blank is never an error: these three fields are optional, exactly
+  // like the rest of the Technical Site Inspection step.
+  isInvalidOptionalNumber = (raw) => {
+    const text = String(raw == null ? '' : raw).trim();
+    if (text === '') return false;
+    const n = Number(text);
+    return !Number.isFinite(n) || n < 0;
+  };
 
   onCustomerChange = (e) => {
     const { name, value } = e.target;
@@ -1871,6 +2114,8 @@ class Component extends DCLogic {
   onVatRateChange = (e) => this.setState({ vatRatePct: parseFloat(e.target.value) || 0 });
   onMarkupRateChange = (e) => this.setState({ markupRatePct: parseFloat(e.target.value) || 0 });
   onLaborRateChange = (e) => this.setState({ laborRatePerKwp: parseFloat(e.target.value) || 0 });
+  onAcWireRateChange = (e) => this.setState({ acWireRatePerMeter: this.normalizeNonNegativeNumber(e.target.value) });
+  onDcWireRateChange = (e) => this.setState({ dcWireRatePerMeter: this.normalizeNonNegativeNumber(e.target.value) });
   toggleAdvanced = () => this.setState(s => ({ showAdvanced: !s.showAdvanced }));
   // Opens the admin drawer. Real gating happens via adminSession.isAdmin (set only after a
   // successful Supabase Auth sign-in + admin_profiles check — see submitAdminLogin below),
@@ -2080,6 +2325,10 @@ class Component extends DCLogic {
       markupRatePct: s.markupRatePct,
       laborRatePerKwp: s.laborRatePerKwp,
       batteryLaborCost: s.batteryLaborCost,
+      // Frozen alongside the other pricing rates so redisplaying this proposal later reprices
+      // the measured wire runs at the rates that were in force when it was generated.
+      acWireRatePerMeter: s.acWireRatePerMeter,
+      dcWireRatePerMeter: s.dcWireRatePerMeter,
       capacityFactor: s.capacityFactor,
       peakSunHours: s.peakSunHours,
       technicalInspection: { ...s.technicalInspection },
@@ -2100,7 +2349,7 @@ class Component extends DCLogic {
         client: s.customer,
         energy: { billLabels: s.billLabels, bills: s.bills, rate: s.rate, manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage },
         technical: s.technicalInspection,
-        config: { mode: s.mode, customKw: s.customKw, selectedFinance: s.selectedFinance, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct, laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost, capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours },
+        config: { mode: s.mode, customKw: s.customKw, selectedFinance: s.selectedFinance, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct, laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost, acWireRatePerMeter: s.acWireRatePerMeter, dcWireRatePerMeter: s.dcWireRatePerMeter, capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours },
         recommendation: { kw: selectedKwNow, tier: selectedTierNow || 'custom', isHybrid: isHybridNow, ruleId: matchedRule ? matchedRule.id : null, pricingPackageId: matchedPricingId },
       }).catch(() => {});
     }
@@ -2353,7 +2602,7 @@ class Component extends DCLogic {
   }
 
   isTechnicalAnyFilled(ti) {
-    return ['floors', 'roofArea', 'roofType', 'roofAge', 'roofCondition', 'rafterSize', 'rafterSpacing', 'breakerAT', 'voltage', 'phase', 'breakerSpace', 'remarks'].some(k => (ti[k] || '').toString().trim() !== '');
+    return ['floors', 'roofArea', 'roofType', 'roofAge', 'roofCondition', 'rafterSize', 'rafterSpacing', 'breakerAT', 'voltage', 'phase', 'breakerSpace', 'acWireDistanceM', 'dcWireDistanceM', 'totalCriticalLoadsW', 'remarks'].some(k => (ti[k] || '').toString().trim() !== '');
   }
 
   onTechChange = (e) => {
@@ -2476,6 +2725,19 @@ class Component extends DCLogic {
     const s = this.state;
     const src = (s.snapshot && s.view !== 'calculator') ? s.snapshot : s;
     const ti = s.technicalInspection || {};
+    // Electrical Runs & Critical Loads. The raw strings stay in `ti` for the inputs; these are
+    // the normalized numbers everything else (display, review, proposal) reads.
+    const acWireMeters = this.normalizeNonNegativeNumber(ti.acWireDistanceM);
+    const dcWireMeters = this.normalizeNonNegativeNumber(ti.dcWireDistanceM);
+    const criticalLoadsW = this.normalizeNonNegativeNumber(ti.totalCriticalLoadsW);
+    const acWireInvalid = this.isInvalidOptionalNumber(ti.acWireDistanceM);
+    const dcWireInvalid = this.isInvalidOptionalNumber(ti.dcWireDistanceM);
+    const criticalLoadsInvalid = this.isInvalidOptionalNumber(ti.totalCriticalLoadsW);
+    const techInputStyle = 'border:1px solid rgba(184,92,72,0.22);border-radius:12px;padding:12px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box;background:#fff;width:100%';
+    // Same red-border-on-error treatment the Client Information fields already use.
+    const techFieldStyle = (invalid) => invalid
+      ? techInputStyle.replace('border:1px solid rgba(184,92,72,0.22)', 'border:1px solid #C0504D')
+      : techInputStyle;
     const validBills = src.bills.filter(b => b > 0).length;
     const hasEnoughData = validBills >= 3 && src.rate > 0;
     const validSum = src.bills.reduce((a, b) => a + (b > 0 ? b : 0), 0);
@@ -2567,7 +2829,6 @@ class Component extends DCLogic {
     const sidebarCloseStyle = isMobile ? 'background:none;border:none;color:#8CA0B3;font:600 20px Inter,sans-serif;cursor:pointer;line-height:1' : 'display:none';
     const hamburgerStyle = isMobile ? 'background:none;border:1px solid rgba(22,35,47,0.14);border-radius:8px;color:#16232F;font:600 15px Inter,sans-serif;cursor:pointer;padding:8px 11px' : 'display:none';
     const showSidebarBackdrop = isMobile && sidebarOpen;
-    const progressBarWrapStyle = isMobile ? 'display:none' : 'display:flex;gap:6px;align-items:center;flex-wrap:wrap';
 
     const stepOrder = ['client', 'energy', 'technical', 'configuration', 'finance', 'recommendation', 'review', 'generate'];
     const stepMeta = {
@@ -2597,17 +2858,8 @@ class Component extends DCLogic {
         numStyle: 'width:20px;height:20px;border-radius:6px;font:700 10px Inter,sans-serif;display:flex;align-items:center;justify-content:center;flex-shrink:0;' + (active ? 'background:#E3A73B;color:#16232F' : completed ? 'background:#2E7D5B;color:#fff' : 'background:rgba(255,255,255,0.08);color:#8CA0B3')
       };
     });
-    const progressShortLabels = { client: 'Client', energy: 'Energy', technical: 'Technical', configuration: 'Config', finance: 'Finance', recommendation: 'Recommend', review: 'Review', generate: 'Generate' };
-    const progressSteps = stepOrder.map((id, i) => ({
-      label: progressShortLabels[id],
-      onClick: stepMeta[id].go,
-      style: 'font:600 10px Inter,sans-serif;border:none;cursor:pointer;padding:6px 10px;border-radius:999px;' + (id === s.activeStep ? 'color:#16232F;background:#E3A73B' : 'color:#98A3AD;background:#F7F5EF')
-    }));
     const currentStepTitle = stepMeta[s.activeStep] ? stepMeta[s.activeStep].title : 'Solar Proposal Studio';
     const adminNavBtnStyle = 'width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:none;border:none;color:#B7C0C9;font:600 13px Inter,sans-serif;cursor:pointer';
-    const adminNavBtnStyleDisabled = 'width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:none;border:none;color:#5B6B7A;font:600 13px Inter,sans-serif;cursor:not-allowed;display:flex;align-items:center';
-    const statusBadgeLabel = !hasEnoughData ? 'AWAITING DATA' : (configCheck.ok ? 'READY TO GENERATE' : 'REVIEW REQUIRED');
-    const statusBadgeStyle = 'font:700 10px Inter,sans-serif;letter-spacing:.04em;padding:7px 12px;border-radius:999px;' + (!hasEnoughData ? 'color:#98A3AD;background:#F0EDE5' : (configCheck.ok ? 'color:#2E7D5B;background:#E8F3EC' : 'color:#933333;background:#FBEAEA'));
     const showTopbarContinueReview = s.activeStep === 'recommendation' && (!isHybrid || configCheck.ok);
     const showTopbarGenerate = s.activeStep === 'review';
 
@@ -2942,7 +3194,11 @@ class Component extends DCLogic {
         'Selected ' + this.num(selectedKw, selectedKw % 1 === 0 ? 0 : 1) + ' kW ' + (isHybrid ? 'Hybrid' : 'On-Grid') + ' system is estimated to offset approximately ' + this.num(offsetPercent, 0) + '% of consumption under current assumptions.'
       ].concat(isHybrid ? ['Battery storage (' + pkgData.battery.spec + ') sized to support backup and evening/night usage.'] : [])
         .concat(ti.status === 'completed' && ti.roofCondition ? ['Roof condition reported as ' + ti.roofCondition + ' during site inspection.'] : [])
-        .concat(ti.status === 'completed' && ti.breakerAT ? ['Main breaker rated at ' + ti.breakerAT + ', reviewed for compatibility.'] : []),
+        .concat(ti.status === 'completed' && ti.breakerAT ? ['Main breaker rated at ' + ti.breakerAT + ', reviewed for compatibility.'] : [])
+        // Recorded as a measured site fact only. No sizing formula consumes it: this codebase has
+        // no backup-runtime or critical-load sizing model to feed, and inventing one would put an
+        // unsupported engineering claim on a client-facing proposal.
+        .concat(criticalLoadsW > 0 ? ['Total critical loads recorded at ' + this.num(criticalLoadsW, 0) + ' W during the site inspection — the portion of load to keep powered during an outage.'] : []),
       printProposal: this.printProposal,
       downloadImage: this.downloadImage,
       customerNameDisplay: src.customer.name || 'Prospective Customer',
@@ -2970,9 +3226,13 @@ class Component extends DCLogic {
         'AC & DC Protection Equipment',
         'Professional Installation',
         'System Testing & Commissioning'
-      ].concat(isHybrid ? [pkgData.battery.qty + ' × ' + pkgData.battery.model] : []),
-      sidebarStyle, sidebarCloseStyle, hamburgerStyle, showSidebarBackdrop, progressBarWrapStyle,
-      builderSteps, progressSteps, adminNavBtnStyle, adminNavBtnStyleDisabled, statusBadgeLabel, statusBadgeStyle,
+      ].concat(isHybrid ? [pkgData.battery.qty + ' × ' + pkgData.battery.model] : [])
+        // Measured cable runs from the site inspection, so the client can see the wiring their
+        // quoted price actually covers. Units appear once — the numbers themselves carry none.
+        .concat(acWireMeters > 0 ? [this.num(acWireMeters, acWireMeters % 1 === 0 ? 0 : 1) + ' m AC Cable Run (site-measured)'] : [])
+        .concat(dcWireMeters > 0 ? [this.num(dcWireMeters, dcWireMeters % 1 === 0 ? 0 : 1) + ' m DC Cable Run (site-measured)'] : []),
+      sidebarStyle, sidebarCloseStyle, hamburgerStyle, showSidebarBackdrop,
+      builderSteps, adminNavBtnStyle,
       currentStepTitle, showTopbarGenerate, showTopbarContinueReview,
       resourceLinks: ['Why Solar?', 'Products', 'FAQ'],
       visualProposalFeatures: ['Personalized client summary', 'Recommended solar system', 'Savings and payback', 'Equipment overview', 'Investment summary'],
@@ -3049,7 +3309,36 @@ class Component extends DCLogic {
       techCardStyle: 'background:linear-gradient(180deg,#FFFFFF,#FDF6F4);border:1px solid rgba(184,92,72,0.18);border-radius:18px;padding:26px;box-shadow:0 1px 2px rgba(184,92,72,0.05), 0 14px 28px -24px rgba(184,92,72,0.3)',
       techCardTitleStyle: 'font:700 13px \'Plus Jakarta Sans\',sans-serif;color:#8A3B29;margin-bottom:14px',
       techLabelStyle: 'font:600 12px Inter,sans-serif;color:#9C5A4B',
-      techInputStyle: 'border:1px solid rgba(184,92,72,0.22);border-radius:12px;padding:12px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box;background:#fff;width:100%',
+      techInputStyle: techInputStyle,
+      // Two columns on desktop/tablet (AC beside DC, critical loads on the next row), stacked on
+      // mobile. Uses the same isMobile breakpoint the sidebar/hamburger already switch on.
+      techSubGridStyle: 'display:grid;grid-template-columns:' + (isMobile ? '1fr' : '1fr 1fr') + ';gap:16px',
+      acWireFieldStyle: techFieldStyle(acWireInvalid),
+      dcWireFieldStyle: techFieldStyle(dcWireInvalid),
+      criticalLoadsFieldStyle: techFieldStyle(criticalLoadsInvalid),
+      hasAcWireError: acWireInvalid,
+      hasDcWireError: dcWireInvalid,
+      hasCriticalLoadsError: criticalLoadsInvalid,
+      nonNegativeNumberError: 'Enter a number of 0 or more.',
+      hasAcWireDistance: acWireMeters > 0,
+      hasDcWireDistance: dcWireMeters > 0,
+      hasCriticalLoads: criticalLoadsW > 0,
+      acWireDistanceDisplay: this.num(acWireMeters, acWireMeters % 1 === 0 ? 0 : 1) + ' m',
+      dcWireDistanceDisplay: this.num(dcWireMeters, dcWireMeters % 1 === 0 ? 0 : 1) + ' m',
+      totalCriticalLoadsDisplay: this.num(criticalLoadsW, 0) + ' W',
+      hasMeasuredWireCost: activeBoq.wiring.hasMeasuredRun,
+      totalWireCostDisplay: this.num(activeBoq.wiring.totalWireCost, 0),
+      acWireRatePerMeter: s.acWireRatePerMeter,
+      dcWireRatePerMeter: s.dcWireRatePerMeter,
+      onAcWireRateChange: this.onAcWireRateChange,
+      onDcWireRateChange: this.onDcWireRateChange,
+      acWireRateSpecNote: this.WIRE_RATE_SOURCES.ac.conductors + ' of ' + this.WIRE_RATE_SOURCES.ac.spec + ' (' + this.WIRE_RATE_SOURCES.ac.basis + ').',
+      dcWireRateSpecNote: this.WIRE_RATE_SOURCES.dc.conductors + ' of ' + this.WIRE_RATE_SOURCES.dc.spec + ' (' + this.WIRE_RATE_SOURCES.dc.basis + ').',
+      wireRateLastVerified: this.WIRE_RATE_SOURCES.lastVerified,
+      wireRateSourceLines: [
+        'AC · ' + this.WIRE_RATE_SOURCES.ac.spec + ' · ' + this.WIRE_RATE_SOURCES.ac.conductors + ' · ' + this.WIRE_RATE_SOURCES.ac.urls.join('  ·  '),
+        'DC · ' + this.WIRE_RATE_SOURCES.dc.spec + ' · ' + this.WIRE_RATE_SOURCES.dc.conductors + ' · ' + this.WIRE_RATE_SOURCES.dc.urls.join('  ·  ')
+      ],
       triggerSurveyUpload: this.triggerSurveyUpload,
       onSurveyFileSelected: this.onSurveyFileSelected,
       showExtractionStatus: s.extraction.status !== 'idle',

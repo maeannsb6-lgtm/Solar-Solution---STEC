@@ -67,6 +67,21 @@
     return !!data;
   }
 
+  // Persists the client's SAVED proposal options (1 to 3) into proposal_alternatives /
+  // proposal_alternative_items (migration 0011). Token-gated exactly like saveProgress and
+  // finalizeProject — the opaque access_token is the authorization check, and the RPC resolves
+  // the project from it rather than trusting any project id from the browser. Best-effort: a
+  // failure is logged and reported, never thrown, because the frozen local snapshot is what the
+  // wizard actually renders from.
+  async function saveProposalAlternatives(accessToken, alternatives) {
+    if (!configured() || !accessToken) return false;
+    const { data, error } = await client().rpc('save_proposal_alternatives', {
+      p_access_token: accessToken, p_alternatives: alternatives || [],
+    });
+    if (error) { console.warn('[DataService] saveProposalAlternatives failed', error.message); return false; }
+    return !!data;
+  }
+
   // ---------------------------------------------------------------------
   // Files
   // ---------------------------------------------------------------------
@@ -271,7 +286,7 @@
   window.DataService = {
     isConfigured: configured,
     loadCalculationRules, loadPricingPackages, loadProducts,
-    ensureProject, saveProgress, finalizeProject,
+    ensureProject, saveProgress, finalizeProject, saveProposalAlternatives,
     uploadProjectFile, uploadProposalPdf, uploadExcelImportFile,
     finalizeProposal, recordProposalPdf, sendProposalEmail, askAssistant, fetchAssistantHistory,
     adminSignIn, adminSignOut, getAdminSession, onAdminAuthStateChange,

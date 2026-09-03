@@ -6,3 +6,12 @@ runtime-config.js
 
 # Local Vercel CLI state
 .vercel
+
+# Local Supabase CLI state, written by `supabase start` / `supabase db reset` when running the
+# migrations against a throwaway local database. Machine-specific scratch, never part of the
+# schema — the migrations in supabase/migrations are the only source of truth.
+supabase/.branches/
+supabase/.temp/
+
+.vercel
+.env*

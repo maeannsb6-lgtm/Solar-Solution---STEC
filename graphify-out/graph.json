@@ -216,6 +216,45 @@
       "source_location": "L439"
     },
     {
+      "id": "supabase_functions_assistant_chat_index_graphnode",
+      "label": "GraphNode",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "graphnode",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L144"
+    },
+    {
+      "id": "supabase_functions_assistant_chat_index_graphrelationship",
+      "label": "GraphRelationship",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "graphrelationship",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L145"
+    },
+    {
+      "id": "supabase_functions_assistant_chat_index_knowledgeentry",
+      "label": "KnowledgeEntry",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "knowledgeentry",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L101"
+    },
+    {
       "id": "support_cdnscriptfor",
       "label": "cdnScriptFor()",
       "_callable": true,
@@ -1596,6 +1635,162 @@
       "source_location": "L9"
     },
     {
+      "id": "supabase_functions_assistant_chat_index_buildprojectcontext",
+      "label": "buildProjectContext()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "buildprojectcontext()",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L220"
+    },
+    {
+      "id": "supabase_functions_assistant_chat_index_callgemini",
+      "label": "callGemini()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "callgemini()",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L321"
+    },
+    {
+      "id": "supabase_functions_assistant_chat_index_formatgraphifyexcerpt",
+      "label": "formatGraphifyExcerpt()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "formatgraphifyexcerpt()",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L206"
+    },
+    {
+      "id": "supabase_functions_assistant_chat_index_json",
+      "label": "json()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "json()",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L45"
+    },
+    {
+      "id": "supabase_functions_assistant_chat_index_logdiag",
+      "label": "logDiag()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "logdiag()",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L63"
+    },
+    {
+      "id": "supabase_functions_assistant_chat_index_retrievegraphify",
+      "label": "retrieveGraphify()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "retrievegraphify()",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L170"
+    },
+    {
+      "id": "supabase_functions_assistant_chat_index_retrieveknowledge",
+      "label": "retrieveKnowledge()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "retrieveknowledge()",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L114"
+    },
+    {
+      "id": "scripts_build_assistant_knowledge_build",
+      "label": "build()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "build-assistant-knowledge.cjs",
+      "file_type": "code",
+      "norm_label": "build()",
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L109"
+    },
+    {
+      "id": "scripts_build_assistant_knowledge_parsefrontmatter",
+      "label": "parseFrontmatter()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "build-assistant-knowledge.cjs",
+      "file_type": "code",
+      "norm_label": "parsefrontmatter()",
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L64"
+    },
+    {
+      "id": "scripts_build_assistant_knowledge_parserelationship",
+      "label": "parseRelationship()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "build-assistant-knowledge.cjs",
+      "file_type": "code",
+      "norm_label": "parserelationship()",
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L102"
+    },
+    {
+      "id": "scripts_build_assistant_knowledge_walk",
+      "label": "walk()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "build-assistant-knowledge.cjs",
+      "file_type": "code",
+      "norm_label": "walk()",
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L49"
+    },
+    {
+      "id": "generate_runtime_config_esc",
+      "label": "esc()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 37,
+      "community_name": "generate-runtime-config.cjs",
+      "file_type": "code",
+      "norm_label": "esc()",
+      "source_file": "generate-runtime-config.cjs",
+      "source_location": "L30"
+    },
+    {
+      "id": "google_maps_loader_load",
+      "label": "load()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "google-maps-loader.js",
+      "file_type": "code",
+      "norm_label": "load()",
+      "source_file": "google-maps-loader.js",
+      "source_location": "L14"
+    },
+    {
       "id": "data_service_adminimportrows",
       "label": "adminImportRows()",
       "_callable": true,
@@ -1605,7 +1800,7 @@
       "file_type": "code",
       "norm_label": "adminimportrows()",
       "source_file": "data-service.js",
-      "source_location": "L174"
+      "source_location": "L211"
     },
     {
       "id": "data_service_adminlistauditlogs",
@@ -1617,7 +1812,7 @@
       "file_type": "code",
       "norm_label": "adminlistauditlogs()",
       "source_file": "data-service.js",
-      "source_location": "L164"
+      "source_location": "L201"
     },
     {
       "id": "data_service_adminsignin",
@@ -1629,7 +1824,7 @@
       "file_type": "code",
       "norm_label": "adminsignin()",
       "source_file": "data-service.js",
-      "source_location": "L114"
+      "source_location": "L141"
     },
     {
       "id": "data_service_adminsignout",
@@ -1641,7 +1836,19 @@
       "file_type": "code",
       "norm_label": "adminsignout()",
       "source_file": "data-service.js",
-      "source_location": "L120"
+      "source_location": "L147"
+    },
+    {
+      "id": "data_service_askassistant",
+      "label": "askAssistant()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "data-service.js",
+      "file_type": "code",
+      "norm_label": "askassistant()",
+      "source_file": "data-service.js",
+      "source_location": "L114"
     },
     {
       "id": "data_service_client",
@@ -1689,7 +1896,7 @@
       "file_type": "code",
       "norm_label": "crud()",
       "source_file": "data-service.js",
-      "source_location": "L141"
+      "source_location": "L178"
     },
     {
       "id": "data_service_ensureproject",
@@ -1702,6 +1909,18 @@
       "norm_label": "ensureproject()",
       "source_file": "data-service.js",
       "source_location": "L36"
+    },
+    {
+      "id": "data_service_fetchassistanthistory",
+      "label": "fetchAssistantHistory()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "data-service.js",
+      "file_type": "code",
+      "norm_label": "fetchassistanthistory()",
+      "source_file": "data-service.js",
+      "source_location": "L129"
     },
     {
       "id": "data_service_finalizeproject",
@@ -1725,7 +1944,7 @@
       "file_type": "code",
       "norm_label": "getadminsession()",
       "source_file": "data-service.js",
-      "source_location": "L128"
+      "source_location": "L155"
     },
     {
       "id": "data_service_loadcalculationrules",
@@ -1764,6 +1983,18 @@
       "source_location": "L24"
     },
     {
+      "id": "data_service_onadminauthstatechange",
+      "label": "onAdminAuthStateChange()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "data-service.js",
+      "file_type": "code",
+      "norm_label": "onadminauthstatechange()",
+      "source_file": "data-service.js",
+      "source_location": "L169"
+    },
+    {
       "id": "data_service_saveprogress",
       "label": "saveProgress()",
       "_callable": true,
@@ -1797,7 +2028,7 @@
       "file_type": "code",
       "norm_label": "uploadexcelimportfile()",
       "source_file": "data-service.js",
-      "source_location": "L181"
+      "source_location": "L218"
     },
     {
       "id": "data_service_uploadprojectfile",
@@ -1846,6 +2077,17 @@
       "source_location": "L1"
     },
     {
+      "id": "vercel_buildcommand",
+      "label": "buildCommand",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "vercel.json",
+      "file_type": "code",
+      "norm_label": "buildcommand",
+      "source_file": "vercel.json",
+      "source_location": "L3"
+    },
+    {
       "id": "vercel_cleanurls",
       "label": "cleanUrls",
       "_origin": "ast",
@@ -1854,7 +2096,7 @@
       "file_type": "code",
       "norm_label": "cleanurls",
       "source_file": "vercel.json",
-      "source_location": "L3"
+      "source_location": "L5"
     },
     {
       "id": "vercel_headers",
@@ -1865,7 +2107,18 @@
       "file_type": "code",
       "norm_label": "headers",
       "source_file": "vercel.json",
-      "source_location": "L8"
+      "source_location": "L10"
+    },
+    {
+      "id": "vercel_outputdirectory",
+      "label": "outputDirectory",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "vercel.json",
+      "file_type": "code",
+      "norm_label": "outputdirectory",
+      "source_file": "vercel.json",
+      "source_location": "L4"
     },
     {
       "id": "vercel_rewrites",
@@ -1876,7 +2129,7 @@
       "file_type": "code",
       "norm_label": "rewrites",
       "source_file": "vercel.json",
-      "source_location": "L5"
+      "source_location": "L7"
     },
     {
       "id": "vercel_schema",
@@ -1898,7 +2151,7 @@
       "file_type": "code",
       "norm_label": "trailingslash",
       "source_file": "vercel.json",
-      "source_location": "L4"
+      "source_location": "L6"
     },
     {
       "id": "image_slot",
@@ -1979,12 +2232,12 @@
     },
     {
       "id": "supabase_functions_send_proposal_email_index",
-      "label": "index.ts",
+      "label": "send-proposal-email/index.ts",
       "_origin": "ast",
       "community": 22,
       "community_name": "index.ts",
       "file_type": "code",
-      "norm_label": "index.ts",
+      "norm_label": "send-proposal-email/index.ts",
       "source_file": "supabase/functions/send-proposal-email/index.ts",
       "source_location": "L1"
     },
@@ -2075,6 +2328,211 @@
       "norm_label": "0001_seed_current_values.sql",
       "source_file": "supabase/seed/0001_seed_current_values.sql",
       "source_location": null
+    },
+    {
+      "id": "supabase_functions_assistant_chat_index",
+      "label": "assistant-chat/index.ts",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "assistant-chat/index.ts",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "supabase_functions_assistant_chat_index_cors_headers",
+      "label": "CORS_HEADERS",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "cors_headers",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L39"
+    },
+    {
+      "id": "supabase_functions_assistant_chat_index_graphify_nodes",
+      "label": "GRAPHIFY_NODES",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "graphify_nodes",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L146"
+    },
+    {
+      "id": "supabase_functions_assistant_chat_index_graphify_relationships",
+      "label": "GRAPHIFY_RELATIONSHIPS",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "graphify_relationships",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L147"
+    },
+    {
+      "id": "supabase_functions_assistant_chat_index_knowledge",
+      "label": "KNOWLEDGE",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "knowledge",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L102"
+    },
+    {
+      "id": "supabase_functions_assistant_chat_index_system_instruction",
+      "label": "SYSTEM_INSTRUCTION",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "code",
+      "norm_label": "system_instruction",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L303"
+    },
+    {
+      "id": "supabase_functions_assistant_chat_index_rationale_239",
+      "label": "NOTE: project.id / project.project_code are intentionally NEVER included below\u2026",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "assistant-chat/index.ts",
+      "file_type": "rationale",
+      "norm_label": "note: project.id / project.project_code are intentionally never included below...",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L239"
+    },
+    {
+      "id": "scripts_build_assistant_knowledge",
+      "label": "build-assistant-knowledge.cjs",
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "build-assistant-knowledge.cjs",
+      "file_type": "code",
+      "norm_label": "build-assistant-knowledge.cjs",
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L1"
+    },
+    {
+      "id": "scripts_build_assistant_knowledge_fs",
+      "label": "fs",
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "build-assistant-knowledge.cjs",
+      "file_type": "code",
+      "norm_label": "fs",
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L42"
+    },
+    {
+      "id": "scripts_build_assistant_knowledge_out_file",
+      "label": "OUT_FILE",
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "build-assistant-knowledge.cjs",
+      "file_type": "code",
+      "norm_label": "out_file",
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L47"
+    },
+    {
+      "id": "scripts_build_assistant_knowledge_path",
+      "label": "path",
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "build-assistant-knowledge.cjs",
+      "file_type": "code",
+      "norm_label": "path",
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L43"
+    },
+    {
+      "id": "scripts_build_assistant_knowledge_root",
+      "label": "ROOT",
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "build-assistant-knowledge.cjs",
+      "file_type": "code",
+      "norm_label": "root",
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L45"
+    },
+    {
+      "id": "scripts_build_assistant_knowledge_source_dir",
+      "label": "SOURCE_DIR",
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "build-assistant-knowledge.cjs",
+      "file_type": "code",
+      "norm_label": "source_dir",
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L46"
+    },
+    {
+      "id": "generate_runtime_config",
+      "label": "generate-runtime-config.cjs",
+      "_origin": "ast",
+      "community": 37,
+      "community_name": "generate-runtime-config.cjs",
+      "file_type": "code",
+      "norm_label": "generate-runtime-config.cjs",
+      "source_file": "generate-runtime-config.cjs",
+      "source_location": "L1"
+    },
+    {
+      "id": "generate_runtime_config_fs",
+      "label": "fs",
+      "_origin": "ast",
+      "community": 37,
+      "community_name": "generate-runtime-config.cjs",
+      "file_type": "code",
+      "norm_label": "fs",
+      "source_file": "generate-runtime-config.cjs",
+      "source_location": "L24"
+    },
+    {
+      "id": "generate_runtime_config_path",
+      "label": "path",
+      "_origin": "ast",
+      "community": 37,
+      "community_name": "generate-runtime-config.cjs",
+      "file_type": "code",
+      "norm_label": "path",
+      "source_file": "generate-runtime-config.cjs",
+      "source_location": "L25"
+    },
+    {
+      "id": "google_maps_loader",
+      "label": "google-maps-loader.js",
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "google-maps-loader.js",
+      "file_type": "code",
+      "norm_label": "google-maps-loader.js",
+      "source_file": "google-maps-loader.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_compatibility_inverter_battery_compatibility",
+      "label": "inverter-battery-compatibility.md",
+      "_origin": "ast",
+      "community": 39,
+      "community_name": "inverter-battery-compatibility.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "compatibility-inverter-battery",
+        "type": "compatibility_rule",
+        "tags": "compatible, compatibility, inverter, battery, hybrid, pairing",
+        "title": "Inverter &lt;-&gt; battery compatibility"
+      },
+      "node_kind": "page",
+      "norm_label": "inverter-battery-compatibility.md",
+      "source_file": "assistant-knowledge/compatibility/inverter-battery-compatibility.md",
+      "source_location": "L1"
     },
     {
       "id": "auth_users",
@@ -2374,6 +2832,285 @@
       "source_location": "L122"
     },
     {
+      "id": "supabase_migrations_0006_client_location",
+      "label": "0006_client_location.sql",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "0003_core_schema.sql",
+      "file_type": "code",
+      "norm_label": "0006_client_location.sql",
+      "source_file": "supabase/migrations/0006_client_location.sql",
+      "source_location": null
+    },
+    {
+      "id": "supabase_migrations_0006_client_location_finalize_project",
+      "label": "finalize_project()",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "0003_core_schema.sql",
+      "file_type": "code",
+      "norm_label": "finalize_project()",
+      "source_file": "supabase/migrations/0006_client_location.sql",
+      "source_location": "L24"
+    },
+    {
+      "id": "supabase_migrations_0007_assistant_conversations",
+      "label": "0007_assistant_conversations.sql",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "0003_core_schema.sql",
+      "file_type": "code",
+      "norm_label": "0007_assistant_conversations.sql",
+      "source_file": "supabase/migrations/0007_assistant_conversations.sql",
+      "source_location": null
+    },
+    {
+      "id": "supabase_migrations_0007_assistant_conversations_assistant_messages",
+      "label": "assistant_messages",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "0003_core_schema.sql",
+      "file_type": "code",
+      "norm_label": "assistant_messages",
+      "source_file": "supabase/migrations/0007_assistant_conversations.sql",
+      "source_location": "L8"
+    },
+    {
+      "id": "supabase_migrations_0008_assistant_conversation_retention",
+      "label": "0008_assistant_conversation_retention.sql",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "0003_core_schema.sql",
+      "file_type": "code",
+      "norm_label": "0008_assistant_conversation_retention.sql",
+      "source_file": "supabase/migrations/0008_assistant_conversation_retention.sql",
+      "source_location": null
+    },
+    {
+      "id": "supabase_migrations_0008_assistant_conversation_retention_assistant_cleanup_expired",
+      "label": "assistant_cleanup_expired()",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "0003_core_schema.sql",
+      "file_type": "code",
+      "norm_label": "assistant_cleanup_expired()",
+      "source_file": "supabase/migrations/0008_assistant_conversation_retention.sql",
+      "source_location": "L144"
+    },
+    {
+      "id": "supabase_migrations_0008_assistant_conversation_retention_assistant_conversations",
+      "label": "assistant_conversations",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "0003_core_schema.sql",
+      "file_type": "code",
+      "norm_label": "assistant_conversations",
+      "source_file": "supabase/migrations/0008_assistant_conversation_retention.sql",
+      "source_location": "L18"
+    },
+    {
+      "id": "supabase_migrations_0008_assistant_conversation_retention_assistant_get_active_conversation",
+      "label": "assistant_get_active_conversation()",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "0003_core_schema.sql",
+      "file_type": "code",
+      "norm_label": "assistant_get_active_conversation()",
+      "source_file": "supabase/migrations/0008_assistant_conversation_retention.sql",
+      "source_location": "L130"
+    },
+    {
+      "id": "supabase_migrations_0008_assistant_conversation_retention_assistant_touch_conversation",
+      "label": "assistant_touch_conversation()",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "0003_core_schema.sql",
+      "file_type": "code",
+      "norm_label": "assistant_touch_conversation()",
+      "source_file": "supabase/migrations/0008_assistant_conversation_retention.sql",
+      "source_location": "L79"
+    },
+    {
+      "id": "assistant_knowledge_compatibility_panel_inverter_compatibility",
+      "label": "panel-inverter-compatibility.md",
+      "_origin": "ast",
+      "community": 40,
+      "community_name": "panel-inverter-compatibility.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "compatibility-panel-inverter",
+        "type": "compatibility_rule",
+        "tags": "compatible, compatibility, panel, inverter, match, matching",
+        "title": "Panel &lt;-&gt; inverter compatibility"
+      },
+      "node_kind": "page",
+      "norm_label": "panel-inverter-compatibility.md",
+      "source_file": "assistant-knowledge/compatibility/panel-inverter-compatibility.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_compatibility_system_size_10kw",
+      "label": "system-size-10kw.md",
+      "_origin": "ast",
+      "community": 41,
+      "community_name": "system-size-10kw.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "system_size-10kw",
+        "type": "system_size",
+        "tags": "10kw, 10 kw, tier, package, large",
+        "title": "10kW verified Hybrid package"
+      },
+      "node_kind": "page",
+      "norm_label": "system-size-10kw.md",
+      "source_file": "assistant-knowledge/compatibility/system-size-10kw.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_compatibility_system_size_3kw",
+      "label": "system-size-3kw.md",
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "system-size-3kw.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "system_size-3kw",
+        "type": "system_size",
+        "tags": "3kw, 3 kw, small, tier, package",
+        "title": "3kW verified Hybrid package"
+      },
+      "node_kind": "page",
+      "norm_label": "system-size-3kw.md",
+      "source_file": "assistant-knowledge/compatibility/system-size-3kw.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_compatibility_system_size_6kw",
+      "label": "system-size-6kw.md",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "system-size-6kw.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "system_size-6kw",
+        "type": "system_size",
+        "tags": "6kw, 6 kw, tier, package",
+        "title": "6kW verified Hybrid package"
+      },
+      "node_kind": "page",
+      "norm_label": "system-size-6kw.md",
+      "source_file": "assistant-knowledge/compatibility/system-size-6kw.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_compatibility_system_size_tiers",
+      "label": "system-size-tiers.md",
+      "_origin": "ast",
+      "community": 44,
+      "community_name": "system-size-tiers.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "system_size-tiers-overview",
+        "type": "engineering_concept",
+        "tags": "tier, package, verified, 3kw, 6kw, 10kw, custom, system size",
+        "title": "Verified system-size tiers (3kW / 6kW / 10kW) vs. custom sizing"
+      },
+      "node_kind": "page",
+      "norm_label": "system-size-tiers.md",
+      "source_file": "assistant-knowledge/compatibility/system-size-tiers.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_engineering_generation_factors",
+      "label": "generation-factors.md",
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "generation-factors.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "engineering-generation-factors",
+        "type": "engineering_concept",
+        "tags": "generation, output, peak sun hours, shading, orientation, kwh produced, capacity factor",
+        "title": "What affects solar energy generation"
+      },
+      "node_kind": "page",
+      "norm_label": "generation-factors.md",
+      "source_file": "assistant-knowledge/engineering/generation-factors.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_engineering_ongrid_vs_hybrid",
+      "label": "ongrid-vs-hybrid.md",
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "ongrid-vs-hybrid.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "engineering-ongrid-vs-hybrid",
+        "type": "engineering_concept",
+        "tags": "hybrid, ongrid, on-grid, grid-tie, battery, backup, finance, configuration",
+        "title": "On-Grid vs Hybrid systems"
+      },
+      "node_kind": "page",
+      "norm_label": "ongrid-vs-hybrid.md",
+      "source_file": "assistant-knowledge/engineering/ongrid-vs-hybrid.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_engineering_sizing_methodology",
+      "label": "sizing-methodology.md",
+      "_origin": "ast",
+      "community": 47,
+      "community_name": "sizing-methodology.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "engineering-sizing-methodology",
+        "type": "engineering_concept",
+        "tags": "sizing, recommendation, kw, size, bill, recommend, average, methodology",
+        "title": "How system size is recommended"
+      },
+      "node_kind": "page",
+      "norm_label": "sizing-methodology.md",
+      "source_file": "assistant-knowledge/engineering/sizing-methodology.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_faq_common_questions",
+      "label": "common-questions.md",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "common-questions.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "faq-common-questions",
+        "type": "faq",
+        "tags": "faq, question, common, client, property, location, map, assistant, limits, change, edit, modify, admin, settings, price change",
+        "title": "Frequently asked client questions"
+      },
+      "node_kind": "page",
+      "norm_label": "common-questions.md",
+      "source_file": "assistant-knowledge/faq/common-questions.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_installation_electrical_breaker_requirements",
+      "label": "electrical-breaker-requirements.md",
+      "_origin": "ast",
+      "community": 49,
+      "community_name": "electrical-breaker-requirements.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "installation-electrical-breaker-requirements",
+        "type": "engineering_rule",
+        "tags": "breaker, electrical, voltage, phase, panel board, breaker space, main breaker",
+        "title": "Electrical panel / breaker requirements"
+      },
+      "node_kind": "page",
+      "norm_label": "electrical-breaker-requirements.md",
+      "source_file": "assistant-knowledge/installation/electrical-breaker-requirements.md",
+      "source_location": "L1"
+    },
+    {
       "id": "data_service",
       "label": "data-service.js",
       "_origin": "ast",
@@ -2382,6 +3119,310 @@
       "file_type": "code",
       "norm_label": "data-service.js",
       "source_file": "data-service.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_installation_engineering_rule_panel_upgrade",
+      "label": "engineering-rule-panel-upgrade.md",
+      "_origin": "ast",
+      "community": 50,
+      "community_name": "engineering-rule-panel-upgrade.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "engineering_rule-panel-upgrade",
+        "type": "engineering_rule",
+        "tags": "panel upgrade, sub-panel, breaker upgrade",
+        "title": "Panel/breaker upgrade may be required"
+      },
+      "node_kind": "page",
+      "norm_label": "engineering-rule-panel-upgrade.md",
+      "source_file": "assistant-knowledge/installation/engineering-rule-panel-upgrade.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_installation_engineering_rule_reroof",
+      "label": "engineering-rule-reroof.md",
+      "_origin": "ast",
+      "community": 51,
+      "community_name": "engineering-rule-reroof.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "engineering_rule-reroof-before-install",
+        "type": "engineering_rule",
+        "tags": "reroof, roof repair, before installation",
+        "title": "Roof repair/replacement should precede mounting"
+      },
+      "node_kind": "page",
+      "norm_label": "engineering-rule-reroof.md",
+      "source_file": "assistant-knowledge/installation/engineering-rule-reroof.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_installation_roof_requirements",
+      "label": "roof-requirements.md",
+      "_origin": "ast",
+      "community": 52,
+      "community_name": "roof-requirements.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "installation-roof-requirements",
+        "type": "engineering_rule",
+        "tags": "roof, rafter, roof type, roof condition, roof age, mounting, installation",
+        "title": "Roof requirements for mounting"
+      },
+      "node_kind": "page",
+      "norm_label": "roof-requirements.md",
+      "source_file": "assistant-knowledge/installation/roof-requirements.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_installation_technical_condition_breaker",
+      "label": "technical-condition-breaker.md",
+      "_origin": "ast",
+      "community": 53,
+      "community_name": "technical-condition-breaker.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "technical_condition-breaker-space-insufficient",
+        "type": "technical_condition",
+        "tags": "breaker space, no space, panel full, breaker upgrade",
+        "title": "Insufficient available breaker space"
+      },
+      "node_kind": "page",
+      "norm_label": "technical-condition-breaker.md",
+      "source_file": "assistant-knowledge/installation/technical-condition-breaker.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_installation_technical_condition_roof_poor",
+      "label": "technical-condition-roof-poor.md",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "technical-condition-roof-poor.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "technical_condition-roof-condition-poor",
+        "type": "technical_condition",
+        "tags": "roof condition, needs repair, poor, unsafe roof",
+        "title": "Roof condition reported as poor / needs repair"
+      },
+      "node_kind": "page",
+      "norm_label": "technical-condition-roof-poor.md",
+      "source_file": "assistant-knowledge/installation/technical-condition-roof-poor.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_installation_technical_inspection_guidance",
+      "label": "technical-inspection-guidance.md",
+      "_origin": "ast",
+      "community": 55,
+      "community_name": "technical-inspection-guidance.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "installation-technical-inspection-guidance",
+        "type": "engineering_concept",
+        "tags": "technical, inspection, site survey, skip, pending, inspector, recommendation",
+        "title": "Why technical inspection matters, and what happens if it&#x27;s skipped"
+      },
+      "node_kind": "page",
+      "norm_label": "technical-inspection-guidance.md",
+      "source_file": "assistant-knowledge/installation/technical-inspection-guidance.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_maintenance_panel_maintenance_basics",
+      "label": "panel-maintenance-basics.md",
+      "_origin": "ast",
+      "community": 56,
+      "community_name": "panel-maintenance-basics.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "maintenance-panel-basics",
+        "type": "engineering_concept",
+        "tags": "maintenance, cleaning, upkeep, inspection, dust, debris",
+        "title": "General solar panel maintenance"
+      },
+      "node_kind": "page",
+      "norm_label": "panel-maintenance-basics.md",
+      "source_file": "assistant-knowledge/maintenance/panel-maintenance-basics.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_products_battery_fox_ess",
+      "label": "battery-fox-ess.md",
+      "_origin": "ast",
+      "community": 57,
+      "community_name": "battery-fox-ess.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "product-battery-fox-ess",
+        "type": "product",
+        "category": "battery",
+        "tags": "battery, backup, storage, kwh, fox ess, hybrid, 3kw",
+        "title": "FOX ESS 5.76 kWh (100Ah, IP65)"
+      },
+      "node_kind": "page",
+      "norm_label": "battery-fox-ess.md",
+      "source_file": "assistant-knowledge/products/battery-fox-ess.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_products_battery_pylontech_fidus",
+      "label": "battery-pylontech-fidus.md",
+      "_origin": "ast",
+      "community": 58,
+      "community_name": "battery-pylontech-fidus.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "product-battery-pylontech-fidus",
+        "type": "product",
+        "category": "battery",
+        "tags": "battery, backup, storage, kwh, pylontech, fidus, hybrid",
+        "title": "Pylontech FIDUS 16 kWh (51.2V FB-L)"
+      },
+      "node_kind": "page",
+      "norm_label": "battery-pylontech-fidus.md",
+      "source_file": "assistant-knowledge/products/battery-pylontech-fidus.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_products_inverter_goodwe_skyworth_grid",
+      "label": "inverter-goodwe-skyworth-grid.md",
+      "_origin": "ast",
+      "community": 59,
+      "community_name": "inverter-goodwe-skyworth-grid.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "product-inverter-goodwe-skyworth-grid",
+        "type": "product",
+        "category": "inverter",
+        "tags": "inverter, grid-tie, goodwe, skyworth, on-grid",
+        "title": "Goodwe / Skyworth grid-tie inverter catalog"
+      },
+      "node_kind": "page",
+      "norm_label": "inverter-goodwe-skyworth-grid.md",
+      "source_file": "assistant-knowledge/products/inverter-goodwe-skyworth-grid.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_products_inverter_solis_hybrid_lineup",
+      "label": "inverter-solis-hybrid-lineup.md",
+      "_origin": "ast",
+      "community": 60,
+      "community_name": "inverter-solis-hybrid-lineup.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "product-inverter-solis-hybrid-lineup",
+        "type": "product",
+        "category": "inverter",
+        "tags": "inverter, hybrid inverter, solis, s6-eh1p",
+        "title": "Solis hybrid inverter lineup"
+      },
+      "node_kind": "page",
+      "norm_label": "inverter-solis-hybrid-lineup.md",
+      "source_file": "assistant-knowledge/products/inverter-solis-hybrid-lineup.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_products_panel_ja_solar_630w",
+      "label": "panel-ja-solar-630w.md",
+      "_origin": "ast",
+      "community": 61,
+      "community_name": "panel-ja-solar-630w.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "product-ja-solar-630w",
+        "type": "product",
+        "category": "panel",
+        "tags": "panel, panels, module, ja solar, 630w, bifacial, jam66d45, n-type",
+        "title": "JA Solar 630W (JAM66D45 LB)"
+      },
+      "node_kind": "page",
+      "norm_label": "panel-ja-solar-630w.md",
+      "source_file": "assistant-knowledge/products/panel-ja-solar-630w.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_proposals_proposal_terminology",
+      "label": "proposal-terminology.md",
+      "_origin": "ast",
+      "community": 62,
+      "community_name": "proposal-terminology.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "proposals-terminology",
+        "type": "proposal_concept",
+        "tags": "proposal, explain proposal, generate, document, review, mounting, protection",
+        "title": "What&#x27;s in the proposal"
+      },
+      "node_kind": "page",
+      "norm_label": "proposal-terminology.md",
+      "source_file": "assistant-knowledge/proposals/proposal-terminology.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_proposals_savings_payback_explanation",
+      "label": "savings-payback-explanation.md",
+      "_origin": "ast",
+      "community": 63,
+      "community_name": "savings-payback-explanation.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "proposals-savings-payback",
+        "type": "proposal_concept",
+        "tags": "savings, payback, roi, monthly savings, annual savings, offset, investment",
+        "title": "Savings and payback period"
+      },
+      "node_kind": "page",
+      "norm_label": "savings-payback-explanation.md",
+      "source_file": "assistant-knowledge/proposals/savings-payback-explanation.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_proposals_two_option_proposal",
+      "label": "two-option-proposal.md",
+      "_origin": "ast",
+      "community": 64,
+      "community_name": "two-option-proposal.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "proposals-two-option",
+        "type": "proposal_concept",
+        "tags": "two-option, comparison, compare, packages, 3kw, 6kw, 10kw, visual proposal",
+        "title": "Visual Proposal vs. Two-Option Visual Proposal"
+      },
+      "node_kind": "page",
+      "norm_label": "two-option-proposal.md",
+      "source_file": "assistant-knowledge/proposals/two-option-proposal.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "assistant_knowledge_warranties_warranty_general_note",
+      "label": "warranty-general-note.md",
+      "_origin": "ast",
+      "community": 65,
+      "community_name": "warranty-general-note.md",
+      "file_type": "document",
+      "frontmatter": {
+        "id": "warranties-general-note",
+        "type": "proposal_concept",
+        "tags": "warranty, warranties, guarantee, terms",
+        "title": "Warranty terms"
+      },
+      "node_kind": "page",
+      "norm_label": "warranty-general-note.md",
+      "source_file": "assistant-knowledge/warranties/warranty-general-note.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "runtime_config_example",
+      "label": "runtime-config.example.js",
+      "_origin": "ast",
+      "community": 66,
+      "community_name": "runtime-config.example.js",
+      "file_type": "code",
+      "norm_label": "runtime-config.example.js",
+      "source_file": "runtime-config.example.js",
       "source_location": "L1"
     },
     {
@@ -2430,7 +3471,7 @@
       "node_kind": "heading",
       "norm_label": "1.3 run the migrations",
       "source_file": "SETUP.md",
-      "source_location": "L32"
+      "source_location": "L41"
     },
     {
       "id": "setup_1_4_create_your_first_admin_user",
@@ -2442,7 +3483,7 @@
       "node_kind": "heading",
       "norm_label": "1.4 create your first admin user",
       "source_file": "SETUP.md",
-      "source_location": "L44"
+      "source_location": "L75"
     },
     {
       "id": "setup_1_5_link_the_supabase_cli_needed_for_1_6",
@@ -2454,7 +3495,7 @@
       "node_kind": "heading",
       "norm_label": "1.5 link the supabase cli (needed for 1.6)",
       "source_file": "SETUP.md",
-      "source_location": "L56"
+      "source_location": "L87"
     },
     {
       "id": "setup_1_6_deploy_the_email_edge_function",
@@ -2466,7 +3507,7 @@
       "node_kind": "heading",
       "norm_label": "1.6 deploy the email edge function",
       "source_file": "SETUP.md",
-      "source_location": "L65"
+      "source_location": "L96"
     },
     {
       "id": "setup_1_7_set_edge_function_secrets",
@@ -2478,7 +3519,43 @@
       "node_kind": "heading",
       "norm_label": "1.7 set edge function secrets",
       "source_file": "SETUP.md",
-      "source_location": "L70"
+      "source_location": "L101"
+    },
+    {
+      "id": "setup_1_8_1_engineering_knowledge_sources_curated_fallback_vs_graphify_export",
+      "label": "1.8.1 Engineering knowledge sources (curated fallback vs. Graphify export)",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "1. Supabase",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "1.8.1 engineering knowledge sources (curated fallback vs. graphify export)",
+      "source_file": "SETUP.md",
+      "source_location": "L139"
+    },
+    {
+      "id": "setup_1_8_2_diagnosing_solar_assistant_isn_t_available",
+      "label": "1.8.2 Diagnosing \"Solar Assistant isn't available\"",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "1. Supabase",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "1.8.2 diagnosing \"solar assistant isn't available\"",
+      "source_file": "SETUP.md",
+      "source_location": "L167"
+    },
+    {
+      "id": "setup_1_8_deploy_the_solar_engineer_assistant_edge_function",
+      "label": "1.8 Deploy the Solar Engineer Assistant Edge Function",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "1. Supabase",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "1.8 deploy the solar engineer assistant edge function",
+      "source_file": "SETUP.md",
+      "source_location": "L109"
     },
     {
       "id": "setup_1_supabase",
@@ -2502,19 +3579,43 @@
       "node_kind": "heading",
       "norm_label": "2. resend (email provider)",
       "source_file": "SETUP.md",
-      "source_location": "L80"
+      "source_location": "L183"
     },
     {
-      "id": "setup_3_vercel",
-      "label": "3. Vercel",
+      "id": "setup_3_google_maps_optional_property_location_picker_in_client_information",
+      "label": "3. Google Maps (optional \u2014 property location picker in Client Information)",
       "_origin": "ast",
       "community": 8,
       "community_name": "1. Supabase",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "3. vercel",
+      "norm_label": "3. google maps (optional \u2014 property location picker in client information)",
       "source_file": "SETUP.md",
-      "source_location": "L94"
+      "source_location": "L197"
+    },
+    {
+      "id": "setup_4_vercel",
+      "label": "4. Vercel",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "1. Supabase",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "4. vercel",
+      "source_file": "SETUP.md",
+      "source_location": "L235"
+    },
+    {
+      "id": "setup_local_development",
+      "label": "Local development",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "1. Supabase",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "local development",
+      "source_file": "SETUP.md",
+      "source_location": "L223"
     },
     {
       "id": "setup_stec_solar_solutions_backend_setup",
@@ -2538,7 +3639,7 @@
       "node_kind": "heading",
       "norm_label": "verifying it all works",
       "source_file": "SETUP.md",
-      "source_location": "L116"
+      "source_location": "L259"
     },
     {
       "id": "uploads_pasted_1787557179896_0_10_year_warranty",
@@ -5045,7 +6146,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "data-service.js",
-      "source_location": "L175",
+      "source_location": "L212",
       "weight": 1.0
     },
     {
@@ -5057,7 +6158,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "data-service.js",
-      "source_location": "L177",
+      "source_location": "L214",
       "weight": 1.0
     },
     {
@@ -5069,7 +6170,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "data-service.js",
-      "source_location": "L165",
+      "source_location": "L202",
       "weight": 1.0
     },
     {
@@ -5081,7 +6182,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "data-service.js",
-      "source_location": "L166",
+      "source_location": "L203",
       "weight": 1.0
     },
     {
@@ -5093,7 +6194,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "data-service.js",
-      "source_location": "L115",
+      "source_location": "L142",
       "weight": 1.0
     },
     {
@@ -5105,7 +6206,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "data-service.js",
-      "source_location": "L116",
+      "source_location": "L143",
       "weight": 1.0
     },
     {
@@ -5117,7 +6218,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "data-service.js",
-      "source_location": "L118",
+      "source_location": "L145",
       "weight": 1.0
     },
     {
@@ -5129,7 +6230,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "data-service.js",
-      "source_location": "L121",
+      "source_location": "L148",
       "weight": 1.0
     },
     {
@@ -5141,7 +6242,31 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "data-service.js",
-      "source_location": "L122",
+      "source_location": "L149",
+      "weight": 1.0
+    },
+    {
+      "source": "data_service_askassistant",
+      "target": "data_service_configured",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "data-service.js",
+      "source_location": "L115",
+      "weight": 1.0
+    },
+    {
+      "source": "data_service_askassistant",
+      "target": "data_service_client",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "data-service.js",
+      "source_location": "L117",
       "weight": 1.0
     },
     {
@@ -5189,7 +6314,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "data-service.js",
-      "source_location": "L144",
+      "source_location": "L181",
       "weight": 1.0
     },
     {
@@ -5214,6 +6339,30 @@
       "context": "call",
       "source_file": "data-service.js",
       "source_location": "L41",
+      "weight": 1.0
+    },
+    {
+      "source": "data_service_fetchassistanthistory",
+      "target": "data_service_configured",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "data-service.js",
+      "source_location": "L130",
+      "weight": 1.0
+    },
+    {
+      "source": "data_service_fetchassistanthistory",
+      "target": "data_service_client",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "data-service.js",
+      "source_location": "L131",
       "weight": 1.0
     },
     {
@@ -5249,7 +6398,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "data-service.js",
-      "source_location": "L129",
+      "source_location": "L156",
       "weight": 1.0
     },
     {
@@ -5261,7 +6410,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "data-service.js",
-      "source_location": "L130",
+      "source_location": "L157",
       "weight": 1.0
     },
     {
@@ -5337,6 +6486,30 @@
       "weight": 1.0
     },
     {
+      "source": "data_service_onadminauthstatechange",
+      "target": "data_service_configured",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "data-service.js",
+      "source_location": "L170",
+      "weight": 1.0
+    },
+    {
+      "source": "data_service_onadminauthstatechange",
+      "target": "data_service_client",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "data-service.js",
+      "source_location": "L171",
+      "weight": 1.0
+    },
+    {
       "source": "data_service_saveprogress",
       "target": "data_service_configured",
       "relation": "calls",
@@ -5393,7 +6566,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "data-service.js",
-      "source_location": "L182",
+      "source_location": "L219",
       "weight": 1.0
     },
     {
@@ -5405,7 +6578,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "data-service.js",
-      "source_location": "L184",
+      "source_location": "L221",
       "weight": 1.0
     },
     {
@@ -5946,6 +7119,54 @@
       "context": "call",
       "source_file": "image-slot.js",
       "source_location": "L251",
+      "weight": 1.0
+    },
+    {
+      "source": "scripts_build_assistant_knowledge_build",
+      "target": "scripts_build_assistant_knowledge_walk",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L115",
+      "weight": 1.0
+    },
+    {
+      "source": "scripts_build_assistant_knowledge_build",
+      "target": "scripts_build_assistant_knowledge_parsefrontmatter",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L122",
+      "weight": 1.0
+    },
+    {
+      "source": "scripts_build_assistant_knowledge_build",
+      "target": "scripts_build_assistant_knowledge_parserelationship",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L130",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index_callgemini",
+      "target": "supabase_functions_assistant_chat_index_json",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L347",
       "weight": 1.0
     },
     {
@@ -7665,7 +8886,7 @@
     },
     {
       "source": "data_service",
-      "target": "data_service_adminsignin",
+      "target": "data_service_askassistant",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7687,29 +8908,18 @@
     },
     {
       "source": "data_service",
-      "target": "data_service_adminsignout",
+      "target": "data_service_fetchassistanthistory",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "data-service.js",
-      "source_location": "L120",
+      "source_location": "L129",
       "weight": 1.0
     },
     {
       "source": "data_service",
-      "target": "data_service_getadminsession",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "data-service.js",
-      "source_location": "L128",
-      "weight": 1.0
-    },
-    {
-      "source": "data_service",
-      "target": "data_service_crud",
+      "target": "data_service_adminsignin",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7720,24 +8930,46 @@
     },
     {
       "source": "data_service",
-      "target": "data_service_adminlistauditlogs",
+      "target": "data_service_adminsignout",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "data-service.js",
-      "source_location": "L164",
+      "source_location": "L147",
       "weight": 1.0
     },
     {
       "source": "data_service",
-      "target": "data_service_adminimportrows",
+      "target": "data_service_getadminsession",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "data-service.js",
-      "source_location": "L174",
+      "source_location": "L155",
+      "weight": 1.0
+    },
+    {
+      "source": "data_service",
+      "target": "data_service_onadminauthstatechange",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "data-service.js",
+      "source_location": "L169",
+      "weight": 1.0
+    },
+    {
+      "source": "data_service",
+      "target": "data_service_crud",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "data-service.js",
+      "source_location": "L178",
       "weight": 1.0
     },
     {
@@ -7753,13 +8985,35 @@
     },
     {
       "source": "data_service",
+      "target": "data_service_adminlistauditlogs",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "data-service.js",
+      "source_location": "L201",
+      "weight": 1.0
+    },
+    {
+      "source": "data_service",
+      "target": "data_service_adminimportrows",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "data-service.js",
+      "source_location": "L211",
+      "weight": 1.0
+    },
+    {
+      "source": "data_service",
       "target": "data_service_uploadexcelimportfile",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "data-service.js",
-      "source_location": "L181",
+      "source_location": "L218",
       "weight": 1.0
     },
     {
@@ -7862,6 +9116,50 @@
       "weight": 1.0
     },
     {
+      "source": "generate_runtime_config",
+      "target": "generate_runtime_config_fs",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "generate-runtime-config.cjs",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "generate_runtime_config",
+      "target": "generate_runtime_config_path",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "generate-runtime-config.cjs",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "generate_runtime_config",
+      "target": "generate_runtime_config_esc",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "generate-runtime-config.cjs",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "google_maps_loader",
+      "target": "google_maps_loader_load",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "google-maps-loader.js",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
       "source": "image_slot",
       "target": "image_slot_load",
       "relation": "contains",
@@ -7939,6 +9237,105 @@
       "weight": 1.0
     },
     {
+      "source": "scripts_build_assistant_knowledge",
+      "target": "scripts_build_assistant_knowledge_parserelationship",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L102",
+      "weight": 1.0
+    },
+    {
+      "source": "scripts_build_assistant_knowledge",
+      "target": "scripts_build_assistant_knowledge_build",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L109",
+      "weight": 1.0
+    },
+    {
+      "source": "scripts_build_assistant_knowledge",
+      "target": "scripts_build_assistant_knowledge_fs",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L42",
+      "weight": 1.0
+    },
+    {
+      "source": "scripts_build_assistant_knowledge",
+      "target": "scripts_build_assistant_knowledge_path",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L43",
+      "weight": 1.0
+    },
+    {
+      "source": "scripts_build_assistant_knowledge",
+      "target": "scripts_build_assistant_knowledge_root",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L45",
+      "weight": 1.0
+    },
+    {
+      "source": "scripts_build_assistant_knowledge",
+      "target": "scripts_build_assistant_knowledge_source_dir",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L46",
+      "weight": 1.0
+    },
+    {
+      "source": "scripts_build_assistant_knowledge",
+      "target": "scripts_build_assistant_knowledge_out_file",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L47",
+      "weight": 1.0
+    },
+    {
+      "source": "scripts_build_assistant_knowledge",
+      "target": "scripts_build_assistant_knowledge_walk",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L49",
+      "weight": 1.0
+    },
+    {
+      "source": "scripts_build_assistant_knowledge",
+      "target": "scripts_build_assistant_knowledge_parsefrontmatter",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "scripts/build-assistant-knowledge.cjs",
+      "source_location": "L64",
+      "weight": 1.0
+    },
+    {
       "source": "setup",
       "target": "setup_stec_solar_solutions_backend_setup",
       "relation": "contains",
@@ -7947,6 +9344,50 @@
       "confidence_score": 1.0,
       "source_file": "SETUP.md",
       "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "setup_1_8_deploy_the_solar_engineer_assistant_edge_function",
+      "target": "setup_1_8_1_engineering_knowledge_sources_curated_fallback_vs_graphify_export",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "SETUP.md",
+      "source_location": "L139",
+      "weight": 1.0
+    },
+    {
+      "source": "setup_1_8_deploy_the_solar_engineer_assistant_edge_function",
+      "target": "setup_1_8_2_diagnosing_solar_assistant_isn_t_available",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "SETUP.md",
+      "source_location": "L167",
+      "weight": 1.0
+    },
+    {
+      "source": "setup_1_supabase",
+      "target": "setup_1_7_set_edge_function_secrets",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "SETUP.md",
+      "source_location": "L101",
+      "weight": 1.0
+    },
+    {
+      "source": "setup_1_supabase",
+      "target": "setup_1_8_deploy_the_solar_engineer_assistant_edge_function",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "SETUP.md",
+      "source_location": "L109",
       "weight": 1.0
     },
     {
@@ -7979,7 +9420,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "SETUP.md",
-      "source_location": "L32",
+      "source_location": "L41",
       "weight": 1.0
     },
     {
@@ -7990,7 +9431,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "SETUP.md",
-      "source_location": "L44",
+      "source_location": "L75",
       "weight": 1.0
     },
     {
@@ -8001,7 +9442,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "SETUP.md",
-      "source_location": "L56",
+      "source_location": "L87",
       "weight": 1.0
     },
     {
@@ -8012,18 +9453,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "SETUP.md",
-      "source_location": "L65",
+      "source_location": "L96",
       "weight": 1.0
     },
     {
-      "source": "setup_1_supabase",
-      "target": "setup_1_7_set_edge_function_secrets",
+      "source": "setup_3_google_maps_optional_property_location_picker_in_client_information",
+      "target": "setup_local_development",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "SETUP.md",
-      "source_location": "L70",
+      "source_location": "L223",
       "weight": 1.0
     },
     {
@@ -8039,35 +9480,46 @@
     },
     {
       "source": "setup_stec_solar_solutions_backend_setup",
-      "target": "setup_verifying_it_all_works",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "SETUP.md",
-      "source_location": "L116",
-      "weight": 1.0
-    },
-    {
-      "source": "setup_stec_solar_solutions_backend_setup",
       "target": "setup_2_resend_email_provider",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "SETUP.md",
-      "source_location": "L80",
+      "source_location": "L183",
       "weight": 1.0
     },
     {
       "source": "setup_stec_solar_solutions_backend_setup",
-      "target": "setup_3_vercel",
+      "target": "setup_3_google_maps_optional_property_location_picker_in_client_information",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "SETUP.md",
-      "source_location": "L94",
+      "source_location": "L197",
+      "weight": 1.0
+    },
+    {
+      "source": "setup_stec_solar_solutions_backend_setup",
+      "target": "setup_4_vercel",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "SETUP.md",
+      "source_location": "L235",
+      "weight": 1.0
+    },
+    {
+      "source": "setup_stec_solar_solutions_backend_setup",
+      "target": "setup_verifying_it_all_works",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "SETUP.md",
+      "source_location": "L259",
       "weight": 1.0
     },
     {
@@ -8079,6 +9531,171 @@
       "confidence_score": 1.0,
       "source_file": "supabase-client.js",
       "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index",
+      "target": "supabase_functions_assistant_chat_index_knowledgeentry",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L101",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index",
+      "target": "supabase_functions_assistant_chat_index_knowledge",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L102",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index",
+      "target": "supabase_functions_assistant_chat_index_retrieveknowledge",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L114",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index",
+      "target": "supabase_functions_assistant_chat_index_graphnode",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L144",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index",
+      "target": "supabase_functions_assistant_chat_index_graphrelationship",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L145",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index",
+      "target": "supabase_functions_assistant_chat_index_graphify_nodes",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L146",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index",
+      "target": "supabase_functions_assistant_chat_index_graphify_relationships",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L147",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index",
+      "target": "supabase_functions_assistant_chat_index_retrievegraphify",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L170",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index",
+      "target": "supabase_functions_assistant_chat_index_formatgraphifyexcerpt",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L206",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index",
+      "target": "supabase_functions_assistant_chat_index_buildprojectcontext",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L220",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index",
+      "target": "supabase_functions_assistant_chat_index_system_instruction",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L303",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index",
+      "target": "supabase_functions_assistant_chat_index_callgemini",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L321",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index",
+      "target": "supabase_functions_assistant_chat_index_cors_headers",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L39",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index",
+      "target": "supabase_functions_assistant_chat_index_json",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L45",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_functions_assistant_chat_index",
+      "target": "supabase_functions_assistant_chat_index_logdiag",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L63",
       "weight": 1.0
     },
     {
@@ -8398,6 +10015,72 @@
       "confidence_score": 1.0,
       "source_file": "supabase/migrations/0004_rls_policies.sql",
       "source_location": "L168",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_migrations_0006_client_location",
+      "target": "supabase_migrations_0006_client_location_finalize_project",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/migrations/0006_client_location.sql",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_migrations_0007_assistant_conversations",
+      "target": "supabase_migrations_0007_assistant_conversations_assistant_messages",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/migrations/0007_assistant_conversations.sql",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_migrations_0008_assistant_conversation_retention",
+      "target": "supabase_migrations_0008_assistant_conversation_retention_assistant_get_active_conversation",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/migrations/0008_assistant_conversation_retention.sql",
+      "source_location": "L130",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_migrations_0008_assistant_conversation_retention",
+      "target": "supabase_migrations_0008_assistant_conversation_retention_assistant_cleanup_expired",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/migrations/0008_assistant_conversation_retention.sql",
+      "source_location": "L144",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_migrations_0008_assistant_conversation_retention",
+      "target": "supabase_migrations_0008_assistant_conversation_retention_assistant_conversations",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/migrations/0008_assistant_conversation_retention.sql",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_migrations_0008_assistant_conversation_retention",
+      "target": "supabase_migrations_0008_assistant_conversation_retention_assistant_touch_conversation",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/migrations/0008_assistant_conversation_retention.sql",
+      "source_location": "L79",
       "weight": 1.0
     },
     {
@@ -9139,6 +10822,17 @@
     },
     {
       "source": "vercel",
+      "target": "vercel_headers",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "vercel.json",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "vercel",
       "target": "vercel_schema",
       "relation": "contains",
       "_origin": "ast",
@@ -9150,7 +10844,7 @@
     },
     {
       "source": "vercel",
-      "target": "vercel_cleanurls",
+      "target": "vercel_buildcommand",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9161,7 +10855,7 @@
     },
     {
       "source": "vercel",
-      "target": "vercel_trailingslash",
+      "target": "vercel_outputdirectory",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9172,7 +10866,7 @@
     },
     {
       "source": "vercel",
-      "target": "vercel_rewrites",
+      "target": "vercel_cleanurls",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9183,13 +10877,24 @@
     },
     {
       "source": "vercel",
-      "target": "vercel_headers",
+      "target": "vercel_trailingslash",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "vercel.json",
-      "source_location": "L8",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "vercel",
+      "target": "vercel_rewrites",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "vercel.json",
+      "source_location": "L7",
       "weight": 1.0
     },
     {
@@ -9479,6 +11184,17 @@
       "weight": 1.0
     },
     {
+      "source": "supabase_functions_assistant_chat_index_rationale_239",
+      "target": "supabase_functions_assistant_chat_index",
+      "relation": "rationale_for",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/functions/assistant-chat/index.ts",
+      "source_location": "L239",
+      "weight": 1.0
+    },
+    {
       "source": "supabase_migrations_0004_rls_policies_is_active_admin",
       "target": "supabase_migrations_0003_core_schema_admin_profiles",
       "relation": "reads_from",
@@ -9487,6 +11203,28 @@
       "confidence_score": 1.0,
       "source_file": "supabase/migrations/0004_rls_policies.sql",
       "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_migrations_0006_client_location_finalize_project",
+      "target": "supabase_migrations_0003_core_schema_projects",
+      "relation": "reads_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/migrations/0006_client_location.sql",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_migrations_0008_assistant_conversation_retention_assistant_touch_conversation",
+      "target": "supabase_migrations_0008_assistant_conversation_retention_assistant_conversations",
+      "relation": "reads_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/migrations/0008_assistant_conversation_retention.sql",
+      "source_location": "L133",
       "weight": 1.0
     },
     {
@@ -9586,6 +11324,28 @@
       "confidence_score": 1.0,
       "source_file": "supabase/migrations/0003_core_schema.sql",
       "source_location": "L36",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_migrations_0007_assistant_conversations_assistant_messages",
+      "target": "supabase_migrations_0003_core_schema_projects",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/migrations/0007_assistant_conversations.sql",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "supabase_migrations_0008_assistant_conversation_retention_assistant_conversations",
+      "target": "supabase_migrations_0003_core_schema_projects",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "supabase/migrations/0008_assistant_conversation_retention.sql",
+      "source_location": "L18",
       "weight": 1.0
     },
     {
@@ -12544,5 +14304,5 @@
       "source_file": "index.html"
     }
   ],
-  "built_at_commit": "4a01655c1b9c6394ee1487b73f465ed72b4f20c2"
+  "built_at_commit": "259e3579bc9771535348d06a96cbfacc506d823e"
 }

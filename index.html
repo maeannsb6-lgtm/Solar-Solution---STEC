@@ -31,7 +31,63 @@
     #comparison-page{width:100%!important;margin:0!important;padding:24px 18px!important;border-radius:0!important}
     #comparison-page .comparison-grid{grid-template-columns:1fr!important;max-width:520px!important;gap:28px!important}
     #comparison-page .comparison-facts{flex-direction:column!important;gap:6px!important}
-    #generate-format-grid{grid-template-columns:1fr!important}
+  }
+
+  /* ============ GENERATE PROPOSAL — format cards + proposal preview modal ============
+     The two format cards are ONE component (.fmt-card), so "equal height / buttons on the same
+     line" is a property of the layout rather than of hand-tuned margins: the grid stretches both
+     cards to the tallest, .fmt-card-body takes the free space and .fmt-card-cta is pushed down by
+     margin-top:auto. No fixed card heights and no per-card margin corrections anywhere. */
+  #generate-step{max-width:1180px;margin:0 auto}
+  #generate-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center}
+  #generate-summary .gen-stat{text-align:center;padding:2px 12px;border-right:1px solid rgba(22,35,47,0.08)}
+  #generate-summary .gen-stat:last-child{border-right:none}
+  #generate-format-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:stretch}
+  .fmt-card{display:flex;flex-direction:column;height:100%;box-sizing:border-box;background:#fff;border:1px solid rgba(22,35,47,0.10);border-radius:20px;padding:26px;box-shadow:0 1px 2px rgba(22,35,47,0.04), 0 18px 36px -26px rgba(22,35,47,0.28);transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease}
+  .fmt-card:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(22,35,47,0.04), 0 24px 44px -24px rgba(22,35,47,0.32);border-color:rgba(227,167,59,0.45)}
+  .fmt-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;margin-bottom:16px}
+  .fmt-card-title{font:700 20px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px}
+  .fmt-card-desc{margin:0 0 18px;font:400 13px/1.6 Inter,sans-serif;color:#667485;min-height:42px}
+  .fmt-preview{height:186px;border-radius:14px;overflow:hidden;margin-bottom:18px;box-sizing:border-box}
+  .fmt-feats{display:flex;flex-direction:column;gap:9px}
+  .fmt-feat{display:flex;align-items:flex-start;gap:8px;font:500 12px/1.5 Inter,sans-serif;color:#3A4756}
+  .fmt-feat span:first-child{color:#B9822A;font:700 12px/1.5 Inter,sans-serif;flex-shrink:0;width:12px}
+  .fmt-card-body{flex:1 1 auto;display:flex;flex-direction:column}
+  .fmt-card-cta{margin-top:auto;padding-top:22px}
+  .fmt-btn{width:100%;height:50px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 14px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:0 18px;cursor:pointer;transition:filter .16s ease, box-shadow .16s ease}
+  .fmt-btn:hover{filter:brightness(1.05);box-shadow:0 10px 22px -12px rgba(185,130,42,0.75)}
+  .fmt-btn:active{filter:brightness(0.96)}
+  .fmt-btn:focus-visible,.pv-btn:focus-visible,.pv-close:focus-visible{outline:3px solid #16232F;outline-offset:2px}
+  .gen-final-btn{height:50px;padding:0 26px;border:none;border-radius:12px;font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F}
+  .gen-final-btn[disabled]{background:#E7E2D7;color:#98A3AD;cursor:not-allowed}
+  .gen-final-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  /* Proposal document shell. data-preview-mode="page" is the unchanged full-page document;
+     data-preview-mode="modal" frames the SAME markup as a read-only preview dialog. */
+  .pv-shell[data-preview-mode="page"]{max-width:1200px;margin:0 auto;padding-bottom:60px}
+  .pv-shell[data-preview-mode="modal"]{position:fixed;inset:0;z-index:70;background:rgba(11,27,43,0.62);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;animation:fadeUp .18s ease}
+  .pv-shell[data-preview-mode="modal"] .pv-panel{width:min(1180px,92vw);height:min(1000px,90vh);background:#FAF8F3;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.4);box-sizing:border-box}
+  .pv-shell[data-preview-mode="modal"] .pv-body{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:6px 14px 18px}
+  .pv-panel:focus{outline:none}
+  .pv-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;background:#16232F}
+  .pv-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:14px 22px;background:#fff;border-top:1px solid rgba(22,35,47,0.10)}
+  .pv-btn{height:48px;padding:0 22px;border-radius:12px;font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer;border:none}
+  .pv-btn-ghost{background:#F0EDE5;color:#3A4756}
+  .pv-btn-primary{background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F}
+  .pv-close{background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.2);color:#fff;font:600 18px Inter,sans-serif;line-height:1;width:34px;height:34px;border-radius:9px;cursor:pointer;flex-shrink:0}
+  @media (max-width:900px){
+    #generate-format-grid{grid-template-columns:1fr}
+    .fmt-card-desc{min-height:0}
+  }
+  @media (max-width:700px){
+    #generate-summary{grid-template-columns:1fr;gap:14px}
+    #generate-summary .gen-stat{border-right:none;padding:0}
+  }
+  @media (max-width:760px){
+    .pv-shell[data-preview-mode="modal"]{padding:0}
+    .pv-shell[data-preview-mode="modal"] .pv-panel{width:100%;height:100%;max-width:100%;border-radius:0}
+    .pv-shell[data-preview-mode="modal"] .pv-body{padding:0 0 12px}
+    .pv-foot{flex-direction:column-reverse;align-items:stretch}
+    .pv-foot .pv-btn{width:100%}
   }
   .assistant-fab{transition:transform .15s ease, box-shadow .15s ease}
   .assistant-fab:hover{transform:scale(1.06);box-shadow:0 14px 34px rgba(185,130,42,0.5)}
@@ -134,8 +190,8 @@
            still works too if they'd rather keep moving forward through the wizard. -->
       <sc-if value="{{ isEditingFromReviewBanner }}" hint-placeholder-val="{{ false }}">
       <div data-noprint style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.25);border-radius:14px;padding:14px 18px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-        <span style="font:600 12px Inter,sans-serif;color:#8A6A22">Editing from Review — your changes are saved automatically.</span>
-        <button onClick="{{ returnToReview }}" style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:10px;padding:9px 16px;cursor:pointer;white-space:nowrap">← Back to Review</button>
+        <span style="font:600 12px Inter,sans-serif;color:#8A6A22">{{ editingFromReviewBannerText }}</span>
+        <button onClick="{{ returnToReview }}" style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:10px;padding:9px 16px;cursor:pointer;white-space:nowrap">{{ returnToReviewLabel }}</button>
       </div>
       </sc-if>
 
@@ -504,7 +560,10 @@
         <div>
           <div style="background:{{ systemVisualBg }};border-radius:22px;padding:40px;position:relative;overflow:hidden;min-height:400px;display:flex;flex-direction:column;justify-content:space-between">
             <div style="display:flex;justify-content:space-between;align-items:flex-start">
-              <div style="display:inline-block;background:rgba(227,167,59,0.16);color:#E3A73B;font:700 11px Inter,sans-serif;padding:7px 14px;border-radius:999px;letter-spacing:.03em">{{ heroBadgeLabel }}</div>
+              <!-- docHeroBadgeLabel, not heroBadgeLabel: the number below is the SAVED option's
+                   capacity once a selection exists, so the badge has to say which of the two
+                   things ("recommended" vs "your selection") it is describing. -->
+              <div style="display:inline-block;background:rgba(227,167,59,0.16);color:#E3A73B;font:700 11px Inter,sans-serif;padding:7px 14px;border-radius:999px;letter-spacing:.03em">{{ docHeroBadgeLabel }}</div>
               <button onClick="{{ toggleEnergyFlow }}" data-noprint style="background:rgba(255,255,255,0.1);color:#fff;font:600 11px Inter,sans-serif;border:1px solid rgba(255,255,255,0.2);border-radius:9px;padding:9px 14px;cursor:pointer">Explore Energy Flow →</button>
             </div>
 
@@ -534,6 +593,7 @@
                 <span style="font:800 72px/1 'Plus Jakarta Sans',sans-serif;color:#fff">{{ docSystemSizeDisplay }}</span>
                 <span style="font:700 18px 'Plus Jakarta Sans',sans-serif;color:#E3A73B">kW SOLAR PV SYSTEM</span>
               </div>
+              <div style="font:500 12px Inter,sans-serif;color:#B7C0C9;line-height:1.6;max-width:520px;margin-bottom:14px">{{ docHeroSubline }}</div>
               <div data-noprint style="display:flex;gap:8px;margin-bottom:16px;background:rgba(255,255,255,0.08);border-radius:11px;padding:4px;width:fit-content">
                 <button onClick="{{ setVisualDay }}" style="{{ visualDayBtnStyle }}">Day</button>
                 <button onClick="{{ setVisualEvening }}" style="{{ visualEveningBtnStyle }}">Evening</button>
@@ -575,9 +635,26 @@
         </div>
         </div>
 
+        <!-- The engineering recommendation and the client's saved selection are two different
+             statements and are reported as two separate cards. Neither one overwrites the other:
+             a client who saved 3 kW and 10 kW still sees the 6 kW recommendation, stated as a
+             recommendation. -->
+        <div style="{{ reviewGridStyle }}">
+          <div style="{{ reviewCardStyle }}">
+            <div style="font:700 10px Inter,sans-serif;color:#8A6A22;letter-spacing:.06em;margin-bottom:8px">ENGINEERING RECOMMENDATION</div>
+            <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:8px">{{ recommendedStandardDisplay }}</div>
+            <p style="margin:0;font:400 12px Inter,sans-serif;color:#667485;line-height:1.6">{{ engineeringReviewNote }}</p>
+          </div>
+          <div style="{{ reviewCardStyle }}">
+            <div style="font:700 10px Inter,sans-serif;color:#215E45;letter-spacing:.06em;margin-bottom:8px">CLIENT SAVED / SELECTED OPTIONS</div>
+            <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:8px">{{ savedCapacitiesSummary }}</div>
+            <p style="margin:0;font:400 12px Inter,sans-serif;color:#667485;line-height:1.6">These are the options saved in System Configuration, and they are what the proposal is generated from. The recommendation on the left is a separate engineering statement and does not replace your selection.</p>
+          </div>
+        </div>
+
         <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:start">
           <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:20px;padding:32px">
-            <div style="font:800 20px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:20px">Configuration Summary</div>
+            <div style="font:800 20px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:20px">{{ configSummaryTitle }}</div>
             <div style="display:flex;flex-direction:column;gap:14px">
               <div style="display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(22,35,47,0.06)"><span style="font:600 12px Inter,sans-serif;color:#667485">Client</span><span style="font:700 13px Inter,sans-serif;color:#16232F">{{ customerNameDisplay }}</span></div>
               <div style="display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(22,35,47,0.06)"><span style="font:600 12px Inter,sans-serif;color:#667485">Average Monthly Bill</span><span style="font:700 13px Inter,sans-serif;color:#16232F">₱{{ avgBillDisplay }}</span></div>
@@ -606,15 +683,210 @@
           </div>
         </div>
 
+        <!-- ============ REVIEW YOUR INFORMATION ============
+             A verification surface, not a second calculator. Every value rendered below comes from
+             the same props the earlier wizard steps, Proposal Review, the generated proposal and
+             the PDF read — see savedAlternativeCards / clientReviewRows / technicalReviewRows in
+             renderVals(). Nothing here recomputes a price, a saving or a quantity. -->
+        <div style="border-top:1px solid rgba(22,35,47,0.1);padding-top:28px">
+          <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px">Review Your Information</div>
+          <p style="margin:0 0 20px;font:400 13px Inter,sans-serif;color:#667485;line-height:1.6">{{ reviewSubtitle }}</p>
+
+          <div style="{{ reviewGridStyle }}">
+            <!-- CLIENT INFORMATION -->
+            <div style="{{ reviewCardStyle }}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px">
+                <div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#16232F;letter-spacing:.02em">CLIENT INFORMATION</div>
+                <button onClick="{{ reviewEditClient }}" data-noprint style="{{ reviewEditBtnStyle }}">✎ Edit</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <sc-for list="{{ clientReviewRows }}" as="row" hint-placeholder-count="6">
+                  <div style="{{ reviewRowStyle }}">
+                    <span style="font:600 11px Inter,sans-serif;color:#667485">{{ row.label }}</span>
+                    <span style="font:700 14px Inter,sans-serif;color:#16232F">{{ row.value }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <!-- ENERGY PROFILE -->
+            <div style="{{ reviewCardStyle }}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px">
+                <div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#16232F;letter-spacing:.02em">ENERGY PROFILE</div>
+                <button onClick="{{ reviewEditEnergy }}" data-noprint style="{{ reviewEditBtnStyle }}">✎ Edit</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+                <sc-for list="{{ energyReviewRows }}" as="row" hint-placeholder-count="6">
+                  <div style="{{ reviewRowStyle }}">
+                    <span style="font:600 11px Inter,sans-serif;color:#667485">{{ row.label }}</span>
+                    <span style="font:700 14px Inter,sans-serif;color:#16232F">{{ row.value }}</span>
+                    <span style="font:500 10px Inter,sans-serif;color:#98A3AD">{{ row.note }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="font:600 10px Inter,sans-serif;color:#667485;letter-spacing:.04em;margin-bottom:8px">ELECTRICITY BILLS ENTERED</div>
+              <div style="{{ reviewBillGridStyle }}">
+                <sc-for list="{{ energyBillRows }}" as="bill" hint-placeholder-count="5">
+                  <div style="background:#F7F5EF;border-radius:10px;padding:8px 10px">
+                    <div style="font:600 10px Inter,sans-serif;color:#667485">{{ bill.label }}</div>
+                    <div style="font:700 13px Inter,sans-serif;color:#16232F">{{ bill.value }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+          <!-- TECHNICAL SITE INSPECTION -->
+          <div style="{{ reviewCardWideStyle }}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px">
+              <div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#16232F;letter-spacing:.02em">TECHNICAL SITE INSPECTION</div>
+              <button onClick="{{ reviewEditTechnical }}" data-noprint style="{{ reviewEditBtnStyle }}">✎ Edit</button>
+            </div>
+            <sc-if value="{{ showInspectionPendingNote }}" hint-placeholder-val="{{ true }}">
+              <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:10px;padding:10px 14px;margin-bottom:14px;font:500 12px Inter,sans-serif;color:#8A6A22">⚠ Technical site inspection not yet completed — final design subject to on-site validation.</div>
+            </sc-if>
+            <div style="{{ reviewOptionRowGridStyle }}">
+              <sc-for list="{{ technicalReviewRows }}" as="row" hint-placeholder-count="8">
+                <div style="{{ reviewRowStyle }}">
+                  <span style="font:600 11px Inter,sans-serif;color:#667485">{{ row.label }}</span>
+                  <span style="font:700 14px Inter,sans-serif;color:#16232F">{{ row.value }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <!-- SYSTEM CONFIGURATION + per-option BOQ and financials.
+               Rendered from savedAlternativeCards, the SAME frozen source Proposal Review and
+               proposal generation use, so the count of cards follows the client's own saved
+               selection instead of assuming two. -->
+          <div style="{{ reviewCardWideStyle }}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px">
+              <div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#16232F;letter-spacing:.02em">SYSTEM CONFIGURATION</div>
+              <button onClick="{{ reviewEditConfiguration }}" data-noprint style="{{ reviewEditBtnStyle }}">✎ Edit</button>
+            </div>
+            <sc-if value="{{ hasSavedAlternatives }}" hint-placeholder-val="{{ true }}">
+              <p style="margin:0 0 18px;font:400 12px Inter,sans-serif;color:#667485">{{ savedAlternativeCount }} proposal option(s) saved. Each option keeps its own components, wiring, bill of quantities and price.</p>
+              <div style="{{ reviewOptionGridStyle }}">
+                <sc-for list="{{ savedAlternativeCards }}" as="opt" hint-placeholder-count="2">
+                  <div style="border:1.5px solid rgba(22,35,47,0.12);border-radius:14px;padding:20px 22px">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+                      <div style="font:800 17px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ opt.optionTitle }}</div>
+                      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end">
+                        <sc-if value="{{ opt.showRecommendedCapacityBadge }}" hint-placeholder-val="{{ false }}">
+                          <span style="{{ opt.shortRecommendedBadgeStyle }}">{{ opt.shortRecommendedBadge }}</span>
+                        </sc-if>
+                        <span style="{{ opt.selectedBadgeStyle }}">{{ opt.selectedBadge }}</span>
+                        <span style="{{ opt.designBadgeStyle }}">{{ opt.designLabel }}</span>
+                      </div>
+                    </div>
+
+                    <sc-if value="{{ opt.showEngineeringReviewNote }}" hint-placeholder-val="{{ false }}">
+                      <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:10px;padding:9px 13px;margin-bottom:12px;font:600 12px Inter,sans-serif;color:#8A6A22">{{ opt.engineeringReviewNoteLine }}</div>
+                    </sc-if>
+                    <sc-for list="{{ opt.warningLines }}" as="wl" hint-placeholder-count="0">
+                      <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:10px;padding:9px 13px;margin-bottom:12px;font:600 12px Inter,sans-serif;color:#8A6A22">{{ wl }}</div>
+                    </sc-for>
+
+                    <div style="{{ reviewOptionRowGridStyle }}">
+                      <sc-for list="{{ opt.configRows }}" as="crow" hint-placeholder-count="10">
+                        <div style="{{ reviewRowStyle }}">
+                          <span style="font:600 11px Inter,sans-serif;color:#667485">{{ crow.label }}</span>
+                          <span style="font:700 14px Inter,sans-serif;color:#16232F">{{ crow.value }}</span>
+                        </div>
+                      </sc-for>
+                    </div>
+
+                    <!-- BOQ SUMMARY — compact by default, expandable to the full frozen line items -->
+                    <div style="margin-top:18px;background:#F7F5EF;border-radius:12px;padding:16px 18px">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+                        <div style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.04em">BILL OF QUANTITIES — {{ opt.capacityDisplay }}</div>
+                        <button onClick="{{ opt.onToggleBoq }}" data-noprint style="{{ reviewEditBtnStyle }}">{{ opt.boqToggleLabel }}</button>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:8px">
+                        <sc-for list="{{ opt.boqSummaryRows }}" as="brow" hint-placeholder-count="5">
+                          <div style="display:flex;justify-content:space-between;gap:12px;font:500 12px Inter,sans-serif;color:#3A4756">
+                            <span>{{ brow.label }}</span><span style="font:700 12px Inter,sans-serif;color:#16232F;white-space:nowrap">₱{{ brow.amountDisplay }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                      <sc-if value="{{ opt.showBoqSummaryNote }}" hint-placeholder-val="{{ false }}">
+                        <p style="margin:10px 0 0;font:400 11px Inter,sans-serif;color:#98A3AD;line-height:1.5">{{ opt.boqSummaryNote }}</p>
+                      </sc-if>
+
+                      <sc-if value="{{ opt.showBoqDetail }}" hint-placeholder-val="{{ false }}">
+                        <div style="{{ boqTableWrapStyle }}">
+                          <div style="min-width:420px;border-top:1px solid rgba(22,35,47,0.1);padding-top:12px">
+                            <div style="display:flex;justify-content:space-between;gap:12px;font:700 10px Inter,sans-serif;color:#667485;letter-spacing:.04em;padding-bottom:8px">
+                              <span>ITEM &amp; DESCRIPTION</span><span>AMOUNT</span>
+                            </div>
+                            <sc-for list="{{ opt.boqLines }}" as="line" hint-placeholder-count="8">
+                              <div style="display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid rgba(22,35,47,0.06)">
+                                <div>
+                                  <div style="font:700 12px Inter,sans-serif;color:#16232F">{{ line.label }}</div>
+                                  <div style="font:500 11px Inter,sans-serif;color:#667485;line-height:1.5">{{ line.detail }}</div>
+                                </div>
+                                <div style="font:700 12px Inter,sans-serif;color:#16232F;white-space:nowrap">₱{{ line.amountDisplay }}</div>
+                              </div>
+                            </sc-for>
+                          </div>
+                        </div>
+                      </sc-if>
+
+                      <div style="border-top:1px solid rgba(22,35,47,0.12);margin-top:12px;padding-top:12px;display:flex;flex-direction:column;gap:7px">
+                        <div style="display:flex;justify-content:space-between;gap:12px;font:600 12px Inter,sans-serif;color:#3A4756"><span>BOQ Subtotal (VAT-exclusive)</span><span style="white-space:nowrap">₱{{ opt.boqSubtotalDisplay }}</span></div>
+                        <div style="display:flex;justify-content:space-between;gap:12px;font:600 12px Inter,sans-serif;color:#3A4756"><span>{{ opt.boqMarkupLabel }}</span><span style="white-space:nowrap">₱{{ opt.boqMarkupDisplay }}</span></div>
+                        <div style="display:flex;justify-content:space-between;gap:12px;font:500 11px Inter,sans-serif;color:#98A3AD"><span>{{ opt.boqVatLabel }}</span><span style="white-space:nowrap">₱{{ opt.vatAmountDisplay }}</span></div>
+                        <div style="display:flex;justify-content:space-between;gap:12px;font:500 11px Inter,sans-serif;color:#98A3AD"><span>Total VAT-inclusive — reference</span><span style="white-space:nowrap">₱{{ opt.vatInclusiveDisplay }}</span></div>
+                        <div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:1px solid rgba(22,35,47,0.12);padding-top:9px"><span style="font:800 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">FINAL PROJECT PRICE</span><span style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;white-space:nowrap">₱{{ opt.finalPriceDisplay }}</span></div>
+                      </div>
+                    </div>
+
+                    <!-- FINANCIAL REVIEW — the option's own frozen figures -->
+                    <div style="margin-top:16px">
+                      <div style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.04em;margin-bottom:10px">FINANCIAL SUMMARY — {{ opt.capacityDisplay }}</div>
+                      <div style="{{ reviewFinancialGridStyle }}">
+                        <sc-for list="{{ opt.financialRows }}" as="frow" hint-placeholder-count="6">
+                          <div>
+                            <div style="font:600 10px Inter,sans-serif;color:#667485">{{ frow.label }}</div>
+                            <div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ frow.value }}</div>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ showFinanceNoSelectionWarning }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.3);border-radius:12px;padding:16px 18px">
+                <div style="font:700 13px Inter,sans-serif;color:#8A6A22;margin-bottom:6px">No saved proposal selection</div>
+                <p style="margin:0 0 12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">This review reports the proposal options saved in System Configuration. Choose a system type and {{ capacityRangeSentenceFragment }}, then press Save Proposal Selection.</p>
+                <button onClick="{{ reviewEditConfiguration }}" data-noprint style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Go to System Configuration</button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <!-- ============ FINAL CONFIRMATION ============
+             Gated by the SAME checks Proposal Review and generateProposal() enforce
+             (validateConfiguration + validateSavedSelection) — no separate rule. -->
         <div style="background:#0B1B2B;border-radius:20px;padding:32px;text-align:center;color:#fff">
-          <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;margin-bottom:8px">Ready to review this proposal?</div>
-          <p style="margin:0 0 22px;font:400 13px Inter,sans-serif;color:#B7C0C9">Continue to a final review before generating the client-ready proposal.</p>
-          <sc-if value="{{ configValid }}" hint-placeholder-val="{{ true }}">
-            <button onClick="{{ goToReview }}" style="width:100%;max-width:360px;margin:0 auto;display:block;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 14px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:16px 0;cursor:pointer">Continue to Review →</button>
+          <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;margin-bottom:8px">Ready to continue?</div>
+          <p style="margin:0 0 22px;font:400 13px Inter,sans-serif;color:#B7C0C9;line-height:1.6">Please confirm that the information, configuration and pricing above are correct before proceeding.</p>
+          <sc-if value="{{ reviewIsBlocked }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:14px 18px;max-width:520px;margin:0 auto 18px;text-align:left">
+              <div style="font:700 12px Inter,sans-serif;color:#933333;margin-bottom:8px">Cannot continue yet</div>
+              <sc-for list="{{ reviewBlockReasons }}" as="reason" hint-placeholder-count="1">
+                <div style="font:500 12px Inter,sans-serif;color:#933333;line-height:1.5;margin-bottom:4px">• {{ reason }}</div>
+              </sc-for>
+            </div>
           </sc-if>
-          <sc-if value="{{ configInvalid }}" hint-placeholder-val="{{ false }}">
-            <div style="background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:12px 16px;font:600 12px Inter,sans-serif;color:#933333;max-width:420px;margin:0 auto">{{ configMismatchMessage }}</div>
-          </sc-if>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">
+            <sc-if value="{{ reviewCanContinue }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ goToReview }}" style="flex:1 1 260px;max-width:360px;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 14px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:16px 0;cursor:pointer">Continue to Proposal Review →</button>
+            </sc-if>
+            <button onClick="{{ reviewEditConfiguration }}" data-noprint style="flex:1 1 240px;max-width:320px;background:rgba(255,255,255,0.08);color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:16px 0;cursor:pointer">Return to System Configuration</button>
+          </div>
         </div>
       </div>
       </sc-if>
@@ -776,129 +1048,164 @@
       <!-- ============ STEP 08 — GENERATE PROPOSAL (Choose Proposal Format) ============ -->
       <sc-if value="{{ isStepGenerateReady }}" hint-placeholder-val="{{ false }}">
       <div id="sec-generate" data-screen-label="Generate Proposal" style="animation:fadeUp .3s ease">
-        <div style="text-align:center;position:relative;margin-bottom:28px">
+        <div id="generate-step">
+        <div style="text-align:center;position:relative;margin-bottom:24px">
           <div style="position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:420px;height:220px;background:radial-gradient(ellipse at center, rgba(227,167,59,0.16) 0%, rgba(227,167,59,0) 70%);pointer-events:none"></div>
-          <div style="position:relative;display:inline-flex;align-items:center;gap:6px;background:#E8F3EC;color:#2E7D5B;font:700 11px Inter,sans-serif;letter-spacing:.06em;padding:6px 14px;border-radius:999px;margin-bottom:14px">
+          <div style="position:relative;display:inline-flex;align-items:center;gap:6px;background:#E8F3EC;color:#2E7D5B;font:700 11px Inter,sans-serif;letter-spacing:.06em;padding:6px 14px;border-radius:999px;margin-bottom:12px">
             <span style="width:6px;height:6px;border-radius:50%;background:#2E7D5B"></span>PROPOSAL READY
           </div>
-          <h2 style="position:relative;margin:0 0 8px;font:800 32px 'Plus Jakarta Sans',sans-serif;color:#16232F;letter-spacing:-.01em">Choose Your Proposal Format</h2>
-          <p style="position:relative;margin:0 0 6px;font:400 15px Inter,sans-serif;color:#667485">Select the presentation style that best fits your client.</p>
-          <div style="position:relative;font:600 11px Inter,sans-serif;color:#98A3AD">Proposal data verified</div>
+          <!-- No explanatory subtitle here by design: the badge, the heading and the summary bar
+               below carry the whole message, and the two cards are self-describing. -->
+          <h2 style="position:relative;margin:0;font:800 32px 'Plus Jakarta Sans',sans-serif;color:#16232F;letter-spacing:-.01em">Choose Your Proposal Format</h2>
         </div>
 
-        <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:20px;padding:24px 32px;box-shadow:0 1px 2px rgba(22,35,47,0.04), 0 16px 32px -20px rgba(22,35,47,0.18);display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:32px">
-          <div style="text-align:center;padding:0 12px;border-right:1px solid rgba(22,35,47,0.08)">
-            <div style="font:600 11px Inter,sans-serif;color:#98A3AD;letter-spacing:.04em;margin-bottom:6px">AVERAGE MONTHLY BILL</div>
-            <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ avgBillDisplay }}</div>
+        <div id="generate-summary" style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:20px 28px;box-shadow:0 1px 2px rgba(22,35,47,0.04), 0 16px 32px -22px rgba(22,35,47,0.18);margin-bottom:22px">
+          <div class="gen-stat">
+            <div style="font:600 10px Inter,sans-serif;color:#98A3AD;letter-spacing:.06em;margin-bottom:5px">AVERAGE MONTHLY BILL</div>
+            <div style="font:800 24px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ avgBillDisplay }}</div>
           </div>
-          <div style="text-align:center;padding:0 12px;border-right:1px solid rgba(22,35,47,0.08)">
-            <div style="font:600 11px Inter,sans-serif;color:#98A3AD;letter-spacing:.04em;margin-bottom:6px">RECOMMENDED SYSTEM</div>
-            <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ recommendedSizeDisplay }} kW Hybrid</div>
+          <div class="gen-stat">
+            <div style="font:600 10px Inter,sans-serif;color:#98A3AD;letter-spacing:.06em;margin-bottom:5px">RECOMMENDED SYSTEM</div>
+            <div style="font:800 24px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ recommendedSizeDisplay }} kW {{ savedSystemTypeShort }}</div>
           </div>
-          <div style="text-align:center;padding:0 12px">
-            <div style="font:600 11px Inter,sans-serif;color:#98A3AD;letter-spacing:.04em;margin-bottom:6px">ESTIMATED INVESTMENT</div>
-            <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ selectedCostDisplay }}</div>
+          <div class="gen-stat">
+            <div style="font:600 10px Inter,sans-serif;color:#98A3AD;letter-spacing:.06em;margin-bottom:5px">ESTIMATED INVESTMENT</div>
+            <div style="font:800 24px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ selectedCostDisplay }}</div>
           </div>
         </div>
 
-        <div id="generate-format-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+        <!-- Both options use the SAME .fmt-card structure (head → title → description →
+             mini preview → features → flexible spacer → CTA), so they are equal-width,
+             equal-height and their buttons land on the same line without any per-card
+             margin corrections. -->
+        <div id="generate-format-grid">
 
           <!-- VISUAL PROPOSAL CARD -->
-          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:22px;padding:28px;box-shadow:0 1px 2px rgba(22,35,47,0.04), 0 20px 40px -24px rgba(227,167,59,0.35);transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease" style-hover="transform:translateY(-3px);box-shadow:0 1px 2px rgba(22,35,47,0.04), 0 26px 48px -20px rgba(227,167,59,0.4);border-color:rgba(227,167,59,0.4)">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
-              <div style="display:inline-flex;align-items:center;gap:6px;background:#FBF1DC;color:#B9822A;font:700 10px Inter,sans-serif;letter-spacing:.05em;padding:6px 12px;border-radius:999px">RECOMMENDED</div>
-              <div style="width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#FBF1DC,#F2DDB0);display:flex;align-items:center;justify-content:center">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 3h9l5 5v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="#B9822A" stroke-width="1.6"/><circle cx="12" cy="13" r="3" stroke="#B9822A" stroke-width="1.6"/><path d="M9 18h6" stroke="#B9822A" stroke-width="1.6" stroke-linecap="round"/></svg>
-              </div>
-            </div>
-            <div style="font:700 20px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px">Visual Proposal</div>
-            <p style="margin:0 0 18px;font:400 13px Inter,sans-serif;color:#667485;line-height:1.6">Best for presenting one recommended solar solution.</p>
-
-            <div style="position:relative;height:200px;border-radius:16px;background:linear-gradient(160deg,#16232F,#0B1B2B);margin-bottom:20px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06)" style-hover="transform:scale(1.015)">
-              <div style="position:absolute;top:16px;left:16px;right:16px;bottom:16px;background:#fff;border-radius:10px;padding:14px;box-shadow:0 12px 24px rgba(0,0,0,0.25)">
-                <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
-                  <div style="width:14px;height:14px;border-radius:4px;background:linear-gradient(135deg,#E3A73B,#B9822A)"></div>
-                  <div style="font:700 8px 'Plus Jakarta Sans',sans-serif;color:#16232F">SOLAR SOLUTIONS</div>
+          <div class="fmt-card" style="{{ visualCardStyle }}">
+            <div class="fmt-card-body">
+              <div class="fmt-card-head">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span style="display:inline-flex;align-items:center;background:#FBF1DC;color:#B9822A;font:700 10px Inter,sans-serif;letter-spacing:.05em;padding:6px 12px;border-radius:999px">RECOMMENDED</span>
+                  <sc-if value="{{ visualIsSelected }}" hint-placeholder-val="{{ false }}">
+                    <span style="display:inline-flex;align-items:center;gap:5px;background:#E8F3EC;color:#215E45;font:700 10px Inter,sans-serif;letter-spacing:.05em;padding:6px 12px;border-radius:999px">✓ SELECTED</span>
+                  </sc-if>
                 </div>
-                <div style="height:44px;border-radius:6px;background:#F0EDE5;margin-bottom:8px"></div>
-                <div style="display:flex;gap:6px;margin-bottom:8px">
-                  <div style="flex:1.4;height:26px;border-radius:6px;background:#E8F3EC"></div>
-                  <div style="flex:1;height:26px;border-radius:6px;background:#FBF1DC"></div>
-                </div>
-                <div style="display:flex;gap:5px">
-                  <div style="flex:1;height:14px;border-radius:4px;background:#F0EDE5"></div>
-                  <div style="flex:1;height:14px;border-radius:4px;background:#F0EDE5"></div>
-                  <div style="flex:1;height:14px;border-radius:4px;background:#F0EDE5"></div>
+                <div style="width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#FBF1DC,#F2DDB0);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 3h9l5 5v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="#B9822A" stroke-width="1.6"/><circle cx="12" cy="13" r="3" stroke="#B9822A" stroke-width="1.6"/><path d="M9 18h6" stroke="#B9822A" stroke-width="1.6" stroke-linecap="round"/></svg>
                 </div>
               </div>
-            </div>
+              <div class="fmt-card-title">Visual Proposal</div>
+              <p class="fmt-card-desc">One presentation document for {{ visualHeadlineLabel }} — the system, the savings and the investment on a single page.</p>
 
-            <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:22px">
-              <sc-for list="{{ visualProposalFeatures }}" as="f" hint-placeholder-count="5">
-                <div style="display:flex;align-items:center;gap:8px">
-                  <span style="color:#B9822A;font:700 12px Inter,sans-serif">✓</span>
-                  <span style="font:500 12px Inter,sans-serif;color:#3A4756">{{ f }}</span>
+              <!-- Miniature of the real document, drawn from this project's own figures. -->
+              <div class="fmt-preview" style="background:linear-gradient(160deg,#16232F,#0B1B2B);padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06)">
+                <div style="height:100%;background:#fff;border-radius:9px;padding:12px 13px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 24px rgba(0,0,0,0.25)">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(22,35,47,0.08);padding-bottom:7px">
+                    <div style="display:flex;align-items:center;gap:6px;min-width:0">
+                      <div style="width:13px;height:13px;border-radius:4px;background:linear-gradient(135deg,#E3A73B,#B9822A);flex-shrink:0"></div>
+                      <div style="font:800 8px 'Plus Jakarta Sans',sans-serif;color:#16232F;letter-spacing:.04em">SOLAR SOLUTIONS</div>
+                    </div>
+                    <div style="font:600 7px Inter,sans-serif;color:#98A3AD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52%">{{ customerNameDisplay }}</div>
+                  </div>
+                  <div style="display:flex;align-items:flex-end;gap:8px">
+                    <div style="flex:1;min-width:0">
+                      <div style="font:700 7px Inter,sans-serif;color:#B9822A;letter-spacing:.05em">RECOMMENDED SYSTEM</div>
+                      <div style="font:800 20px/1.1 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ docSystemSizeDisplay }} kW</div>
+                    </div>
+                    <div style="width:44%;height:32px;border-radius:6px;background:linear-gradient(135deg,#2b4360,#16232F)"></div>
+                  </div>
+                  <div style="display:flex;gap:6px">
+                    <div style="flex:1;background:#E8F3EC;border-radius:6px;padding:6px 7px;min-width:0">
+                      <div style="font:600 6px Inter,sans-serif;color:#2E7D5B;letter-spacing:.04em">MONTHLY SAVINGS</div>
+                      <div style="font:800 10px 'Plus Jakarta Sans',sans-serif;color:#215E45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">₱{{ monthlySavingsDisplay }}</div>
+                    </div>
+                    <div style="flex:1;background:#FBF1DC;border-radius:6px;padding:6px 7px;min-width:0">
+                      <div style="font:600 6px Inter,sans-serif;color:#8A6A22;letter-spacing:.04em">INVESTMENT</div>
+                      <div style="font:800 10px 'Plus Jakarta Sans',sans-serif;color:#8A6A22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">₱{{ selectedCostDisplay }}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:5px;margin-top:auto">
+                    <div style="flex:1;height:11px;border-radius:3px;background:#F0EDE5"></div>
+                    <div style="flex:1;height:11px;border-radius:3px;background:#F0EDE5"></div>
+                    <div style="flex:1;height:11px;border-radius:3px;background:#F0EDE5"></div>
+                  </div>
                 </div>
-              </sc-for>
+              </div>
+
+              <div class="fmt-feats">
+                <sc-for list="{{ visualProposalFeatures }}" as="f" hint-placeholder-count="5">
+                  <div class="fmt-feat"><span aria-hidden="true">✓</span><span>{{ f }}</span></div>
+                </sc-for>
+              </div>
             </div>
 
-            <button onClick="{{ chooseVisual }}" style="width:100%;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 14px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:15px 0;cursor:pointer">Preview Visual Proposal</button>
+            <div class="fmt-card-cta">
+              <button id="preview-visual-btn" class="fmt-btn" onClick="{{ previewVisualProposal }}" aria-label="Preview the Visual Proposal — opens a preview, nothing is sent">Preview Visual Proposal</button>
+            </div>
           </div>
 
-          <!-- COMPARISON PROPOSAL CARD -->
-          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:22px;padding:28px;box-shadow:0 1px 2px rgba(22,35,47,0.04), 0 20px 40px -26px rgba(22,35,47,0.3);transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease" style-hover="transform:translateY(-3px);box-shadow:0 1px 2px rgba(22,35,47,0.04), 0 26px 48px -22px rgba(22,35,47,0.35);border-color:rgba(22,35,47,0.18)">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
-              <div style="display:inline-flex;align-items:center;gap:6px;background:#FBF1DC;color:#8A6A22;font:700 10px Inter,sans-serif;letter-spacing:.05em;padding:6px 12px;border-radius:999px">RECOMMENDED VISUAL</div>
-              <div style="width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#1F2E3B,#16232F);display:flex;align-items:center;justify-content:center">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="5" height="14" rx="1" stroke="#F2B544" stroke-width="1.6"/><rect x="9.5" y="3" width="5" height="16" rx="1" stroke="#F2B544" stroke-width="1.6"/><rect x="16" y="8" width="5" height="11" rx="1" stroke="#F2B544" stroke-width="1.6"/></svg>
-              </div>
-            </div>
-            <div style="font:700 20px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px">Two-Option Visual Proposal</div>
-            <p style="margin:0 0 18px;font:400 13px Inter,sans-serif;color:#667485;line-height:1.6">Shows the verified 6 kW and 10 kW recommendations with their own savings, payback and project details.</p>
-
-            <div style="position:relative;height:200px;border-radius:16px;background:linear-gradient(160deg,#EFEAE0,#E4DCCB);margin-bottom:20px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;gap:12px;padding:16px" style-hover="transform:scale(1.015)">
-              <div style="width:60px;background:#fff;border-radius:8px 8px 0 0;box-shadow:0 10px 20px rgba(22,35,47,0.12);padding:10px 8px;text-align:center">
-                <div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">3 kW</div>
-                <div style="height:30px"></div>
-              </div>
-              <div style="width:60px;background:#fff;border-radius:8px 8px 0 0;box-shadow:0 14px 26px rgba(22,35,47,0.16);padding:10px 8px;text-align:center;transform:translateY(-14px)">
-                <div style="display:inline-block;background:#E3A73B;color:#16232F;font:700 7px Inter,sans-serif;padding:2px 6px;border-radius:999px;margin-bottom:4px">BEST FIT</div>
-                <div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">6 kW</div>
-                <div style="height:44px"></div>
-              </div>
-              <div style="width:60px;background:#fff;border-radius:8px 8px 0 0;box-shadow:0 10px 20px rgba(22,35,47,0.12);padding:10px 8px;text-align:center">
-                <div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">10 kW</div>
-                <div style="height:58px"></div>
-              </div>
-            </div>
-
-            <div style="margin:-4px 0 18px;padding:12px;border:1px solid rgba(22,35,47,0.08);border-radius:12px;background:#F7F5EF">
-              <div style="font:700 10px Inter,sans-serif;color:#667485;letter-spacing:.04em;margin-bottom:8px">PACKAGES TO INCLUDE</div>
-              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
-                <button onClick="{{ toggleComparison3 }}" style="{{ comparison3ToggleStyle }}">{{ comparison3ToggleLabel }}</button>
-                <button onClick="{{ toggleComparison6 }}" style="{{ comparison6ToggleStyle }}">{{ comparison6ToggleLabel }}</button>
-                <button onClick="{{ toggleComparison10 }}" style="{{ comparison10ToggleStyle }}">{{ comparison10ToggleLabel }}</button>
-              </div>
-              <div style="font:500 9px Inter,sans-serif;color:#98A3AD;margin-top:7px">Select at least two packages. Default: 6 kW and 10 kW.</div>
-            </div>
-
-            <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:22px">
-              <sc-for list="{{ comparisonProposalFeatures }}" as="f" hint-placeholder-count="4">
-                <div style="display:flex;align-items:center;gap:8px">
-                  <span style="color:#16232F;font:700 12px Inter,sans-serif">✓</span>
-                  <span style="font:500 12px Inter,sans-serif;color:#3A4756">{{ f }}</span>
+          <!-- TWO-OPTION PROPOSAL CARD — identical structure to the card above. -->
+          <div class="fmt-card" style="{{ comparisonCardStyle }}">
+            <div class="fmt-card-body">
+              <div class="fmt-card-head">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span style="display:inline-flex;align-items:center;background:#F0EDE5;color:#5B6B7A;font:700 10px Inter,sans-serif;letter-spacing:.05em;padding:6px 12px;border-radius:999px">SIDE BY SIDE</span>
+                  <sc-if value="{{ comparisonIsSelected }}" hint-placeholder-val="{{ false }}">
+                    <span style="display:inline-flex;align-items:center;gap:5px;background:#E8F3EC;color:#215E45;font:700 10px Inter,sans-serif;letter-spacing:.05em;padding:6px 12px;border-radius:999px">✓ SELECTED</span>
+                  </sc-if>
                 </div>
-              </sc-for>
+                <div style="width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#1F2E3B,#16232F);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="5" height="14" rx="1" stroke="#F2B544" stroke-width="1.6"/><rect x="9.5" y="3" width="5" height="16" rx="1" stroke="#F2B544" stroke-width="1.6"/><rect x="16" y="8" width="5" height="11" rx="1" stroke="#F2B544" stroke-width="1.6"/></svg>
+                </div>
+              </div>
+              <div class="fmt-card-title">Two-Option Visual Proposal</div>
+              <p class="fmt-card-desc">{{ comparisonCardDescription }}</p>
+
+              <!-- Driven by the SAVED proposal alternatives (savedAlternativeCards), never by a
+                   decorative 3/6/10 set — see proposalOptionMinis in render(). -->
+              <div class="fmt-preview" style="background:linear-gradient(160deg,#EFEAE0,#E4DCCB);display:flex;align-items:flex-end;justify-content:center;gap:12px;padding:16px 16px 0">
+                <sc-for list="{{ proposalOptionMinis }}" as="opt" hint-placeholder-count="2">
+                  <div style="{{ opt.tileStyle }}">
+                    <sc-if value="{{ opt.isRecommendedCapacity }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:inline-block;background:#E3A73B;color:#16232F;font:700 7px Inter,sans-serif;padding:2px 6px;border-radius:999px;margin-bottom:4px;white-space:nowrap">BEST FIT</div>
+                    </sc-if>
+                    <div style="font:600 6px Inter,sans-serif;color:#98A3AD;letter-spacing:.05em">{{ opt.optionNumberLabel }}</div>
+                    <div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#16232F;white-space:nowrap">{{ opt.capacityDisplay }}</div>
+                    <div style="font:600 8px Inter,sans-serif;color:#8A6A22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">₱{{ opt.investmentDisplay }}</div>
+                    <div style="{{ opt.barStyle }}"></div>
+                  </div>
+                </sc-for>
+              </div>
+
+              <div class="fmt-feats">
+                <sc-for list="{{ comparisonProposalFeatures }}" as="f" hint-placeholder-count="4">
+                  <div class="fmt-feat"><span aria-hidden="true">✓</span><span>{{ f }}</span></div>
+                </sc-for>
+              </div>
             </div>
 
-            <button onClick="{{ chooseComparison }}" style="width:100%;background:#16232F;color:#fff;font:700 14px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:15px 0;cursor:pointer">Preview Two-Option Proposal</button>
+            <div class="fmt-card-cta">
+              <button id="preview-comparison-btn" class="fmt-btn" onClick="{{ previewComparisonProposal }}" aria-label="Preview the Two-Option Proposal — opens a preview, nothing is sent">Preview Two-Option Proposal</button>
+            </div>
           </div>
         </div>
 
-        <div style="text-align:center;margin-top:28px">
+        <!-- FINAL ACTION — deliberately separate from Preview. Previewing never generates or
+             emails anything; this is the only control on this screen that opens the final
+             document (and therefore the existing PDF/email behaviour). -->
+        <div style="margin-top:24px;background:#16232F;border-radius:18px;padding:20px 26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+          <div>
+            <div style="font:700 10px Inter,sans-serif;color:#8CA0B3;letter-spacing:.06em;margin-bottom:5px">SELECTED FORMAT</div>
+            <div style="font:700 16px 'Plus Jakarta Sans',sans-serif;color:#fff">{{ selectedFormatLabel }}</div>
+          </div>
+          <button class="gen-final-btn" onClick="{{ openSelectedProposal }}" disabled="{{ noSelectedProposalFormat }}" aria-label="Generate the selected proposal">{{ generateFinalLabel }}</button>
+        </div>
+
+        <div style="text-align:center;margin-top:22px">
           <button onClick="{{ goToReview }}" style="background:none;border:none;color:#667485;font:600 13px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px">
             <span aria-hidden="true">←</span>Back to Proposal Summary
           </button>
+        </div>
         </div>
       </div>
       </sc-if>
@@ -965,7 +1272,7 @@
             <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F">Choose Proposal Capacities</div>
             <div style="font:700 12px Inter,sans-serif;color:#16232F">{{ capacityCounterText }}</div>
           </div>
-          <p style="margin:0 0 10px;font:400 12px Inter,sans-serif;color:#667485">Select one or two capacities to include in the client proposal.</p>
+          <p style="margin:0 0 10px;font:400 12px Inter,sans-serif;color:#667485">{{ capacitySelectionHelpSentence }}</p>
           <!-- The exact Energy Profile figure and the verified package it maps to are shown as
                two separate facts, so a client is never told 3.5 kW and 6 kW are the same thing. -->
           <div style="background:#FBF9F4;border:1px solid rgba(185,130,42,0.22);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;gap:22px;flex-wrap:wrap">
@@ -1344,17 +1651,39 @@
             <button onClick="{{ goToConfiguration }}" data-noprint style="background:none;border:1px solid rgba(22,35,47,0.14);border-radius:9px;color:#B9822A;font:700 11px Inter,sans-serif;padding:7px 13px;cursor:pointer">Change in System Configuration</button>
           </div>
           <sc-if value="{{ hasSavedAlternatives }}" hint-placeholder-val="{{ true }}">
-            <div style="font:500 12px Inter,sans-serif;color:#667485;margin-bottom:14px">Saved system type: <b style="color:#16232F">{{ savedSystemTypeDisplay }}</b></div>
-            <div style="{{ savedAltGridStyle }}">
+            <div style="font:500 12px Inter,sans-serif;color:#667485;margin-bottom:6px">Saved system type: <b style="color:#16232F">{{ savedSystemTypeDisplay }}</b> · {{ savedAlternativeCount }} option(s) selected</div>
+            <sc-if value="{{ showFinanceRecommendationNote }}" hint-placeholder-val="{{ true }}">
+              <div style="font:500 11px Inter,sans-serif;color:#8A6A22;background:#FBF1DC;border-radius:9px;padding:8px 12px;margin-bottom:14px">{{ financeRecommendationNote }}</div>
+            </sc-if>
+            <!-- One card per SAVED option, in the client's own order. There is no fixed card count
+                 and no recommendation-derived card: this grid is a straight map over
+                 savedAlternativeCards, which is built from src.savedAlternatives. -->
+            <div style="{{ financeOptionGridStyle }}">
               <sc-for list="{{ savedAlternativeCards }}" as="fa" hint-placeholder-count="2">
-                <div style="border:1.5px solid rgba(22,35,47,0.12);border-radius:14px;padding:18px 20px">
-                  <div style="font:600 10px Inter,sans-serif;color:#B9822A;letter-spacing:.05em">{{ fa.optionLabel }}</div>
-                  <div style="font:700 16px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:2px">{{ fa.capacityDisplay }} · {{ fa.systemTypeLabel }}</div>
+                <div style="border:1.5px solid rgba(22,35,47,0.12);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;height:100%;box-sizing:border-box">
+                  <div style="font:600 10px Inter,sans-serif;color:#B9822A;letter-spacing:.05em">{{ fa.optionNumberLabel }}</div>
+                  <div style="font:700 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:2px">{{ fa.capacityDisplay }}</div>
+                  <div style="font:600 12px Inter,sans-serif;color:#3A4756;margin-bottom:8px">{{ fa.systemTypeLabel }} System</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+                    <span style="{{ fa.selectedBadgeStyle }}">{{ fa.selectedBadge }}</span>
+                    <sc-if value="{{ fa.showRecommendedCapacityBadge }}" hint-placeholder-val="{{ false }}">
+                      <span style="{{ fa.shortRecommendedBadgeStyle }}">{{ fa.shortRecommendedBadge }}</span>
+                    </sc-if>
+                  </div>
                   <div style="font:500 11px Inter,sans-serif;color:#667485;margin-bottom:12px">{{ fa.designLabel }}</div>
-                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-                    <div><div style="font:600 10px Inter,sans-serif;color:#667485">Estimated Investment</div><div style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ fa.investmentDisplay }}</div></div>
-                    <div><div style="font:600 10px Inter,sans-serif;color:#667485">Monthly Savings</div><div style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ fa.monthlySavingsDisplay }}</div></div>
-                    <div><div style="font:600 10px Inter,sans-serif;color:#667485">Payback</div><div style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ fa.paybackDisplay }} yrs</div></div>
+                  <div style="font:500 11px Inter,sans-serif;color:#667485;display:flex;flex-direction:column;gap:3px;margin-bottom:12px">
+                    <sc-for list="{{ fa.inverterLines }}" as="fil" hint-placeholder-count="1"><div>Inverter · {{ fil }}</div></sc-for>
+                    <sc-for list="{{ fa.batteryLines }}" as="fbl" hint-placeholder-count="1"><div>Battery · {{ fbl }}</div></sc-for>
+                  </div>
+                  <div style="margin-top:auto;border-top:1px solid rgba(22,35,47,0.08);padding-top:12px">
+                    <div style="font:600 10px Inter,sans-serif;color:#667485">Final Project Price</div>
+                    <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:10px">₱{{ fa.investmentDisplay }}</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                      <div><div style="font:600 10px Inter,sans-serif;color:#667485">Monthly Savings</div><div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ fa.monthlySavingsDisplay }}</div></div>
+                      <div><div style="font:600 10px Inter,sans-serif;color:#667485">Annual Savings</div><div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ fa.annualSavingsDisplay }}</div></div>
+                      <div><div style="font:600 10px Inter,sans-serif;color:#667485">Payback</div><div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ fa.paybackDisplay }} yrs</div></div>
+                      <div><div style="font:600 10px Inter,sans-serif;color:#667485">10-Year Savings</div><div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ fa.tenYearSavingsDisplay }}</div></div>
+                    </div>
                   </div>
                 </div>
               </sc-for>
@@ -1363,7 +1692,7 @@
           <sc-if value="{{ showFinanceNoSelectionWarning }}" hint-placeholder-val="{{ false }}">
             <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.3);border-radius:12px;padding:16px 18px">
               <div style="font:700 13px Inter,sans-serif;color:#8A6A22;margin-bottom:6px">No saved proposal selection</div>
-              <p style="margin:0 0 12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">Financial Analysis reports on the proposal options you saved in System Configuration. Choose a system type and one or two capacities, then press Save Proposal Selection.</p>
+              <p style="margin:0 0 12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">Financial Analysis reports on the proposal options you saved in System Configuration. Choose a system type and {{ capacityRangeSentenceFragment }}, then press Save Proposal Selection.</p>
               <button onClick="{{ goToConfiguration }}" data-noprint style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Go to System Configuration</button>
             </div>
           </sc-if>
@@ -1783,10 +2112,31 @@
 </div>
 </sc-if>
 
-<!-- ============ PROPOSAL PREVIEW (Visual + Comparison) ============ -->
-<sc-if value="{{ isPreviewView }}" hint-placeholder-val="{{ false }}">
-<div style="max-width:1200px;margin:0 auto;padding-bottom:60px">
+<!-- ============ PROPOSAL DOCUMENT (Visual + Comparison) ============
+     ONE implementation, rendered in two shells:
+       • preview modal  — opened from the format cards (view stays 'calculator'), read-only,
+         never generates or emails anything;
+       • full page      — the final document, opened by "Generate Proposal" on the format
+         screen, with the unchanged Download PDF / Print / Email toolbar.
+     Because both shells wrap exactly this markup and read exactly the same bindings, what the
+     client sees in the preview is what the final document and the PDF contain. -->
+<sc-if value="{{ isProposalDocumentVisible }}" hint-placeholder-val="{{ false }}">
+<div class="pv-shell" data-preview-mode="{{ previewMode }}">
+<div id="proposal-preview-dialog" class="pv-panel" role="{{ previewDialogRole }}" aria-modal="{{ previewDialogAriaModal }}" aria-label="{{ previewDialogTitle }}" tabindex="-1">
 
+  <sc-if value="{{ isPreviewModal }}" hint-placeholder-val="{{ false }}">
+  <div class="pv-head" data-noprint>
+    <div>
+      <div style="font:700 9px Inter,sans-serif;color:#8CA0B3;letter-spacing:.08em;margin-bottom:3px">PREVIEW — NOTHING IS SENT YET</div>
+      <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#fff">{{ previewDialogTitle }}</div>
+    </div>
+    <button class="pv-close" onClick="{{ closeProposalPreview }}" aria-label="Close preview">×</button>
+  </div>
+  </sc-if>
+
+  <div class="pv-body">
+
+  <sc-if value="{{ isPreviewPage }}" hint-placeholder-val="{{ false }}">
   <div data-noprint style="position:sticky;top:0;z-index:10;background:#16232F;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 16px 16px">
     <div style="display:flex;align-items:center;gap:14px">
       <button onClick="{{ backToFormats }}" style="font:600 12px Inter,sans-serif;color:#B7C0C9;background:none;border:none;cursor:pointer;padding:9px 10px;min-height:32px">← Formats</button>
@@ -1803,6 +2153,7 @@
       <button onClick="{{ openEmailProposal }}" style="font:600 12px Inter,sans-serif;color:#fff;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:9px;padding:8px 14px;cursor:pointer">Email My Proposal</button>
     </div>
   </div>
+  </sc-if>
 
   <sc-if value="{{ isProposalView }}" hint-placeholder-val="{{ true }}">
   <!-- ================= ONE-PAGE PROPOSAL ================= -->
@@ -1895,8 +2246,9 @@
       </div>
     </div>
 
-    <!-- SAVED PROPOSAL OPTIONS — one block per saved alternative, each with its own component
-         list, wire lines, investment and payback. The two are never merged into one total. -->
+    <!-- SAVED PROPOSAL OPTIONS — one block per saved alternative (1 to 3), each with its own
+         component list, wire lines, investment and payback. They are alternatives, so they are
+         never merged into one total. -->
     <sc-if value="{{ hasSavedAlternatives }}" hint-placeholder-val="{{ true }}">
     <div style="margin-top:16px;position:relative;z-index:1">
       <div style="font:700 11px Inter,sans-serif;color:#16232F;margin-bottom:8px;letter-spacing:.04em">YOUR PROPOSAL OPTIONS</div>
@@ -1961,7 +2313,7 @@
           </div>
         </sc-for>
       </div>
-      <sc-if value="{{ hasTwoAlternatives }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ showAlternativeComparison }}" hint-placeholder-val="{{ false }}">
         <div style="margin-top:12px;overflow-x:auto">
           <table style="width:100%;border-collapse:collapse;font:500 10px Inter,sans-serif">
             <thead><tr>
@@ -1971,11 +2323,14 @@
               </sc-for>
             </tr></thead>
             <tbody>
+              <!-- One cell per saved option, so this table has 2 or 3 value columns to match the
+                   header above rather than a hardcoded pair. -->
               <sc-for list="{{ alternativeComparisonRows }}" as="crow" hint-placeholder-count="5">
                 <tr>
                   <td style="padding:6px 8px;border-bottom:1px solid rgba(22,35,47,0.06);color:#667485">{{ crow.feature }}</td>
-                  <td style="padding:6px 8px;border-bottom:1px solid rgba(22,35,47,0.06);color:#16232F">{{ crow.a }}</td>
-                  <td style="padding:6px 8px;border-bottom:1px solid rgba(22,35,47,0.06);color:#16232F">{{ crow.b }}</td>
+                  <sc-for list="{{ crow.values }}" as="cval" hint-placeholder-count="2">
+                    <td style="padding:6px 8px;border-bottom:1px solid rgba(22,35,47,0.06);color:#16232F">{{ cval }}</td>
+                  </sc-for>
                 </tr>
               </sc-for>
             </tbody>
@@ -2120,6 +2475,17 @@
     <p class="comparison-footer-note" style="margin:8px 0 0;font:400 8px/1.4 Inter,sans-serif;color:#A9A297;position:relative;z-index:1">Monthly savings and payback use the full-utilization computation from the supplied savings model: package capacity × capacity factor × peak-sun-hours × 30 days × electricity rate. Actual bill savings may be limited by the client's consumption and may vary with weather, shading, orientation and site conditions. Final configuration subject to site assessment. Internal costs and margins are not reflected above.</p>
   </div>
   </sc-if>
+
+  </div>
+
+  <sc-if value="{{ isPreviewModal }}" hint-placeholder-val="{{ false }}">
+  <div class="pv-foot" data-noprint>
+    <button class="pv-btn pv-btn-ghost" onClick="{{ closeProposalPreview }}">Close</button>
+    <button class="pv-btn pv-btn-primary" onClick="{{ useThisProposal }}">{{ usePreviewButtonLabel }}</button>
+  </div>
+  </sc-if>
+
+</div>
 </div>
 </sc-if>
 
@@ -2169,6 +2535,11 @@ class Component extends DCLogic {
     // (e.g. 'email', 'location', 'monthly-bill', 'inverter-quantity') to scroll/focus to.
     editingFromReview: false,
     reviewEditSection: '',
+    // Which review page the Edit action was launched from ('review' = Proposal Review,
+    // 'recommendation' = the System Recommendation review). "Back to Review" returns the client to
+    // the page they actually left, so an edit started on System Recommendation does not deposit
+    // them two steps further along the wizard.
+    reviewEditOrigin: 'review',
     // Inverter quantity customization (System Configuration). null = "use the recommended/
     // calculated quantity" — buildCustomPackage()/buildBoq() fall back to the package/catalog
     // default whenever this is null, so existing pricing is unaffected until a client explicitly
@@ -2178,6 +2549,16 @@ class Component extends DCLogic {
     // re-rendering, tab-switching between Visual/Two-Option, or reopening the same preview never
     // fires a second send for the same proposalId.
     autoEmailSentForProposalId: null,
+    // Proposal format preview + selection (Generate Proposal step).
+    //   previewFormat        — 'visual' | 'comparison' while the read-only preview modal is open,
+    //                          null otherwise. It never changes `view`, which is exactly what keeps
+    //                          maybeAutoSendProposalEmail() (gated on view) from firing: previewing
+    //                          cannot generate, save or email anything.
+    //   selectedProposalFormat — the format the client confirmed with "Use This Proposal". It is the
+    //                          single source of truth for which document the final Generate action
+    //                          opens, and it is separate from which format is *recommended*.
+    previewFormat: null,
+    selectedProposalFormat: null,
     billLabels: ['January', 'February', 'March', 'April', 'May'],
     bills: [3500, 2600, 3000, 4500, 5000],
     rate: 10,
@@ -2235,6 +2616,10 @@ class Component extends DCLogic {
     savedSignature: '',
     // Set when a client acknowledges non-blocking compatibility warnings.
     acknowledgedWarningKeys: [],
+    // Which saved options currently have their FULL line-item BOQ expanded on the System
+    // Recommendation review. Presentation only — the compact summary and the full list are two
+    // views of the same frozen boq.lines, so this can never change a price.
+    expandedBoqKeys: [],
     pendingSystemTypeSwitch: '',
     showCartResetConfirmFor: '',
     generateBlockedMessage: '',
@@ -2344,6 +2729,8 @@ class Component extends DCLogic {
   componentWillUnmount() {
     if (this.handleResize) window.removeEventListener('resize', this.handleResize);
     if (this.adminAuthSub) this.adminAuthSub.unsubscribe();
+    if (this._previewKeyHandler) document.removeEventListener('keydown', this._previewKeyHandler);
+    if (this._previewModalOpen) document.body.style.overflow = this._previewBodyOverflow || '';
   }
   componentDidUpdate() {
     this.persistSession();
@@ -2356,6 +2743,9 @@ class Component extends DCLogic {
     // mountLocationMap() above. Fires only once the preview DOM (#proposal-page/#comparison-page)
     // actually exists, since componentDidUpdate runs after the view change has already committed.
     this.maybeAutoSendProposalEmail();
+    // Proposal preview modal: scroll lock / Escape / focus handling. No-ops unless the modal's
+    // open state actually changed on this tick.
+    this.syncProposalPreviewModal();
     // Change 1/2/4 — focuses an invalid field after a validation bounce, or scrolls/focuses a
     // Review "Edit" deep-link target, once each time its target changes (not on every render).
     this.scrollToPendingTarget();
@@ -2604,7 +2994,7 @@ class Component extends DCLogic {
         // admin actually configured (including a deliberate 0) is passed through untouched.
         acWireRatePerMeter: this.seedWireRate(saved.acWireRatePerMeter, this.WIRE_RATE_SOURCES.ac.rate),
         dcWireRatePerMeter: this.seedWireRate(saved.dcWireRatePerMeter, this.WIRE_RATE_SOURCES.dc.rate),
-        sidebarOpen: false, showAdvanced: false, showAdmin: false, assistantOpen: false
+        sidebarOpen: false, showAdvanced: false, showAdmin: false, assistantOpen: false, previewFormat: null
       }));
     } catch (e) {}
   };
@@ -2626,7 +3016,10 @@ class Component extends DCLogic {
         savedSelectionAt: s.savedSelectionAt, savedSignature: s.savedSignature,
         comparisonPackageIds: s.comparisonPackageIds, activeStep: s.activeStep,
         proposalEmail: s.proposalEmail, snapshot: s.snapshot, proposalId: s.proposalId,
-        selectedInverterQty: s.selectedInverterQty, autoEmailSentForProposalId: s.autoEmailSentForProposalId
+        selectedInverterQty: s.selectedInverterQty, autoEmailSentForProposalId: s.autoEmailSentForProposalId,
+        // The confirmed proposal format survives a refresh; previewFormat deliberately does not,
+        // so a reload never reopens a modal the client had closed.
+        selectedProposalFormat: s.selectedProposalFormat
       };
       localStorage.setItem('stec_session_' + this.projectId, JSON.stringify(persistable));
     } catch (e) {}
@@ -2721,7 +3114,14 @@ class Component extends DCLogic {
   // reasoning: beyond a handful of parallel units this stops being a package and needs an
   // engineer, not a stepper.
   MAX_CART_QTY = 12;
-  MAX_PROPOSAL_ALTERNATIVES = 2;
+  // How many proposal options a client may select and save. Raised from 2 to 3 so a client can be
+  // quoted 3 kW + 6 kW + 10 kW side by side. Every limit message, counter, help text and grid below
+  // is derived from this constant rather than repeating the number, so the two can no longer drift
+  // apart. The server enforces the same ceiling independently (migration 0013) — the browser value
+  // is a UX guard, not the authority.
+  MAX_PROPOSAL_ALTERNATIVES = 3;
+  // Spelled-out form for the client-facing sentences below ("up to three proposal options").
+  MAX_PROPOSAL_ALTERNATIVES_WORD = 'three';
 
   // An admin-configured products row always outranks the hardcoded figure, matching every other
   // getEffective*() hook. Falls back to the catalog price, then to "unpriced".
@@ -3506,7 +3906,9 @@ class Component extends DCLogic {
       ruleId: matchedRule ? matchedRule.id : null,
       pricingPackageId: matchedPricingId
     };
-    this.setState(s2 => ({ activeStep: 'generate', snapshot, proposalId, comparisonPackageIds: [6, 10], proposalEmail: s2.proposalEmail || s2.customer.email || '' }));
+    // A newly generated proposal starts with no format chosen and no preview open — the client
+    // picks a format on the Generate step, after previewing it.
+    this.setState(s2 => ({ activeStep: 'generate', snapshot, proposalId, comparisonPackageIds: [6, 10], previewFormat: null, selectedProposalFormat: null, proposalEmail: s2.proposalEmail || s2.customer.email || '' }));
 
     // Best-effort normalization into client_information/energy_profiles/technical_inspections/
     // system_configurations/system_recommendations (section 12/9) — never blocks proposal
@@ -3528,6 +3930,55 @@ class Component extends DCLogic {
   };
   chooseVisual = () => this.setState({ view: 'proposal' });
   chooseComparison = () => this.setState({ view: 'comparison' });
+  // ---- Proposal format preview (read-only) --------------------------------------------
+  // Opening a preview only sets previewFormat. `view` deliberately stays 'calculator', so
+  // nothing that keys off the preview/final views runs: no snapshot is re-stamped, no PDF is
+  // built, and maybeAutoSendProposalEmail() returns immediately at its first guard. The modal
+  // renders the SAME document markup the final page renders (see isProposalDocumentVisible).
+  openProposalPreview = (format, triggerId) => {
+    this._previewTriggerId = triggerId;
+    this.setState({ previewFormat: format });
+  };
+  previewVisualProposal = () => this.openProposalPreview('visual', 'preview-visual-btn');
+  previewComparisonProposal = () => this.openProposalPreview('comparison', 'preview-comparison-btn');
+  closeProposalPreview = () => this.setState({ previewFormat: null });
+  // Confirms the format the client just inspected. Selection only — the final document is still
+  // opened by a separate action on the format screen.
+  useThisProposal = () => this.setState(s => ({ selectedProposalFormat: s.previewFormat || s.selectedProposalFormat, previewFormat: null }));
+  // The one control that opens the final document (and therefore the existing auto-email /
+  // Download PDF / Email My Proposal behaviour), using the format the client selected.
+  openSelectedProposal = () => {
+    const f = this.state.selectedProposalFormat;
+    if (!f) return;
+    this.setState({ previewFormat: null, view: f === 'comparison' ? 'comparison' : 'proposal' });
+  };
+  // Modal side effects: background scroll lock, Escape-to-close, focus into the dialog on open
+  // and back onto the triggering Preview button on close. Idempotent — safe to call on every
+  // componentDidUpdate tick, same shape as mountLocationMap()/maybeAutoSendProposalEmail().
+  syncProposalPreviewModal = () => {
+    const open = !!this.state.previewFormat;
+    if (open === !!this._previewModalOpen) return;
+    this._previewModalOpen = open;
+    if (!this._previewKeyHandler) {
+      this._previewKeyHandler = (e) => {
+        if (e.key === 'Escape' && this.state.previewFormat) { e.stopPropagation(); this.closeProposalPreview(); }
+      };
+    }
+    if (open) {
+      this._previewBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      document.addEventListener('keydown', this._previewKeyHandler);
+      window.setTimeout(() => {
+        const dlg = document.getElementById('proposal-preview-dialog');
+        if (dlg && dlg.focus) dlg.focus();
+      }, 0);
+    } else {
+      document.body.style.overflow = this._previewBodyOverflow || '';
+      document.removeEventListener('keydown', this._previewKeyHandler);
+      const trigger = this._previewTriggerId && document.getElementById(this._previewTriggerId);
+      if (trigger && trigger.focus) trigger.focus();
+    }
+  };
   toggleComparisonPackage = (kw) => this.setState(s => {
     const selected = s.comparisonPackageIds || [6, 10];
     if (selected.includes(kw)) {
@@ -3691,7 +4142,7 @@ class Component extends DCLogic {
     }
   };
 
-  // --- Capacity selection (1..2 alternatives) --------------------------------------------
+  // --- Capacity selection (1..MAX_PROPOSAL_ALTERNATIVES alternatives) ----------------------
   toggleCapacity = (capacity) => {
     this.setState(s => {
       const cur = [...(s.selectedCapacities || [])];
@@ -3701,9 +4152,9 @@ class Component extends DCLogic {
         const keys = cur.map(cap => this.altKey(s.selectedFinance, cap));
         return { selectedCapacities: cur, capacitySelectionNotice: '', activeAltKey: keys.indexOf(s.activeAltKey) !== -1 ? s.activeAltKey : (keys[0] || '') };
       }
-      // A third pick never silently displaces an existing one.
+      // A pick beyond the limit never silently displaces an existing one.
       if (cur.length >= this.MAX_PROPOSAL_ALTERNATIVES) {
-        return { capacitySelectionNotice: 'You can compare up to 2 proposal options. Remove one selection before adding another.' };
+        return { capacitySelectionNotice: 'You can compare up to ' + this.MAX_PROPOSAL_ALTERNATIVES + ' proposal options. Remove one selection before adding another.' };
       }
       cur.push(capacity);
       return { selectedCapacities: cur, capacitySelectionNotice: '', activeAltKey: s.activeAltKey || this.altKey(s.selectedFinance, cur[0]) };
@@ -3791,7 +4242,7 @@ class Component extends DCLogic {
       // Each refusal explains itself instead of silently doing nothing — the button is normally
       // disabled in these states, but a keyboard or programmatic activation must still say why.
       if (!caps.length) return { capacitySelectionNotice: 'Select at least one capacity before saving your proposal options.' };
-      if (caps.length > this.MAX_PROPOSAL_ALTERNATIVES) return { capacitySelectionNotice: 'You can save at most 2 proposal options. Remove one selection before saving.' };
+      if (caps.length > this.MAX_PROPOSAL_ALTERNATIVES) return { capacitySelectionNotice: 'You can save at most ' + this.MAX_PROPOSAL_ALTERNATIVES + ' proposal options. Remove one selection before saving.' };
       const alts = caps.map(cap => this.buildAlternative(s.selectedFinance, cap, s));
       const blocked = alts.find(a => a.validation.hasBlocking);
       if (blocked) return { capacitySelectionNotice: 'Proposal option "' + blocked.label + '" cannot be saved yet: ' + blocked.validation.blocking[0] };
@@ -3957,8 +4408,8 @@ class Component extends DCLogic {
   validateSavedSelection(srcState) {
     const s = srcState || this.state;
     const saved = s.savedAlternatives || [];
-    if (!saved.length) return { ok: false, message: 'No proposal selection has been saved yet. Choose a system type and up to two capacities in System Configuration, then press Save Proposal Selection.' };
-    if (saved.length > this.MAX_PROPOSAL_ALTERNATIVES) return { ok: false, message: 'More than two proposal alternatives are saved. Remove one in System Configuration and save again.' };
+    if (!saved.length) return { ok: false, message: 'No proposal selection has been saved yet. Choose a system type and up to ' + this.MAX_PROPOSAL_ALTERNATIVES_WORD + ' capacities in System Configuration, then press Save Proposal Selection.' };
+    if (saved.length > this.MAX_PROPOSAL_ALTERNATIVES) return { ok: false, message: 'More than ' + this.MAX_PROPOSAL_ALTERNATIVES_WORD + ' proposal alternatives are saved. Remove one in System Configuration and save again.' };
     // Rebuilt live so a price that became unconfirmed, or an admin catalog change, is caught at
     // generate time rather than shipped into a client document.
     for (const a of saved) {
@@ -4000,12 +4451,17 @@ class Component extends DCLogic {
   setModeCustom = () => this.setState({ mode: 'custom' });
   onCustomKwChange = (e) => this.setState({ customKw: parseFloat(e.target.value) || 6 });
   printProposal = () => window.print();
+  // Which proposal document is on screen. Only ever one of the two is in the DOM, whether it is
+  // rendered in the preview modal or on the final page, so export/print/email always capture the
+  // document the user is actually looking at.
+  activeDocumentFormat = () => (this.state.previewFormat || this.state.view) === 'comparison' ? 'comparison' : 'visual';
+  activeDocumentElementId = () => this.activeDocumentFormat() === 'comparison' ? 'comparison-page' : 'proposal-page';
   downloadImage = () => {
-    const el = document.getElementById(this.state.view === 'comparison' ? 'comparison-page' : 'proposal-page');
+    const el = document.getElementById(this.activeDocumentElementId());
     if (!el || !window.html2canvas) return;
     window.html2canvas(el, { scale: 2, useCORS: true }).then(canvas => {
       const link = document.createElement('a');
-      link.download = (this.state.view === 'comparison' ? 'solar-comparison' : 'solar-proposal') + '.png';
+      link.download = (this.activeDocumentFormat() === 'comparison' ? 'solar-comparison' : 'solar-proposal') + '.png';
       link.href = canvas.toDataURL('image/png');
       link.click();
     });
@@ -4018,7 +4474,7 @@ class Component extends DCLogic {
   // jsPDF's addPage() silently falls back to portrait on some builds if the format/orientation
   // args are omitted, so they're passed every time here.
   buildProposalPdf = () => {
-    const el = document.getElementById(this.state.view === 'comparison' ? 'comparison-page' : 'proposal-page');
+    const el = document.getElementById(this.activeDocumentElementId());
     if (!el || !window.html2canvas || !window.jspdf) return Promise.reject(new Error('PDF export is not available in this browser.'));
     return window.html2canvas(el, { scale: 2, useCORS: true }).then(canvas => {
       const { jsPDF } = window.jspdf;
@@ -4046,7 +4502,7 @@ class Component extends DCLogic {
   };
   downloadPdf = () => {
     this.buildProposalPdf()
-      .then(pdf => pdf.save((this.state.view === 'comparison' ? 'solar-comparison' : 'solar-proposal') + '.pdf'))
+      .then(pdf => pdf.save((this.activeDocumentFormat() === 'comparison' ? 'solar-comparison' : 'solar-proposal') + '.pdf'))
       .catch(() => {});
   };
   // Recomputes the summary fields for email/DB using the SAME instance methods render()
@@ -4316,11 +4772,11 @@ class Component extends DCLogic {
   // (data-review-anchor="...") that the step scrolls/focuses to once rendered — see
   // scrollToReviewAnchor() in componentDidUpdate. editingFromReview:true is what makes
   // "Save & Return to Review" appear instead of the step's normal Continue button.
-  goToEdit = (step, section) => {
+  goToEdit = (step, section, origin) => {
     if (!this.canLeaveClientStep(step)) return; // still enforced even for a Review-originated jump
-    this.setState({ activeStep: step, sidebarOpen: false, editingFromReview: true, reviewEditSection: section || '' });
+    this.setState({ activeStep: step, sidebarOpen: false, editingFromReview: true, reviewEditSection: section || '', reviewEditOrigin: origin === 'recommendation' ? 'recommendation' : 'review' });
   };
-  returnToReview = () => this.setState({ activeStep: 'review', sidebarOpen: false, editingFromReview: false, reviewEditSection: '' });
+  returnToReview = () => this.setState(s => ({ activeStep: s.reviewEditOrigin === 'recommendation' ? 'recommendation' : 'review', sidebarOpen: false, editingFromReview: false, reviewEditSection: '' }));
   // "Save & Return to Review" from Client Information specifically — still runs the same
   // validation as any other forward navigation out of Client (canLeaveClientStep), so this
   // shortcut can't be used to smuggle invalid contact info back into Review either.
@@ -4329,6 +4785,12 @@ class Component extends DCLogic {
   setVisualEvening = () => this.setState({ systemVisualMode: 'evening' });
   setVisualNight = () => this.setState({ systemVisualMode: 'night' });
   toggleEnergyFlow = () => this.setState(s => ({ energyFlowOpen: !s.energyFlowOpen }));
+  // Expand/collapse one saved option's full BOQ on the System Recommendation review. Keyed by the
+  // option's own altKey, so opening Option 2 never opens Option 1.
+  toggleBoqDetail = (key) => this.setState(s => {
+    const keys = s.expandedBoqKeys || [];
+    return { expandedBoqKeys: keys.indexOf(key) === -1 ? keys.concat([key]) : keys.filter(k => k !== key) };
+  });
 
   FIELD_LABELS = { floors: 'Number of Floors', roofArea: 'Estimated Roof Area', roofType: 'Roof Type', roofAge: 'Roof Age', roofCondition: 'Roof Condition', rafterSize: 'Rafter Size', rafterSpacing: 'Rafter Spacing', breakerAT: 'Main Breaker AT', voltage: 'Voltage', phase: 'Phase', breakerSpace: 'Available Breaker Space' };
   // Page-aware suggestion chips for the floating assistant — vary by wizard step so the
@@ -4532,12 +4994,24 @@ class Component extends DCLogic {
     if (input && input.focus) setTimeout(() => input.focus(), 350);
   };
 
+  // Single display guard for the client review rows: an optional field that was never filled in
+  // reads "Not provided" rather than leaking undefined/null/NaN/[object Object] onto a page whose
+  // whole purpose is letting the client spot a wrong value.
+  reviewText = (v) => {
+    if (v == null) return 'Not provided';
+    if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'Not provided';
+    const t = String(v).trim();
+    return (t === '' || t === 'undefined' || t === 'null' || t === 'NaN' || t === '[object Object]') ? 'Not provided' : t;
+  };
   php = (n) => '₱' + Math.round(n || 0).toLocaleString('en-US');
   num = (n, d) => (n || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
   renderVals() {
     const s = this.state;
-    const src = (s.snapshot && s.view !== 'calculator') ? s.snapshot : s;
+    // previewFormat is included so the preview modal reads the SAME frozen snapshot the final
+    // document and the PDF read. Without it the preview would render from live state and could
+    // show figures the generated document does not contain.
+    const src = (s.snapshot && (s.view !== 'calculator' || s.previewFormat)) ? s.snapshot : s;
     // Read from `src`, not live state: once a proposal has been generated the preview, print and
     // PDF must keep showing the FROZEN site-survey figures. Reading s.technicalInspection here
     // let a post-generation edit to a wire distance or the critical load silently rewrite the
@@ -4729,12 +5203,77 @@ class Component extends DCLogic {
       const invCustom = legacy ? built.boq.components.inverterCustomized : boq.inverterCustomized;
       const batCustom = legacy ? built.boq.components.batteryCustomized : boq.batteryCustomized;
       const criticalW = (a.inputs && a.inputs.totalCriticalLoadsW != null) ? a.inputs.totalCriticalLoadsW : criticalLoadsW;
+      const optKey = a.key || this.altKey(a.systemType, a.capacity);
+      const capacityDisplay = this.num(capacityKw, capacityKw % 1 === 0 ? 0 : 1) + ' kW';
+      // The frozen line items. Hoisted so the compact BOQ summary and the full BOQ table are two
+      // renderings of the SAME array rather than two calculations.
+      const optBoqLines = legacy ? this.buildBoqLines(built.boq, a.systemType, this.stateForSavedAlternative(a, src)) : boq.lines;
+      const panelLineStr = legacy
+        ? built.boq.pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.PANEL.title
+        : boq.panelCount + ' × ' + boq.panelWattage + 'W ' + boq.panelTitle;
+      const invLinesArr = invCustom
+        ? (a.cart.inverters || []).map(l => this.normalizeCartQty(l.qty) + ' × ' + l.model)
+        : [legacy
+          ? ((a.systemType === 'hybrid' ? built.boq.pkg.hybridInverter.qty : built.boq.pkg.gridInverter.qty) + ' × ' + (a.systemType === 'hybrid' ? built.boq.pkg.hybridInverter.model : built.boq.pkg.gridInverter.model))
+          : (boq.inverter.qty + ' × ' + boq.inverter.model)];
+      const batLinesArr = a.systemType !== 'hybrid' ? ['No battery (On-Grid)']
+        : (batCustom ? (a.cart.batteries || []).map(l => this.normalizeCartQty(l.qty) + ' × ' + l.model)
+          : [legacy ? (built.boq.pkg.battery.qty + ' × ' + built.boq.pkg.battery.model) : (boq.battery.qty + ' × ' + boq.battery.model)]);
+      const batterySpecDisplay = a.systemType !== 'hybrid' ? 'No battery (On-Grid)'
+        : (legacy ? built.boq.pkg.battery.spec : (boq.battery ? boq.battery.spec : 'No battery'));
+      // Units are appended here and nowhere else — the stored values carry none, so a distance can
+      // never print as "20 m m".
+      const acMetersDisplay = w.acMeters > 0
+        ? this.num(w.acMeters, w.acMeters % 1 === 0 ? 0 : 1) + ' m'
+        : 'Package allowance (no measured route)';
+      const dcMetersDisplay = w.dcMeters > 0
+        ? this.num(w.dcMeters, w.dcMeters % 1 === 0 ? 0 : 1) + ' m'
+        : 'Package allowance (no measured route)';
+      const criticalLoadsDisplay = criticalW > 0 ? this.num(criticalW, 0) + ' W' : 'Not recorded';
+      // Compact BOQ buckets: a pure REGROUPING of optBoqLines. Every line lands in exactly one
+      // bucket, so the buckets always sum to this option's own vatExclusive — no second BOQ.
+      const optVerified = legacy ? !!built.boq.verified : !!boq.verified;
+      const residualLabel = optVerified ? 'Pre-approved Package & Installation' : 'Mounting, Protection, Labor & Other';
+      const bucketTotals = {};
+      for (const l of optBoqLines) {
+        const t = (l.label || '').toLowerCase();
+        const b = t.indexOf('panel') !== -1 ? 'Solar Panels'
+          : t.indexOf('inverter') !== -1 ? 'Inverter'
+          : t.indexOf('battery') !== -1 ? 'Battery'
+          : t.indexOf('cable') !== -1 ? 'AC / DC Wire'
+          : residualLabel;
+        bucketTotals[b] = (bucketTotals[b] || 0) + l.amount;
+      }
+      // On a verified tier every line except the package itself is an ADJUSTMENT to the
+      // pre-approved total and can legitimately be negative (a measured run cheaper than the
+      // allowance it replaces). The bucket is named for what it actually is, so a "-₱6,871"
+      // beside a plain "AC / DC Wire" label can never read as a pricing error.
+      const boqSummaryRows = ['Solar Panels', 'Inverter', 'Battery', 'AC / DC Wire', residualLabel]
+        .filter(b => bucketTotals[b] !== undefined)
+        .map(b => ({
+          label: (optVerified && b !== residualLabel) ? b + ' adjustment' : b,
+          amountDisplay: this.num(bucketTotals[b], 2)
+        }));
+      // Generation/offset for THIS option, from the inputs frozen with it — the same expression the
+      // Two-Option proposal document already uses (see comparisonPackages below).
+      const optInputs = (a.inputs && a.inputs.capacityFactor != null) ? a.inputs : { capacityFactor: src.capacityFactor, peakSunHours: src.peakSunHours, vatRatePct: src.vatRatePct, markupRatePct: src.markupRatePct };
+      const optDailyProduction = capacityKw * (optInputs.capacityFactor / 100) * optInputs.peakSunHours;
+      const optMonthlyProduction = optDailyProduction * 30;
+      const optOffsetPercent = dailyKwh > 0 ? Math.min(100, (optDailyProduction / dailyKwh) * 100) : 0;
+      const optVatRate = optInputs.vatRatePct != null ? optInputs.vatRatePct : src.vatRatePct;
+      const optMarkupRate = optInputs.markupRatePct != null ? optInputs.markupRatePct : src.markupRatePct;
+      const optMarkupAmount = legacy ? (built.boq.finalProposalPrice - built.boq.vatExclusive) : boq.markupAmount;
+      const showBoqDetail = (s.expandedBoqKeys || []).indexOf(optKey) !== -1;
       return {
-        key: a.key || this.altKey(a.systemType, a.capacity),
+        key: optKey,
         optionLabel: 'Proposal Option ' + (i + 1),
+        // Short positional label for the Financial Analysis grid ("OPTION 1", "OPTION 2", …).
+        // Derived from the index in savedAlternatives, so it follows the client's own order and
+        // grows with the number of saved options rather than assuming two.
+        optionNumberLabel: 'OPTION ' + (i + 1),
         label: a.label || built.label,
         systemTypeLabel: a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid',
-        capacityDisplay: this.num(capacityKw, capacityKw % 1 === 0 ? 0 : 1) + ' kW',
+        capacityDisplay,
         // This badge describes the DESIGN MODE (standard package vs client-customised cart), not
         // the capacity recommendation. It used to read "Recommended by Solar Solutions", which on
         // a client document sat next to "3 kW" and "10 kW" and read as the company endorsing both
@@ -4745,29 +5284,33 @@ class Component extends DCLogic {
         recommendedCapacityBadge: a.isRecommendedCapacity ? 'RECOMMENDED CAPACITY FOR YOUR USAGE' : '',
         showRecommendedCapacityBadge: !!a.isRecommendedCapacity,
         recommendedCapacityBadgeStyle: 'font:700 9px Inter,sans-serif;padding:5px 10px;border-radius:999px;white-space:nowrap;background:#E3A73B;color:#16232F',
+        // Compact badges for the Financial Analysis card. "Selected" is true of every card in this
+        // list by definition (the list IS the client's saved selection); "Recommended" is the
+        // separate engineering concept and only ever lands on the option whose capacity happens to
+        // match the recommendation — it never adds a card of its own.
+        shortRecommendedBadge: 'RECOMMENDED',
+        shortRecommendedBadgeStyle: 'font:700 9px Inter,sans-serif;padding:4px 9px;border-radius:999px;white-space:nowrap;background:#E3A73B;color:#16232F',
+        selectedBadge: 'SELECTED',
+        selectedBadgeStyle: 'font:700 9px Inter,sans-serif;padding:4px 9px;border-radius:999px;white-space:nowrap;background:#E8F3EC;color:#215E45',
         isRecommendedDesign: isRecDesign,
         isRecommendedCapacity: !!a.isRecommendedCapacity,
         investmentDisplay: this.num(pricing.finalProposalPrice, 0),
         monthlySavingsDisplay: this.num(pricing.monthlySavings, 0),
+        // Annual savings for this option only — its own frozen monthly figure × 12, never the
+        // document-level headline (which describes Option 1).
+        annualSavingsDisplay: this.num(pricing.monthlySavings * 12, 0),
+        tenYearSavingsDisplay: this.num(pricing.monthlySavings * 120, 0),
         paybackDisplay: this.num(pricing.paybackMonths / 12, 2),
         vatExclusiveDisplay: this.num(pricing.vatExclusive, 2),
         vatAmountDisplay: this.num(legacy ? (built.boq.vatInclusive - built.boq.vatExclusive) : boq.vatAmount, 2),
         vatInclusiveDisplay: this.num(pricing.vatInclusive, 2),
         // Frozen, auditable BOQ lines. Each states its own quantity and unit exactly once.
-        boqLines: (legacy ? this.buildBoqLines(built.boq, a.systemType, this.stateForSavedAlternative(a, src)) : boq.lines).map(l => ({
+        boqLines: optBoqLines.map(l => ({
           label: l.label, detail: l.detail, amountDisplay: this.num(l.amount, 2)
         })),
-        panelLine: legacy
-          ? built.boq.pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.PANEL.title
-          : boq.panelCount + ' × ' + boq.panelWattage + 'W ' + boq.panelTitle,
-        inverterLines: invCustom
-          ? (a.cart.inverters || []).map(l => this.normalizeCartQty(l.qty) + ' × ' + l.model)
-          : [legacy
-            ? ((a.systemType === 'hybrid' ? built.boq.pkg.hybridInverter.qty : built.boq.pkg.gridInverter.qty) + ' × ' + (a.systemType === 'hybrid' ? built.boq.pkg.hybridInverter.model : built.boq.pkg.gridInverter.model))
-            : (boq.inverter.qty + ' × ' + boq.inverter.model)],
-        batteryLines: a.systemType !== 'hybrid' ? ['No battery (On-Grid)']
-          : (batCustom ? (a.cart.batteries || []).map(l => this.normalizeCartQty(l.qty) + ' × ' + l.model)
-            : [legacy ? (built.boq.pkg.battery.qty + ' × ' + built.boq.pkg.battery.model) : (boq.battery.qty + ' × ' + boq.battery.model)]),
+        panelLine: panelLineStr,
+        inverterLines: invLinesArr,
+        batteryLines: batLinesArr,
         // Wire lines always state the specification, the route distance, the per-route-metre rate
         // and the line total, so the BOQ is auditable.
         acWireLine: w.acMeters > 0
@@ -4779,7 +5322,47 @@ class Component extends DCLogic {
         criticalLoadLine: criticalW > 0 ? 'Total critical loads · ' + this.num(criticalW, 0) + ' W' : 'Total critical loads · not recorded',
         needsEngineeringReview: !!a.needsEngineeringReview,
         hasWarnings: (a.validationWarnings || []).length > 0,
-        warnings: a.validationWarnings || (built ? built.validation.warnings : [])
+        warnings: a.validationWarnings || (built ? built.validation.warnings : []),
+
+        // --- System Recommendation · client review ------------------------------------------
+        // Label/value rows built from the fields already read above, so the review page holds no
+        // figure of its own. Every value here is the frozen one this option was priced from.
+        optionTitle: 'Option ' + (i + 1) + ' — ' + capacityDisplay,
+        configRows: [
+          { label: 'System Capacity', value: capacityDisplay },
+          { label: 'System Type', value: a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid' },
+          { label: 'Panels', value: panelLineStr },
+          { label: 'Inverter', value: invLinesArr.join(' · ') },
+          { label: 'Battery', value: batLinesArr.join(' · ') },
+          { label: 'Battery Capacity', value: batterySpecDisplay },
+          { label: 'AC Wire Distance', value: acMetersDisplay },
+          { label: 'DC Wire Distance', value: dcMetersDisplay },
+          { label: 'Total Critical Loads', value: criticalLoadsDisplay },
+          { label: 'Configuration', value: isRecDesign ? 'Solar Solutions Standard Design' : 'Customized by Client' },
+          { label: 'Final Price', value: '₱' + this.num(pricing.finalProposalPrice, 0) }
+        ],
+        financialRows: [
+          { label: 'Final Project Price', value: '₱' + this.num(pricing.finalProposalPrice, 0) },
+          { label: 'Estimated Monthly Savings', value: '₱' + this.num(pricing.monthlySavings, 0) },
+          { label: 'Estimated Annual Savings', value: '₱' + this.num(pricing.monthlySavings * 12, 0) },
+          { label: 'Solar Offset', value: this.num(optOffsetPercent, 0) + '%' },
+          { label: 'Payback Period', value: this.num(pricing.paybackMonths / 12, 2) + ' yrs' },
+          { label: 'Estimated Monthly Generation', value: this.num(optMonthlyProduction, 0) + ' kWh' }
+        ],
+        boqSummaryRows,
+        showBoqSummaryNote: optVerified,
+        boqSummaryNote: 'This option is priced from a pre-approved package total, so the summary shows that package plus the adjustments made to it. Open the full BOQ for the exact items.',
+        boqSubtotalDisplay: this.num(pricing.vatExclusive, 2),
+        boqMarkupLabel: 'Markup (' + this.num(optMarkupRate, 0) + '%)',
+        boqMarkupDisplay: this.num(optMarkupAmount, 2),
+        boqVatLabel: 'VAT (' + this.num(optVatRate, 0) + '%) — reference',
+        finalPriceDisplay: this.num(pricing.finalProposalPrice, 2),
+        showBoqDetail,
+        boqToggleLabel: showBoqDetail ? 'Hide Full BOQ' : 'View Full BOQ',
+        onToggleBoq: () => this.toggleBoqDetail(optKey),
+        showEngineeringReviewNote: !!a.needsEngineeringReview,
+        engineeringReviewNoteLine: '⚠ Engineering review required for this option before installation.',
+        warningLines: (a.validationWarnings || []).map(t => '⚠ ' + t)
       };
     });
 
@@ -4906,9 +5489,26 @@ class Component extends DCLogic {
 
     return {
       isCalculatorView: s.view === 'calculator',
-      isPreviewView: s.view === 'proposal' || s.view === 'comparison',
-      isProposalView: s.view === 'proposal',
-      isComparisonView: s.view === 'comparison',
+      // ---- Proposal document shell -------------------------------------------------------
+      // The document markup is rendered whenever a preview modal is open OR the final page is
+      // showing. isProposalView / isComparisonView pick WHICH document; the shell styles below
+      // pick HOW it is framed. previewFormat wins while the modal is open, so the client can
+      // preview the Two-Option document without leaving the format screen.
+      isProposalDocumentVisible: s.view === 'proposal' || s.view === 'comparison' || !!s.previewFormat,
+      isProposalView: s.previewFormat ? s.previewFormat === 'visual' : s.view === 'proposal',
+      isComparisonView: s.previewFormat ? s.previewFormat === 'comparison' : s.view === 'comparison',
+      isPreviewModal: !!s.previewFormat,
+      isPreviewPage: !s.previewFormat,
+      previewMode: s.previewFormat ? 'modal' : 'page',
+      previewDialogRole: s.previewFormat ? 'dialog' : 'presentation',
+      previewDialogAriaModal: s.previewFormat ? 'true' : 'false',
+      previewDialogTitle: s.previewFormat === 'comparison' ? 'Two-Option Proposal Preview' : 'Visual Proposal Preview',
+      usePreviewButtonLabel: s.previewFormat === 'comparison' ? 'Use Two-Option Proposal' : 'Use Visual Proposal',
+      closeProposalPreview: this.closeProposalPreview,
+      useThisProposal: this.useThisProposal,
+      previewVisualProposal: this.previewVisualProposal,
+      previewComparisonProposal: this.previewComparisonProposal,
+      openSelectedProposal: this.openSelectedProposal,
       chooseVisual: this.chooseVisual,
       chooseComparison: this.chooseComparison,
       toggleComparison3: this.toggleComparison3,
@@ -5043,10 +5643,17 @@ class Component extends DCLogic {
       // Change 4: "Save & Return to Review" whenever this step was reached via a Review Edit
       // action, instead of forcing the client through every later step again.
       isEditingFromReview: s.activeStep === 'client' && s.editingFromReview,
-      clientContinueLabel: (s.activeStep === 'client' && s.editingFromReview) ? 'Save & Return to Review' : 'Continue to Energy Profile →',
+      clientContinueLabel: (s.activeStep === 'client' && s.editingFromReview)
+        ? (s.reviewEditOrigin === 'recommendation' ? 'Save & Return to Recommendation Review' : 'Save & Return to Review')
+        : 'Continue to Energy Profile →',
       clientContinueAction: (s.activeStep === 'client' && s.editingFromReview) ? this.saveClientAndReturnToReview : this.goToEnergy,
       isEditingFromReviewBanner: s.editingFromReview && s.activeStep !== 'client',
       returnToReview: this.returnToReview,
+      // Names the page the client will actually be taken back to.
+      returnToReviewLabel: s.reviewEditOrigin === 'recommendation' ? '← Back to Recommendation Review' : '← Back to Review',
+      editingFromReviewBannerText: s.reviewEditOrigin === 'recommendation'
+        ? 'Editing from Recommendation Review — your changes are saved automatically.'
+        : 'Editing from Review — your changes are saved automatically.',
 
       // --- Property / installation location ---
       mapsAvailable: s.mapsAvailable,
@@ -5265,7 +5872,12 @@ class Component extends DCLogic {
       }),
       capacitySelectionNotice: s.capacitySelectionNotice,
       hasCapacityNotice: !!s.capacitySelectionNotice,
-      capacityHelpText: 'Select up to 2 proposal options',
+      capacityHelpText: 'Select up to ' + this.MAX_PROPOSAL_ALTERNATIVES + ' proposal options',
+      // Client-facing sentence under "Choose Proposal Capacities". Derived from the constant so it
+      // cannot fall out of step with what the selector actually enforces. The recommendation is
+      // called out as NOT auto-counting: it only occupies a slot if the client picks it.
+      capacitySelectionHelpSentence: 'Select 1 to ' + this.MAX_PROPOSAL_ALTERNATIVES + ' capacities to include in the client proposal. Our recommended capacity is only included if you select it.',
+      capacityRangeSentenceFragment: 'up to ' + this.MAX_PROPOSAL_ALTERNATIVES_WORD + ' capacities',
       // Responsive: the two system-type cards, the four capacity chips and the catalog/cart
       // split all collapse to a single column on mobile so nothing overflows horizontally.
       systemTypeGridStyle: 'display:grid;grid-template-columns:' + (isMobile ? '1fr' : '1fr 1fr') + ';gap:' + (isMobile ? '14px' : '24px'),
@@ -5409,21 +6021,104 @@ class Component extends DCLogic {
       savedAlternativeCards: savedAltCards,
       hasSavedAlternatives: (src.savedAlternatives || []).length > 0,
       savedAlternativeCount: (src.savedAlternatives || []).length,
-      hasTwoAlternatives: (src.savedAlternatives || []).length === 2,
-      savedAltGridStyle: 'display:grid;grid-template-columns:' + (isMobile || (src.savedAlternatives || []).length < 2 ? '1fr' : '1fr 1fr') + ';gap:16px',
+      // Sized by the number of saved options (1, 2 or 3), not by a fixed two-column assumption —
+      // a third saved option used to land alone on a second row of a 2-track grid.
+      savedAltGridStyle: 'display:grid;grid-template-columns:' + (isMobile ? '1fr' : 'repeat(' + Math.max(1, Math.min(savedAltCards.length, this.MAX_PROPOSAL_ALTERNATIVES)) + ',minmax(0,1fr))') + ';gap:16px;align-items:stretch',
+
+      // --- System Recommendation · "Review Your Information" -----------------------------------
+      // Every row below is a label/value pair over values already computed elsewhere in this same
+      // render() call (src.customer, the Energy Profile figures, `ti`, savedAltCards). The review
+      // page owns NO calculation of its own — that is what keeps it in step with Proposal Review,
+      // the generated proposal and the PDF.
+      reviewGridStyle: 'display:grid;grid-template-columns:' + (isMobile ? '1fr' : '1fr 1fr') + ';gap:20px;align-items:start',
+      reviewCardStyle: 'background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:24px 26px',
+      reviewCardWideStyle: 'background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:24px 26px;margin-top:20px',
+      reviewRowStyle: 'display:flex;flex-direction:column;gap:2px;padding-bottom:10px;border-bottom:1px solid rgba(22,35,47,0.06)',
+      reviewEditBtnStyle: 'background:none;border:1px solid rgba(22,35,47,0.14);border-radius:8px;color:#B9822A;font:700 11px Inter,sans-serif;padding:6px 12px;cursor:pointer;min-height:32px',
+      reviewOptionGridStyle: 'display:grid;grid-template-columns:1fr;gap:18px',
+      reviewOptionRowGridStyle: 'display:grid;grid-template-columns:' + (isMobile ? '1fr' : 'repeat(auto-fit,minmax(190px,1fr))') + ';gap:12px 20px',
+      reviewFinancialGridStyle: 'display:grid;grid-template-columns:' + (isMobile ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fit,minmax(150px,1fr))') + ';gap:12px 18px',
+      reviewBillGridStyle: 'display:grid;grid-template-columns:' + (isMobile ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fit,minmax(110px,1fr))') + ';gap:8px',
+      // The only element wide enough to need it scrolls inside its own container, so the page body
+      // never scrolls horizontally on a phone.
+      boqTableWrapStyle: 'overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:12px',
+      reviewSubtitle: 'Please review the information below before continuing. If anything is incorrect, use Edit to return to that section.',
+      clientReviewRows: [
+        { label: 'Full Name', value: this.reviewText(src.customer.name) },
+        { label: 'Company / Project', value: this.reviewText(src.customer.project) },
+        { label: 'Property Type', value: this.reviewText(src.customer.propertyType) },
+        { label: 'Contact Number', value: this.reviewText(src.customer.phone) },
+        { label: 'Email Address', value: this.reviewText(src.customer.email) },
+        { label: 'Installation Address', value: this.reviewText(src.customer.location) },
+        { label: 'Map Coordinates', value: (typeof src.customer.locationLat === 'number' && typeof src.customer.locationLng === 'number')
+          ? src.customer.locationLat.toFixed(6) + ', ' + src.customer.locationLng.toFixed(6) : 'Not provided' },
+        { label: 'Location Notes', value: this.reviewText(src.customer.locationNotes) }
+      ],
+      // `note` states whether the client typed the value or the app derived it, so a calculated
+      // figure is never mistaken for something the client entered.
+      energyReviewRows: [
+        { label: 'Average Monthly Bill', value: '₱' + this.num(avgBill, 0), note: 'Calculated — average of ' + validBills + ' bill' + (validBills === 1 ? '' : 's') + ' entered' },
+        { label: 'Electricity Rate', value: '₱' + this.num(src.rate, 2) + ' / kWh', note: 'Entered by client' },
+        { label: 'Estimated Monthly Consumption', value: this.num(monthlyKwh, 0) + ' kWh', note: 'Calculated' },
+        { label: 'Daily Consumption', value: this.num(dailyKwh, 1) + ' kWh', note: useManual ? 'Entered by client' : 'Calculated' },
+        { label: 'Annual Electricity Cost', value: '₱' + this.num(annualCost, 0), note: 'Calculated' },
+        { label: 'Load Usage Profile', value: this.reviewText(src.loadUsage), note: 'Entered by client' }
+      ],
+      energyBillRows: (src.bills || []).map((amount, i) => ({
+        label: (src.billLabels || [])[i] || ('Month ' + (i + 1)),
+        value: '₱' + this.num(amount, 0)
+      })),
+      // Status + every stored inspection field, including the three site-survey measurements. Units
+      // are appended once, here, because the stored values are unitless strings.
+      technicalReviewRows: [
+        { label: 'Inspection Status', value: ti.status === 'completed' ? 'Completed' : (ti.status === 'skipped' ? 'Skipped' : 'Not completed') }
+      ].concat(Object.keys(this.FIELD_LABELS).map(k => ({ label: this.FIELD_LABELS[k], value: this.reviewText(ti[k]) })))
+        .concat([
+          { label: 'Distance of AC Wire', value: acWireMeters > 0 ? this.num(acWireMeters, acWireMeters % 1 === 0 ? 0 : 1) + ' m' : 'Not provided' },
+          { label: 'Distance of DC Wire', value: dcWireMeters > 0 ? this.num(dcWireMeters, dcWireMeters % 1 === 0 ? 0 : 1) + ' m' : 'Not provided' },
+          { label: 'Total Critical Loads', value: criticalLoadsW > 0 ? this.num(criticalLoadsW, 0) + ' W' : 'Not provided' },
+          { label: 'Remarks', value: this.reviewText(ti.remarks) }
+        ]),
+      // Final confirmation gate. Reuses the SAME two checks the Proposal Review step and
+      // generateProposal() already enforce — no third rule is introduced here.
+      reviewCanContinue: (!isHybrid || configCheck.ok) && savedGate.ok,
+      reviewIsBlocked: !((!isHybrid || configCheck.ok) && savedGate.ok),
+      reviewBlockReasons: (isHybrid && !configCheck.ok ? [configCheck.message] : []).concat(savedGate.ok ? [] : [savedGate.message]),
+      // Titles the legacy single-system summary honestly when more than one option is saved: it
+      // describes Option 1, not the whole selection.
+      configSummaryTitle: savedAltCards.length > 1 ? 'Configuration Summary — Proposal Option 1' : 'Configuration Summary',
+      // The side-by-side comparison table renders for ANY count from 2 up. It used to be gated on
+      // exactly 2 and its rows carried fixed `a`/`b` cells, so saving a third option made the whole
+      // table silently disappear.
+      showAlternativeComparison: savedAltCards.length >= 2,
+      // --- Financial Analysis · Investment & Return -------------------------------------------
+      // Sized by however many options the client saved, not by a fixed two-card layout: one
+      // saved option renders one full-width card, three render three columns, and auto-fit wraps
+      // cleanly on a narrow desktop window. Mobile stacks.
+      financeOptionGridStyle: 'display:grid;grid-template-columns:' + (isMobile ? '1fr' : 'repeat(auto-fit,minmax(260px,1fr))') + ';gap:16px;align-items:stretch',
+      // The engineering recommendation is reported here as a separate statement. It is deliberately
+      // NOT a card: a recommendation the client did not select must never appear as an Investment &
+      // Return option.
+      financeRecommendationNote: recExact.recommendedStandardKw != null
+        ? ('Solar Solutions recommendation for an average monthly bill of ₱' + this.num(avgBill, 0) + ': ' + this.num(recExact.recommendedStandardKw, 0) + ' kW'
+          + (savedAltCards.some(c => c.isRecommendedCapacity) ? ' — included in your selection below.' : ' — not among the options you saved. The options below are the ones you selected.'))
+        : 'Solar Solutions recommendation: engineering design required for this consumption. The options below are the ones you selected.',
+      showFinanceRecommendationNote: savedAltCards.length > 0,
+      // One `values` entry per saved option, in the client's own order, so the table widens with
+      // the selection instead of being limited to a left/right pair.
       alternativeComparisonRows: (() => {
         const cards = savedAltCards;
-        if (cards.length !== 2) return [];
-        const pick = (fn) => ({ a: fn(cards[0]), b: fn(cards[1]) });
+        if (cards.length < 2) return [];
+        const row = (feature, fn) => ({ feature, values: cards.map(fn) });
         return [
-          { feature: 'System type', ...pick(c => c.systemTypeLabel) },
-          { feature: 'Capacity', ...pick(c => c.capacityDisplay) },
-          { feature: 'Design', ...pick(c => c.designLabel) },
-          { feature: 'Inverter', ...pick(c => c.inverterLines.join(', ')) },
-          { feature: 'Battery', ...pick(c => c.batteryLines.join(', ')) },
-          { feature: 'Estimated investment', ...pick(c => '₱' + c.investmentDisplay) },
-          { feature: 'Monthly savings', ...pick(c => '₱' + c.monthlySavingsDisplay) },
-          { feature: 'Payback', ...pick(c => c.paybackDisplay + ' yrs') }
+          row('System type', c => c.systemTypeLabel),
+          row('Capacity', c => c.capacityDisplay),
+          row('Design', c => c.designLabel),
+          row('Inverter', c => c.inverterLines.join(', ')),
+          row('Battery', c => c.batteryLines.join(', ')),
+          row('Estimated investment', c => '₱' + c.investmentDisplay),
+          row('Monthly savings', c => '₱' + c.monthlySavingsDisplay),
+          row('Payback', c => c.paybackDisplay + ' yrs')
         ];
       })(),
       generateBlockedMessage: s.generateBlockedMessage,
@@ -5592,6 +6287,48 @@ class Component extends DCLogic {
       resourceLinks: ['Why Solar?', 'Products', 'FAQ'],
       visualProposalFeatures: ['Personalized client summary', 'Recommended solar system', 'Savings and payback', 'Equipment overview', 'Investment summary'],
       comparisonProposalFeatures: ['Side by side system comparison', 'Equipment differences', 'Investment comparison', 'Recommended package highlight'],
+
+      // ---- Generate Proposal: format cards -------------------------------------------------
+      // "Recommended" (Visual is the house presentation style) and "Selected" (what the client
+      // confirmed after previewing) are separate, so a client can see the system's suggestion and
+      // still choose the other format.
+      visualIsSelected: s.selectedProposalFormat === 'visual',
+      comparisonIsSelected: s.selectedProposalFormat === 'comparison',
+      visualCardStyle: s.selectedProposalFormat === 'visual'
+        ? 'border-color:#B9822A;box-shadow:0 0 0 1px #B9822A, 0 20px 40px -26px rgba(185,130,42,0.5)' : '',
+      comparisonCardStyle: s.selectedProposalFormat === 'comparison'
+        ? 'border-color:#B9822A;box-shadow:0 0 0 1px #B9822A, 0 20px 40px -26px rgba(185,130,42,0.5)' : '',
+      savedSystemTypeShort: (src.savedSystemType || src.selectedFinance) === 'hybrid' ? 'Hybrid' : 'On-Grid',
+      visualHeadlineLabel: savedAltCards.length ? savedAltCards[0].capacityDisplay : this.num(selectedKw, selectedKw % 1 === 0 ? 0 : 1) + ' kW',
+      comparisonCardDescription: savedAltCards.length > 1
+        ? 'Presents the ' + savedAltCards.map(c => c.capacityDisplay).join(' and ') + ' options you saved side by side, each with its own savings, payback and project details.'
+        : 'Presents your saved proposal options side by side, each with its own savings, payback and project details. Save a second option in System Configuration to use this format.',
+      // The miniature is a picture of the CLIENT'S OWN saved alternatives — same list, same order
+      // and same frozen prices the Two-Option document renders (see comparisonPackages). Nothing
+      // here is a decorative 3/6/10 placeholder, and this screen never re-picks packages.
+      proposalOptionMinis: savedAltCards.slice(0, 3).map((c, i) => {
+        const a = (src.savedAlternatives || [])[i];
+        const kw = a && a.capacityKw ? a.capacityKw : 0;
+        const maxKw = (src.savedAlternatives || []).reduce((m, x) => Math.max(m, x.capacityKw || 0), 1);
+        const barH = Math.round(16 + (kw / maxKw) * 34);
+        return {
+          capacityDisplay: c.capacityDisplay,
+          optionNumberLabel: c.optionNumberLabel,
+          investmentDisplay: c.investmentDisplay,
+          isRecommendedCapacity: !!c.isRecommendedCapacity,
+          tileStyle: 'flex:1 1 0;min-width:0;max-width:104px;background:#fff;border-radius:9px 9px 0 0;padding:9px 8px 0;text-align:center;box-sizing:border-box;'
+            + (c.isRecommendedCapacity
+              ? 'box-shadow:0 14px 26px rgba(22,35,47,0.16);border:1px solid rgba(227,167,59,0.55)'
+              : 'box-shadow:0 10px 20px rgba(22,35,47,0.10);border:1px solid rgba(22,35,47,0.06)'),
+          barStyle: 'height:' + barH + 'px;margin-top:6px;border-radius:4px 4px 0 0;background:'
+            + (c.isRecommendedCapacity ? 'linear-gradient(180deg,#E3A73B,#B9822A)' : 'linear-gradient(180deg,#C8CEd4,#9AA6B2)')
+        };
+      }),
+      selectedFormatLabel: s.selectedProposalFormat === 'comparison'
+        ? 'Two-Option Visual Proposal'
+        : (s.selectedProposalFormat === 'visual' ? 'Visual Proposal' : 'Preview a format, then choose "Use This Proposal"'),
+      noSelectedProposalFormat: !s.selectedProposalFormat,
+      generateFinalLabel: s.selectedProposalFormat ? 'Generate Proposal →' : 'Choose a format first',
       toggleSidebar: this.toggleSidebar,
       closeSidebar: this.closeSidebar,
       toggleAssistant: this.toggleAssistant,
@@ -5668,6 +6405,13 @@ class Component extends DCLogic {
       editTechnical: () => this.goToEdit('technical'),
       editConfiguration: () => this.goToEdit('configuration'),
       editInverterQty: () => this.goToEdit('configuration', 'inverter-quantity'),
+      // Same deep links, launched from the System Recommendation review. Only the return
+      // destination differs — the client comes back to the page they left, with every value they
+      // had already entered still in place (nothing is cleared by goToEdit).
+      reviewEditClient: () => this.goToEdit('client', '', 'recommendation'),
+      reviewEditEnergy: () => this.goToEdit('energy', 'monthly-bill', 'recommendation'),
+      reviewEditTechnical: () => this.goToEdit('technical', '', 'recommendation'),
+      reviewEditConfiguration: () => this.goToEdit('configuration', '', 'recommendation'),
       editFinance: () => this.goToEdit('finance'),
       // Change 8 — Review readiness summary. Reuses validateClientContact() (same rule as the
       // Client step's own inline errors and generateProposal()'s final guard — never a second

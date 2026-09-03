@@ -67,7 +67,7 @@
     return !!data;
   }
 
-  // Persists the client's one or two SAVED proposal options into proposal_alternatives /
+  // Persists the client's SAVED proposal options (1 to 3) into proposal_alternatives /
   // proposal_alternative_items (migration 0011). Token-gated exactly like saveProgress and
   // finalizeProject — the opaque access_token is the authorization check, and the RPC resolves
   // the project from it rather than trusting any project id from the browser. Best-effort: a

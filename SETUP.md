@@ -68,7 +68,25 @@ or use the CLI — see 1.5):
    so expired rows don't accumulate indefinitely either way. This migration `TRUNCATE`s
    `assistant_messages` — safe here because chat history is explicitly not project data and this
    app has not been deployed with real chat traffic yet.
-9. `supabase/seed/0001_seed_current_values.sql` — seeds calculation_rules/pricing_packages/
+9. `supabase/migrations/0009_electrical_runs_critical_loads.sql` — adds the site-survey
+   electrical-run distances and total critical load to `technical_inspections`.
+10. `supabase/migrations/0010_wire_rate_defaults_backfill.sql` — backfills the AC/DC per-metre
+    wire rates into `calculation_rules`.
+11. `supabase/migrations/0011_proposal_alternatives.sql` — adds `proposal_alternatives` /
+    `proposal_alternative_items` and the token-gated `save_proposal_alternatives()` RPC, so the
+    client's saved proposal options persist server-side.
+12. `supabase/migrations/0012_function_search_path_hardening.sql` — pins `search_path` on every
+    `SECURITY DEFINER` function (Supabase lint `0011_function_search_path_mutable`). Additive and
+    data-preserving: function bodies and grants only, no table or policy change.
+13. `supabase/migrations/0013_proposal_alternatives_max_three.sql` — **required if you want
+    clients to save three proposal options.** Raises the server-side ceiling from two to three in
+    both places that enforced it: the `option_index` CHECK constraint on `proposal_alternatives`
+    and the array-length guard in `save_proposal_alternatives()`. Additive and data-preserving —
+    it widens one CHECK and re-declares one function body, leaving 0011 and 0012 untouched. Every
+    existing row still passes, and all of 0012's hardening (empty `search_path`, schema-qualified
+    objects, token-gated authorization, RLS, grants) is carried over unchanged. Without it a third
+    option saves in the browser but is rejected by the database.
+14. `supabase/seed/0001_seed_current_values.sql` — seeds calculation_rules/pricing_packages/
    products with the exact values currently hardcoded in `index.html`, so switching the
    frontend over to Supabase changes nothing until you actually edit something in Admin.
 

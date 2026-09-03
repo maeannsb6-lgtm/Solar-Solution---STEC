@@ -1602,43 +1602,6 @@
           </sc-if>
         </div>
 
-        <div id="inverter-quantity" data-review-anchor="inverter-quantity" style="{{ majorComponentsGridStyle }}">
-          <sc-for list="{{ majorComponents }}" as="comp" hint-placeholder-count="3">
-            <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:24px">
-              <div style="height:140px;border-radius:12px;margin-bottom:16px;overflow:hidden;background:#F7F5EF;display:flex;align-items:center;justify-content:center;padding:12px">
-                <sc-if value="{{ comp.isPanel }}" hint-placeholder-val="{{ false }}"><img src="data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Crect fill='%231a3a52' width='200' height='200'/%3E%3Ctext x='50%25' y='50%25' font-size='18' fill='%23fff' text-anchor='middle' dominant-baseline='middle'%3ESolar Panel%3C/text%3E%3C/svg%3E" alt="{{ comp.title }}" style="max-width:70%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block"></img></sc-if>
-                <sc-if value="{{ comp.isInverter }}" hint-placeholder-val="{{ false }}"><img src="data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Crect fill='%23333333' width='200' height='200'/%3E%3Ctext x='50%25' y='50%25' font-size='18' fill='%23fff' text-anchor='middle' dominant-baseline='middle'%3EInverter%3C/text%3E%3C/svg%3E" alt="{{ comp.title }}" style="max-width:70%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block"></img></sc-if>
-                <sc-if value="{{ comp.isBattery }}" hint-placeholder-val="{{ false }}"><img src="data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Crect fill='%235a6a7a' width='200' height='200'/%3E%3Ctext x='50%25' y='50%25' font-size='16' fill='%23fff' text-anchor='middle' dominant-baseline='middle'%3EBattery Unit%3C/text%3E%3C/svg%3E" alt="{{ comp.title }}" style="max-width:70%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block"></img></sc-if>
-              </div>
-              <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px">{{ comp.title }}</div>
-              <div style="font:600 12px Inter,sans-serif;color:#B9822A;margin-bottom:4px">{{ comp.model }}</div>
-              <div style="font:500 13px Inter,sans-serif;color:#667485">{{ comp.spec }}</div>
-
-              <!-- Change 5 — customizable inverter quantity (this card only) -->
-              <sc-if value="{{ comp.isInverter }}" hint-placeholder-val="{{ false }}">
-                <div data-noprint style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(22,35,47,0.08)">
-                  <div style="font:600 11px Inter,sans-serif;color:#667485;letter-spacing:.03em;margin-bottom:8px">QUANTITY</div>
-                  <div style="display:flex;align-items:center;gap:12px">
-                    <button onClick="{{ onActiveAltInverterQtyDecrease }}" disabled="{{ activeAltInverterQtyDecreaseDisabled }}" aria-label="Decrease inverter quantity for this proposal option" style="width:34px;height:34px;border-radius:9px;border:1px solid rgba(22,35,47,0.16);background:#fff;color:#16232F;font:700 16px Inter,sans-serif;cursor:pointer;line-height:1">−</button>
-                    <span style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;min-width:20px;text-align:center">{{ activeAltInverterQty }}</span>
-                    <button onClick="{{ onActiveAltInverterQtyIncrease }}" disabled="{{ activeAltInverterQtyIncreaseDisabled }}" aria-label="Increase inverter quantity for this proposal option" style="width:34px;height:34px;border-radius:9px;border:1px solid rgba(22,35,47,0.16);background:#fff;color:#16232F;font:700 16px Inter,sans-serif;cursor:pointer;line-height:1">+</button>
-                  </div>
-                  <p style="margin:8px 0 0;font:400 11px Inter,sans-serif;color:#98A3AD;line-height:1.5">Applies to {{ activeAltLabel }} only — the other proposal option keeps its own quantity.</p>
-                  <sc-if value="{{ activeAltInverterQtyMismatch }}" hint-placeholder-val="{{ false }}">
-                    <p style="margin:10px 0 0;font:500 12px Inter,sans-serif;color:#667485;line-height:1.5">Recommended: {{ activeAltInverterRecommendedQty }} inverter unit(s) · Selected: {{ activeAltInverterQty }} inverter unit(s)</p>
-                    <div style="margin-top:8px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.25);border-radius:10px;padding:9px 12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">{{ activeAltInverterQtyMismatchMessage }}</div>
-                    <button onClick="{{ onResetActiveAltInverterQty }}" style="margin-top:8px;background:none;border:none;color:#B9822A;font:700 11px Inter,sans-serif;cursor:pointer;padding:0">Reset to recommended</button>
-                  </sc-if>
-                </div>
-              </sc-if>
-            </div>
-          </sc-for>
-        </div>
-
-        <!-- The On-Grid / Hybrid comparison cards that used to sit here have MOVED to the top of
-             this step, where they are now the single system-type selector. They are deliberately
-             not repeated below the component section. -->
-
         <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;overflow:auto;margin-bottom:24px">
           <table style="width:100%;border-collapse:collapse">
             <thead><tr>

@@ -18,25 +18,16 @@ your own `.env`/Supabase secrets/Vercel project settings, never into a committed
 ### 1.2 Find your Project URL and anon key
 1. In the project → **Settings → API**.
 2. Copy **Project URL** and the **anon / public** key (NOT the `service_role` key).
-3. These are supplied at deploy time via environment variables, the same mechanism as the
-   Google Maps key (see section 3) — **not** hand-edited into `index.html`. In Vercel →
-   **Settings → Environment Variables**, add:
-   - `STEC_SUPABASE_URL` = the Project URL from step 2
-   - `STEC_SUPABASE_ANON_KEY` = the anon/public key from step 2
-   Redeploy; `generate-runtime-config.cjs` (via `vercel.json`'s `buildCommand`) writes both
-   into the deployed `runtime-config.js`, which `index.html` loads before any Supabase-backed
-   script. For local development, either run
-   `STEC_SUPABASE_URL=... STEC_SUPABASE_ANON_KEY=... node generate-runtime-config.cjs`
-   yourself, or copy `runtime-config.example.js` to `runtime-config.js` and fill it in.
-4. The anon key is safe to ship to the browser — it's Supabase's public client key, and RLS
-   (0004_rls_policies.sql), not secrecy, is the actual access boundary. The `service_role`
-   key is NOT safe to ship — it only ever goes into Edge Function secrets (step 1.6), never
-   into any file in this repo, and never into `runtime-config.js`.
-5. Leaving these unset is a supported, non-broken state: `supabase-client.js`'s
-   `isConfigured()` check returns false, and the app runs in local-only mode (localStorage
-   session, no cloud autosave, Admin panel shows "Supabase is not configured", and the
-   floating Solar Engineer Assistant shows a friendly "not available" message instead of
-   silently failing) rather than throwing.
+3. Open `index.html`, find:
+   ```html
+   window.STEC_SUPABASE_URL = '';
+   window.STEC_SUPABASE_ANON_KEY = '';
+   ```
+   and fill both in. Re-run `cp "index.html" "Solar Proposal Generator.dc.html"` afterward
+   to keep the duplicate in sync (or ask your assistant to do it).
+4. The anon key is safe to commit — it's Supabase's public client key. The `service_role`
+   key is NOT — it only ever goes into Edge Function secrets (step 1.6), never into any file
+   in this repo.
 
 ### 1.3 Run the migrations
 In the Supabase Dashboard → **SQL Editor**, run these files **in order** (copy/paste each,
@@ -49,6 +40,7 @@ or use the CLI — see 1.5):
 6. `supabase/migrations/0006_client_location.sql` — adds the property-location columns
    (`location_lat`, `location_lng`, `google_place_id`, `location_notes`) to
    `client_information` and updates `finalize_project()` to persist them.
+<<<<<<< HEAD
 7. `supabase/migrations/0007_assistant_conversations.sql` — adds `assistant_messages`
    (project + session + timestamp scoped conversation history for the floating Solar Engineer
    Assistant; see section 1.8).
@@ -89,6 +81,39 @@ or use the CLI — see 1.5):
 14. `supabase/seed/0001_seed_current_values.sql` — seeds calculation_rules/pricing_packages/
    products with the exact values currently hardcoded in `index.html`, so switching the
    frontend over to Supabase changes nothing until you actually edit something in Admin.
+=======
+7. `supabase/migrations/0007_secure_proposal_finalization.sql` — adds the server-issued
+   `finalize_proposal()` RPC (server-generated human-readable proposal number, unconditional
+   and regeneration-safe persistence, no duplicate rows from a double-click or re-Generate)
+   that `data-service.js`'s `finalizeProposal()`/`recordProposalPdf()` call instead of the old
+   client-side `.from('proposals').upsert(...)`.
+8. `supabase/migrations/0008_fix_proposal_email_logs.sql` — fixes a pre-existing bug where
+   every `send-proposal-email` call's first write violated `proposal_email_logs.project_id`'s
+   `not null` constraint from 0001, so failed sends were never even logged.
+9. `supabase/migrations/0009_fix_role_privileges.sql` — grants the base table-level privileges
+   (SELECT/INSERT/UPDATE/DELETE) that no prior migration ever issued to anon/authenticated/
+   service_role, and adds the missing `storage.buckets` RLS policies.
+10. `supabase/migrations/0010_assistant_conversations.sql` — adds `assistant_messages`
+    (project + session + timestamp scoped conversation history for the floating Solar Engineer
+    Assistant; see section 1.8).
+11. `supabase/migrations/0011_assistant_conversation_retention.sql` — **required, supersedes
+    0010's original assistant_messages shape.** Adds `assistant_conversations` (one row per
+    project+session, with `expires_at`) and switches `assistant_messages` to belong to a
+    conversation via `conversation_id` (`ON DELETE CASCADE`) instead of a bare session string.
+    Enforces the 1-hour-since-last-activity chat retention rule end to end: every read goes
+    through `assistant_get_active_conversation()` (requires `expires_at > now()`, database time
+    only), every question extends the window via `assistant_touch_conversation()`, and
+    `assistant_cleanup_expired()` deletes expired conversations (cascading their messages). Also
+    drops the admin read policy 0010 granted on `assistant_messages` — ordinary client
+    conversations are not made permanently visible to admins. If the `pg_cron` extension is
+    available on your project/plan, this migration schedules `assistant_cleanup_expired()` to
+    run every 15 minutes automatically; if not, it skips that step gracefully (`RAISE NOTICE`,
+    not an error) and `assistant-chat` still runs the same cleanup opportunistically (~10% of
+    requests) so expired rows don't accumulate indefinitely either way.
+12. `supabase/seed/0001_seed_current_values.sql` — seeds calculation_rules/pricing_packages/
+    products with the exact values currently hardcoded in `index.html`, so switching the
+    frontend over to Supabase changes nothing until you actually edit something in Admin.
+>>>>>>> origin/main
 
 ### 1.4 Create your first admin user
 1. Dashboard → **Authentication → Users → Add user** (or have them sign up once the app
@@ -133,9 +158,9 @@ retrieves a few relevant engineering-knowledge facts (see 1.8.1 below), and call
 `graphify-out/graph.json` (the repo-development graph — internal code structure, screenshots,
 dev artifacts) is never deployed with this function and never exposed to the browser.
 
-Chat history (`assistant_conversations` / `assistant_messages`, see migration 0008) expires 1
+Chat history (`assistant_conversations` / `assistant_messages`, see migration 0011) expires 1
 hour after the conversation's last activity, enforced server-side by database timestamps — see
-0008's own comments for the exact mechanism. Nothing about that retention window is
+0011's own comments for the exact mechanism. Nothing about that retention window is
 configurable from the browser.
 
 ```
@@ -182,6 +207,10 @@ excerpts per question — never sent to Gemini in full:
   If it's missing or fails to parse, the function logs `graphify-knowledge.json not available`
   and falls back to `knowledge.json` only — never a hard failure.
 
+`supabase/config.toml`'s `[functions.assistant-chat]` block lists both JSON files under
+`static_files` — required so the Supabase CLI's bundler (which otherwise only includes files
+statically imported by the entrypoint) actually ships them with the deployed function.
+
 #### 1.8.2 Diagnosing "Solar Assistant isn't available"
 
 If the widget shows a generic unavailable/error message, check (in order):
@@ -191,7 +220,7 @@ If the widget shows a generic unavailable/error message, check (in order):
    Edge Function `code` (see next).
 2. **Supabase Dashboard → Edge Functions → assistant-chat → Logs** — `[assistant-chat] <CATEGORY>
    — <detail>` lines: `AUTHORIZATION ERROR`, `DATABASE / MIGRATION ERROR` (a query/RPC failed
-   outright — almost always migration 0007/0008 not applied), `GEMINI CONFIGURATION ERROR`
+   outright — almost always migration 0010/0011 not applied), `GEMINI CONFIGURATION ERROR`
    (`GEMINI_API_KEY` unset), or `GEMINI API ERROR` (Gemini reachable but rejected the request, or
    was unreachable). A `knowledge source used: ...` line on every successful answer shows whether
    `graphify` or the `curated fallback` actually answered that question.
@@ -214,10 +243,10 @@ If the widget shows a generic unavailable/error message, check (in order):
 
 ## 3. Google Maps (optional — property location picker in Client Information)
 
-Like the Supabase URL/anon key above, this key is injected at deploy time from a Vercel
-environment variable by the same generator script (`generate-runtime-config.cjs`, run via
-`vercel.json`'s `buildCommand`), which writes a gitignored `runtime-config.js` that
-`index.html` loads before `supabase-client.js`/`google-maps-loader.js`. See
+Unlike the Supabase anon key, this key is **not** hardcoded into `index.html` — it's injected
+at deploy time from a Vercel environment variable by a small generator script
+(`generate-runtime-config.cjs`, run via `vercel.json`'s `buildCommand`), which writes a
+gitignored `runtime-config.js` that `index.html` loads before `google-maps-loader.js`. See
 `generate-runtime-config.cjs` for exactly how this works.
 
 1. In Google Cloud Console, create/select a project and enable **Maps JavaScript API**,
@@ -241,12 +270,11 @@ environment variable by the same generator script (`generate-runtime-config.cjs`
 ### Local development
 
 Either:
-- Run the generator yourself with whichever env vars you need, e.g.
-  `STEC_GOOGLE_MAPS_API_KEY=your_key_here STEC_SUPABASE_URL=https://xxx.supabase.co STEC_SUPABASE_ANON_KEY=your_anon_key node generate-runtime-config.cjs`
-  (omit any of them for that feature's blank/fallback mode), or
+- Run the generator yourself: `STEC_GOOGLE_MAPS_API_KEY=your_key_here node generate-runtime-config.cjs`
+  (omit the env var for a blank key / manual-fallback mode), or
 - Copy the template: `cp runtime-config.example.js runtime-config.js` and edit the copy.
 
-`runtime-config.js` is gitignored either way — never commit real values into it.
+`runtime-config.js` is gitignored either way — never commit a real key into it.
 
 ---
 
@@ -254,9 +282,10 @@ Either:
 
 1. Import this repository into Vercel (no framework preset needed — it's detected as a
    static site; `vercel.json` in the repo root pins `/` to `index.html`).
-2. **Settings → Environment Variables**: add the three build-time variables this app uses —
-   `STEC_SUPABASE_URL`, `STEC_SUPABASE_ANON_KEY` (section 1.2), and, if you want the
-   property-location map to work, `STEC_GOOGLE_MAPS_API_KEY` (section 3).
+2. **Settings → Environment Variables**: the Supabase URL/anon key are still hardcoded
+   directly into `index.html` (step 1.2) — nothing to add here for those. The **one**
+   build-time variable this app uses is `STEC_GOOGLE_MAPS_API_KEY` (see section 3) — add it
+   here if you want the property-location map to work.
 3. **Settings → Git**: confirm the **Production Branch** is `main`. Confirm no other branch
    is set to deploy to the production domain.
 4. **Deployments** tab: identify which deployment is bound to your primary production

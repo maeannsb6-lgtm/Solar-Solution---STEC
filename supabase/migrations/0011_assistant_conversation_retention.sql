@@ -1,10 +1,10 @@
--- Fixes the Solar Engineer Assistant chat-retention gap left by 0007: chat history must exist
+-- Fixes the Solar Engineer Assistant chat-retention gap left by 0010: chat history must exist
 -- only for 1 hour after the most recent activity on that conversation, never longer, and must
 -- never be treated as permanent project data or reusable company knowledge.
 --
 -- BOOTSTRAP MIGRATION ASSUMPTION (one-time only, not a pattern to repeat): this migration has
 -- not shipped to a real deployment yet, and this app has never carried real assistant chat
--- traffic, so it TRUNCATEs the interim assistant_messages rows from 0007 below rather than
+-- traffic, so it TRUNCATEs the interim assistant_messages rows from 0010 below rather than
 -- backfilling a conversation_id for them. Chat logs are explicitly NOT project data (see VERY
 -- IMPORTANT DATA SEPARATION in the implementation report). Future migrations touching
 -- assistant_messages/assistant_conversations MUST NOT default to TRUNCATE once real
@@ -39,7 +39,7 @@ alter table assistant_conversations enable row level security;
 -- projects/client_information/etc. Only the assistant-chat Edge Function's service-role client
 -- (which bypasses RLS entirely) ever touches this table. Per the privacy requirement, ordinary
 -- client conversations are not made permanently visible to admins either — there is no
--- documented operational need for that, so no admin read policy is granted here (0007 granted
+-- documented operational need for that, so no admin read policy is granted here (0010 granted
 -- one on assistant_messages; that policy is dropped below).
 
 -- ============================================================================
@@ -54,7 +54,7 @@ alter table assistant_messages alter column conversation_id set not null;
 alter table assistant_messages drop column if exists session_id; -- now implied by conversation_id -> assistant_conversations.session_id
 
 create index if not exists idx_assistant_messages_conversation on assistant_messages (conversation_id, created_at);
--- idx_assistant_messages_project (from 0007) already covers the project_id + created_at
+-- idx_assistant_messages_project (from 0010) already covers the project_id + created_at
 -- rate-limit query in assistant-chat; project_id itself is kept on this table for that
 -- authorization/indexing use even though it's also reachable via conversation_id -> project_id.
 

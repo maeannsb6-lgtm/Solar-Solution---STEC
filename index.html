@@ -517,7 +517,7 @@
                 <div style="font:800 20px 'Plus Jakarta Sans',sans-serif;color:#fff">{{ panel.count }}</div>
                 <div style="font:500 11px Inter,sans-serif;color:#B7C0C9">{{ panel.wattage }}W Solar Panels</div>
               </div>
-              <sc-if value="{{ isHybrid }}" hint-placeholder-val="{{ false }}">
+              <sc-if value="{{ docIsHybrid }}" hint-placeholder-val="{{ false }}">
                 <div style="background:rgba(11,27,43,0.55);backdrop-filter:blur(4px);border-radius:12px;padding:14px 16px">
                   <div style="font:800 20px 'Plus Jakarta Sans',sans-serif;color:#fff">{{ batteryCapacityDisplay }}</div>
                   <div style="font:500 11px Inter,sans-serif;color:#B7C0C9">Battery Storage</div>
@@ -531,7 +531,7 @@
 
             <div>
               <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:16px">
-                <span style="font:800 72px/1 'Plus Jakarta Sans',sans-serif;color:#fff">{{ recommendedSizeDisplay }}</span>
+                <span style="font:800 72px/1 'Plus Jakarta Sans',sans-serif;color:#fff">{{ docSystemSizeDisplay }}</span>
                 <span style="font:700 18px 'Plus Jakarta Sans',sans-serif;color:#E3A73B">kW SOLAR PV SYSTEM</span>
               </div>
               <div data-noprint style="display:flex;gap:8px;margin-bottom:16px;background:rgba(255,255,255,0.08);border-radius:11px;padding:4px;width:fit-content">
@@ -540,9 +540,9 @@
                 <button onClick="{{ setVisualNight }}" style="{{ visualNightBtnStyle }}">Night</button>
               </div>
               <div style="display:flex;gap:24px;flex-wrap:wrap">
-                <div><div style="font:600 10px Inter,sans-serif;color:#8CA0B3">Effective Capacity</div><div style="font:700 17px 'Plus Jakarta Sans',sans-serif;color:#fff">{{ effectiveCapacityDisplay }} kW</div></div>
+                <div><div style="font:600 10px Inter,sans-serif;color:#8CA0B3">Effective Capacity</div><div style="font:700 17px 'Plus Jakarta Sans',sans-serif;color:#fff">{{ docEffectiveCapacityDisplay }} kW</div></div>
                 <div><div style="font:600 10px Inter,sans-serif;color:#8CA0B3">Peak Sun Hours</div><div style="font:700 17px 'Plus Jakarta Sans',sans-serif;color:#fff">{{ peakSunHours }} hrs/day</div></div>
-                <div><div style="font:600 10px Inter,sans-serif;color:#8CA0B3">Daily Production</div><div style="font:700 17px 'Plus Jakarta Sans',sans-serif;color:#fff">{{ dailyProductionDisplay }} kWh</div></div>
+                <div><div style="font:600 10px Inter,sans-serif;color:#8CA0B3">Daily Production</div><div style="font:700 17px 'Plus Jakarta Sans',sans-serif;color:#fff">{{ docDailyProductionDisplay }} kWh</div></div>
                 <div><div style="font:600 10px Inter,sans-serif;color:#8CA0B3">Energy Offset</div><div style="font:700 17px 'Plus Jakarta Sans',sans-serif;color:#fff">{{ offsetPercentDisplay }}%</div></div>
               </div>
             </div>
@@ -581,7 +581,7 @@
             <div style="display:flex;flex-direction:column;gap:14px">
               <div style="display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(22,35,47,0.06)"><span style="font:600 12px Inter,sans-serif;color:#667485">Client</span><span style="font:700 13px Inter,sans-serif;color:#16232F">{{ customerNameDisplay }}</span></div>
               <div style="display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(22,35,47,0.06)"><span style="font:600 12px Inter,sans-serif;color:#667485">Average Monthly Bill</span><span style="font:700 13px Inter,sans-serif;color:#16232F">₱{{ avgBillDisplay }}</span></div>
-              <div style="display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(22,35,47,0.06)"><span style="font:600 12px Inter,sans-serif;color:#667485">Selected System</span><span style="font:700 13px Inter,sans-serif;color:#16232F">{{ recommendedSizeDisplay }} kW <sc-if value="{{ isCustomSelection }}" hint-placeholder-val="{{ false }}">· CUSTOM</sc-if></span></div>
+              <div style="display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(22,35,47,0.06)"><span style="font:600 12px Inter,sans-serif;color:#667485">Selected System</span><span style="font:700 13px Inter,sans-serif;color:#16232F">{{ docSystemSizeDisplay }} kW</span></div>
               <div style="display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(22,35,47,0.06)"><span style="font:600 12px Inter,sans-serif;color:#667485">Panels</span><span style="font:700 13px Inter,sans-serif;color:#16232F">{{ panel.count }} × {{ panel.wattage }}W</span></div>
               <div style="display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(22,35,47,0.06)"><span style="font:600 12px Inter,sans-serif;color:#667485">Inverter</span><span style="font:700 13px Inter,sans-serif;color:#16232F">{{ inverter.qty }} × {{ inverter.model }}</span></div>
               <div style="display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(22,35,47,0.06)"><span style="font:600 12px Inter,sans-serif;color:#667485">Battery</span><span style="font:700 13px Inter,sans-serif;color:#16232F">{{ configSummaryBatteryDisplay }}</span></div>
@@ -659,7 +659,12 @@
                     <div style="font:600 10px Inter,sans-serif;color:#B9822A;letter-spacing:.05em">{{ alt.optionLabel }}</div>
                     <div style="font:700 16px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ alt.capacityDisplay }} · {{ alt.systemTypeLabel }}</div>
                   </div>
-                  <span style="{{ alt.designBadgeStyle }}">{{ alt.designLabel }}</span>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                    <sc-if value="{{ alt.showRecommendedCapacityBadge }}" hint-placeholder-val="{{ false }}">
+                      <span style="{{ alt.recommendedCapacityBadgeStyle }}">{{ alt.recommendedCapacityBadge }}</span>
+                    </sc-if>
+                    <span style="{{ alt.designBadgeStyle }}">{{ alt.designLabel }}</span>
+                  </div>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:6px;font:500 12px Inter,sans-serif;color:#3A4756;margin-bottom:12px">
                   <div>Panels · {{ alt.panelLine }}</div>
@@ -725,14 +730,22 @@
               <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">System Configuration &amp; Recommendation</div>
               <button onClick="{{ editConfiguration }}" data-noprint style="background:none;border:1px solid rgba(22,35,47,0.14);border-radius:8px;color:#B9822A;font:700 11px Inter,sans-serif;padding:5px 11px;cursor:pointer">✎ Edit</button>
             </div>
+            <!-- READ-ONLY, and sourced from the SAVED options. It used to report the legacy
+                 single-system figures, which disagreed with the saved options shown above
+                 whenever the client chose anything other than the recommended capacity. -->
             <div style="display:flex;flex-direction:column;gap:10px;font:500 13px Inter,sans-serif;color:#3A4756">
-              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Selected System</span><span>{{ recommendedSizeDisplay }} kW <sc-if value="{{ isCustomSelection }}" hint-placeholder-val="{{ false }}">· CUSTOM</sc-if></span></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Panels</span><span>{{ panel.count }} × {{ panel.wattage }}W</span></div>
-              <button onClick="{{ editInverterQty }}" data-noprint style="all:unset;cursor:pointer;display:flex;justify-content:space-between;border-radius:8px;padding:4px 6px;margin:0 -6px" aria-label="Edit inverter quantity"><span style="color:#667485">Inverter</span><span>{{ inverter.qty }} × {{ inverter.model }} ✎</span></button>
-              <sc-if value="{{ inverterQtyMismatch }}" hint-placeholder-val="{{ false }}">
-                <div style="font:500 11px Inter,sans-serif;color:#B9822A">Recommended: {{ inverterRecommendedQtyDisplay }} unit(s)</div>
-              </sc-if>
-              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Battery</span><span>{{ configSummaryBatteryDisplay }}</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Calculated Requirement</span><span>{{ calculatedRequirementDisplay }} kW</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Solar Solutions Recommends</span><span>{{ recommendedStandardDisplay }}</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">System Type</span><span>{{ savedSystemTypeDisplay }}</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#667485">Saved Proposal Options</span><span>{{ savedCapacitiesSummary }}</span></div>
+              <sc-for list="{{ savedAlternativeCards }}" as="rc" hint-placeholder-count="2">
+                <div style="border-top:1px solid rgba(22,35,47,0.06);padding-top:8px">
+                  <div style="font:700 11px Inter,sans-serif;color:#16232F;margin-bottom:3px">{{ rc.optionLabel }} · {{ rc.capacityDisplay }}</div>
+                  <div style="font:500 11px Inter,sans-serif;color:#667485">Panels · {{ rc.panelLine }}</div>
+                  <sc-for list="{{ rc.inverterLines }}" as="ril" hint-placeholder-count="1"><div style="font:500 11px Inter,sans-serif;color:#667485">Inverter · {{ ril }}</div></sc-for>
+                  <sc-for list="{{ rc.batteryLines }}" as="rbl" hint-placeholder-count="1"><div style="font:500 11px Inter,sans-serif;color:#667485">Battery · {{ rbl }}</div></sc-for>
+                </div>
+              </sc-for>
             </div>
           </div>
 
@@ -1232,14 +1245,15 @@
                 <div data-noprint style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(22,35,47,0.08)">
                   <div style="font:600 11px Inter,sans-serif;color:#667485;letter-spacing:.03em;margin-bottom:8px">QUANTITY</div>
                   <div style="display:flex;align-items:center;gap:12px">
-                    <button onClick="{{ onInverterQtyDecrease }}" disabled="{{ inverterQtyDecreaseDisabled }}" aria-label="Decrease inverter quantity" style="width:34px;height:34px;border-radius:9px;border:1px solid rgba(22,35,47,0.16);background:#fff;color:#16232F;font:700 16px Inter,sans-serif;cursor:pointer;line-height:1">−</button>
-                    <span style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;min-width:20px;text-align:center">{{ inverter.qty }}</span>
-                    <button onClick="{{ onInverterQtyIncrease }}" disabled="{{ inverterQtyIncreaseDisabled }}" aria-label="Increase inverter quantity" style="width:34px;height:34px;border-radius:9px;border:1px solid rgba(22,35,47,0.16);background:#fff;color:#16232F;font:700 16px Inter,sans-serif;cursor:pointer;line-height:1">+</button>
+                    <button onClick="{{ onActiveAltInverterQtyDecrease }}" disabled="{{ activeAltInverterQtyDecreaseDisabled }}" aria-label="Decrease inverter quantity for this proposal option" style="width:34px;height:34px;border-radius:9px;border:1px solid rgba(22,35,47,0.16);background:#fff;color:#16232F;font:700 16px Inter,sans-serif;cursor:pointer;line-height:1">−</button>
+                    <span style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;min-width:20px;text-align:center">{{ activeAltInverterQty }}</span>
+                    <button onClick="{{ onActiveAltInverterQtyIncrease }}" disabled="{{ activeAltInverterQtyIncreaseDisabled }}" aria-label="Increase inverter quantity for this proposal option" style="width:34px;height:34px;border-radius:9px;border:1px solid rgba(22,35,47,0.16);background:#fff;color:#16232F;font:700 16px Inter,sans-serif;cursor:pointer;line-height:1">+</button>
                   </div>
-                  <sc-if value="{{ inverterQtyMismatch }}" hint-placeholder-val="{{ false }}">
-                    <p style="margin:10px 0 0;font:500 12px Inter,sans-serif;color:#667485;line-height:1.5">Recommended: {{ inverterRecommendedQtyDisplay }} inverter unit(s) · Selected: {{ inverter.qty }} inverter unit(s)</p>
-                    <div style="margin-top:8px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.25);border-radius:10px;padding:9px 12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">{{ inverterQtyMismatchMessage }}</div>
-                    <button onClick="{{ resetInverterQtyToRecommended }}" style="margin-top:8px;background:none;border:none;color:#B9822A;font:700 11px Inter,sans-serif;cursor:pointer;padding:0">Reset to recommended</button>
+                  <p style="margin:8px 0 0;font:400 11px Inter,sans-serif;color:#98A3AD;line-height:1.5">Applies to {{ activeAltLabel }} only — the other proposal option keeps its own quantity.</p>
+                  <sc-if value="{{ activeAltInverterQtyMismatch }}" hint-placeholder-val="{{ false }}">
+                    <p style="margin:10px 0 0;font:500 12px Inter,sans-serif;color:#667485;line-height:1.5">Recommended: {{ activeAltInverterRecommendedQty }} inverter unit(s) · Selected: {{ activeAltInverterQty }} inverter unit(s)</p>
+                    <div style="margin-top:8px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.25);border-radius:10px;padding:9px 12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">{{ activeAltInverterQtyMismatchMessage }}</div>
+                    <button onClick="{{ onResetActiveAltInverterQty }}" style="margin-top:8px;background:none;border:none;color:#B9822A;font:700 11px Inter,sans-serif;cursor:pointer;padding:0">Reset to recommended</button>
                   </sc-if>
                 </div>
               </sc-if>
@@ -1775,7 +1789,7 @@
 
   <div data-noprint style="position:sticky;top:0;z-index:10;background:#16232F;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 16px 16px">
     <div style="display:flex;align-items:center;gap:14px">
-      <button onClick="{{ backToFormats }}" style="font:600 12px Inter,sans-serif;color:#B7C0C9;background:none;border:none;cursor:pointer">← Formats</button>
+      <button onClick="{{ backToFormats }}" style="font:600 12px Inter,sans-serif;color:#B7C0C9;background:none;border:none;cursor:pointer;padding:9px 10px;min-height:32px">← Formats</button>
       <div style="display:flex;background:rgba(255,255,255,0.06);border-radius:9px;padding:3px;gap:2px">
         <button onClick="{{ chooseVisual }}" style="{{ visualTabStyle }}">Visual Proposal</button>
         <button onClick="{{ chooseComparison }}" style="{{ comparisonTabStyle }}">Two-Option Proposal</button>
@@ -1792,7 +1806,11 @@
 
   <sc-if value="{{ isProposalView }}" hint-placeholder-val="{{ true }}">
   <!-- ================= ONE-PAGE PROPOSAL ================= -->
-  <div id="proposal-page" style="width:1000px;max-width:100%;margin:24px auto;background:#fff;border-radius:6px;box-shadow:0 24px 60px rgba(22,35,47,0.18);padding:34px 42px;position:relative;overflow:hidden">
+  <!-- box-sizing:border-box so the 42px horizontal padding is INSIDE the 1000px width. Without it
+       the page measured 1084px and overflowed the viewport horizontally at every width below that
+       (1024, 768 and 390 all scrolled sideways), because max-width:100% caps the content box only
+       and the padding is added on top of it. -->
+  <div id="proposal-page" style="width:1000px;max-width:100%;box-sizing:border-box;margin:24px auto;background:#fff;border-radius:6px;box-shadow:0 24px 60px rgba(22,35,47,0.18);padding:34px 42px;position:relative;overflow:hidden">
     <div style="position:absolute;top:0;right:0;width:280px;height:280px;background:repeating-linear-gradient(135deg, rgba(227,167,59,0.07) 0 2px, transparent 2px 15px);pointer-events:none"></div>
     <div style="position:absolute;bottom:0;left:0;width:3px;height:100%;background:linear-gradient(180deg,#E3A73B,#2E7D5B)"></div>
 
@@ -1819,13 +1837,13 @@
     <div style="display:grid;grid-template-columns:0.95fr 1.25fr;gap:26px;margin-top:20px;align-items:stretch;position:relative;z-index:1">
       <div style="display:flex;flex-direction:column;justify-content:space-between">
         <div>
-          <div style="display:inline-block;background:#FBF1DC;color:#B9822A;font:700 9px Inter,sans-serif;padding:5px 10px;border-radius:999px;margin-bottom:12px;letter-spacing:.05em">RECOMMENDED FOR YOUR ENERGY USAGE</div>
+          <div style="display:inline-block;background:#FBF1DC;color:#B9822A;font:700 9px Inter,sans-serif;padding:5px 10px;border-radius:999px;margin-bottom:12px;letter-spacing:.05em">{{ docHeroBadgeLabel }}</div>
           <div style="display:flex;align-items:baseline;gap:6px">
-            <span style="font:800 60px/1 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ recommendedSizeDisplay }}</span>
+            <span style="font:800 60px/1 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ docSystemSizeDisplay }}</span>
             <span style="font:800 20px 'Plus Jakarta Sans',sans-serif;color:#16232F">kW</span>
           </div>
           <div style="font:700 12px Inter,sans-serif;color:#8A6A22;letter-spacing:.06em;margin-top:2px">{{ packageTypeLabel }}</div>
-          <div style="font:500 10px Inter,sans-serif;color:#98A3AD;margin-top:5px;line-height:1.5">Recommended based on your average monthly electricity bill of ₱{{ avgBillDisplay }}<sc-if value="{{ isCustomSelection }}" hint-placeholder-val="{{ false }}"> · Configuration: CUSTOM</sc-if></div>
+          <div style="font:500 10px Inter,sans-serif;color:#98A3AD;margin-top:5px;line-height:1.5">{{ docHeroSubline }}</div>
           <div style="margin-top:10px;font:700 12px Inter,sans-serif;color:#16232F">Up to {{ offsetPercentDisplay }}% estimated electricity offset</div>
         </div>
         <div style="margin-top:16px;background:#fff;border:1px solid rgba(46,125,91,0.18);border-radius:16px;padding:16px 18px;box-shadow:0 10px 24px -12px rgba(46,125,91,0.35);position:relative;z-index:2">
@@ -1890,7 +1908,12 @@
                 <div style="font:600 9px Inter,sans-serif;color:#B9822A;letter-spacing:.05em">{{ palt.optionLabel }}</div>
                 <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ palt.capacityDisplay }} · {{ palt.systemTypeLabel }}</div>
               </div>
-              <span style="{{ palt.designBadgeStyle }}">{{ palt.designLabel }}</span>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                <sc-if value="{{ palt.showRecommendedCapacityBadge }}" hint-placeholder-val="{{ false }}">
+                  <span style="{{ palt.recommendedCapacityBadgeStyle }}">{{ palt.recommendedCapacityBadge }}</span>
+                </sc-if>
+                <span style="{{ palt.designBadgeStyle }}">{{ palt.designLabel }}</span>
+              </div>
             </div>
             <div style="display:flex;flex-direction:column;gap:3px;font:500 10px Inter,sans-serif;color:#3A4756;margin-bottom:8px">
               <div>Panels · {{ palt.panelLine }}</div>
@@ -1899,6 +1922,36 @@
               <div>{{ palt.acWireLine }}</div>
               <div>{{ palt.dcWireLine }}</div>
               <div>{{ palt.criticalLoadLine }}</div>
+            </div>
+            <!-- Frozen bill of quantities for THIS option. Each line states its own quantity and
+                 unit exactly once, and the lines sum to the VAT-exclusive subtotal below. -->
+            <div style="overflow-x:auto;margin-bottom:8px">
+              <table style="width:100%;border-collapse:collapse;font:500 9px Inter,sans-serif">
+                <thead><tr>
+                  <th style="text-align:left;padding:4px 6px;border-bottom:1px solid rgba(22,35,47,0.12);color:#98A3AD;font:600 8px Inter,sans-serif">Bill of Quantities</th>
+                  <th style="text-align:right;padding:4px 6px;border-bottom:1px solid rgba(22,35,47,0.12);color:#98A3AD;font:600 8px Inter,sans-serif;white-space:nowrap">Amount (₱)</th>
+                </tr></thead>
+                <tbody>
+                  <sc-for list="{{ palt.boqLines }}" as="bl" hint-placeholder-count="6">
+                    <tr>
+                      <td style="padding:4px 6px;border-bottom:1px solid rgba(22,35,47,0.05);color:#3A4756"><b style="color:#16232F">{{ bl.label }}</b><div style="color:#8A94A0;font:400 8px Inter,sans-serif">{{ bl.detail }}</div></td>
+                      <td style="padding:4px 6px;border-bottom:1px solid rgba(22,35,47,0.05);color:#16232F;text-align:right;white-space:nowrap">{{ bl.amountDisplay }}</td>
+                    </tr>
+                  </sc-for>
+                  <tr>
+                    <td style="padding:4px 6px;color:#667485">Subtotal (VAT exclusive)</td>
+                    <td style="padding:4px 6px;color:#16232F;text-align:right;white-space:nowrap"><b>{{ palt.vatExclusiveDisplay }}</b></td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 6px;color:#667485">VAT</td>
+                    <td style="padding:4px 6px;color:#16232F;text-align:right;white-space:nowrap">{{ palt.vatAmountDisplay }}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 6px;color:#667485">Total (VAT inclusive)</td>
+                    <td style="padding:4px 6px;color:#16232F;text-align:right;white-space:nowrap">{{ palt.vatInclusiveDisplay }}</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
             <div style="border-top:1px solid rgba(22,35,47,0.08);padding-top:8px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
               <div><div style="font:600 8px Inter,sans-serif;color:#667485">INVESTMENT</div><div style="font:800 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ palt.investmentDisplay }}</div></div>
@@ -1979,7 +2032,9 @@
 
   <sc-if value="{{ isComparisonView }}" hint-placeholder-val="{{ false }}">
   <!-- ================= COMPARISON PROPOSAL ================= -->
-  <div id="comparison-page" style="width:1080px;max-width:calc(100% - 32px);margin:20px auto;background:#fff;border-radius:6px;box-shadow:0 18px 46px rgba(22,35,47,0.14);padding:26px 34px 24px;position:relative;overflow:hidden">
+  <!-- Same border-box fix as #proposal-page: the 34px horizontal padding must sit inside the
+       declared width, or the card is 68px wider than its max-width allows and scrolls sideways. -->
+  <div id="comparison-page" style="width:1080px;max-width:calc(100% - 32px);box-sizing:border-box;margin:20px auto;background:#fff;border-radius:6px;box-shadow:0 18px 46px rgba(22,35,47,0.14);padding:26px 34px 24px;position:relative;overflow:hidden">
     <div style="position:absolute;bottom:0;left:0;width:3px;height:100%;background:linear-gradient(180deg,#E3A73B,#2E7D5B)"></div>
     <div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1">
       <div style="display:flex;align-items:center;gap:10px">
@@ -2014,8 +2069,9 @@
               <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#F47920;color:#fff;font:700 8px Inter,sans-serif;padding:4px 12px;border-radius:999px;letter-spacing:.08em;white-space:nowrap">RECOMMENDED</div>
             </sc-if>
             <div style="text-align:center;margin-bottom:9px">
+              <div style="font:600 8px Inter,sans-serif;color:#98A3AD;letter-spacing:.06em">{{ pkg.optionLabel }}</div>
               <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ pkg.kwLabel }}</div>
-              <div style="font:700 9px Inter,sans-serif;color:#B9822A;letter-spacing:.05em">HYBRID</div>
+              <div style="font:700 9px Inter,sans-serif;color:#B9822A;letter-spacing:.05em">{{ pkg.systemTypeLabel }}</div>
               <div style="font:500 10px Inter,sans-serif;color:#98A3AD;margin-top:2px">{{ pkg.dcCapacityDisplay }} designed capacity</div>
             </div>
 
@@ -2914,11 +2970,26 @@ class Component extends DCLogic {
     return this.normalizeNonNegativeNumber(capacity);
   }
 
-  emptyAltConfig() { return { mode: 'recommended', inverters: [], batteries: [] }; }
+  // inverterQty: null means "use this alternative's own package/catalog default". It lives on the
+  // per-alternative config, NOT on top-level state, because a quantity stored globally is applied
+  // to every alternative at once — stepping Option 1 to two inverters silently repriced Option 2
+  // as well, which is exactly the independence the two-option flow has to guarantee.
+  emptyAltConfig() { return { mode: 'recommended', inverters: [], batteries: [], inverterQty: null }; }
   getAltConfig(key, srcState) {
     const s = srcState || this.state;
-    return (s.altConfigs && s.altConfigs[key]) ? s.altConfigs[key] : this.emptyAltConfig();
+    const cur = (s.altConfigs && s.altConfigs[key]) ? s.altConfigs[key] : null;
+    // Configs persisted before inverterQty existed restore without the key; normalise so every
+    // reader can treat it as present.
+    return cur ? { inverterQty: null, ...cur } : this.emptyAltConfig();
   }
+  // Clamped exactly like the legacy stepper, so per-alternative quantities obey the same
+  // engineering ceiling. null resets to the package default rather than freezing today's number.
+  normalizeInverterQty = (raw) => {
+    if (raw == null || raw === '') return null;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return null;
+    return Math.max(1, Math.min(this.MAX_SELECTABLE_INVERTER_QTY, Math.round(n)));
+  };
 
   // Quantities are always positive whole numbers. Anything else — fractional, negative, NaN,
   // Infinity, a pasted string — collapses to a usable integer rather than reaching pricing.
@@ -2964,14 +3035,26 @@ class Component extends DCLogic {
     return {
       inverterAllowance, batteryAllowance,
       inverterCustomized, batteryCustomized,
+      // The actual lines that were costed, carried out so the BOQ can itemise them without
+      // re-reading the cart from a state object it may no longer have.
+      inverterLines: invLines, batteryLines: batLines,
       customInverterTotal, customBatteryTotal,
       customComponentTotal: customInverterTotal + customBatteryTotal,
       // Zero unless a category is actually customized, which is what makes Recommended mode
       // reproduce the existing price to the centavo.
+      //
+      // A category holding an UNPRICED line is deliberately excluded from the delta, so it keeps
+      // its existing allowance instead of swapping it for a cart total of 0. Without this guard an
+      // unpriced inverter removed the whole inverter allowance and the quoted figure DROPPED —
+      // the option displayed a system priced as if it had no inverter at all. Such an option is
+      // already blocked from being saved or generated (hasUnpricedItem below), but it must not
+      // show a cheaper, unbuildable number while the client is looking at it either.
       componentDelta:
-        (inverterCustomized ? customInverterTotal - inverterAllowance : 0) +
-        (batteryCustomized ? customBatteryTotal - batteryAllowance : 0),
+        (inverterCustomized && !this.cartHasUnpricedLine(invLines) ? customInverterTotal - inverterAllowance : 0) +
+        (batteryCustomized && !this.cartHasUnpricedLine(batLines) ? customBatteryTotal - batteryAllowance : 0),
       hasUnpricedItem: this.cartHasUnpricedLine(invLines) || this.cartHasUnpricedLine(batLines),
+      inverterHasUnpriced: this.cartHasUnpricedLine(invLines),
+      batteryHasUnpriced: this.cartHasUnpricedLine(batLines),
       totalInverterKw: invLines.reduce((a, l) => a + (Number(l.ratingKw) || 0) * this.normalizeCartQty(l.qty), 0),
       totalBatteryKwh: batLines.reduce((a, l) => a + (Number(l.capacityKwh) || 0) * this.normalizeCartQty(l.qty), 0),
       inverterUnitCount: invLines.reduce((a, l) => a + this.normalizeCartQty(l.qty), 0),
@@ -3014,7 +3097,9 @@ class Component extends DCLogic {
       const vatExclusive = p.hybridVatEx + totalDelta;
       const vatInclusive = vatExclusive * (1 + s.vatRatePct / 100);
       const finalProposalPrice = p.hybridFinal + totalDelta * (1 + s.markupRatePct / 100);
-      return { pkg, wiring, components, isHybrid, vatExclusive, vatInclusive, finalProposalPrice, verified: true, qtyMismatch: false };
+      // packageBase/tier are carried out so the frozen BOQ can show the pre-approved package total
+      // and its adjustments as separate, adding-up lines instead of a single opaque figure.
+      return { pkg, wiring, components, isHybrid, vatExclusive, vatInclusive, finalProposalPrice, verified: true, qtyMismatch: false, packageBase: p.hybridVatEx, tier };
     }
     const generalReq = 4500 + 5000 + 10000 + 5000 + (s.laborRatePerKwp * pkg.designKwp) + (isHybrid ? s.batteryLaborCost : 0);
     const protective = isHybrid ? pkg.protectiveHybrid : pkg.protectiveGrid;
@@ -3027,7 +3112,62 @@ class Component extends DCLogic {
     const vatExclusive = generalReq + pkg.mounting + wiring.dcLineCost + wiring.acLineCost + pkg.conduits + protective + pkg.grounding + majorComponentsCost + components.componentDelta;
     const vatInclusive = vatExclusive * (1 + s.vatRatePct / 100);
     const finalProposalPrice = vatExclusive * (1 + s.markupRatePct / 100);
-    return { pkg, wiring, components, isHybrid, vatExclusive, vatInclusive, finalProposalPrice, verified: false, qtyMismatch };
+    return { pkg, wiring, components, isHybrid, vatExclusive, vatInclusive, finalProposalPrice, verified: false, qtyMismatch, generalReq, protective, majorComponentsCost, tier };
+  }
+
+  // Auditable BOQ line items for one alternative. Every line carries its own quantity, unit and
+  // extended amount, and the lines always sum to boq.vatExclusive — so the printed bill of
+  // quantities can be checked against the total rather than taken on trust.
+  //
+  // A verified tier prices off one pre-approved package figure that has no component breakdown
+  // inside it, so it is shown as the package line plus its explicit adjustments. Everything else
+  // is genuinely component-summed and is itemised as such. Units appear once per line.
+  buildBoqLines(boq, systemType, srcState) {
+    const s = srcState || this.state;
+    const isHybrid = systemType === 'hybrid';
+    const pkg = boq.pkg, w = boq.wiring, c = boq.components;
+    const lines = [];
+    const add = (label, detail, amount) => lines.push({ label, detail, amount });
+    const acDetail = w.acBasis === 'measured'
+      ? this.num(w.acMeters, w.acMeters % 1 === 0 ? 0 : 1) + ' route-m × ₱' + this.num(w.acRate, 0) + '/route-m'
+      : 'package allowance (no measured route)';
+    const dcDetail = w.dcBasis === 'measured'
+      ? this.num(w.dcMeters, w.dcMeters % 1 === 0 ? 0 : 1) + ' route-m × ₱' + this.num(w.dcRate, 0) + '/route-m'
+      : 'package allowance (no measured route)';
+
+    if (boq.verified) {
+      add(this.num(boq.tier, 0) + ' kW Hybrid Package (pre-approved)',
+        pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W panels, ' + pkg.hybridInverter.qty + ' × ' + pkg.hybridInverter.model + ', ' + pkg.battery.qty + ' × ' + pkg.battery.model + ', mounting, conduits, protection, grounding, labor',
+        boq.packageBase);
+      if (w.acLineCost !== w.acAllowance) add('AC Cable Run adjustment', acDetail + ' replaces the ₱' + this.num(w.acAllowance, 0) + ' package allowance', w.acLineCost - w.acAllowance);
+      if (w.dcLineCost !== w.dcAllowance) add('DC PV Cable Run adjustment', dcDetail + ' replaces the ₱' + this.num(w.dcAllowance, 0) + ' package allowance', w.dcLineCost - w.dcAllowance);
+      if (c.inverterCustomized) add('Inverter customization adjustment', 'client-selected inverters ₱' + this.num(c.customInverterTotal, 0) + ' replace the ₱' + this.num(c.inverterAllowance, 0) + ' package inverter', c.customInverterTotal - c.inverterAllowance);
+      if (c.batteryCustomized) add('Battery customization adjustment', 'client-selected batteries ₱' + this.num(c.customBatteryTotal, 0) + ' replace the ₱' + this.num(c.batteryAllowance, 0) + ' package battery', c.customBatteryTotal - c.batteryAllowance);
+      return lines;
+    }
+
+    add('Solar PV Panels', pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.PANEL.title + ' @ ₱' + this.num(this.getEffectivePanelUnitCost(), 0), pkg.panelCount * this.getEffectivePanelUnitCost());
+    if (c.inverterCustomized) {
+      for (const l of (c.inverterLines || [])) add('Inverter (client selected)', this.normalizeCartQty(l.qty) + ' × ' + l.model + (l.unitPrice != null ? ' @ ₱' + this.num(l.unitPrice, 0) : ' — price setup required'), (l.unitPrice != null ? l.unitPrice : 0) * this.normalizeCartQty(l.qty));
+    } else {
+      const inv = isHybrid ? pkg.hybridInverter : pkg.gridInverter;
+      add('Inverter', inv.qty + ' × ' + inv.model + ' @ ₱' + this.num(inv.cost, 0), inv.cost * inv.qty);
+    }
+    if (isHybrid) {
+      if (c.batteryCustomized) {
+        for (const l of (c.batteryLines || [])) add('Battery (client selected)', this.normalizeCartQty(l.qty) + ' × ' + l.model + (l.unitPrice != null ? ' @ ₱' + this.num(l.unitPrice, 0) : ' — price setup required'), (l.unitPrice != null ? l.unitPrice : 0) * this.normalizeCartQty(l.qty));
+      } else {
+        add('Battery Storage', pkg.battery.qty + ' × ' + pkg.battery.model + ' @ ₱' + this.num(pkg.battery.unitCost, 0), pkg.battery.unitCost * pkg.battery.qty);
+      }
+    }
+    add('Mounting System', 'rails, clamps and roof attachments for ' + this.num(pkg.designKwp, 2) + ' kWp', pkg.mounting);
+    add('DC PV Cable Run', dcDetail, w.dcLineCost);
+    add('AC Cable Run', acDetail, w.acLineCost);
+    add('Conduits & Fittings', 'raceways, boxes and fittings', pkg.conduits);
+    add('Protective Devices', isHybrid ? 'breakers, SPDs and isolators (hybrid)' : 'breakers, SPDs and isolators (on-grid)', boq.protective);
+    add('Grounding System', 'earthing conductors, rods and bonding', pkg.grounding);
+    add('General Requirements & Labor', 'mobilisation, permits, testing and commissioning; labor at ₱' + this.num(s.laborRatePerKwp, 0) + '/kWp × ' + this.num(pkg.designKwp, 2) + ' kWp' + (isHybrid ? ' plus battery labor ₱' + this.num(s.batteryLaborCost, 0) : ''), boq.generalReq);
+    return lines;
   }
 
   propertyTypes = ['Residential', 'Commercial', 'Industrial'];
@@ -3324,8 +3464,11 @@ class Component extends DCLogic {
     // "rule IDs/version used". Old proposals keep pointing at these exact ids even after an
     // admin later edits or deactivates the row, since the ids (and the rest of this object)
     // are frozen into the snapshot, never re-derived from current config on redisplay.
-    const { recommendedDisplayKw, isInvalidRange } = this.getRecommendedKw(s);
-    const selectedKwNow = s.mode === 'custom' ? (s.customKw || recommendedDisplayKw) : recommendedDisplayKw;
+    // What gets recorded as "the system" is the client's FIRST SAVED option, not the company's
+    // recommended capacity — those are different things whenever the client chose something else.
+    const headlineSaved = (s.savedAlternatives || [])[0] || null;
+    const { recommendedDisplayKw } = this.getRecommendedKw(s);
+    const selectedKwNow = headlineSaved ? headlineSaved.capacityKw : (s.mode === 'custom' ? (s.customKw || recommendedDisplayKw) : recommendedDisplayKw);
     const selectedTierNow = (selectedKwNow === 3 || selectedKwNow === 6 || selectedKwNow === 10) ? selectedKwNow : null;
     const matchedRule = this.getMatchedCalculationRule(this.getRecommendedKw(s).avgBill);
     const matchedPricingId = selectedTierNow ? this.getMatchedPricingPackageId(selectedTierNow) : null;
@@ -3370,7 +3513,10 @@ class Component extends DCLogic {
     // generation if Supabase isn't configured or the call fails; the localStorage-backed
     // snapshot above is already the thing every downstream screen actually renders from.
     if (window.DataService && window.DataService.isConfigured() && this.state.supabaseAccessToken) {
-      const isHybridNow = s.selectedFinance === 'hybrid';
+      const isHybridNow = (headlineSaved ? headlineSaved.systemType : s.selectedFinance) === 'hybrid';
+      // Re-assert the frozen options server-side alongside the normalized project rows, so a
+      // proposal generated without a prior Save round trip still lands in proposal_alternatives.
+      this.pushSavedAlternatives();
       window.DataService.finalizeProject(this.state.supabaseAccessToken, {
         client: s.customer,
         energy: { billLabels: s.billLabels, bills: s.bills, rate: s.rate, manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage },
@@ -3410,7 +3556,9 @@ class Component extends DCLogic {
     const isRecommendedCapacity = capacity !== 'custom' && capacity === recommendedDisplayKw;
     const tier = (capacityKw === 3 || capacityKw === 6 || capacityKw === 10) ? capacityKw : null;
     const needsCustomAssessment = capacity === 'custom' || tier === null || (isRecommendedCapacity && isInvalidRange);
-    const boq = this.buildBoq(capacityKw, systemType, needsCustomAssessment ? null : tier, s, s.selectedInverterQty, cfg);
+    // The inverter quantity comes from THIS alternative's own config, never from a shared
+    // top-level value — see emptyAltConfig().
+    const boq = this.buildBoq(capacityKw, systemType, needsCustomAssessment ? null : tier, s, cfg.inverterQty, cfg);
 
     // Savings/payback use the EXISTING energy model unchanged. Only the investment differs
     // between alternatives, so payback moves with price while monthly savings does not — the
@@ -3471,13 +3619,31 @@ class Component extends DCLogic {
   currentSelectionSignature(srcState) {
     const s = srcState || this.state;
     const caps = [...(s.selectedCapacities || [])];
+    const ti = s.technicalInspection || {};
     return JSON.stringify({
       systemType: s.selectedFinance,
       customKw: caps.indexOf('custom') !== -1 ? s.customKw : null,
       caps,
+      // Every input that can move a saved option's PRICE belongs in the signature, not just the
+      // component picks. A measured wire run, a wire rate, a VAT/markup/labor rate or an energy
+      // assumption changed after saving used to reprice the "saved" options silently, because the
+      // saved rows were re-derived from live state and nothing marked the selection dirty.
+      wire: [
+        this.normalizeNonNegativeNumber(ti.acWireDistanceM),
+        this.normalizeNonNegativeNumber(ti.dcWireDistanceM),
+        this.normalizeNonNegativeNumber(ti.totalCriticalLoadsW),
+        this.normalizeNonNegativeNumber(s.acWireRatePerMeter),
+        this.normalizeNonNegativeNumber(s.dcWireRatePerMeter)
+      ],
+      rates: [s.vatRatePct, s.markupRatePct, s.laborRatePerKwp, s.batteryLaborCost, s.capacityFactor, s.peakSunHours, s.rate],
       cfgs: caps.map(cap => {
         const cfg = this.getAltConfig(this.altKey(s.selectedFinance, cap), s);
-        return { m: cfg.mode, i: (cfg.inverters || []).map(l => [l.id, this.normalizeCartQty(l.qty)]), b: (cfg.batteries || []).map(l => [l.id, this.normalizeCartQty(l.qty)]) };
+        return {
+          m: cfg.mode,
+          q: cfg.inverterQty == null ? null : cfg.inverterQty,
+          i: (cfg.inverters || []).map(l => [l.id, this.normalizeCartQty(l.qty)]),
+          b: (cfg.batteries || []).map(l => [l.id, this.normalizeCartQty(l.qty)])
+        };
       })
     });
   }
@@ -3550,24 +3716,125 @@ class Component extends DCLogic {
   toggleMobileCart = () => this.setState(s => ({ mobileCartOpen: !s.mobileCartOpen }));
   closeMobileCart = () => this.setState({ mobileCartOpen: false });
 
+  // Turns one live alternative into a FROZEN record. Everything the proposal, Review, Financial
+  // Analysis, print and PDF need is copied by value here — components, quantities, the site-survey
+  // measurements, the rates in force, the whole BOQ and every total. Nothing downstream re-derives
+  // a saved figure from live state afterwards, which is what makes "unsaved edits never mutate a
+  // saved snapshot" true structurally rather than by convention.
+  freezeAlternative(alt, srcState) {
+    const s = srcState || this.state;
+    const ti = s.technicalInspection || {};
+    const boq = alt.boq, w = boq.wiring, c = boq.components;
+    const clone = (lines) => (lines || []).map(l => ({
+      id: l.id, model: l.model, brand: l.brand || null,
+      unitPrice: l.unitPrice != null ? l.unitPrice : null,
+      qty: this.normalizeCartQty(l.qty),
+      lineTotal: (l.unitPrice != null && l.unitPrice > 0) ? l.unitPrice * this.normalizeCartQty(l.qty) : null,
+      ratingKw: l.ratingKw != null ? l.ratingKw : null, capacityKwh: l.capacityKwh != null ? l.capacityKwh : null,
+      phase: l.phase || null, voltage: l.voltage || null
+    }));
+    const activeInverter = alt.systemType === 'hybrid' ? boq.pkg.hybridInverter : boq.pkg.gridInverter;
+    return {
+      id: alt.id, key: alt.key,
+      systemType: alt.systemType, capacity: alt.capacity, capacityKw: alt.capacityKw,
+      isRecommendedCapacity: alt.isRecommendedCapacity, configurationMode: alt.configurationMode,
+      label: alt.label,
+      cart: { inverters: clone(alt.cart.inverters), batteries: clone(alt.cart.batteries) },
+      // The exact inputs this option was priced from.
+      inputs: {
+        acWireDistanceM: this.normalizeNonNegativeNumber(ti.acWireDistanceM),
+        dcWireDistanceM: this.normalizeNonNegativeNumber(ti.dcWireDistanceM),
+        totalCriticalLoadsW: this.normalizeNonNegativeNumber(ti.totalCriticalLoadsW),
+        acWireRatePerMeter: this.normalizeNonNegativeNumber(s.acWireRatePerMeter),
+        dcWireRatePerMeter: this.normalizeNonNegativeNumber(s.dcWireRatePerMeter),
+        vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct,
+        laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost,
+        capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours, rate: s.rate,
+        inverterQty: this.getAltConfig(alt.key, s).inverterQty
+      },
+      boq: {
+        verified: !!boq.verified,
+        panelCount: boq.pkg.panelCount, panelWattage: this.getEffectivePanelWattage(),
+        panelTitle: this.PANEL.title, designKwp: boq.pkg.designKwp,
+        inverter: { qty: activeInverter.qty, model: activeInverter.model, brand: activeInverter.brand || null, unitCost: activeInverter.cost },
+        battery: alt.systemType === 'hybrid'
+          ? { qty: boq.pkg.battery.qty, model: boq.pkg.battery.model, spec: boq.pkg.battery.spec, unitCost: boq.pkg.battery.unitCost }
+          : null,
+        inverterCustomized: c.inverterCustomized, batteryCustomized: c.batteryCustomized,
+        wiring: {
+          acMeters: w.acMeters, dcMeters: w.dcMeters, acRate: w.acRate, dcRate: w.dcRate,
+          acWireCost: w.acWireCost, dcWireCost: w.dcWireCost, totalWireCost: w.totalWireCost,
+          acLineCost: w.acLineCost, dcLineCost: w.dcLineCost,
+          acAllowance: w.acAllowance, dcAllowance: w.dcAllowance,
+          acBasis: w.acBasis, dcBasis: w.dcBasis, hasMeasuredRun: w.hasMeasuredRun
+        },
+        lines: this.buildBoqLines(boq, alt.systemType, s),
+        vatExclusive: boq.vatExclusive,
+        vatAmount: boq.vatInclusive - boq.vatExclusive,
+        vatInclusive: boq.vatInclusive,
+        markupAmount: boq.finalProposalPrice - boq.vatExclusive
+      },
+      pricing: {
+        vatExclusive: boq.vatExclusive, vatInclusive: boq.vatInclusive,
+        finalProposalPrice: boq.finalProposalPrice,
+        monthlySavings: alt.pricing.monthlySavings, paybackMonths: alt.pricing.paybackMonths
+      },
+      validationWarnings: [...alt.validation.warnings],
+      needsEngineeringReview: alt.capacity === 'custom' || alt.validation.hasWarnings,
+      savedAt: Date.now()
+    };
+  }
+
   saveProposalSelection = () => {
     this.setState(s => {
       const caps = s.selectedCapacities || [];
-      if (!caps.length || caps.length > this.MAX_PROPOSAL_ALTERNATIVES) return {};
+      // Each refusal explains itself instead of silently doing nothing — the button is normally
+      // disabled in these states, but a keyboard or programmatic activation must still say why.
+      if (!caps.length) return { capacitySelectionNotice: 'Select at least one capacity before saving your proposal options.' };
+      if (caps.length > this.MAX_PROPOSAL_ALTERNATIVES) return { capacitySelectionNotice: 'You can save at most 2 proposal options. Remove one selection before saving.' };
       const alts = caps.map(cap => this.buildAlternative(s.selectedFinance, cap, s));
-      if (alts.some(a => a.validation.hasBlocking)) return {};
+      const blocked = alts.find(a => a.validation.hasBlocking);
+      if (blocked) return { capacitySelectionNotice: 'Proposal option "' + blocked.label + '" cannot be saved yet: ' + blocked.validation.blocking[0] };
       return {
-        savedAlternatives: alts.map(a => ({
-          id: a.id, systemType: a.systemType, capacity: a.capacity, capacityKw: a.capacityKw,
-          isRecommendedCapacity: a.isRecommendedCapacity, configurationMode: a.configurationMode,
-          cart: { inverters: [...a.cart.inverters], batteries: [...a.cart.batteries] },
-          validationWarnings: a.validation.warnings
-        })),
+        savedAlternatives: alts.map(a => this.freezeAlternative(a, s)),
         savedSystemType: s.selectedFinance,
         savedSelectionAt: Date.now(),
-        savedSignature: this.currentSelectionSignature(s)
+        savedSignature: this.currentSelectionSignature(s),
+        capacitySelectionNotice: ''
       };
     });
+    // Mirror the frozen options into Supabase (migration 0011's proposal_alternatives /
+    // proposal_alternative_items) so the saved quote survives a lost browser, not just a reload.
+    // Best-effort and non-blocking: localStorage remains the always-on store.
+    this.pushSavedAlternatives();
+  };
+
+  // Writes the saved options through the token-gated save_proposal_alternatives() RPC. Never
+  // throws into the UI and never blocks saving — an unconfigured or offline Supabase leaves the
+  // local frozen snapshot exactly as it is.
+  pushSavedAlternatives = () => {
+    const s = this.state;
+    if (!window.DataService || !window.DataService.isConfigured() || !s.supabaseAccessToken) return;
+    const payload = (s.savedAlternatives || []).map(a => ({
+      systemType: a.systemType,
+      capacity: String(a.capacity),
+      capacityKw: a.capacityKw,
+      isRecommendedCapacity: !!a.isRecommendedCapacity,
+      configurationMode: a.configurationMode,
+      vatExclusive: a.pricing ? a.pricing.vatExclusive : null,
+      vatInclusive: a.pricing ? a.pricing.vatInclusive : null,
+      finalPrice: a.pricing ? a.pricing.finalProposalPrice : null,
+      monthlySavings: a.pricing ? a.pricing.monthlySavings : null,
+      paybackMonths: a.pricing ? a.pricing.paybackMonths : null,
+      validationWarnings: a.validationWarnings || [],
+      items: [
+        ...(a.cart.inverters || []).map(l => ({ category: 'inverter', catalogId: l.id, model: l.model, brand: l.brand, quantity: String(this.normalizeCartQty(l.qty)), unitPrice: l.unitPrice == null ? null : String(l.unitPrice), lineTotal: l.lineTotal == null ? null : String(l.lineTotal), ratingKw: l.ratingKw == null ? null : String(l.ratingKw), phase: l.phase, voltage: l.voltage })),
+        ...(a.cart.batteries || []).map(l => ({ category: 'battery', catalogId: l.id, model: l.model, brand: l.brand, quantity: String(this.normalizeCartQty(l.qty)), unitPrice: l.unitPrice == null ? null : String(l.unitPrice), lineTotal: l.lineTotal == null ? null : String(l.lineTotal), capacityKwh: l.capacityKwh == null ? null : String(l.capacityKwh), voltage: l.voltage }))
+      ]
+    }));
+    if (window.DataService.saveProposalAlternatives) {
+      window.DataService.saveProposalAlternatives(s.supabaseAccessToken, payload).catch(() => {});
+    }
   };
 
   // --- Cart operations (per alternative) --------------------------------------------------
@@ -3575,11 +3842,35 @@ class Component extends DCLogic {
   // own key — the structural reason a 6 kW edit cannot reach the 10 kW cart.
   updateAltConfig(key, mutate) {
     this.setState(s => {
-      const cur = (s.altConfigs && s.altConfigs[key]) ? s.altConfigs[key] : this.emptyAltConfig();
-      const next = mutate({ mode: cur.mode, inverters: [...(cur.inverters || [])], batteries: [...(cur.batteries || [])] });
+      const cur = this.getAltConfig(key, s);
+      const next = mutate({ mode: cur.mode, inverters: [...(cur.inverters || [])], batteries: [...(cur.batteries || [])], inverterQty: cur.inverterQty == null ? null : cur.inverterQty });
       return { altConfigs: { ...s.altConfigs, [key]: next }, acknowledgedWarningKeys: [] };
     });
   }
+  // --- Per-alternative inverter quantity ---------------------------------------------------
+  // Replaces the old global selectedInverterQty for everything that prices an alternative. Only
+  // the addressed key is touched, which is the structural reason Option 1's quantity cannot move
+  // Option 2's price.
+  setAltInverterQty = (key, qty) => this.updateAltConfig(key, cfg => ({ ...cfg, inverterQty: this.normalizeInverterQty(qty) }));
+  stepAltInverterQty = (key, delta) => {
+    const cfg = this.getAltConfig(key);
+    const current = cfg.inverterQty != null ? cfg.inverterQty : this.getAltRecommendedInverterQty(key);
+    this.setAltInverterQty(key, current + delta);
+  };
+  resetAltInverterQty = (key) => this.updateAltConfig(key, cfg => ({ ...cfg, inverterQty: null }));
+  // The quantity this alternative's own package recommends, before any client override — the
+  // figure the "Recommended: N unit(s)" notice compares against.
+  getAltRecommendedInverterQty = (key, srcState) => {
+    const s = srcState || this.state;
+    const sep = String(key).indexOf(':');
+    const systemType = String(key).slice(0, sep);
+    const capacityRaw = String(key).slice(sep + 1);
+    const capacity = capacityRaw === 'custom' ? 'custom' : Number(capacityRaw);
+    const capacityKw = this.capacityKwOf(capacity, s);
+    const tier = (capacityKw === 3 || capacityKw === 6 || capacityKw === 10) ? capacityKw : null;
+    const pkg = this.buildCustomPackage(capacityKw, tier, null);
+    return systemType === 'hybrid' ? pkg.recommendedHybridInverterQty : pkg.recommendedGridInverterQty;
+  };
   addCatalogItem = (key, category, entry) => {
     this.updateAltConfig(key, cfg => {
       const listName = category === 'inverter' ? 'inverters' : 'batteries';
@@ -3635,6 +3926,31 @@ class Component extends DCLogic {
   cancelResetToRecommended = () => this.setState({ showCartResetConfirmFor: '' });
   acknowledgeWarnings = (key) => this.setState(s => ({ acknowledgedWarningKeys: [...new Set([...(s.acknowledgedWarningKeys || []), key])] }));
 
+  // Rebuilds the exact state a SAVED option was priced under: its own cart, its own inverter
+  // quantity, and the site-survey measurements and rates frozen with it. Used for the live
+  // re-validation at generate time (a price that became unconfirmed must still be caught) without
+  // letting today's unsaved form values leak into a saved option's figures.
+  stateForSavedAlternative(a, srcState) {
+    const s = srcState || this.state;
+    const key = this.altKey(a.systemType, a.capacity);
+    const inp = a.inputs || null;
+    const cfg = { mode: a.configurationMode, inverters: a.cart.inverters, batteries: a.cart.batteries, inverterQty: inp ? inp.inverterQty : null };
+    const base = { ...s, altConfigs: { ...s.altConfigs, [key]: cfg } };
+    if (!inp) return base; // saved before inputs were frozen — fall back to current values
+    return {
+      ...base,
+      technicalInspection: {
+        ...(s.technicalInspection || {}),
+        acWireDistanceM: inp.acWireDistanceM, dcWireDistanceM: inp.dcWireDistanceM,
+        totalCriticalLoadsW: inp.totalCriticalLoadsW
+      },
+      acWireRatePerMeter: inp.acWireRatePerMeter, dcWireRatePerMeter: inp.dcWireRatePerMeter,
+      vatRatePct: inp.vatRatePct, markupRatePct: inp.markupRatePct,
+      laborRatePerKwp: inp.laborRatePerKwp, batteryLaborCost: inp.batteryLaborCost,
+      capacityFactor: inp.capacityFactor, peakSunHours: inp.peakSunHours, rate: inp.rate
+    };
+  }
+
   // The single authority on "may this project be turned into a proposal?". Read by the Generate
   // guard, by the Review readiness list and by the Generate button's disabled state, so all
   // three can never disagree.
@@ -3646,7 +3962,7 @@ class Component extends DCLogic {
     // Rebuilt live so a price that became unconfirmed, or an admin catalog change, is caught at
     // generate time rather than shipped into a client document.
     for (const a of saved) {
-      const built = this.buildAlternative(a.systemType, a.capacity, { ...s, altConfigs: { ...s.altConfigs, [this.altKey(a.systemType, a.capacity)]: { mode: a.configurationMode, inverters: a.cart.inverters, batteries: a.cart.batteries } } });
+      const built = this.buildAlternative(a.systemType, a.capacity, this.stateForSavedAlternative(a, s));
       if (built.validation.hasBlocking) return { ok: false, message: 'Proposal option "' + built.label + '" cannot be generated: ' + built.validation.blocking[0] };
     }
     if (s.savedSignature && s.savedSignature !== this.currentSelectionSignature(s)) {
@@ -3739,29 +4055,62 @@ class Component extends DCLogic {
   // PDF at generate time, not whatever the form holds if the user keeps editing afterward.
   getSnapshotPackage = () => {
     const src = this.state.snapshot || this.state;
-    const { recommendedDisplayKw, isInvalidRange } = this.getRecommendedKw(src);
-    const mode = src.mode || 'recommended';
-    const selectedKw = mode === 'custom' ? (src.customKw || recommendedDisplayKw) : recommendedDisplayKw;
-    const selectedTier = (selectedKw === 3 || selectedKw === 6 || selectedKw === 10) ? selectedKw : 'custom';
-    const needsCustomAssessment = selectedTier === 'custom' || (mode === 'recommended' && isInvalidRange);
-    const isHybrid = src.selectedFinance === 'hybrid';
-    const pkgData = this.buildCustomPackage(selectedKw, needsCustomAssessment ? null : selectedTier, src.selectedInverterQty);
-    const boq = this.buildBoq(selectedKw, isHybrid ? 'hybrid' : 'ongrid', needsCustomAssessment ? null : selectedTier, src, src.selectedInverterQty);
-    // Same formula render() uses for monthlySavings — buildBoq() doesn't carry this figure,
-    // so it's reproduced here from src rather than left out or guessed at.
-    const dailyProduction = selectedKw * (src.capacityFactor / 100) * src.peakSunHours;
-    const monthlySavings = dailyProduction * src.rate * 30;
+    const saved = src.savedAlternatives || [];
+    // The proposal IS the saved options. The headline figures report Option 1 — a capacity the
+    // client actually chose — and every option travels alongside it. Deriving these from
+    // state.mode/recommendedDisplayKw used to put the company's RECOMMENDED capacity (6 kW for a
+    // 3.5 kW requirement) into the emailed summary and the database even when the client had
+    // saved 3 kW and 10 kW instead.
+    const headline = saved.length ? saved[0] : null;
+    const alternatives = saved.map((a, i) => ({
+      optionIndex: i + 1,
+      systemType: a.systemType,
+      capacity: a.capacity,
+      kw: a.capacityKw,
+      isRecommendedCapacity: !!a.isRecommendedCapacity,
+      configurationMode: a.configurationMode,
+      panelCount: a.boq ? a.boq.panelCount : null,
+      inverter: a.boq ? a.boq.inverter : null,
+      battery: a.boq ? a.boq.battery : null,
+      cart: a.cart,
+      vatExclusive: a.pricing ? a.pricing.vatExclusive : null,
+      vatInclusive: a.pricing ? a.pricing.vatInclusive : null,
+      finalProposalPrice: a.pricing ? a.pricing.finalProposalPrice : null,
+      monthlySavings: a.pricing ? a.pricing.monthlySavings : null,
+      paybackMonths: a.pricing ? a.pricing.paybackMonths : null,
+      warnings: a.validationWarnings || []
+    }));
+    // Fallback only for a project with no saved options at all (Generate is gated against this,
+    // so it is a defensive path rather than a normal one).
+    const fb = (() => {
+      if (headline) return null;
+      const { recommendedDisplayKw, isInvalidRange } = this.getRecommendedKw(src);
+      const mode = src.mode || 'recommended';
+      const kw = mode === 'custom' ? (src.customKw || recommendedDisplayKw) : recommendedDisplayKw;
+      const tier = (kw === 3 || kw === 6 || kw === 10) ? kw : 'custom';
+      const needsCustom = tier === 'custom' || (mode === 'recommended' && isInvalidRange);
+      const isHybrid = src.selectedFinance === 'hybrid';
+      const pkgData = this.buildCustomPackage(kw, needsCustom ? null : tier, null);
+      const boq = this.buildBoq(kw, isHybrid ? 'hybrid' : 'ongrid', needsCustom ? null : tier, src, null);
+      return { kw, isHybrid, panelCount: pkgData.panelCount, inverterModel: isHybrid ? pkgData.hybridInverter.model : pkgData.gridInverter.model, price: boq.finalProposalPrice, savings: kw * (src.capacityFactor / 100) * src.peakSunHours * src.rate * 30 };
+    })();
     return {
       proposal_id: src.id || this.state.proposalId,
       client_name: src.customer.name || 'Prospective Customer',
       client_email: src.customer.email || '',
       project_name: src.customer.project || '',
-      recommended_system: {
-        kw: selectedKw, isHybrid, panelCount: pkgData.panelCount,
-        inverterModel: isHybrid ? pkgData.hybridInverter.model : pkgData.gridInverter.model
-      },
-      pricing: { finalProposalPrice: boq.finalProposalPrice },
-      financial_analysis: { monthlySavings },
+      recommended_system: headline
+        ? {
+          kw: headline.capacityKw,
+          isHybrid: headline.systemType === 'hybrid',
+          panelCount: headline.boq ? headline.boq.panelCount : null,
+          inverterModel: headline.boq ? headline.boq.inverter.model : null,
+          optionCount: saved.length
+        }
+        : { kw: fb.kw, isHybrid: fb.isHybrid, panelCount: fb.panelCount, inverterModel: fb.inverterModel, optionCount: 0 },
+      proposal_alternatives: alternatives,
+      pricing: { finalProposalPrice: headline && headline.pricing ? headline.pricing.finalProposalPrice : fb.price },
+      financial_analysis: { monthlySavings: headline && headline.pricing ? headline.pricing.monthlySavings : fb.savings },
       rule_id: src.ruleId || null,
       pricing_package_id: src.pricingPackageId || null,
       // The FULL frozen snapshot, not just the summary above — this is what proposals.snapshot
@@ -4189,7 +4538,11 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state;
     const src = (s.snapshot && s.view !== 'calculator') ? s.snapshot : s;
-    const ti = s.technicalInspection || {};
+    // Read from `src`, not live state: once a proposal has been generated the preview, print and
+    // PDF must keep showing the FROZEN site-survey figures. Reading s.technicalInspection here
+    // let a post-generation edit to a wire distance or the critical load silently rewrite the
+    // document the client had already been shown.
+    const ti = src.technicalInspection || {};
     // Electrical Runs & Critical Loads. The raw strings stay in `ti` for the inputs; these are
     // the normalized numbers everything else (display, review, proposal) reads.
     const acWireMeters = this.normalizeNonNegativeNumber(ti.acWireDistanceM);
@@ -4230,7 +4583,10 @@ class Component extends DCLogic {
     const needsCustomAssessment = selectedTier === 'custom' || (mode === 'recommended' && isInvalidRange);
     const comparisonPackageIds = s.comparisonPackageIds || [6, 10];
     const hasCustomComparison = mode === 'custom' && selectedTier === 'custom';
-    const comparisonColumnCount = comparisonPackageIds.length + (hasCustomComparison ? 1 : 0);
+    // When saved options exist they ARE the document, so the grid is sized by them rather than by
+    // the legacy 3/6/10 comparison toggles.
+    const savedAltCount = (src.savedAlternatives || []).length;
+    const comparisonColumnCount = savedAltCount || (comparisonPackageIds.length + (hasCustomComparison ? 1 : 0));
     const comparisonToggleStyle = (selected) => 'font:700 11px Inter,sans-serif;border-radius:8px;padding:8px 4px;cursor:pointer;' + (selected
       ? 'background:#16232F;color:#fff;border:1px solid #16232F'
       : 'background:#fff;color:#667485;border:1px solid rgba(22,35,47,0.14)');
@@ -4309,6 +4665,12 @@ class Component extends DCLogic {
     const activeAlt = draftAlternatives.find(a => a.key === activeAltKey) || null;
     const activeAltForCatalog = activeAlt;
     const activeAltCfg = activeAlt ? this.getAltConfig(activeAlt.key, s) : this.emptyAltConfig();
+    // The active option's own inverter and the quantity its package recommends — the two numbers
+    // the per-option stepper and its mismatch notice compare.
+    const activeAltPkgInverter = activeAlt
+      ? (activeAlt.systemType === 'hybrid' ? activeAlt.boq.pkg.hybridInverter : activeAlt.boq.pkg.gridInverter)
+      : null;
+    const activeAltRecommendedQty = activeAlt ? this.getAltRecommendedInverterQty(activeAlt.key, s) : 0;
     const selectionSignature = this.currentSelectionSignature(s);
     const hasSavedSelection = (s.savedAlternatives || []).length > 0;
     const selectionDirty = hasSavedSelection && s.savedSignature !== selectionSignature;
@@ -4354,28 +4716,58 @@ class Component extends DCLogic {
     // snapshot at generate time), never from the live draft — which is what makes the printed
     // document match what the client saved.
     const savedAltCards = (src.savedAlternatives || []).map((a, i) => {
-      const built = this.buildAlternative(a.systemType, a.capacity, { ...src, altConfigs: { ...(src.altConfigs || {}), [this.altKey(a.systemType, a.capacity)]: { mode: a.configurationMode, inverters: a.cart.inverters, batteries: a.cart.batteries } } });
-      const comps = built.boq.components;
-      const w = built.boq.wiring;
+      // Rendered from the FROZEN record saved with the option. Options saved by an older build
+      // carry no frozen boq/pricing, so those fall back to a rebuild — the only path that still
+      // re-derives, and only for data that predates the freeze.
+      const legacy = !a.boq || !a.pricing;
+      const built = legacy ? this.buildAlternative(a.systemType, a.capacity, this.stateForSavedAlternative(a, src)) : null;
+      const boq = legacy ? null : a.boq;
+      const w = legacy ? built.boq.wiring : a.boq.wiring;
+      const pricing = legacy ? built.pricing : a.pricing;
+      const capacityKw = a.capacityKw != null ? a.capacityKw : built.capacityKw;
       const isRecDesign = a.configurationMode !== 'custom';
+      const invCustom = legacy ? built.boq.components.inverterCustomized : boq.inverterCustomized;
+      const batCustom = legacy ? built.boq.components.batteryCustomized : boq.batteryCustomized;
+      const criticalW = (a.inputs && a.inputs.totalCriticalLoadsW != null) ? a.inputs.totalCriticalLoadsW : criticalLoadsW;
       return {
-        key: built.key, optionLabel: 'Proposal Option ' + (i + 1), label: built.label,
-        systemTypeLabel: built.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid',
-        capacityDisplay: this.num(built.capacityKw, built.capacityKw % 1 === 0 ? 0 : 1) + ' kW',
-        designLabel: isRecDesign ? 'Recommended by Solar Solutions' : 'Client Customization',
-        designBadgeStyle: 'font:700 9px Inter,sans-serif;padding:5px 10px;border-radius:999px;white-space:nowrap;' + (isRecDesign ? 'background:#E3A73B;color:#16232F' : 'background:#E8F3EC;color:#215E45'),
+        key: a.key || this.altKey(a.systemType, a.capacity),
+        optionLabel: 'Proposal Option ' + (i + 1),
+        label: a.label || built.label,
+        systemTypeLabel: a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid',
+        capacityDisplay: this.num(capacityKw, capacityKw % 1 === 0 ? 0 : 1) + ' kW',
+        // This badge describes the DESIGN MODE (standard package vs client-customised cart), not
+        // the capacity recommendation. It used to read "Recommended by Solar Solutions", which on
+        // a client document sat next to "3 kW" and "10 kW" and read as the company endorsing both
+        // capacities — directly contradicting the single, separate 6 kW recommendation. The
+        // capacity recommendation has its own badge below and only ever appears on one option.
+        designLabel: isRecDesign ? 'Solar Solutions Standard Design' : 'Client Customised Design',
+        designBadgeStyle: 'font:700 9px Inter,sans-serif;padding:5px 10px;border-radius:999px;white-space:nowrap;' + (isRecDesign ? 'background:#F0EDE5;color:#5B6B7A' : 'background:#E8F3EC;color:#215E45'),
+        recommendedCapacityBadge: a.isRecommendedCapacity ? 'RECOMMENDED CAPACITY FOR YOUR USAGE' : '',
+        showRecommendedCapacityBadge: !!a.isRecommendedCapacity,
+        recommendedCapacityBadgeStyle: 'font:700 9px Inter,sans-serif;padding:5px 10px;border-radius:999px;white-space:nowrap;background:#E3A73B;color:#16232F',
         isRecommendedDesign: isRecDesign,
-        isRecommendedCapacity: built.isRecommendedCapacity,
-        investmentDisplay: this.num(built.pricing.finalProposalPrice, 0),
-        monthlySavingsDisplay: this.num(built.pricing.monthlySavings, 0),
-        paybackDisplay: this.num(built.pricing.paybackMonths / 12, 2),
-        panelLine: built.boq.pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.PANEL.title,
-        inverterLines: comps.inverterCustomized
-          ? built.cart.inverters.map(l => this.normalizeCartQty(l.qty) + ' × ' + l.model)
-          : [(built.systemType === 'hybrid' ? built.boq.pkg.hybridInverter.qty : built.boq.pkg.gridInverter.qty) + ' × ' + (built.systemType === 'hybrid' ? built.boq.pkg.hybridInverter.model : built.boq.pkg.gridInverter.model)],
-        batteryLines: built.systemType !== 'hybrid' ? ['No battery (On-Grid)']
-          : (comps.batteryCustomized ? built.cart.batteries.map(l => this.normalizeCartQty(l.qty) + ' × ' + l.model)
-          : [built.boq.pkg.battery.qty + ' × ' + built.boq.pkg.battery.model]),
+        isRecommendedCapacity: !!a.isRecommendedCapacity,
+        investmentDisplay: this.num(pricing.finalProposalPrice, 0),
+        monthlySavingsDisplay: this.num(pricing.monthlySavings, 0),
+        paybackDisplay: this.num(pricing.paybackMonths / 12, 2),
+        vatExclusiveDisplay: this.num(pricing.vatExclusive, 2),
+        vatAmountDisplay: this.num(legacy ? (built.boq.vatInclusive - built.boq.vatExclusive) : boq.vatAmount, 2),
+        vatInclusiveDisplay: this.num(pricing.vatInclusive, 2),
+        // Frozen, auditable BOQ lines. Each states its own quantity and unit exactly once.
+        boqLines: (legacy ? this.buildBoqLines(built.boq, a.systemType, this.stateForSavedAlternative(a, src)) : boq.lines).map(l => ({
+          label: l.label, detail: l.detail, amountDisplay: this.num(l.amount, 2)
+        })),
+        panelLine: legacy
+          ? built.boq.pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.PANEL.title
+          : boq.panelCount + ' × ' + boq.panelWattage + 'W ' + boq.panelTitle,
+        inverterLines: invCustom
+          ? (a.cart.inverters || []).map(l => this.normalizeCartQty(l.qty) + ' × ' + l.model)
+          : [legacy
+            ? ((a.systemType === 'hybrid' ? built.boq.pkg.hybridInverter.qty : built.boq.pkg.gridInverter.qty) + ' × ' + (a.systemType === 'hybrid' ? built.boq.pkg.hybridInverter.model : built.boq.pkg.gridInverter.model))
+            : (boq.inverter.qty + ' × ' + boq.inverter.model)],
+        batteryLines: a.systemType !== 'hybrid' ? ['No battery (On-Grid)']
+          : (batCustom ? (a.cart.batteries || []).map(l => this.normalizeCartQty(l.qty) + ' × ' + l.model)
+            : [legacy ? (built.boq.pkg.battery.qty + ' × ' + built.boq.pkg.battery.model) : (boq.battery.qty + ' × ' + boq.battery.model)]),
         // Wire lines always state the specification, the route distance, the per-route-metre rate
         // and the line total, so the BOQ is auditable.
         acWireLine: w.acMeters > 0
@@ -4384,10 +4776,62 @@ class Component extends DCLogic {
         dcWireLine: w.dcMeters > 0
           ? 'DC cable · 6 mm² dual-core PV · ' + this.num(w.dcMeters, w.dcMeters % 1 === 0 ? 0 : 1) + ' route-m × ₱' + this.num(w.dcRate, 0) + '/route-m = ₱' + this.num(w.dcWireCost, 0)
           : 'DC cable · package allowance (no measured route) = ₱' + this.num(w.dcAllowance, 0),
-        criticalLoadLine: criticalLoadsW > 0 ? 'Total critical loads · ' + this.num(criticalLoadsW, 0) + ' W' : 'Total critical loads · not recorded',
-        warnings: built.validation.warnings
+        criticalLoadLine: criticalW > 0 ? 'Total critical loads · ' + this.num(criticalW, 0) + ' W' : 'Total critical loads · not recorded',
+        needsEngineeringReview: !!a.needsEngineeringReview,
+        hasWarnings: (a.validationWarnings || []).length > 0,
+        warnings: a.validationWarnings || (built ? built.validation.warnings : [])
       };
     });
+
+    // ---- Document / Financial Analysis figures -------------------------------------------
+    // Once options are saved, the proposal document and Financial Analysis report the FIRST SAVED
+    // option — the capacity the client actually chose. The recommendation-derived figures above
+    // stay untouched and keep describing the company recommendation on the System Recommendation
+    // step, so the two concepts remain separate rather than one overwriting the other.
+    const headlineSavedAlt = (src.savedAlternatives || [])[0] || null;
+    const hsPricing = (headlineSavedAlt && headlineSavedAlt.pricing) ? headlineSavedAlt.pricing : null;
+    const hsInputs = (headlineSavedAlt && headlineSavedAlt.inputs) ? headlineSavedAlt.inputs : null;
+    const docKw = headlineSavedAlt ? headlineSavedAlt.capacityKw : selectedKw;
+    const docCapacityFactor = hsInputs ? hsInputs.capacityFactor : src.capacityFactor;
+    const docPeakSunHours = hsInputs ? hsInputs.peakSunHours : src.peakSunHours;
+    const docDailyProduction = docKw * (docCapacityFactor / 100) * docPeakSunHours;
+    const docMonthlySavings = hsPricing ? hsPricing.monthlySavings : monthlySavings;
+    const docAnnualSavings = docMonthlySavings * 12;
+    const docTenYearSavings = docAnnualSavings * 10;
+    const docCost = hsPricing ? hsPricing.finalProposalPrice : (isHybrid ? hybridCost : onGridCost);
+    const docPaybackYears = hsPricing
+      ? (hsPricing.paybackMonths / 12)
+      : ((isHybrid ? hybridPaybackMonths : onGridPaybackMonths) / 12);
+    const docOffsetPercent = dailyKwh > 0 ? Math.min(100, (docDailyProduction / dailyKwh) * 100) : 0;
+    const docAfterBill = Math.max(avgBill - docMonthlySavings, 0);
+    // The panel/inverter the DOCUMENT names. Taken from the frozen saved option so the proposal's
+    // equipment list, its prices and its BOQ all describe the same system.
+    const hsBoq = (headlineSavedAlt && headlineSavedAlt.boq) ? headlineSavedAlt.boq : null;
+    const docPanel = hsBoq
+      ? { brand: this.PANEL.brand, model: this.PANEL.model, wattage: hsBoq.panelWattage, efficiency: 21.5, count: hsBoq.panelCount }
+      : panel;
+    const docInverter = hsBoq
+      ? { brand: hsBoq.inverter.brand || (headlineSavedAlt.systemType === 'hybrid' ? 'Solis' : 'Approved Grid-Tied'), model: hsBoq.inverter.model, qty: hsBoq.inverter.qty, ratedPower: docKw * 1000, maxPvInput: docKw * 1500 }
+      : inverter;
+    const docBatteryDisplay = hsBoq
+      ? (hsBoq.battery ? (hsBoq.battery.qty + ' × ' + hsBoq.battery.model) : 'No Battery (On-Grid)')
+      : (isHybrid ? (pkgData.battery.qty + ' × ' + pkgData.battery.model) : 'No Battery (On-Grid)');
+    const docIsHybrid = headlineSavedAlt ? headlineSavedAlt.systemType === 'hybrid' : isHybrid;
+    // The document's headline capacity is the SAVED option's, never the company recommendation.
+    // The hero used to print recommendedSizeDisplay — so a client who saved 3 kW and 10 kW was
+    // handed a document whose hero said "6 kW" above an inclusions list describing the 3 kW
+    // package. The badge above it now states honestly which of the two things the number is.
+    const docSystemSizeDisplay = this.num(docKw, docKw % 1 === 0 ? 0 : 1);
+    const docPackageTypeLabel = docIsHybrid ? 'HYBRID SOLAR PACKAGE' : 'ON-GRID SOLAR PACKAGE';
+    const docHeroBadgeLabel = headlineSavedAlt
+      ? (headlineSavedAlt.isRecommendedCapacity
+        ? 'RECOMMENDED FOR YOUR ENERGY USAGE · YOUR SELECTION'
+        : ((src.savedAlternatives || []).length > 1 ? 'YOUR SELECTED SYSTEM — OPTION 1 OF ' + (src.savedAlternatives || []).length : 'YOUR SELECTED SYSTEM'))
+      : 'RECOMMENDED FOR YOUR ENERGY USAGE';
+    const docHeroSubline = headlineSavedAlt && !headlineSavedAlt.isRecommendedCapacity
+      ? 'Selected by you. Solar Solutions recommends ' + (recExact.recommendedStandardKw != null ? this.num(recExact.recommendedStandardKw, 0) + ' kW' : 'an engineered design') + ' for an average monthly bill of ₱' + this.num(avgBill, 0) + '.'
+      : 'Recommended based on your average monthly electricity bill of ₱' + this.num(avgBill, 0) + '.';
+    const docEffectiveCapacity = docKw * (docCapacityFactor / 100);
 
     const activeStyle = (active) => `background:#fff;border:2px solid ${active ? '#E3A73B' : 'rgba(22,35,47,0.08)'};border-radius:16px;padding:22px;box-shadow:${active ? '0 8px 24px rgba(227,167,59,0.15)' : 'none'}`;
     const btnStyle = (active) => active
@@ -4399,7 +4843,8 @@ class Component extends DCLogic {
     const sidebarStyle = isMobile
       ? `position:fixed;top:0;left:0;height:100vh;width:270px;background:#0B1B2B;z-index:40;display:flex;flex-direction:column;transform:translateX(${sidebarOpen ? '0' : '-100%'});transition:transform .25s ease;box-shadow:12px 0 30px rgba(0,0,0,0.25)`
       : `position:sticky;top:0;height:100vh;width:250px;flex-shrink:0;background:#0B1B2B;display:flex;flex-direction:column`;
-    const sidebarCloseStyle = isMobile ? 'background:none;border:none;color:#8CA0B3;font:600 20px Inter,sans-serif;cursor:pointer;line-height:1' : 'display:none';
+    // min-width/height 44px so the drawer's close control is a comfortable touch target.
+    const sidebarCloseStyle = isMobile ? 'background:none;border:none;color:#8CA0B3;font:600 20px Inter,sans-serif;cursor:pointer;line-height:1;min-width:44px;min-height:44px' : 'display:none';
     const hamburgerStyle = isMobile ? 'background:none;border:1px solid rgba(22,35,47,0.14);border-radius:8px;color:#16232F;font:600 15px Inter,sans-serif;cursor:pointer;padding:8px 11px' : 'display:none';
     const showSidebarBackdrop = isMobile && sidebarOpen;
 
@@ -4477,9 +4922,63 @@ class Component extends DCLogic {
       comparison10ToggleStyle: comparisonToggleStyle(comparisonPackageIds.includes(10)),
       comparisonGridStyle: 'display:grid;grid-template-columns:repeat(' + comparisonColumnCount + ',minmax(0,1fr));align-items:stretch;gap:24px;padding-top:15px;' + (comparisonColumnCount === 2 ? 'max-width:920px;margin-left:auto;margin-right:auto' : ''),
       backToFormats: this.backToFormats,
-      visualTabStyle: s.view === 'proposal' ? 'background:#fff;color:#16232F;font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 12px;cursor:pointer' : 'background:transparent;color:#B7C0C9;font:600 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 12px;cursor:pointer',
-      comparisonTabStyle: s.view === 'comparison' ? 'background:#fff;color:#16232F;font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 12px;cursor:pointer' : 'background:transparent;color:#B7C0C9;font:600 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 12px;cursor:pointer',
+      // padding raised from 6px to 9px so these preview tabs clear a comfortable ~32px tap target
+      // on touch; at 6px they measured 25px, below the usable minimum on a phone.
+      visualTabStyle: s.view === 'proposal' ? 'background:#fff;color:#16232F;font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:9px 14px;cursor:pointer' : 'background:transparent;color:#B7C0C9;font:600 11px Inter,sans-serif;border:none;border-radius:7px;padding:9px 14px;cursor:pointer',
+      comparisonTabStyle: s.view === 'comparison' ? 'background:#fff;color:#16232F;font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:9px 14px;cursor:pointer' : 'background:transparent;color:#B7C0C9;font:600 11px Inter,sans-serif;border:none;border-radius:7px;padding:9px 14px;cursor:pointer',
       comparisonPackages: (() => {
+        // The Two-Option proposal document renders the SAVED options — exactly the capacities the
+        // client chose, in their order, at their frozen prices. It used to render whatever the
+        // 3/6/10 comparison toggles held (defaulting to 6 + 10), which meant a client who saved
+        // 3 kW and 10 kW was handed a document quoting the unselected 6 kW recommendation.
+        if (savedAltCards.length) {
+          return savedAltCards.map((c, i) => {
+            const a = (src.savedAlternatives || [])[i];
+            const kwLabel = c.capacityDisplay;
+            const recommended = !!c.isRecommendedCapacity;
+            const panelCount = a && a.boq ? a.boq.panelCount : 0;
+            const designKwp = a && a.boq ? a.boq.designKwp : 0;
+            const inputs = (a && a.inputs) || { capacityFactor: src.capacityFactor, peakSunHours: src.peakSunHours, rate: src.rate };
+            const kw = a ? a.capacityKw : 0;
+            const monthlyProduction = kw * (inputs.capacityFactor / 100) * inputs.peakSunHours * 30;
+            const pricing = a && a.pricing ? a.pricing : { finalProposalPrice: 0, monthlySavings: 0, paybackMonths: 0 };
+            const tint = recommended ? 'background:#FBF1DC' : '';
+            return {
+              kwLabel,
+              optionLabel: 'OPTION ' + (i + 1),
+              systemTypeLabel: c.systemTypeLabel.toUpperCase(),
+              isRecommended: recommended,
+              designLabel: c.designLabel,
+              headerStyle: tint, cellBg: tint,
+              boardCardStyle: recommended
+                ? 'background:#fff;border:2px solid #F47920;border-radius:14px;padding:16px 18px 14px;box-shadow:0 12px 28px -18px rgba(244,121,32,0.38);position:relative;display:flex;flex-direction:column'
+                : 'background:#fff;border:1.5px solid #E0E4E8;border-radius:14px;padding:16px 18px 14px;box-shadow:0 1px 2px rgba(22,35,47,0.04);position:relative;display:flex;flex-direction:column',
+              priceStyle: recommended ? 'font:800 21px \'Plus Jakarta Sans\',sans-serif;color:#F47920' : 'font:800 21px \'Plus Jakarta Sans\',sans-serif;color:#16232F',
+              panelDots: Array.from({ length: Math.min(panelCount, 16) }, (_, n) => n),
+              panelGridStyle: 'display:grid;grid-template-columns:repeat(' + (panelCount === 10 ? 5 : 4) + ',1fr);gap:3px',
+              dcCapacityDisplay: this.num(designKwp, 2) + ' kWp',
+              panelLine: c.panelLine,
+              inverterLine: c.inverterLines.join(', '),
+              batteryLine: c.batteryLines.join(', '),
+              batterySpec: (a && a.boq && a.boq.battery) ? a.boq.battery.spec : 'No battery',
+              hasBattery: !!(a && a.boq && a.boq.battery),
+              acWireLine: c.acWireLine,
+              dcWireLine: c.dcWireLine,
+              boqLines: c.boqLines,
+              projectDetails: [
+                { label: 'Payment Terms', value: '50% down payment; remaining 50% upon completion, testing and commissioning.' },
+                { label: 'Material Lead Time', value: 'Procurement: 1 week; delivery to site: 3 days; total approximately 10 days.' },
+                { label: 'Installation Period', value: 'Approximately 3–4 days, including testing and commissioning.' },
+                { label: 'Overall Duration', value: 'Approximately 2 weeks.' }
+              ],
+              monthlyProductionDisplay: this.num(monthlyProduction, 0),
+              monthlySavingsDisplay: this.num(pricing.monthlySavings, 0),
+              annualSavingsDisplay: this.num(pricing.monthlySavings * 12, 0),
+              paybackYearsDisplay: this.num(pricing.paybackMonths / 12, 1),
+              priceDisplay: this.num(pricing.finalProposalPrice, 2)
+            };
+          });
+        }
         const buildEntry = (kw, tier, isCustomColumn) => {
           const pd = this.buildCustomPackage(kw, tier);
           const boq = this.buildBoq(kw, 'hybrid', tier);
@@ -4494,6 +4993,9 @@ class Component extends DCLogic {
             : 'background:#fff;border:1.5px solid #E0E4E8;border-radius:14px;padding:16px 18px 14px;box-shadow:0 1px 2px rgba(22,35,47,0.04);position:relative;display:flex;flex-direction:column';
           return {
             kwLabel: isCustomColumn ? 'CUSTOM ' + this.num(kw, 1) + ' kW' : kw + ' kW',
+            // Present on both paths so the shared card template never renders a blank slot.
+            optionLabel: '', systemTypeLabel: 'HYBRID', designLabel: '', hasBattery: true,
+            acWireLine: '', dcWireLine: '', boqLines: [],
             isRecommended: recommended,
             headerStyle: tint, cellBg: tint,
             boardCardStyle,
@@ -4722,7 +5224,12 @@ class Component extends DCLogic {
       hasRecommendedStandard: recExact.recommendedStandardKw != null,
       needsEngineeringDesign: recExact.needsEngineeringDesign,
       capacityCounterText: 'Selected ' + draftCapacities.length + ' of ' + this.MAX_PROPOSAL_ALTERNATIVES,
-      bestFitBadgeStyle: 'position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#E3A73B;color:#16232F;font:700 8px Inter,sans-serif;padding:3px 9px;border-radius:999px;white-space:nowrap',
+      // On a 390px viewport the four capacity cards sit two-per-row, and a nowrap badge reading
+      // "RECOMMENDED FOR YOUR USAGE" is wider than the card it belongs to, so it spilled over the
+      // neighbouring card. On mobile it wraps inside the card instead of overhanging it.
+      bestFitBadgeStyle: isMobile
+        ? 'position:absolute;top:-7px;left:50%;transform:translateX(-50%);background:#E3A73B;color:#16232F;font:700 7px Inter,sans-serif;padding:3px 7px;border-radius:999px;max-width:calc(100% - 8px);line-height:1.25;text-align:center;box-sizing:border-box'
+        : 'position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#E3A73B;color:#16232F;font:700 8px Inter,sans-serif;padding:3px 9px;border-radius:999px;white-space:nowrap',
       capacityCards: [3, 6, 10, 'custom'].map(kw => {
         const isCustomCard = kw === 'custom';
         const selected = draftCapacities.indexOf(kw) !== -1;
@@ -4826,7 +5333,7 @@ class Component extends DCLogic {
       // The Recommended Design summary always prices that alternative's OWN recommended package,
       // independent of any cart the client may have built.
       activeAltRecommendedPriceDisplay: activeAlt
-        ? this.num(this.buildBoq(activeAlt.capacityKw, activeAlt.systemType, (activeAlt.capacityKw === 3 || activeAlt.capacityKw === 6 || activeAlt.capacityKw === 10) ? activeAlt.capacityKw : null, s, s.selectedInverterQty, this.emptyAltConfig()).finalProposalPrice, 0)
+        ? this.num(this.buildBoq(activeAlt.capacityKw, activeAlt.systemType, (activeAlt.capacityKw === 3 || activeAlt.capacityKw === 6 || activeAlt.capacityKw === 10) ? activeAlt.capacityKw : null, s, null, this.emptyAltConfig()).finalProposalPrice, 0)
         : '0',
       // --- catalog tabs + search (Part 7) ---
       catalogTabInverterStyle: modeBtnLight(s.catalogTab !== 'battery'),
@@ -4937,13 +5444,15 @@ class Component extends DCLogic {
       dailyProductionDisplay: this.num(dailyProduction, 1),
       monthlyProductionDisplay: this.num(monthlyProduction, 0),
       annualProductionDisplay: this.num(annualProduction, 0),
-      monthlySavingsDisplay: this.num(monthlySavings, 0),
-      annualSavingsDisplay: this.num(annualSavings, 0),
-      tenYearSavingsDisplay: this.num(tenYearSavings, 0),
-      afterBillDisplay: this.num(afterBill, 0),
-      afterBillWidthPct: avgBill > 0 ? Math.max(3, (afterBill / avgBill) * 100) : 3,
-      offsetPercentDisplay: this.num(offsetPercent, 0),
-      offsetDeg: offsetPercent * 3.6,
+      // Saved-snapshot figures (see docKw/docMonthlySavings above), falling back to the
+      // recommendation-derived values only while nothing has been saved yet.
+      monthlySavingsDisplay: this.num(docMonthlySavings, 0),
+      annualSavingsDisplay: this.num(docAnnualSavings, 0),
+      tenYearSavingsDisplay: this.num(docTenYearSavings, 0),
+      afterBillDisplay: this.num(docAfterBill, 0),
+      afterBillWidthPct: avgBill > 0 ? Math.max(3, (docAfterBill / avgBill) * 100) : 3,
+      offsetPercentDisplay: this.num(docOffsetPercent, 0),
+      offsetDeg: docOffsetPercent * 3.6,
       onGrid: {
         costDisplay: this.num(onGridCost, 0),
         paybackMonthsDisplay: this.num(onGridPaybackMonths, 1),
@@ -4960,6 +5469,9 @@ class Component extends DCLogic {
       // Financial Analysis is read-only: it reports the saved system type rather than offering a
       // second control that could overwrite it.
       savedSystemTypeDisplay: (src.savedSystemType || src.selectedFinance) === 'hybrid' ? 'Hybrid Solar System' : 'On-Grid Solar System',
+      savedCapacitiesSummary: savedAltCards.length
+        ? savedAltCards.map(c => c.capacityDisplay).join(' + ')
+        : 'None saved yet',
       showFinanceNoSelectionWarning: (src.savedAlternatives || []).length === 0,
       selectOnGrid: this.selectOnGrid,
       selectHybrid: this.selectHybrid,
@@ -4976,7 +5488,7 @@ class Component extends DCLogic {
         { feature: 'Works during grid outage', onGrid: 'Normally No', hybrid: 'Depending on configuration' },
         { feature: 'Recommended for', onGrid: 'Maximum ROI', hybrid: 'Savings + Backup' }
       ],
-      panel, inverter,
+      panel: docPanel, inverter: docInverter,
       // Change 5/6 — customizable inverter quantity, wired into the SAME pkgData/activeBoq the
       // rest of this render() call already uses, so Config/Review/Proposal/PDF can never
       // disagree about the quantity or its price impact (see buildCustomPackage/buildBoq above).
@@ -4985,23 +5497,43 @@ class Component extends DCLogic {
       inverterQtyMismatchMessage: activeBoq.qtyMismatch
         ? inverter.qty + ' inverter units differ from the recommended configuration for this system.'
         : '',
-      inverterQtyDecreaseDisabled: inverter.qty <= 1,
-      inverterQtyIncreaseDisabled: inverter.qty >= this.MAX_SELECTABLE_INVERTER_QTY,
+      // --- Per-option inverter quantity (System Configuration) ---------------------------
+      // Bound to the ACTIVE alternative, so stepping Option 1 leaves Option 2 alone. The former
+      // global stepper repriced every option at once, which is why it was also a second,
+      // competing place to set a quantity the per-option cart already owns.
+      activeAltInverterQty: activeAltPkgInverter ? activeAltPkgInverter.qty : 0,
+      activeAltInverterRecommendedQty: activeAltRecommendedQty,
+      activeAltInverterQtyMismatch: !!activeAlt && activeAltPkgInverter.qty !== activeAltRecommendedQty,
+      activeAltInverterQtyMismatchMessage: (!!activeAlt && activeAltPkgInverter.qty !== activeAltRecommendedQty)
+        ? activeAltPkgInverter.qty + ' inverter units differ from the recommended configuration for this proposal option.'
+        : '',
+      activeAltInverterQtyDecreaseDisabled: !activeAlt || activeAltPkgInverter.qty <= 1,
+      activeAltInverterQtyIncreaseDisabled: !activeAlt || activeAltPkgInverter.qty >= this.MAX_SELECTABLE_INVERTER_QTY,
+      onActiveAltInverterQtyDecrease: () => activeAlt && this.stepAltInverterQty(activeAlt.key, -1),
+      onActiveAltInverterQtyIncrease: () => activeAlt && this.stepAltInverterQty(activeAlt.key, 1),
+      onResetActiveAltInverterQty: () => activeAlt && this.resetAltInverterQty(activeAlt.key),
       onInverterQtyDecrease: this.decrementInverterQty,
       onInverterQtyIncrease: this.incrementInverterQty,
       resetInverterQtyToRecommended: this.resetInverterQtyToRecommended,
-      majorComponents: [
-        { category: 'panel', isPanel: true, isInverter: false, isBattery: false, title: this.PANEL.title, model: this.PANEL.model, spec: this.PANEL.spec + ' · Qty: ' + pkgData.panelCount, image: this.PANEL.image },
-        isHybrid
-          ? { category: 'inverter', isPanel: false, isInverter: true, isBattery: false, title: pkgData.hybridInverter.model, model: pkgData.hybridInverter.brand, spec: (pkgData.hybridInverter.qty > 1 ? pkgData.hybridInverter.qty + ' × ' : '') + pkgData.hybridInverter.rating + 'kW Hybrid Inverter', image: this.INVERTER_IMAGE }
-          : { category: 'inverter', isPanel: false, isInverter: true, isBattery: false, title: 'Grid-Tied Inverter', model: pkgData.gridInverter.model, spec: (pkgData.gridInverter.qty > 1 ? pkgData.gridInverter.qty + ' × ' : '') + pkgData.gridInverter.rating + 'kW Grid-Tied Inverter', image: this.INVERTER_IMAGE }
-      ].concat(isHybrid ? [{ category: 'battery', isPanel: false, isInverter: false, isBattery: true, title: pkgData.battery.model, model: '', spec: pkgData.battery.spec + (pkgData.battery.qty > 1 ? ' · Qty: ' + pkgData.battery.qty : ''), image: this.BATTERY.image }] : []),
+      // Component cards on the System Configuration step describe the ACTIVE proposal option, not
+      // a separate global configuration, so what the client edits is what the card shows.
+      majorComponents: (() => {
+        const p = activeAlt ? activeAlt.boq.pkg : pkgData;
+        const hybridCard = activeAlt ? activeAlt.systemType === 'hybrid' : isHybrid;
+        const inv = hybridCard ? p.hybridInverter : p.gridInverter;
+        return [
+          { category: 'panel', isPanel: true, isInverter: false, isBattery: false, title: this.PANEL.title, model: this.PANEL.model, spec: this.PANEL.spec + ' · Qty: ' + p.panelCount, image: this.PANEL.image },
+          hybridCard
+            ? { category: 'inverter', isPanel: false, isInverter: true, isBattery: false, title: inv.model, model: inv.brand, spec: (inv.qty > 1 ? inv.qty + ' × ' : '') + inv.rating + 'kW Hybrid Inverter', image: this.INVERTER_IMAGE }
+            : { category: 'inverter', isPanel: false, isInverter: true, isBattery: false, title: 'Grid-Tied Inverter', model: inv.model, spec: (inv.qty > 1 ? inv.qty + ' × ' : '') + inv.rating + 'kW Grid-Tied Inverter', image: this.INVERTER_IMAGE }
+        ].concat(hybridCard ? [{ category: 'battery', isPanel: false, isInverter: false, isBattery: true, title: p.battery.model, model: '', spec: p.battery.spec + (p.battery.qty > 1 ? ' · Qty: ' + p.battery.qty : ''), image: this.BATTERY.image }] : []);
+      })(),
       configValid: !isHybrid || configCheck.ok,
       configInvalid: isHybrid && !configCheck.ok,
       configMismatchMessage: configCheck.message,
       generateProposal: (!isHybrid || configCheck.ok) ? this.generateProposal : undefined,
       backToCalculator: this.backToCalculator,
-      configSummaryBatteryDisplay: isHybrid ? (pkgData.battery.qty + ' × ' + pkgData.battery.model) : 'No Battery (On-Grid)',
+      configSummaryBatteryDisplay: docBatteryDisplay,
       disclaimerRateDisplay: this.num(src.rate, 2),
       disclaimerSystemTypeLabel: isHybrid ? 'Hybrid' : 'On-Grid',
       disclaimerLoadUsage: src.loadUsage || 'Mixed / Both',
@@ -5024,9 +5556,12 @@ class Component extends DCLogic {
       propertyTypeDisplay: src.customer.propertyType || 'Residential',
       currentDateDisplay,
       validityDisplay: new Date(today.getTime() + 30*86400000).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
-      packageTypeLabel: isHybrid ? 'HYBRID SOLAR PACKAGE' : 'ON-GRID SOLAR PACKAGE',
-      selectedCostDisplay: isHybrid ? this.num(hybridCost, 0) : this.num(onGridCost, 0),
-      selectedPaybackYearsDisplay: isHybrid ? this.num(hybridPaybackMonths / 12, 2) : this.num(onGridPaybackMonths / 12, 2),
+      packageTypeLabel: docPackageTypeLabel,
+      docSystemSizeDisplay, docHeroBadgeLabel, docHeroSubline, docIsHybrid,
+      docEffectiveCapacityDisplay: this.num(docEffectiveCapacity, 1),
+      docDailyProductionDisplay: this.num(docDailyProduction, 1),
+      selectedCostDisplay: this.num(docCost, 0),
+      selectedPaybackYearsDisplay: this.num(docPaybackYears, 2),
       panelImage: this.PANEL.image,
       inverterImage: this.INVERTER_IMAGE,
       batteryImage: this.BATTERY.image,
@@ -5035,16 +5570,18 @@ class Component extends DCLogic {
         { icon: '₱', value: '₱' + this.num(avgBill, 0), label: 'Current Monthly Bill' },
         { icon: '⚡', value: this.num(monthlyKwh, 0) + ' kWh', label: 'Monthly Consumption' },
         { icon: '☀', value: this.num(dailyKwh, 1) + ' kWh', label: 'Daily Consumption' },
-        { icon: '⛅', value: this.num(dailyProduction, 1) + ' kWh', label: 'Est. Daily Solar Production' }
+        { icon: '⛅', value: this.num(docDailyProduction, 1) + ' kWh', label: 'Est. Daily Solar Production' }
       ],
       inclusionsList: [
-        panel.count + ' × ' + panel.wattage + 'W Solar PV Panels — ' + panel.brand + ' ' + panel.model,
-        inverter.qty + ' × ' + inverter.brand + ' ' + inverter.model + ' Inverter',
+        docPanel.count + ' × ' + docPanel.wattage + 'W Solar PV Panels — ' + docPanel.brand + ' ' + docPanel.model,
+        // Several catalog model strings already end in "Inverter" (e.g. "SOLIS S6-EH1P5K-L-PLUS
+        // Inverter"), which printed as "... Inverter Inverter" on the client document.
+        docInverter.qty + ' × ' + docInverter.brand + ' ' + docInverter.model + (/inverter\s*$/i.test(docInverter.model) ? '' : ' Inverter'),
         'Complete Mounting System',
         'AC & DC Protection Equipment',
         'Professional Installation',
         'System Testing & Commissioning'
-      ].concat(isHybrid ? [pkgData.battery.qty + ' × ' + pkgData.battery.model] : [])
+      ].concat((hsBoq ? !!hsBoq.battery : isHybrid) ? [docBatteryDisplay] : [])
         // Measured cable runs from the site inspection, so the client can see the wiring their
         // quoted price actually covers. Units appear once — the numbers themselves carry none.
         .concat(acWireMeters > 0 ? [this.num(acWireMeters, acWireMeters % 1 === 0 ? 0 : 1) + ' m AC Cable Run (site-measured)'] : [])
@@ -5217,11 +5754,14 @@ class Component extends DCLogic {
       energyFlowOpen: s.energyFlowOpen,
       toggleEnergyFlow: this.toggleEnergyFlow,
       showMobileNav: isMobile,
+      // min-height 44px: the bottom nav is the primary navigation on a phone and its buttons
+      // measured ~22px, which is below a usable touch target. Padding alone is kept small so the
+      // bar's visual height is unchanged; the min-height does the work.
       mobileNavBtnStyle: {
-        client: 'background:none;border:none;font:600 10px Inter,sans-serif;padding:6px 10px;cursor:pointer;' + (s.activeStep === 'client' ? 'color:#B9822A' : 'color:#98A3AD'),
-        system: 'background:none;border:none;font:600 10px Inter,sans-serif;padding:6px 10px;cursor:pointer;' + (s.activeStep === 'configuration' ? 'color:#B9822A' : 'color:#98A3AD'),
-        proposal: 'background:none;border:none;font:600 10px Inter,sans-serif;padding:6px 10px;cursor:pointer;' + (s.activeStep === 'recommendation' ? 'color:#B9822A' : 'color:#98A3AD'),
-        more: 'background:none;border:none;font:600 10px Inter,sans-serif;padding:6px 10px;cursor:pointer;color:#98A3AD'
+        client: 'background:none;border:none;font:600 10px Inter,sans-serif;padding:8px 12px;min-height:44px;cursor:pointer;' + (s.activeStep === 'client' ? 'color:#B9822A' : 'color:#98A3AD'),
+        system: 'background:none;border:none;font:600 10px Inter,sans-serif;padding:8px 12px;min-height:44px;cursor:pointer;' + (s.activeStep === 'configuration' ? 'color:#B9822A' : 'color:#98A3AD'),
+        proposal: 'background:none;border:none;font:600 10px Inter,sans-serif;padding:8px 12px;min-height:44px;cursor:pointer;' + (s.activeStep === 'recommendation' ? 'color:#B9822A' : 'color:#98A3AD'),
+        more: 'background:none;border:none;font:600 10px Inter,sans-serif;padding:8px 12px;min-height:44px;cursor:pointer;color:#98A3AD'
       }
     };
   }

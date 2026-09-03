@@ -2126,19 +2126,6 @@
 </div>
 </sc-if>
 
-<<<<<<< HEAD
-<!-- ============ PROPOSAL DOCUMENT (Visual + Comparison) ============
-     ONE implementation, rendered in two shells:
-       • preview modal  — opened from the format cards (view stays 'calculator'), read-only,
-         never generates or emails anything;
-       • full page      — the final document, opened by "Generate Proposal" on the format
-         screen, with the unchanged Download PDF / Print / Email toolbar.
-     Because both shells wrap exactly this markup and read exactly the same bindings, what the
-     client sees in the preview is what the final document and the PDF contain. -->
-<sc-if value="{{ isProposalDocumentVisible }}" hint-placeholder-val="{{ false }}">
-<div class="pv-shell" data-preview-mode="{{ previewMode }}">
-<div id="proposal-preview-dialog" class="pv-panel" role="{{ previewDialogRole }}" aria-modal="{{ previewDialogAriaModal }}" aria-label="{{ previewDialogTitle }}" tabindex="-1">
-=======
   <!-- ===================== EMAIL MY PROPOSAL ===================== -->
   <sc-if value="{{ showEmailProposal }}" hint-placeholder-val="{{ false }}">
   <div data-noprint style="position:fixed;inset:0;background:rgba(11,27,43,0.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box">
@@ -2158,7 +2145,7 @@
       </sc-if>
 
       <sc-if value="{{ emailStepIsSending }}" hint-placeholder-val="{{ false }}">
-        <p style="margin:0;font:500 13px Inter,sans-serif;color:#667485">Sending to {{ proposalEmail }}…</p>
+        <p style="margin:0;font:500 13px Inter,sans-serif;color:#667485">Sending to {{ proposalEmail }}?</p>
       </sc-if>
 
       <sc-if value="{{ emailStepIsSent }}" hint-placeholder-val="{{ false }}">
@@ -2183,7 +2170,7 @@
       </sc-if>
 
       <sc-if value="{{ emailStepIsSetupRequired }}" hint-placeholder-val="{{ false }}">
-        <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:12px;padding:14px 16px;margin-bottom:16px;font:500 13px Inter,sans-serif;color:#8A6A22;line-height:1.5">Email delivery isn't connected yet — this feature needs a Supabase project and email provider to be configured (see supabase/functions/send-proposal-email). Your proposal is still ready to download in the meantime.</div>
+        <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:12px;padding:14px 16px;margin-bottom:16px;font:500 13px Inter,sans-serif;color:#8A6A22;line-height:1.5">Email delivery isn't connected yet ? this feature needs a Supabase project and email provider to be configured (see supabase/functions/send-proposal-email). Your proposal is still ready to download in the meantime.</div>
         <div style="display:flex;flex-direction:column;gap:8px">
           <button onClick="{{ downloadPdf }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Download PDF</button>
           <button onClick="{{ cancelEmailProposal }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Close</button>
@@ -2193,10 +2180,17 @@
   </div>
   </sc-if>
 
-<!-- ============ PROPOSAL PREVIEW (Visual + Comparison) ============ -->
-<sc-if value="{{ isPreviewView }}" hint-placeholder-val="{{ false }}">
-<div style="max-width:1200px;margin:0 auto;padding-bottom:60px">
->>>>>>> origin/main
+<!-- ============ PROPOSAL DOCUMENT (Visual + Comparison) ============
+     ONE implementation, rendered in two shells:
+       • preview modal  — opened from the format cards (view stays 'calculator'), read-only,
+         never generates or emails anything;
+       • full page      — the final document, opened by "Generate Proposal" on the format
+         screen, with the unchanged Download PDF / Print / Email toolbar.
+     Because both shells wrap exactly this markup and read exactly the same bindings, what the
+     client sees in the preview is what the final document and the PDF contain. -->
+<sc-if value="{{ isProposalDocumentVisible }}" hint-placeholder-val="{{ false }}">
+<div class="pv-shell" data-preview-mode="{{ previewMode }}">
+<div id="proposal-preview-dialog" class="pv-panel" role="{{ previewDialogRole }}" aria-modal="{{ previewDialogAriaModal }}" aria-label="{{ previewDialogTitle }}" tabindex="-1">
 
   <sc-if value="{{ isPreviewModal }}" hint-placeholder-val="{{ false }}">
   <div class="pv-head" data-noprint>
@@ -2629,7 +2623,6 @@ class Component extends DCLogic {
     // default whenever this is null, so existing pricing is unaffected until a client explicitly
     // customizes it.
     selectedInverterQty: null,
-<<<<<<< HEAD
     // Guards the automatic "email the generated proposal to the client" trigger (Change 3) so
     // re-rendering, tab-switching between Visual/Two-Option, or reopening the same preview never
     // fires a second send for the same proposalId.
@@ -2644,8 +2637,6 @@ class Component extends DCLogic {
     //                          opens, and it is separate from which format is *recommended*.
     previewFormat: null,
     selectedProposalFormat: null,
-=======
->>>>>>> origin/main
     billLabels: ['January', 'February', 'March', 'April', 'May'],
     bills: [3500, 2600, 3000, 4500, 5000],
     rate: 10,
@@ -2840,17 +2831,13 @@ class Component extends DCLogic {
     // (same pattern as the two calls above) so it catches both "SDK finished loading" and
     // "user navigated to the client step" without needing a dedicated effect system.
     if (this.state.mapsAvailable && this.state.activeStep === 'client') this.mountLocationMap();
-<<<<<<< HEAD
     // Change 3 — idempotent per proposalId, same "runs every update, no-ops once done" shape as
     // mountLocationMap() above. Fires only once the preview DOM (#proposal-page/#comparison-page)
     // actually exists, since componentDidUpdate runs after the view change has already committed.
-    this.maybeAutoSendProposalEmail();
+    this.maybeAutoSendProposal();
     // Proposal preview modal: scroll lock / Escape / focus handling. No-ops unless the modal's
     // open state actually changed on this tick.
     this.syncProposalPreviewModal();
-=======
-    this.maybeAutoSendProposal();
->>>>>>> origin/main
     // Change 1/2/4 — focuses an invalid field after a validation bounce, or scrolls/focuses a
     // Review "Edit" deep-link target, once each time its target changes (not on every render).
     this.scrollToPendingTarget();
@@ -3121,14 +3108,10 @@ class Component extends DCLogic {
         savedSelectionAt: s.savedSelectionAt, savedSignature: s.savedSignature,
         comparisonPackageIds: s.comparisonPackageIds, activeStep: s.activeStep,
         proposalEmail: s.proposalEmail, snapshot: s.snapshot, proposalId: s.proposalId,
-<<<<<<< HEAD
         selectedInverterQty: s.selectedInverterQty, autoEmailSentForProposalId: s.autoEmailSentForProposalId,
         // The confirmed proposal format survives a refresh; previewFormat deliberately does not,
         // so a reload never reopens a modal the client had closed.
         selectedProposalFormat: s.selectedProposalFormat
-=======
-        selectedInverterQty: s.selectedInverterQty
->>>>>>> origin/main
       };
       localStorage.setItem('stec_session_' + this.projectId, JSON.stringify(persistable));
     } catch (e) {}
@@ -3971,28 +3954,19 @@ class Component extends DCLogic {
     // render) whenever view !== 'calculator', which is what keeps the PDF and the emailed
     // data numerically identical — both are built from this frozen object, never recomputed
     // separately.
-<<<<<<< HEAD
     // Proposal-alternative gate. Every one of these refuses with an actionable message rather
     // than silently adjusting the client's selection, and each is checked against the SAVED
     // selection — never against whatever the configuration screen currently shows.
     const gate = this.validateSavedSelection(s);
     if (!gate.ok) { this.setState({ generateBlockedMessage: gate.message, activeStep: 'review' }); return; }
 
-    const proposalId = 'SPG-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-=======
-    // Reuse the SAME proposal id (rather than minting a new one) when nothing that actually
-    // affects the quotation has changed since the last Generate — this is what makes a rapid
-    // double-click, or a network retry that re-invokes Generate, resolve to ONE proposal
-    // (finalize_proposal()'s upsert-by-id below just updates the same row) instead of two.
-    // Only a real change to the inputs — "Edit Inputs", a sidebar step jump, tweaking a toggle
-    // on the Review step, etc. — changes this fingerprint and mints a genuinely new id, i.e. a
-    // new version, per the product rule for this flow.
     const inputFingerprint = JSON.stringify({
       customer: s.customer, billLabels: s.billLabels, bills: s.bills, rate: s.rate,
       manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage, mode: s.mode, customKw: s.customKw,
       selectedFinance: s.selectedFinance, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct,
       laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost,
       capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours, technicalInspection: s.technicalInspection,
+      selectedCapacities: s.selectedCapacities, altConfigs: s.altConfigs, savedAlternatives: s.savedAlternatives,
     });
     const isSameGeneration = !!(this._lastProposalInputFingerprint === inputFingerprint && this._lastProposalId);
     const proposalId = isSameGeneration
@@ -4000,7 +3974,6 @@ class Component extends DCLogic {
       : 'SPG-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
     this._lastProposalInputFingerprint = inputFingerprint;
     this._lastProposalId = proposalId;
->>>>>>> origin/main
     // Stamp which approved rule/pricing row (if any) drove this recommendation — section 11's
     // "rule IDs/version used". Old proposals keep pointing at these exact ids even after an
     // admin later edits or deactivates the row, since the ids (and the rest of this object)
@@ -4047,61 +4020,38 @@ class Component extends DCLogic {
       ruleId: matchedRule ? matchedRule.id : null,
       pricingPackageId: matchedPricingId
     };
-<<<<<<< HEAD
     // A newly generated proposal starts with no format chosen and no preview open — the client
     // picks a format on the Generate step, after previewing it.
-    this.setState(s2 => ({ activeStep: 'generate', snapshot, proposalId, comparisonPackageIds: [6, 10], previewFormat: null, selectedProposalFormat: null, proposalEmail: s2.proposalEmail || s2.customer.email || '' }));
-=======
     this.setState(s2 => ({
       activeStep: 'generate', snapshot, proposalId, comparisonPackageIds: [6, 10],
+      previewFormat: null, selectedProposalFormat: null,
       proposalEmail: s2.proposalEmail || s2.customer.email || '',
-      // A genuinely new proposal id (an actual input change, not a reused double-click/retry
-      // id) must not inherit the previous version's auto-send outcome.
       ...(isSameGeneration ? {} : { autoEmailStatus: 'idle', autoEmailSentTo: '' }),
     }));
->>>>>>> origin/main
 
     // Best-effort normalization into client_information/energy_profiles/technical_inspections/
     // system_configurations/system_recommendations (section 12/9) — never blocks proposal
     // generation if Supabase isn't configured or the call fails; the localStorage-backed
     // snapshot above is already the thing every downstream screen actually renders from.
     if (window.DataService && window.DataService.isConfigured() && this.state.supabaseAccessToken) {
-<<<<<<< HEAD
       const isHybridNow = (headlineSaved ? headlineSaved.systemType : s.selectedFinance) === 'hybrid';
       // Re-assert the frozen options server-side alongside the normalized project rows, so a
       // proposal generated without a prior Save round trip still lands in proposal_alternatives.
       this.pushSavedAlternatives();
-=======
-      const isHybridNow = s.selectedFinance === 'hybrid';
-      // Computed once, up front, so both calls below share the exact same authoritative final
-      // price — the same figure getSnapshotPackage() already produces for proposals.pricing —
-      // rather than recomputing or duplicating the pricing logic here.
       const genPkg = this.getSnapshotPackage(snapshot);
->>>>>>> origin/main
       window.DataService.finalizeProject(this.state.supabaseAccessToken, {
         client: s.customer,
         energy: { billLabels: s.billLabels, bills: s.bills, rate: s.rate, manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage },
         technical: s.technicalInspection,
-<<<<<<< HEAD
         config: { mode: s.mode, customKw: s.customKw, selectedFinance: s.selectedFinance, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct, laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost, acWireRatePerMeter: s.acWireRatePerMeter, dcWireRatePerMeter: s.dcWireRatePerMeter, capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours },
-        recommendation: { kw: selectedKwNow, tier: selectedTierNow || 'custom', isHybrid: isHybridNow, ruleId: matchedRule ? matchedRule.id : null, pricingPackageId: matchedPricingId },
-=======
-        config: { mode: s.mode, customKw: s.customKw, selectedFinance: s.selectedFinance, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct, laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost, capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours },
         recommendation: { kw: selectedKwNow, tier: selectedTierNow || 'custom', isHybrid: isHybridNow, ruleId: matchedRule ? matchedRule.id : null, pricingPackageId: matchedPricingId, finalPrice: genPkg.pricing.finalProposalPrice },
       }).catch(() => {});
 
-      // Persist the proposal itself immediately at generation time — not gated behind the
-      // customer choosing to email it (see migration 0007's rationale). Built from the local
-      // `snapshot` object above, not this.state.snapshot (setState above hasn't committed
-      // yet), so this call and the on-screen snapshot are guaranteed to agree. Best-effort:
-      // uploadAndSendProposal() re-finalizes with the actual send-to email later, so a failure
-      // here never blocks Generate — it only means the row appears a little later than usual.
       window.DataService.finalizeProposal(this.state.supabaseAccessToken, {
         id: proposalId, clientName: genPkg.client_name, clientEmail: genPkg.client_email,
         projectName: genPkg.project_name, recommendedSystem: genPkg.recommended_system,
         pricing: genPkg.pricing, financialAnalysis: genPkg.financial_analysis,
         ruleId: genPkg.rule_id, pricingPackageId: genPkg.pricing_package_id, snapshot: genPkg.full_snapshot,
->>>>>>> origin/main
       }).catch(() => {});
     }
   };
@@ -4686,9 +4636,8 @@ class Component extends DCLogic {
   // uses (getRecommendedKw/buildCustomPackage/buildBoq), applied to the frozen
   // state.snapshot — never live state — so these numbers match what's on screen and in the
   // PDF at generate time, not whatever the form holds if the user keeps editing afterward.
-<<<<<<< HEAD
-  getSnapshotPackage = () => {
-    const src = this.state.snapshot || this.state;
+  getSnapshotPackage = (srcOverride) => {
+    const src = srcOverride || this.state.snapshot || this.state;
     const saved = src.savedAlternatives || [];
     // The proposal IS the saved options. The headline figures report Option 1 — a capacity the
     // client actually chose — and every option travels alongside it. Deriving these from
@@ -4728,22 +4677,6 @@ class Component extends DCLogic {
       const boq = this.buildBoq(kw, isHybrid ? 'hybrid' : 'ongrid', needsCustom ? null : tier, src, null);
       return { kw, isHybrid, panelCount: pkgData.panelCount, inverterModel: isHybrid ? pkgData.hybridInverter.model : pkgData.gridInverter.model, price: boq.finalProposalPrice, savings: kw * (src.capacityFactor / 100) * src.peakSunHours * src.rate * 30 };
     })();
-=======
-  getSnapshotPackage = (srcOverride) => {
-    const src = srcOverride || this.state.snapshot || this.state;
-    const { recommendedDisplayKw, isInvalidRange } = this.getRecommendedKw(src);
-    const mode = src.mode || 'recommended';
-    const selectedKw = mode === 'custom' ? (src.customKw || recommendedDisplayKw) : recommendedDisplayKw;
-    const selectedTier = (selectedKw === 3 || selectedKw === 6 || selectedKw === 10) ? selectedKw : 'custom';
-    const needsCustomAssessment = selectedTier === 'custom' || (mode === 'recommended' && isInvalidRange);
-    const isHybrid = src.selectedFinance === 'hybrid';
-    const pkgData = this.buildCustomPackage(selectedKw, needsCustomAssessment ? null : selectedTier, src.selectedInverterQty);
-    const boq = this.buildBoq(selectedKw, isHybrid ? 'hybrid' : 'ongrid', needsCustomAssessment ? null : selectedTier, src, src.selectedInverterQty);
-    // Same formula render() uses for monthlySavings — buildBoq() doesn't carry this figure,
-    // so it's reproduced here from src rather than left out or guessed at.
-    const dailyProduction = selectedKw * (src.capacityFactor / 100) * src.peakSunHours;
-    const monthlySavings = dailyProduction * src.rate * 30;
->>>>>>> origin/main
     return {
       proposal_id: src.id || this.state.proposalId,
       client_name: src.customer.name || 'Prospective Customer',

@@ -40,37 +40,25 @@ or use the CLI — see 1.5):
 6. `supabase/migrations/0006_client_location.sql` — adds the property-location columns
    (`location_lat`, `location_lng`, `google_place_id`, `location_notes`) to
    `client_information` and updates `finalize_project()` to persist them.
-<<<<<<< HEAD
-7. `supabase/migrations/0007_assistant_conversations.sql` — adds `assistant_messages`
-   (project + session + timestamp scoped conversation history for the floating Solar Engineer
-   Assistant; see section 1.8).
-8. `supabase/migrations/0008_assistant_conversation_retention.sql` — **required, supersedes
-   0007's original assistant_messages shape.** Adds `assistant_conversations` (one row per
-   project+session, with `expires_at`) and switches `assistant_messages` to belong to a
-   conversation via `conversation_id` (`ON DELETE CASCADE`) instead of a bare session string.
-   Enforces the 1-hour-since-last-activity chat retention rule end to end: every read goes
-   through `assistant_get_active_conversation()` (requires `expires_at > now()`, database time
-   only), every question extends the window via `assistant_touch_conversation()`, and
-   `assistant_cleanup_expired()` deletes expired conversations (cascading their messages). Also
-   drops the admin read policy 0007 granted on `assistant_messages` — ordinary client
-   conversations are not made permanently visible to admins. If the `pg_cron` extension is
-   available on your project/plan, this migration schedules `assistant_cleanup_expired()` to run
-   every 15 minutes automatically; if not, it skips that step gracefully (`RAISE NOTICE`, not an
-   error) and `assistant-chat` still runs the same cleanup opportunistically (~10% of requests)
-   so expired rows don't accumulate indefinitely either way. This migration `TRUNCATE`s
-   `assistant_messages` — safe here because chat history is explicitly not project data and this
-   app has not been deployed with real chat traffic yet.
-9. `supabase/migrations/0009_electrical_runs_critical_loads.sql` — adds the site-survey
+7. `supabase/migrations/0007_secure_proposal_finalization.sql` — adds the token-gated proposal
+   finalization and PDF-recording functions.
+8. `supabase/migrations/0008_fix_proposal_email_logs.sql` — fixes proposal email logging.
+9. `supabase/migrations/0009_fix_role_privileges.sql` — grants the required table and storage
+   privileges used by the application roles.
+10. `supabase/migrations/0009_electrical_runs_critical_loads.sql` — adds the site-survey
    electrical-run distances and total critical load to `technical_inspections`.
-10. `supabase/migrations/0010_wire_rate_defaults_backfill.sql` — backfills the AC/DC per-metre
+11. `supabase/migrations/0010_assistant_conversations.sql` — adds assistant conversation storage.
+12. `supabase/migrations/0010_wire_rate_defaults_backfill.sql` — backfills the AC/DC per-metre
     wire rates into `calculation_rules`.
-11. `supabase/migrations/0011_proposal_alternatives.sql` — adds `proposal_alternatives` /
+13. `supabase/migrations/0011_assistant_conversation_retention.sql` — applies the one-hour
+    assistant-history retention model and cleanup functions.
+14. `supabase/migrations/0011_proposal_alternatives.sql` — adds `proposal_alternatives` /
     `proposal_alternative_items` and the token-gated `save_proposal_alternatives()` RPC, so the
     client's saved proposal options persist server-side.
-12. `supabase/migrations/0012_function_search_path_hardening.sql` — pins `search_path` on every
+15. `supabase/migrations/0012_function_search_path_hardening.sql` — pins `search_path` on every
     `SECURITY DEFINER` function (Supabase lint `0011_function_search_path_mutable`). Additive and
     data-preserving: function bodies and grants only, no table or policy change.
-13. `supabase/migrations/0013_proposal_alternatives_max_three.sql` — **required if you want
+16. `supabase/migrations/0013_proposal_alternatives_max_three.sql` — **required if you want
     clients to save three proposal options.** Raises the server-side ceiling from two to three in
     both places that enforced it: the `option_index` CHECK constraint on `proposal_alternatives`
     and the array-length guard in `save_proposal_alternatives()`. Additive and data-preserving —
@@ -78,42 +66,9 @@ or use the CLI — see 1.5):
     existing row still passes, and all of 0012's hardening (empty `search_path`, schema-qualified
     objects, token-gated authorization, RLS, grants) is carried over unchanged. Without it a third
     option saves in the browser but is rejected by the database.
-14. `supabase/seed/0001_seed_current_values.sql` — seeds calculation_rules/pricing_packages/
+17. `supabase/seed/0001_seed_current_values.sql` — seeds calculation_rules/pricing_packages/
    products with the exact values currently hardcoded in `index.html`, so switching the
    frontend over to Supabase changes nothing until you actually edit something in Admin.
-=======
-7. `supabase/migrations/0007_secure_proposal_finalization.sql` — adds the server-issued
-   `finalize_proposal()` RPC (server-generated human-readable proposal number, unconditional
-   and regeneration-safe persistence, no duplicate rows from a double-click or re-Generate)
-   that `data-service.js`'s `finalizeProposal()`/`recordProposalPdf()` call instead of the old
-   client-side `.from('proposals').upsert(...)`.
-8. `supabase/migrations/0008_fix_proposal_email_logs.sql` — fixes a pre-existing bug where
-   every `send-proposal-email` call's first write violated `proposal_email_logs.project_id`'s
-   `not null` constraint from 0001, so failed sends were never even logged.
-9. `supabase/migrations/0009_fix_role_privileges.sql` — grants the base table-level privileges
-   (SELECT/INSERT/UPDATE/DELETE) that no prior migration ever issued to anon/authenticated/
-   service_role, and adds the missing `storage.buckets` RLS policies.
-10. `supabase/migrations/0010_assistant_conversations.sql` — adds `assistant_messages`
-    (project + session + timestamp scoped conversation history for the floating Solar Engineer
-    Assistant; see section 1.8).
-11. `supabase/migrations/0011_assistant_conversation_retention.sql` — **required, supersedes
-    0010's original assistant_messages shape.** Adds `assistant_conversations` (one row per
-    project+session, with `expires_at`) and switches `assistant_messages` to belong to a
-    conversation via `conversation_id` (`ON DELETE CASCADE`) instead of a bare session string.
-    Enforces the 1-hour-since-last-activity chat retention rule end to end: every read goes
-    through `assistant_get_active_conversation()` (requires `expires_at > now()`, database time
-    only), every question extends the window via `assistant_touch_conversation()`, and
-    `assistant_cleanup_expired()` deletes expired conversations (cascading their messages). Also
-    drops the admin read policy 0010 granted on `assistant_messages` — ordinary client
-    conversations are not made permanently visible to admins. If the `pg_cron` extension is
-    available on your project/plan, this migration schedules `assistant_cleanup_expired()` to
-    run every 15 minutes automatically; if not, it skips that step gracefully (`RAISE NOTICE`,
-    not an error) and `assistant-chat` still runs the same cleanup opportunistically (~10% of
-    requests) so expired rows don't accumulate indefinitely either way.
-12. `supabase/seed/0001_seed_current_values.sql` — seeds calculation_rules/pricing_packages/
-    products with the exact values currently hardcoded in `index.html`, so switching the
-    frontend over to Supabase changes nothing until you actually edit something in Admin.
->>>>>>> origin/main
 
 ### 1.4 Create your first admin user
 1. Dashboard → **Authentication → Users → Add user** (or have them sign up once the app

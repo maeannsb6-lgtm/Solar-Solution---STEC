@@ -12,3 +12,6 @@ runtime-config.js
 # schema — the migrations in supabase/migrations are the only source of truth.
 supabase/.branches/
 supabase/.temp/
+
+.vercel
+.env*

@@ -1312,6 +1312,23 @@
                   <div><div style="font:600 10px Inter,sans-serif;color:#667485;margin-bottom:3px">Monthly Savings</div><div style="font:800 19px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ monthlySavingsDisplay }}</div></div>
                   <div><div style="font:600 10px Inter,sans-serif;color:#667485;margin-bottom:3px">Payback</div><div style="font:800 19px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ stc.paybackDisplay }} yrs</div></div>
                 </div>
+                <div style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(22,35,47,0.08)">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:#FBF9F4;border:1px solid rgba(185,130,42,0.18);border-radius:11px;padding:10px 12px;margin-bottom:10px">
+                    <span style="font:700 9px Inter,sans-serif;color:#B9822A;letter-spacing:.08em">BEST FOR</span>
+                    <span style="font:700 12px 'Plus Jakarta Sans',sans-serif;color:#16232F;text-align:right">{{ stc.bestFor }}</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+                    <sc-for list="{{ stc.comparisonDetails }}" as="detail" hint-placeholder-count="4">
+                      <div style="background:#F7F8F8;border:1px solid rgba(22,35,47,0.07);border-radius:10px;padding:10px 11px;min-width:0">
+                        <div style="font:600 9px Inter,sans-serif;color:#7B8794;letter-spacing:.03em;margin-bottom:4px">{{ detail.label }}</div>
+                        <div style="display:flex;align-items:flex-start;gap:6px;font:700 11px/1.35 Inter,sans-serif;color:#253544">
+                          <span style="color:{{ detail.accent }};font-size:12px;line-height:1.2">{{ detail.icon }}</span>
+                          <span>{{ detail.value }}</span>
+                        </div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
               </div>
             </sc-for>
           </div>
@@ -1602,24 +1619,6 @@
           </sc-if>
         </div>
 
-        <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;overflow:auto;margin-bottom:24px">
-          <table style="width:100%;border-collapse:collapse">
-            <thead><tr>
-              <th style="text-align:left;font:600 12px Inter,sans-serif;color:#98A3AD;padding:0 0 14px;border-bottom:1px solid rgba(22,35,47,0.08)">Feature</th>
-              <th style="text-align:left;font:600 12px Inter,sans-serif;color:#98A3AD;padding:0 0 14px;border-bottom:1px solid rgba(22,35,47,0.08)">On-Grid</th>
-              <th style="text-align:left;font:600 12px Inter,sans-serif;color:#98A3AD;padding:0 0 14px;border-bottom:1px solid rgba(22,35,47,0.08)">Hybrid</th>
-            </tr></thead>
-            <tbody>
-              <sc-for list="{{ comparisonRows }}" as="row" hint-placeholder-count="5">
-                <tr>
-                  <td style="padding:13px 0;border-bottom:1px solid rgba(22,35,47,0.06);font:500 13px Inter,sans-serif;color:#16232F">{{ row.feature }}</td>
-                  <td style="padding:13px 0;border-bottom:1px solid rgba(22,35,47,0.06);font:500 13px Inter,sans-serif;color:#667485">{{ row.onGrid }}</td>
-                  <td style="padding:13px 0;border-bottom:1px solid rgba(22,35,47,0.06);font:500 13px Inter,sans-serif;color:#667485">{{ row.hybrid }}</td>
-                </tr>
-              </sc-for>
-            </tbody>
-          </table>
-        </div>
         <div style="display:flex;justify-content:flex-end">
           <button onClick="{{ goToFinance }}" style="background:#16232F;color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:13px 24px;cursor:pointer">Continue to Financial Analysis →</button>
         </div>
@@ -6016,8 +6015,30 @@ class Component extends DCLogic {
       }),
       // --- system-type radio cards (moved above capacity, replacing the removed toggle) ---
       systemTypeCards: [
-        { type: 'ongrid', title: 'On-Grid Solar System', optionLabel: 'OPTION 1', isBest: onGridPaybackMonths <= hybridPaybackMonths, costDisplay: this.num(onGridCost, 0), paybackDisplay: this.num(onGridPaybackMonths / 12, 2) },
-        { type: 'hybrid', title: 'Hybrid Solar System', optionLabel: 'OPTION 2', isBest: hybridPaybackMonths < onGridPaybackMonths, costDisplay: this.num(hybridCost, 0), paybackDisplay: this.num(hybridPaybackMonths / 12, 2) }
+        {
+          type: 'ongrid', title: 'On-Grid Solar System', optionLabel: 'OPTION 1',
+          isBest: onGridPaybackMonths <= hybridPaybackMonths,
+          costDisplay: this.num(onGridCost, 0), paybackDisplay: this.num(onGridPaybackMonths / 12, 2),
+          bestFor: 'Maximum ROI',
+          comparisonDetails: [
+            { label: 'UPFRONT COST', value: 'Lower investment', icon: '↓', accent: '#2E7D5B' },
+            { label: 'ELECTRICITY SAVINGS', value: 'Yes', icon: '✓', accent: '#2E7D5B' },
+            { label: 'BATTERY BACKUP', value: 'Not included', icon: '—', accent: '#8793A0' },
+            { label: 'DURING OUTAGES', value: 'Normally offline', icon: '—', accent: '#8793A0' },
+          ],
+        },
+        {
+          type: 'hybrid', title: 'Hybrid Solar System', optionLabel: 'OPTION 2',
+          isBest: hybridPaybackMonths < onGridPaybackMonths,
+          costDisplay: this.num(hybridCost, 0), paybackDisplay: this.num(hybridPaybackMonths / 12, 2),
+          bestFor: 'Savings + Backup',
+          comparisonDetails: [
+            { label: 'UPFRONT COST', value: 'Higher investment', icon: '↑', accent: '#B9822A' },
+            { label: 'ELECTRICITY SAVINGS', value: 'Yes', icon: '✓', accent: '#2E7D5B' },
+            { label: 'BATTERY BACKUP', value: 'Included', icon: '✓', accent: '#2E7D5B' },
+            { label: 'DURING OUTAGES', value: 'Available by configuration', icon: '✓', accent: '#2E7D5B' },
+          ],
+        }
       ].map(c => {
         const selected = (c.type === 'hybrid') === isHybrid;
         return {
@@ -6334,13 +6355,6 @@ class Component extends DCLogic {
       hybridButtonStyle: btnStyle(isHybrid),
       onGridSegStyle: segBtnStyle(!isHybrid),
       hybridSegStyle: segBtnStyle(isHybrid),
-      comparisonRows: [
-        { feature: 'Lower initial investment', onGrid: 'Yes', hybrid: 'Higher investment' },
-        { feature: 'Electricity savings', onGrid: 'Yes', hybrid: 'Yes' },
-        { feature: 'Battery backup', onGrid: 'No', hybrid: 'Yes' },
-        { feature: 'Works during grid outage', onGrid: 'Normally No', hybrid: 'Depending on configuration' },
-        { feature: 'Recommended for', onGrid: 'Maximum ROI', hybrid: 'Savings + Backup' }
-      ],
       panel: docPanel, inverter: docInverter,
       // Change 5/6 — customizable inverter quantity, wired into the SAME pkgData/activeBoq the
       // rest of this render() call already uses, so Config/Review/Proposal/PDF can never

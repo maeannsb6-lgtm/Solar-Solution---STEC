@@ -15,3 +15,10 @@ supabase/.temp/
 
 .vercel
 .env*
+
+# Claude local files
+.claude/worktrees/
+
+# Local backup files
+*.backup.html
+*.backup-*.html

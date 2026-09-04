@@ -871,8 +871,8 @@
                       </div>
                       <div style="display:flex;flex-direction:column;gap:8px">
                         <sc-for list="{{ opt.boqSummaryRows }}" as="brow" hint-placeholder-count="5">
-                          <div style="display:flex;justify-content:space-between;gap:12px;font:500 12px Inter,sans-serif;color:#3A4756">
-                            <span>{{ brow.label }}</span><span style="font:700 12px Inter,sans-serif;color:#16232F;white-space:nowrap">₱{{ brow.amountDisplay }}</span>
+                          <div style="display:flex;justify-content:space-between;gap:12px;font:500 12px Inter,sans-serif;color:#3A4756;background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:8px;padding:9px 11px">
+                            <span style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.02em">＋ {{ brow.label }}</span><span style="font:700 12px Inter,sans-serif;color:#16232F;white-space:nowrap">₱{{ brow.amountDisplay }}</span>
                           </div>
                         </sc-for>
                       </div>
@@ -1436,14 +1436,31 @@
           <sc-if value="{{ activeAltIsCustomMode }}" hint-placeholder-val="{{ false }}">
           <div style="{{ catalogLayoutStyle }}">
             <div>
-              <!-- Separate Inverters / Batteries tabs — the two catalogs are never interleaved. -->
+              <!-- BOQ major-component selectors. The three lists mirror the workbook dropdowns. -->
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                <button onClick="{{ onCatalogTabPanel }}" style="{{ catalogTabPanelStyle }}">Solar Panels</button>
                 <button onClick="{{ onCatalogTabInverter }}" style="{{ catalogTabInverterStyle }}">Inverters</button>
                 <sc-if value="{{ showBatterySection }}" hint-placeholder-val="{{ true }}">
                   <button onClick="{{ onCatalogTabBattery }}" style="{{ catalogTabBatteryStyle }}">Batteries</button>
                 </sc-if>
               </div>
               <input type="search" value="{{ catalogSearch }}" onChange="{{ onCatalogSearch }}" placeholder="Search by brand or model…" aria-label="Search components" style="width:100%;border:1px solid rgba(22,35,47,0.16);border-radius:10px;padding:10px 12px;font:500 12px Inter,sans-serif;color:#16232F;min-height:40px;box-sizing:border-box;margin-bottom:12px"></input>
+
+              <sc-if value="{{ showPanelTab }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <sc-for list="{{ panelCatalogItems }}" as="pitem" hint-placeholder-count="6">
+                  <div style="border:1px solid rgba(22,35,47,0.1);border-radius:11px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                    <div style="min-width:0">
+                      <div style="font:600 12px Inter,sans-serif;color:#16232F">{{ pitem.model }}<sc-if value="{{ pitem.isRecommended }}" hint-placeholder-val="{{ false }}"><span style="margin-left:6px;background:#E3A73B;color:#16232F;font:700 8px Inter,sans-serif;padding:2px 7px;border-radius:999px">RECOMMENDED</span></sc-if></div>
+                      <div style="font:400 11px Inter,sans-serif;color:#667485">{{ pitem.brand }} · {{ pitem.specLine }}</div>
+                      <div style="font:700 12px Inter,sans-serif;color:#16232F;margin-top:3px">{{ pitem.priceDisplay }}</div>
+                      <div style="font:500 9px Inter,sans-serif;color:#98A3AD;margin-top:2px">{{ pitem.priceSourceLabel }}</div>
+                    </div>
+                    <button onClick="{{ pitem.onAdd }}" style="background:#16232F;color:#fff;font:700 11px Inter,sans-serif;border:none;border-radius:9px;padding:9px 14px;cursor:pointer;flex-shrink:0">Select Panel</button>
+                  </div>
+                </sc-for>
+              </div>
+              </sc-if>
 
               <sc-if value="{{ showInverterTab }}" hint-placeholder-val="{{ true }}">
               <div style="display:flex;flex-direction:column;gap:8px">
@@ -1453,6 +1470,7 @@
                       <div style="font:600 12px Inter,sans-serif;color:#16232F">{{ item.model }}<sc-if value="{{ item.isRecommended }}" hint-placeholder-val="{{ false }}"><span style="margin-left:6px;background:#E3A73B;color:#16232F;font:700 8px Inter,sans-serif;padding:2px 7px;border-radius:999px">RECOMMENDED</span></sc-if></div>
                       <div style="font:400 11px Inter,sans-serif;color:#667485">{{ item.brand }} · {{ item.specLine }}</div>
                       <div style="{{ item.priceStyle }}">{{ item.priceDisplay }}</div>
+                      <div style="font:500 9px Inter,sans-serif;color:#98A3AD;margin-top:2px">{{ item.priceSourceLabel }}</div>
                     </div>
                     <button onClick="{{ item.onAdd }}" style="background:#16232F;color:#fff;font:700 11px Inter,sans-serif;border:none;border-radius:9px;padding:9px 14px;cursor:pointer;flex-shrink:0">Add to Design</button>
                   </div>
@@ -1468,6 +1486,7 @@
                         <div style="font:600 12px Inter,sans-serif;color:#16232F">{{ bitem.model }}<sc-if value="{{ bitem.isRecommended }}" hint-placeholder-val="{{ false }}"><span style="margin-left:6px;background:#E3A73B;color:#16232F;font:700 8px Inter,sans-serif;padding:2px 7px;border-radius:999px">RECOMMENDED</span></sc-if></div>
                         <div style="font:400 11px Inter,sans-serif;color:#667485">{{ bitem.brand }} · {{ bitem.specLine }}</div>
                         <div style="{{ bitem.priceStyle }}">{{ bitem.priceDisplay }}</div>
+                        <div style="font:500 9px Inter,sans-serif;color:#98A3AD;margin-top:2px">{{ bitem.priceSourceLabel }}</div>
                       </div>
                       <button onClick="{{ bitem.onAdd }}" style="background:#16232F;color:#fff;font:700 11px Inter,sans-serif;border:none;border-radius:9px;padding:9px 14px;cursor:pointer;flex-shrink:0">Add to Design</button>
                     </div>
@@ -1498,7 +1517,32 @@
               </div>
 
               <sc-if value="{{ cartIsEmpty }}" hint-placeholder-val="{{ true }}">
-                <div style="border:1.5px dashed rgba(22,35,47,0.16);border-radius:11px;padding:20px;text-align:center;font:500 12px Inter,sans-serif;color:#98A3AD">No custom components yet. Add an inverter or battery to build a client configuration, or keep the Recommended Design.</div>
+                <div style="border:1.5px dashed rgba(22,35,47,0.16);border-radius:11px;padding:20px;text-align:center;font:500 12px Inter,sans-serif;color:#98A3AD">No custom components yet. Select solar panels, an inverter, or a battery to build a client configuration, or keep the Recommended Design.</div>
+              </sc-if>
+
+              <sc-if value="{{ cartHasPanels }}" hint-placeholder-val="{{ false }}">
+                <div style="font:700 10px Inter,sans-serif;color:#667485;letter-spacing:.06em;margin-bottom:8px">SOLAR PANELS</div>
+                <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
+                  <sc-for list="{{ cartPanelLines }}" as="pline" hint-placeholder-count="1">
+                    <div style="background:#fff;border:1px solid rgba(22,35,47,0.1);border-radius:11px;padding:12px 14px">
+                      <div style="font:600 12px Inter,sans-serif;color:#16232F">{{ pline.model }}</div>
+                      <div style="font:400 11px Inter,sans-serif;color:#667485;margin-bottom:8px">{{ pline.brand }} · {{ pline.specLine }}</div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                        <div style="display:flex;align-items:center;gap:8px">
+                          <button onClick="{{ pline.onDecrease }}" aria-label="Decrease panel quantity" style="{{ qtyBtnStyle }}">−</button>
+                          <input type="number" min="1" step="1" value="{{ pline.qty }}" onChange="{{ pline.onQtyInput }}" aria-label="Panel quantity" style="{{ qtyInputStyle }}"></input>
+                          <button onClick="{{ pline.onIncrease }}" aria-label="Increase panel quantity" style="{{ qtyBtnStyle }}">+</button>
+                        </div>
+                        <div style="text-align:right">
+                          <div style="font:500 10px Inter,sans-serif;color:#667485">{{ pline.unitPriceDisplay }} each</div>
+                          <div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ pline.lineTotalDisplay }}</div>
+                        </div>
+                        <button onClick="{{ pline.onRemove }}" style="background:none;border:none;color:#933333;font:700 11px Inter,sans-serif;cursor:pointer;padding:0">Remove</button>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="display:flex;justify-content:space-between;font:600 12px Inter,sans-serif;color:#3A4756;margin-bottom:12px"><span>Solar panel subtotal</span><span>₱{{ cartPanelSubtotalDisplay }}</span></div>
               </sc-if>
 
               <sc-if value="{{ cartHasInverters }}" hint-placeholder-val="{{ false }}">
@@ -1701,6 +1745,7 @@
                   </div>
                   <div style="font:500 11px Inter,sans-serif;color:#667485;margin-bottom:12px">{{ fa.designLabel }}</div>
                   <div style="font:500 11px Inter,sans-serif;color:#667485;display:flex;flex-direction:column;gap:3px;margin-bottom:12px">
+                    <div>Panels · {{ fa.panelLine }}</div>
                     <sc-for list="{{ fa.inverterLines }}" as="fil" hint-placeholder-count="1"><div>Inverter · {{ fil }}</div></sc-for>
                     <sc-for list="{{ fa.batteryLines }}" as="fbl" hint-placeholder-count="1"><div>Battery · {{ fbl }}</div></sc-for>
                   </div>
@@ -2647,14 +2692,13 @@ class Component extends DCLogic {
     // Per-alternative configuration, keyed by altKey(systemType, capacity) so a 6 kW cart and a
     // 10 kW cart are physically different objects and can never leak into one another — and so
     // deselecting then reselecting a capacity brings its own cart back rather than a stranger's.
-    // Shape: { [key]: { mode: 'recommended'|'custom', inverters: [line], batteries: [line] } }
-    // line: { id, model, brand, unitPrice|null, qty, ratingKw?, capacityKwh?, phase?, voltage? }
+    // Shape: { [key]: { mode: 'recommended'|'custom', panels: [line], inverters: [line], batteries: [line] } }
+    // line: { id, model, brand, unitPrice, qty, wattage?, ratingKw?, capacityKwh?, phase?, voltage? }
     altConfigs: {},
     // The alternative whose customization panel is open.
     activeAltKey: '',
-    // Component customization UI: which catalog tab is open and the product filter text. Inverter
-    // and battery products are never shown in the same list.
-    catalogTab: 'inverter',
+    // Component customization UI: which BOQ major-component catalog is open.
+    catalogTab: 'panel',
     catalogSearch: '',
     mobileCartOpen: false,
     // Explicitly saved selection — the ONLY thing Generate Proposal is allowed to read.
@@ -3079,11 +3123,11 @@ class Component extends DCLogic {
     } catch (e) {}
   };
 
-  PANEL = { brand: 'JA Solar', model: 'JAM66D45 LB', title: 'JA Solar 630W', spec: 'N-Type · Double Glass · Bifacial', wattage: 630, unitCost: 6000, image: 'data:image/svg+xml,%3Csvg width="200" height="200" xmlns="http://www.w3.org/2000/svg"%3E%3Crect fill="%231a3a52" width="200" height="200"/%3E%3Ctext x="50%" y="50%" font-size="18" fill="%23fff" text-anchor="middle" dominant-baseline="middle"%3ESolar Panel%3C/text%3E%3C/svg%3E' };
+  PANEL = { brand: 'JA Solar', model: 'JA Solar 630W JAM66D45 LB N-Type Double Glass Bifacial', title: 'JA Solar 630W JAM66D45 LB N-Type Double Glass Bifacial', spec: 'N-Type · Double Glass · Bifacial', wattage: 630, unitCost: 6000, image: 'data:image/svg+xml,%3Csvg width="200" height="200" xmlns="http://www.w3.org/2000/svg"%3E%3Crect fill="%231a3a52" width="200" height="200"/%3E%3Ctext x="50%" y="50%" font-size="18" fill="%23fff" text-anchor="middle" dominant-baseline="middle"%3ESolar Panel%3C/text%3E%3C/svg%3E' };
   BATTERY = { title: 'Pylontech FIDUS Battery', model: 'FB-L', spec: '16 kWh · 51.2V', unitCost: 113000, image: 'data:image/svg+xml,%3Csvg width="200" height="200" xmlns="http://www.w3.org/2000/svg"%3E%3Crect fill="%235a6a7a" width="200" height="200"/%3E%3Ctext x="50%" y="50%" font-size="16" fill="%23fff" text-anchor="middle" dominant-baseline="middle"%3EBattery Unit%3C/text%3E%3C/svg%3E' };
   INVERTER_IMAGE = 'data:image/svg+xml,%3Csvg width="200" height="200" xmlns="http://www.w3.org/2000/svg"%3E%3Crect fill="%23333333" width="200" height="200"/%3E%3Ctext x="50%" y="50%" font-size="18" fill="%23fff" text-anchor="middle" dominant-baseline="middle"%3EInverter%3C/text%3E%3C/svg%3E';
   PACKAGES = {
-    3: { panelCount: 5, hybridInverterModel: 'SOLIS S6-EH1P5K-L-PLUS Inverter', hybridInverterRating: 5, hybridInverterQty: 1, batteryModel: 'FOX ESS 5.76kWh Battery (100Ah) IP65', batterySpec: '5.76 kWh · 100Ah · IP65', batteryUnitCost: 57500, batteryQty: 1, hybridVatEx: 239696.58, hybridFinal: 323590.39 },
+    3: { panelCount: 5, hybridInverterModel: 'SOLIS S6-EH1P5K-L-PLUS Inverter', hybridInverterRating: 5, hybridInverterQty: 1, batteryModel: 'FOX ESS 5.76kwh Battery (100Ah) IP65', batterySpec: '5.76 kWh · 100Ah · IP65', batteryUnitCost: 57500, batteryQty: 1, hybridVatEx: 239696.58, hybridFinal: 323590.39 },
     6: { panelCount: 10, hybridInverterModel: 'SOLIS S6-EH1P6K-L-PLUS Inverter', hybridInverterRating: 6, hybridInverterQty: 1, batteryModel: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', batterySpec: '16 kWh · 51.2V', batteryUnitCost: 113000, batteryQty: 1, hybridVatEx: 347858.4333, hybridFinal: 469608.89 },
     10: { panelCount: 16, hybridInverterModel: 'SOLIS S6-EH1P10K-L-PLUS Inverter', hybridInverterRating: 10, hybridInverterQty: 1, batteryModel: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', batterySpec: '16 kWh · 51.2V', batteryUnitCost: 113000, batteryQty: 1, hybridVatEx: 439908.6333, hybridFinal: 593876.655 }
   };
@@ -3105,69 +3149,82 @@ class Component extends DCLogic {
   // ==========================================================================
   // CUSTOMIZABLE COMPONENT CATALOGS (add-to-cart)
   // ==========================================================================
-  // Two STRICTLY separate lists. An inverter can never appear in the battery selector and a
-  // battery can never appear in the inverter selector — the category is a property of the list
-  // a product lives in, not a filter applied later, so the two can never cross.
-  //
-  // `unitPrice: null` means NO CONFIRMED INTERNAL PRICE EXISTS. It is deliberately not 0: zero
-  // would read as a free, purchasable product. A null-priced product renders as
-  // "Price setup required", can still be inspected, and blocks finalisation of any alternative
-  // whose cart contains it until an admin configures a real price.
-  //
-  // priceSource: 'internal-catalog' — the figure already approved in HYBRID_INVERTERS /
-  // GRID_INVERTERS / PACKAGES / BATTERY below; this file is the authority and an Admin /
-  // Engineering products row overrides it at runtime via getEffective*(). 'unpriced' — awaiting
-  // a business-confirmed price. No marketplace figure is ever written here automatically.
+  // Source: STEC -BOQ (3).xlsx. These ranges are the BOQ data-validation lists:
+  // panels Quotation!B263:B272, inverters B273:B309, batteries B311:B321.
+  // The BOQ looks up column N (STEC ACTUAL). Where that formula returns 0 because the current
+  // supplier-tabulation row is blank, the catalog uses the same workbook's STEC previous/average
+  // cost instead. A selectable item therefore never appears as free or "price setup required".
+  PANEL_CATALOG = [
+    { id: 'panel-jinko-560', brand: 'Jinko Solar', model: 'JINKO SOLAR JKM560N-72HL4-BDV', wattage: 560, unitPrice: 5540, priceSourceLabel: 'BOQ · STEC Actual' },
+    { id: 'panel-aiko-650', brand: 'Aiko Solar', model: 'Aiko Solar 650 Wp 2U Mono-Glass Module AIKO-G650-MCH72Mw', wattage: 650, unitPrice: 6500, priceSourceLabel: 'BOQ · STEC Actual' },
+    { id: 'panel-aiko-645', brand: 'Aiko Solar', model: 'AIKO-G645-MCH72DW-645W-Bifacial', wattage: 645, unitPrice: 6450, priceSourceLabel: 'BOQ · STEC Actual' },
+    { id: 'panel-ja-630', brand: 'JA Solar', model: 'JA Solar 630W JAM66D45 LB N-Type Double Glass Bifacial', wattage: 630, unitPrice: 6000, priceSourceLabel: 'BOQ · STEC Actual' },
+    { id: 'panel-ae-620', brand: 'AE Solar', model: 'AE Meteor 620 Wp N type - Bifacial Solar Module', wattage: 620, unitPrice: 6700, priceSourceLabel: 'BOQ · STEC Actual' },
+    { id: 'panel-dah-640', brand: 'DAH Solar', model: 'DAH 640 W Solar Bifacial', wattage: 640, unitPrice: 6500, priceSourceLabel: 'BOQ · STEC Actual' },
+    { id: 'panel-tcl-topcon', brand: 'TCL Solar', model: 'TCL Solar Ntype Topcon Bifacial Module', wattage: null, unitPrice: 6500, priceSourceLabel: 'BOQ · STEC Actual' },
+    { id: 'panel-ae-580', brand: 'AE Solar', model: 'AE 580W', wattage: 580, unitPrice: 5700, priceSourceLabel: 'BOQ · STEC Actual' },
+    { id: 'panel-tcl-630', brand: 'TCL Solar', model: 'TCL 630 W', wattage: 630, unitPrice: 5800, priceSourceLabel: 'BOQ · STEC Actual' },
+    { id: 'panel-longi-650', brand: 'LONGi', model: 'LONGI 650 Wp LR7-72HVH 650M', wattage: 650, unitPrice: 5700, priceSourceLabel: 'BOQ · supplier average fallback' }
+  ];
   INVERTER_CATALOG = [
-    // --- Solis hybrid, priced from the existing internal HYBRID_INVERTERS catalog ---
-    { id: 'inv-solis-5k', brand: 'Solis', model: 'SOLIS S6-EH1P5K-L-PLUS Inverter', ratingKw: 5, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 41000, priceSource: 'internal-catalog' },
-    { id: 'inv-solis-6k', brand: 'Solis', model: 'SOLIS S6-EH1P6K-L-PLUS Inverter', ratingKw: 6, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 43000, priceSource: 'internal-catalog' },
-    { id: 'inv-solis-8k', brand: 'Solis', model: 'SOLIS S6-EH1P8K-L-PLUS Inverter', ratingKw: 8, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 59000, priceSource: 'internal-catalog' },
-    { id: 'inv-solis-10k', brand: 'Solis', model: 'SOLIS S6-EH1P10K-L-PLUS Inverter', ratingKw: 10, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 68000, priceSource: 'internal-catalog' },
-    { id: 'inv-solis-12k', brand: 'Solis', model: 'SOLIS S6-EH1P12K03-NV-YD-L Inverter', ratingKw: 12, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 82000, priceSource: 'internal-catalog' },
-    { id: 'inv-solis-16k', brand: 'Solis', model: 'SOLIS S6-EH1P16K03-NV-YD-L Inverter', ratingKw: 16, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 113000, priceSource: 'internal-catalog' },
-    // Three-phase, and every Deye/Solax model: requested but absent from every internal price
-    // source in this repository. Listed so they are selectable and visible, priced by an admin.
-    { id: 'inv-solis-30k-3p', brand: 'Solis', model: 'SOLIS S6-EH3P30K-H-LV Inverter', ratingKw: 30, phase: 'Three Phase', systems: ['hybrid'], unitPrice: null, priceSource: 'unpriced' },
-    { id: 'inv-deye-6k', brand: 'Deye', model: 'Deye 6 kW inverter', ratingKw: 6, phase: null, systems: ['hybrid'], unitPrice: null, priceSource: 'unpriced' },
-    { id: 'inv-deye-12k', brand: 'Deye', model: 'Deye 12 kW inverter', ratingKw: 12, phase: null, systems: ['hybrid'], unitPrice: null, priceSource: 'unpriced' },
-    { id: 'inv-deye-16k', brand: 'Deye', model: 'Deye 16 kW inverter', ratingKw: 16, phase: null, systems: ['hybrid'], unitPrice: null, priceSource: 'unpriced' },
-    { id: 'inv-deye-18k', brand: 'Deye', model: 'Deye 18 kW inverter', ratingKw: 18, phase: null, systems: ['hybrid'], unitPrice: null, priceSource: 'unpriced' },
-    { id: 'inv-solax-6k', brand: 'Solax', model: 'Solax 6kW Inverter', ratingKw: 6, phase: null, systems: ['hybrid'], unitPrice: null, priceSource: 'unpriced' },
-    { id: 'inv-solax-10k', brand: 'Solax', model: 'Solax 10kW Inverter', ratingKw: 10, phase: null, systems: ['hybrid'], unitPrice: null, priceSource: 'unpriced' },
-    { id: 'inv-solax-12k', brand: 'Solax', model: 'Solax 12kW Inverter', ratingKw: 12, phase: null, systems: ['hybrid'], unitPrice: null, priceSource: 'unpriced' },
-    // --- On-grid string inverters, priced from the existing internal GRID_INVERTERS catalog ---
-    { id: 'inv-goodwe-3k', brand: 'Goodwe', model: 'Goodwe 3kW Gridtie', ratingKw: 3, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 16000, priceSource: 'internal-catalog' },
-    { id: 'inv-goodwe-5k', brand: 'Goodwe', model: 'Goodwe 5kW Gridtie', ratingKw: 5, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 26200, priceSource: 'internal-catalog' },
-    { id: 'inv-goodwe-6k', brand: 'Goodwe', model: 'Goodwe 6kW Gridtie', ratingKw: 6, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 27200, priceSource: 'internal-catalog' },
-    { id: 'inv-goodwe-8k', brand: 'Goodwe', model: 'Goodwe 8kW Gridtie', ratingKw: 8, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 33500, priceSource: 'internal-catalog' },
-    { id: 'inv-skyworth-10k', brand: 'Skyworth', model: 'Skyworth 10kW On-Grid', ratingKw: 10, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 45000, priceSource: 'internal-catalog' }
+    { id: 'inv-huawei-5k', brand: 'HUAWEI', model: 'HUAWEI SUN2000-5KTL-L1', ratingKw: 5, phase: 'Single Phase', systems: ['hybrid','ongrid'], unitPrice: 39800 },
+    { id: 'inv-skyworth-grid-3k', brand: 'SKYWORTH', model: 'SKYWORTH On Grid Inverter 3 kW Single Phase', ratingKw: 3, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 20000 },
+    { id: 'inv-skyworth-grid-5k', brand: 'SKYWORTH', model: 'SKYWORTH On Grid Inverter 5 kW Single Phase', ratingKw: 5, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 23000 },
+    { id: 'inv-skyworth-grid-6k', brand: 'SKYWORTH', model: 'SKYWORTH On Grid Inverter 6 kW Single Phase', ratingKw: 6, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 26000 },
+    { id: 'inv-skyworth-grid-8k', brand: 'SKYWORTH', model: 'SKYWORTH On Grid Inverter 8 kW Single Phase', ratingKw: 8, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 35000 },
+    { id: 'inv-skyworth-grid-10k', brand: 'SKYWORTH', model: 'SKYWORTH On Grid Inverter 10 kW Single Phase', ratingKw: 10, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 45000 },
+    { id: 'inv-goodwe-grid-3k', brand: 'Goodwe', model: 'Goodwe 3 kW Gridtie Inverter', ratingKw: 3, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 16000 },
+    { id: 'inv-goodwe-grid-5k', brand: 'Goodwe', model: 'Goodwe 5 kW Gridtie Inverter', ratingKw: 5, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 26200 },
+    { id: 'inv-goodwe-grid-6k', brand: 'Goodwe', model: 'Goodwe 6 kW Gridtie Inverter', ratingKw: 6, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 27200 },
+    { id: 'inv-goodwe-grid-8k', brand: 'Goodwe', model: 'Goodwe 8 kW Gridtie Inverter', ratingKw: 8, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 33500 },
+    { id: 'inv-goodwe-hybrid-6k', brand: 'Goodwe', model: 'Goodwe 6 kW Hybrid Inverter', ratingKw: 6, phase: null, systems: ['hybrid'], unitPrice: 50800 },
+    { id: 'inv-goodwe-hybrid-8k', brand: 'Goodwe', model: 'Goodwe 8 kW Hybrid Inverter', ratingKw: 8, phase: null, systems: ['hybrid'], unitPrice: 73400 },
+    { id: 'inv-goodwe-hybrid-10k', brand: 'Goodwe', model: 'Goodwe 10 kW Hybrid Inverter', ratingKw: 10, phase: null, systems: ['hybrid'], unitPrice: 82000 },
+    { id: 'inv-goodwe-hybrid-12k', brand: 'Goodwe', model: 'Goodwe 12 kW Hybrid Inverter', ratingKw: 12, phase: null, systems: ['hybrid'], unitPrice: 86000 },
+    { id: 'inv-sofar-6k', brand: 'Sofar', model: 'Sofar Hybrid Inverter HYD-6K-LS1-PRO', ratingKw: 6, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 42000 },
+    { id: 'inv-sofar-8k', brand: 'Sofar', model: 'Sofar Hybrid Inverter HYD-8K-LS1-PRO', ratingKw: 8, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 56000 },
+    { id: 'inv-sofar-10k', brand: 'Sofar', model: 'Sofar Hybrid Inverter HYD-10K-LS1-PRO', ratingKw: 10, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 68000 },
+    { id: 'inv-sofar-12k', brand: 'Sofar', model: 'Sofar Hybrid Inverter HYD-12K-LS1-PRO', ratingKw: 12, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 79000 },
+    { id: 'inv-fox-grid-6k', brand: 'FOX ESS', model: 'FOX ESS 6KW GRID-TIED Inverter', ratingKw: 6, phase: null, systems: ['ongrid'], unitPrice: 31000 },
+    { id: 'inv-fox-grid-8k', brand: 'FOX ESS', model: 'FOX ESS 8KW GRID-TIED Inverter', ratingKw: 8, phase: null, systems: ['ongrid'], unitPrice: 46000 },
+    { id: 'inv-fox-hybrid-6k', brand: 'FOX ESS', model: 'FOX ESS 6KW Hybrid Inverter', ratingKw: 6, phase: null, systems: ['hybrid'], unitPrice: 56500 },
+    { id: 'inv-fox-hybrid-8k', brand: 'FOX ESS', model: 'FOX ESS 8KW Hybrid Inverter', ratingKw: 8, phase: null, systems: ['hybrid'], unitPrice: 78500 },
+    { id: 'inv-fox-hybrid-10k', brand: 'FOX ESS', model: 'FOX ESS 10KW Hybrid Inverter', ratingKw: 10, phase: null, systems: ['hybrid'], unitPrice: 82000 },
+    { id: 'inv-deye-6k', brand: 'Deye', model: 'Deye 6 kW inverter', ratingKw: 6, phase: null, systems: ['hybrid'], unitPrice: 50000 },
+    { id: 'inv-deye-12k', brand: 'Deye', model: 'Deye 12 kW inverter', ratingKw: 12, phase: null, systems: ['hybrid'], unitPrice: 97000 },
+    { id: 'inv-deye-16k', brand: 'Deye', model: 'Deye 16 kW inverter', ratingKw: 16, phase: null, systems: ['hybrid'], unitPrice: 119000 },
+    { id: 'inv-deye-18k', brand: 'Deye', model: 'Deye 18 kW inverter', ratingKw: 18, phase: null, systems: ['hybrid'], unitPrice: 124000 },
+    { id: 'inv-solax-6k', brand: 'Solax', model: 'Solax 6kW Inverter', ratingKw: 6, phase: null, systems: ['hybrid'], unitPrice: 47000 },
+    { id: 'inv-solax-10k', brand: 'Solax', model: 'Solax 10kW Inverter', ratingKw: 10, phase: null, systems: ['hybrid'], unitPrice: 76000 },
+    { id: 'inv-solax-12k', brand: 'Solax', model: 'Solax 12kW Inverter', ratingKw: 12, phase: null, systems: ['hybrid'], unitPrice: 95000 },
+    { id: 'inv-solis-5k', brand: 'Solis', model: 'SOLIS S6-EH1P5K-L-PLUS Inverter', ratingKw: 5, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 41000 },
+    { id: 'inv-solis-6k', brand: 'Solis', model: 'SOLIS S6-EH1P6K-L-PLUS Inverter', ratingKw: 6, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 43000 },
+    { id: 'inv-solis-8k', brand: 'Solis', model: 'SOLIS S6-EH1P8K-L-PLUS Inverter', ratingKw: 8, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 59000 },
+    { id: 'inv-solis-10k', brand: 'Solis', model: 'SOLIS S6-EH1P10K-L-PLUS Inverter', ratingKw: 10, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 68000 },
+    { id: 'inv-solis-12k', brand: 'Solis', model: 'SOLIS S6-EH1P12K03-NV-YD-L Inverter', ratingKw: 12, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 82000 },
+    { id: 'inv-solis-16k', brand: 'Solis', model: 'SOLIS S6-EH1P16K03-NV-YD-L Inverter', ratingKw: 16, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 113000 },
+    { id: 'inv-solis-30k-3p', brand: 'Solis', model: 'SOLIS S6-EH3P30K-H-LV Inverter', ratingKw: 30, phase: 'Three Phase', systems: ['hybrid'], unitPrice: 250000, priceSourceLabel: 'BOQ · supplier average fallback' }
   ];
   // Batteries are Hybrid-only: buildBoq() has always priced a battery for `hybrid` and never for
   // `ongrid`, so an On-Grid alternative cannot carry one. Enforced in the reconciliation as well
   // as the UI, so a battery cost can never reach an On-Grid total by any route.
   BATTERY_CATALOG = [
-    // Model strings match the existing catalog EXACTLY (including 'kWH' in the Pylontech name) so
-    // these reconcile with PACKAGES/BATTERY instead of creating near-duplicate products.
-    { id: 'bat-foxess-576', brand: 'FOX ESS', model: 'FOX ESS 5.76kWh Battery (100Ah) IP65', capacityKwh: 5.76, voltage: '51.2 V', unitPrice: 57500, priceSource: 'internal-catalog' },
-    { id: 'bat-pylontech-fidus-16', brand: 'Pylontech', model: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', capacityKwh: 16, voltage: '51.2 V', unitPrice: 113000, priceSource: 'internal-catalog' },
-    // RESEARCH FINDING (checked 2 September 2026): LUNA2000-5-E0 is a 5 kWh battery MODULE, not a
-    // complete usable battery — it requires a separate LUNA2000-5KW-C0 power/control module, which
-    // vendors list and price separately or bundle as a "kit". Pricing it as a finished unit would
-    // understate the real cost, so it stays unpriced until the business confirms which SKU (module
-    // alone, or module + power module) is actually being quoted. No PHP listing from a Philippine
-    // manufacturer, authorized distributor or specialist was found; only EU resellers.
-    //   https://www.secondsol.com/en/anzeige/37673//huawei/luna2000-5-e0-battery-module-and-luna-luna2000-5kw-c0-powermodule
-    //   https://7sun.eu/produkt/huawei-luna2000-5-e0-5kw-battery-module-huawei-luna2000-5-c0-control-module/
-    { id: 'bat-huawei-luna-5', brand: 'HUAWEI', model: 'HUAWEI Battery LUNA-2000-5-E0', capacityKwh: 5, voltage: null, unitPrice: null, priceSource: 'unpriced', priceNote: 'Battery module only — also needs a LUNA2000-5KW-C0 power module. Confirm which SKU is quoted before pricing.' },
-    { id: 'bat-foxess-1152', brand: 'FOX ESS', model: 'FOX ESS 11.52kWh Battery (200Ah) IP65', capacityKwh: 11.52, voltage: '51.2 V', unitPrice: null, priceSource: 'unpriced' },
-    { id: 'bat-sofar-16', brand: 'Sofar', model: 'Sofar 16kWh 314Ah', capacityKwh: 16, voltage: null, unitPrice: null, priceSource: 'unpriced' },
-    { id: 'bat-fidus-plus-16', brand: 'FIDUS', model: 'FIDUS Plus (16 kWh) Battery', capacityKwh: 16, voltage: null, unitPrice: null, priceSource: 'unpriced' }
+    { id: 'bat-huawei-luna-5', brand: 'HUAWEI', model: 'HUAWEI Battery LUNA-2000-5-E0', capacityKwh: 5, voltage: null, unitPrice: 130000 },
+    { id: 'bat-foxess-576', brand: 'FOX ESS', model: 'FOX ESS 5.76kwh Battery (100Ah) IP65', capacityKwh: 5.76, voltage: '51.2 V', unitPrice: 57500 },
+    { id: 'bat-foxess-1152', brand: 'FOX ESS', model: 'FOX ESS 11.52kwh Battery (200Ah) IP65', capacityKwh: 11.52, voltage: '51.2 V', unitPrice: 110000 },
+    { id: 'bat-pylontech-fidus-16', brand: 'Pylontech', model: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', capacityKwh: 16, voltage: '51.2 V', unitPrice: 113000 },
+    { id: 'bat-sofar-16', brand: 'Sofar', model: 'Sofar 16kwh 314Ah', capacityKwh: 16, voltage: null, unitPrice: 100000 },
+    { id: 'bat-byd-lv5', brand: 'BYD', model: 'BYD BATTERY BOX LV5.0', capacityKwh: 5, voltage: null, unitPrice: 54000, priceSourceLabel: 'BOQ · supplier average fallback' },
+    { id: 'bat-dyness-dl5', brand: 'Dyness', model: 'Dyness DL5.0C (5.12 kWh) Battery', capacityKwh: 5.12, voltage: null, unitPrice: 47000, priceSourceLabel: 'BOQ · supplier average fallback' },
+    { id: 'bat-fidus-5', brand: 'FIDUS', model: 'FIDUS (5 kWh, 51.2 V, 100 Ah) Battery', capacityKwh: 5, voltage: '51.2 V', unitPrice: 40000, priceSourceLabel: 'BOQ · supplier average fallback' },
+    { id: 'bat-fidus-plus-16', brand: 'FIDUS', model: 'FIDUS Plus (16 kWh) Battery', capacityKwh: 16, voltage: null, unitPrice: 91000, priceSourceLabel: 'BOQ · supplier average fallback' },
+    { id: 'bat-pylontech-powercube', brand: 'Pylontech', model: 'PYLONTECH H32148C (Powercube) Battery', capacityKwh: null, voltage: null, unitPrice: 45030, priceSourceLabel: 'BOQ · supplier average fallback' },
+    { id: 'bat-pylontech-uf5000', brand: 'Pylontech', model: 'Pylontech UF5000 (51.2 V, 100 Ah) Battery', capacityKwh: 5.12, voltage: '51.2 V', unitPrice: 42000, priceSourceLabel: 'BOQ · supplier average fallback' }
   ];
   // Highest inverter unit count one alternative may carry. Mirrors MAX_SELECTABLE_INVERTER_QTY's
   // reasoning: beyond a handful of parallel units this stops being a package and needs an
   // engineer, not a stepper.
-  MAX_CART_QTY = 12;
+  MAX_CART_QTY = 60;
   // How many proposal options a client may select and save. Raised from 2 to 3 so a client can be
   // quoted 3 kW + 6 kW + 10 kW side by side. Every limit message, counter, help text and grid below
   // is derived from this constant rather than repeating the number, so the two can no longer drift
@@ -3183,6 +3240,9 @@ class Component extends DCLogic {
     const row = (this.state.dbProducts || []).find(x => x.category === category && x.active !== false && x.model === entry.model);
     if (row && row.unit_price != null && Number(row.unit_price) > 0) return Number(row.unit_price);
     return (entry.unitPrice != null && entry.unitPrice > 0) ? entry.unitPrice : null;
+  }
+  getPanelCatalog() {
+    return this.PANEL_CATALOG.map(e => ({ ...e, unitPrice: this.getCatalogUnitPrice(e, 'panel') }));
   }
   getInverterCatalogFor(systemType) {
     return this.INVERTER_CATALOG.filter(e => e.systems.indexOf(systemType) !== -1)
@@ -3428,13 +3488,13 @@ class Component extends DCLogic {
   // per-alternative config, NOT on top-level state, because a quantity stored globally is applied
   // to every alternative at once — stepping Option 1 to two inverters silently repriced Option 2
   // as well, which is exactly the independence the two-option flow has to guarantee.
-  emptyAltConfig() { return { mode: 'recommended', inverters: [], batteries: [], inverterQty: null }; }
+  emptyAltConfig() { return { mode: 'recommended', panels: [], inverters: [], batteries: [], inverterQty: null }; }
   getAltConfig(key, srcState) {
     const s = srcState || this.state;
     const cur = (s.altConfigs && s.altConfigs[key]) ? s.altConfigs[key] : null;
     // Configs persisted before inverterQty existed restore without the key; normalise so every
     // reader can treat it as present.
-    return cur ? { inverterQty: null, ...cur } : this.emptyAltConfig();
+    return cur ? { ...this.emptyAltConfig(), ...cur } : this.emptyAltConfig();
   }
   // Clamped exactly like the legacy stepper, so per-alternative quantities obey the same
   // engineering ceiling. null resets to the package default rather than freezing today's number.
@@ -3473,27 +3533,31 @@ class Component extends DCLogic {
   computeComponentReconciliation(cfg, pkg, systemType) {
     const isHybrid = systemType === 'hybrid';
     const activeInverter = isHybrid ? pkg.hybridInverter : pkg.gridInverter;
+    const panelAllowance = pkg.panelCount * this.getEffectivePanelUnitCost();
     const inverterAllowance = activeInverter.cost * activeInverter.qty;
     // On-grid has never carried a battery in buildBoq, so its allowance is 0 and no battery cart
     // can ever be applied to it — the guard is here, not only in the UI.
     const batteryAllowance = isHybrid ? pkg.battery.unitCost * pkg.battery.qty : 0;
 
+    const panelLines = (cfg.mode === 'custom') ? (cfg.panels || []) : [];
     const invLines = (cfg.mode === 'custom') ? (cfg.inverters || []) : [];
     const batLines = (cfg.mode === 'custom' && isHybrid) ? (cfg.batteries || []) : [];
+    const panelCustomized = panelLines.length > 0;
     const inverterCustomized = invLines.length > 0;
     const batteryCustomized = batLines.length > 0;
 
+    const customPanelTotal = this.cartCategoryTotal(panelLines);
     const customInverterTotal = this.cartCategoryTotal(invLines);
     const customBatteryTotal = this.cartCategoryTotal(batLines);
 
     return {
-      inverterAllowance, batteryAllowance,
-      inverterCustomized, batteryCustomized,
+      panelAllowance, inverterAllowance, batteryAllowance,
+      panelCustomized, inverterCustomized, batteryCustomized,
       // The actual lines that were costed, carried out so the BOQ can itemise them without
       // re-reading the cart from a state object it may no longer have.
-      inverterLines: invLines, batteryLines: batLines,
-      customInverterTotal, customBatteryTotal,
-      customComponentTotal: customInverterTotal + customBatteryTotal,
+      panelLines, inverterLines: invLines, batteryLines: batLines,
+      customPanelTotal, customInverterTotal, customBatteryTotal,
+      customComponentTotal: customPanelTotal + customInverterTotal + customBatteryTotal,
       // Zero unless a category is actually customized, which is what makes Recommended mode
       // reproduce the existing price to the centavo.
       //
@@ -3504,13 +3568,17 @@ class Component extends DCLogic {
       // already blocked from being saved or generated (hasUnpricedItem below), but it must not
       // show a cheaper, unbuildable number while the client is looking at it either.
       componentDelta:
+        (panelCustomized && !this.cartHasUnpricedLine(panelLines) ? customPanelTotal - panelAllowance : 0) +
         (inverterCustomized && !this.cartHasUnpricedLine(invLines) ? customInverterTotal - inverterAllowance : 0) +
         (batteryCustomized && !this.cartHasUnpricedLine(batLines) ? customBatteryTotal - batteryAllowance : 0),
-      hasUnpricedItem: this.cartHasUnpricedLine(invLines) || this.cartHasUnpricedLine(batLines),
+      hasUnpricedItem: this.cartHasUnpricedLine(panelLines) || this.cartHasUnpricedLine(invLines) || this.cartHasUnpricedLine(batLines),
+      panelHasUnpriced: this.cartHasUnpricedLine(panelLines),
       inverterHasUnpriced: this.cartHasUnpricedLine(invLines),
       batteryHasUnpriced: this.cartHasUnpricedLine(batLines),
+      totalPanelKwp: panelLines.reduce((a, l) => a + (Number(l.wattage) || 0) * this.normalizeCartQty(l.qty) / 1000, 0),
       totalInverterKw: invLines.reduce((a, l) => a + (Number(l.ratingKw) || 0) * this.normalizeCartQty(l.qty), 0),
       totalBatteryKwh: batLines.reduce((a, l) => a + (Number(l.capacityKwh) || 0) * this.normalizeCartQty(l.qty), 0),
+      panelUnitCount: panelLines.reduce((a, l) => a + this.normalizeCartQty(l.qty), 0),
       inverterUnitCount: invLines.reduce((a, l) => a + this.normalizeCartQty(l.qty), 0),
       batteryUnitCount: batLines.reduce((a, l) => a + this.normalizeCartQty(l.qty), 0)
     };
@@ -3595,12 +3663,17 @@ class Component extends DCLogic {
         boq.packageBase);
       if (w.acLineCost !== w.acAllowance) add('AC Cable Run adjustment', acDetail + ' replaces the ₱' + this.num(w.acAllowance, 0) + ' package allowance', w.acLineCost - w.acAllowance);
       if (w.dcLineCost !== w.dcAllowance) add('DC PV Cable Run adjustment', dcDetail + ' replaces the ₱' + this.num(w.dcAllowance, 0) + ' package allowance', w.dcLineCost - w.dcAllowance);
+      if (c.panelCustomized) add('Solar panel customization adjustment', 'client-selected panels ₱' + this.num(c.customPanelTotal, 0) + ' replace the ₱' + this.num(c.panelAllowance, 0) + ' package panels', c.customPanelTotal - c.panelAllowance);
       if (c.inverterCustomized) add('Inverter customization adjustment', 'client-selected inverters ₱' + this.num(c.customInverterTotal, 0) + ' replace the ₱' + this.num(c.inverterAllowance, 0) + ' package inverter', c.customInverterTotal - c.inverterAllowance);
       if (c.batteryCustomized) add('Battery customization adjustment', 'client-selected batteries ₱' + this.num(c.customBatteryTotal, 0) + ' replace the ₱' + this.num(c.batteryAllowance, 0) + ' package battery', c.customBatteryTotal - c.batteryAllowance);
       return lines;
     }
 
-    add('Solar PV Panels', pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.PANEL.title + ' @ ₱' + this.num(this.getEffectivePanelUnitCost(), 0), pkg.panelCount * this.getEffectivePanelUnitCost());
+    if (c.panelCustomized) {
+      for (const l of (c.panelLines || [])) add('Solar PV Panels (client selected)', this.normalizeCartQty(l.qty) + ' × ' + (l.wattage ? l.wattage + 'W ' : '') + l.model + ' @ ₱' + this.num(l.unitPrice, 0), l.unitPrice * this.normalizeCartQty(l.qty));
+    } else {
+      add('Solar PV Panels', pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.PANEL.title + ' @ ₱' + this.num(this.getEffectivePanelUnitCost(), 0), pkg.panelCount * this.getEffectivePanelUnitCost());
+    }
     if (c.inverterCustomized) {
       for (const l of (c.inverterLines || [])) add('Inverter (client selected)', this.normalizeCartQty(l.qty) + ' × ' + l.model + (l.unitPrice != null ? ' @ ₱' + this.num(l.unitPrice, 0) : ' — price setup required'), (l.unitPrice != null ? l.unitPrice : 0) * this.normalizeCartQty(l.qty));
     } else {
@@ -4111,7 +4184,7 @@ class Component extends DCLogic {
       id: key, key, systemType, capacity, capacityKw, isRecommendedCapacity,
       configurationMode: cfg.mode,
       label: (capacity === 'custom' ? 'Custom' : capacity + ' kW') + ' · ' + (systemType === 'hybrid' ? 'Hybrid' : 'On-Grid'),
-      cart: { inverters: cfg.inverters || [], batteries: cfg.batteries || [] },
+      cart: { panels: cfg.panels || [], inverters: cfg.inverters || [], batteries: cfg.batteries || [] },
       boq, pricing: {
         vatExclusive: boq.vatExclusive, vatInclusive: boq.vatInclusive,
         finalProposalPrice: boq.finalProposalPrice, monthlySavings, paybackMonths
@@ -4132,6 +4205,10 @@ class Component extends DCLogic {
     if (!(capacityKw > 0)) blocking.push('Enter a valid positive system size in kW for this alternative.');
     if (c.hasUnpricedItem) blocking.push('One or more selected products have no confirmed price. An administrator must set a price in Admin / Engineering before this alternative can be proposed.');
     if (systemType !== 'hybrid' && (cfg.batteries || []).length) blocking.push('Batteries are not supported on an On-Grid system. Remove them or switch this proposal to Hybrid.');
+
+    if (c.panelCustomized && c.totalPanelKwp > 0 && c.totalPanelKwp < capacityKw * 0.8) {
+      warnings.push('Selected solar panels provide ' + this.num(c.totalPanelKwp, 2) + ' kWp, below the ' + this.num(capacityKw, 1) + ' kW option. Engineering review recommended.');
+    }
 
     if (c.inverterCustomized) {
       // Compares against the DESIGN array size the package already computed — an existing
@@ -4181,6 +4258,7 @@ class Component extends DCLogic {
         return {
           m: cfg.mode,
           q: cfg.inverterQty == null ? null : cfg.inverterQty,
+          p: (cfg.panels || []).map(l => [l.id, this.normalizeCartQty(l.qty)]),
           i: (cfg.inverters || []).map(l => [l.id, this.normalizeCartQty(l.qty)]),
           b: (cfg.batteries || []).map(l => [l.id, this.normalizeCartQty(l.qty)])
         };
@@ -4196,7 +4274,7 @@ class Component extends DCLogic {
     if (s.selectedFinance === systemType) return;
     const hasCartContent = (s.selectedCapacities || []).some(cap => {
       const cfg = this.getAltConfig(this.altKey(s.selectedFinance, cap), s);
-      return cfg.mode === 'custom' && ((cfg.inverters || []).length || (cfg.batteries || []).length);
+      return cfg.mode === 'custom' && ((cfg.panels || []).length || (cfg.inverters || []).length || (cfg.batteries || []).length);
     });
     if (hasCartContent) { this.setState({ pendingSystemTypeSwitch: systemType }); return; }
     this.applySystemType(systemType);
@@ -4250,6 +4328,7 @@ class Component extends DCLogic {
     });
   };
   setActiveAlt = (key) => this.setState({ activeAltKey: key, catalogSearch: '', mobileCartOpen: false });
+  showPanelCatalog = () => this.setState({ catalogTab: 'panel' });
   showInverterCatalog = () => this.setState({ catalogTab: 'inverter' });
   showBatteryCatalog = () => this.setState({ catalogTab: 'battery' });
   onCatalogSearch = (e) => this.setState({ catalogSearch: e.target.value });
@@ -4270,7 +4349,7 @@ class Component extends DCLogic {
       unitPrice: l.unitPrice != null ? l.unitPrice : null,
       qty: this.normalizeCartQty(l.qty),
       lineTotal: (l.unitPrice != null && l.unitPrice > 0) ? l.unitPrice * this.normalizeCartQty(l.qty) : null,
-      ratingKw: l.ratingKw != null ? l.ratingKw : null, capacityKwh: l.capacityKwh != null ? l.capacityKwh : null,
+      wattage: l.wattage != null ? l.wattage : null, ratingKw: l.ratingKw != null ? l.ratingKw : null, capacityKwh: l.capacityKwh != null ? l.capacityKwh : null,
       phase: l.phase || null, voltage: l.voltage || null
     }));
     const activeInverter = alt.systemType === 'hybrid' ? boq.pkg.hybridInverter : boq.pkg.gridInverter;
@@ -4279,7 +4358,7 @@ class Component extends DCLogic {
       systemType: alt.systemType, capacity: alt.capacity, capacityKw: alt.capacityKw,
       isRecommendedCapacity: alt.isRecommendedCapacity, configurationMode: alt.configurationMode,
       label: alt.label,
-      cart: { inverters: clone(alt.cart.inverters), batteries: clone(alt.cart.batteries) },
+      cart: { panels: clone(alt.cart.panels), inverters: clone(alt.cart.inverters), batteries: clone(alt.cart.batteries) },
       // The exact inputs this option was priced from.
       inputs: {
         acWireDistanceM: this.normalizeNonNegativeNumber(ti.acWireDistanceM),
@@ -4300,7 +4379,7 @@ class Component extends DCLogic {
         battery: alt.systemType === 'hybrid'
           ? { qty: boq.pkg.battery.qty, model: boq.pkg.battery.model, spec: boq.pkg.battery.spec, unitCost: boq.pkg.battery.unitCost }
           : null,
-        inverterCustomized: c.inverterCustomized, batteryCustomized: c.batteryCustomized,
+        panelCustomized: c.panelCustomized, inverterCustomized: c.inverterCustomized, batteryCustomized: c.batteryCustomized,
         wiring: {
           acMeters: w.acMeters, dcMeters: w.dcMeters, acRate: w.acRate, dcRate: w.dcRate,
           acWireCost: w.acWireCost, dcWireCost: w.dcWireCost, totalWireCost: w.totalWireCost,
@@ -4368,6 +4447,7 @@ class Component extends DCLogic {
       paybackMonths: a.pricing ? a.pricing.paybackMonths : null,
       validationWarnings: a.validationWarnings || [],
       items: [
+        ...(a.cart.panels || []).map(l => ({ category: 'panel', catalogId: l.id, model: l.model, brand: l.brand, quantity: String(this.normalizeCartQty(l.qty)), unitPrice: String(l.unitPrice), lineTotal: String(l.lineTotal), wattage: l.wattage == null ? null : String(l.wattage) })),
         ...(a.cart.inverters || []).map(l => ({ category: 'inverter', catalogId: l.id, model: l.model, brand: l.brand, quantity: String(this.normalizeCartQty(l.qty)), unitPrice: l.unitPrice == null ? null : String(l.unitPrice), lineTotal: l.lineTotal == null ? null : String(l.lineTotal), ratingKw: l.ratingKw == null ? null : String(l.ratingKw), phase: l.phase, voltage: l.voltage })),
         ...(a.cart.batteries || []).map(l => ({ category: 'battery', catalogId: l.id, model: l.model, brand: l.brand, quantity: String(this.normalizeCartQty(l.qty)), unitPrice: l.unitPrice == null ? null : String(l.unitPrice), lineTotal: l.lineTotal == null ? null : String(l.lineTotal), capacityKwh: l.capacityKwh == null ? null : String(l.capacityKwh), voltage: l.voltage }))
       ]
@@ -4383,7 +4463,7 @@ class Component extends DCLogic {
   updateAltConfig(key, mutate) {
     this.setState(s => {
       const cur = this.getAltConfig(key, s);
-      const next = mutate({ mode: cur.mode, inverters: [...(cur.inverters || [])], batteries: [...(cur.batteries || [])], inverterQty: cur.inverterQty == null ? null : cur.inverterQty });
+      const next = mutate({ mode: cur.mode, panels: [...(cur.panels || [])], inverters: [...(cur.inverters || [])], batteries: [...(cur.batteries || [])], inverterQty: cur.inverterQty == null ? null : cur.inverterQty });
       return { altConfigs: { ...s.altConfigs, [key]: next }, acknowledgedWarningKeys: [] };
     });
   }
@@ -4411,15 +4491,29 @@ class Component extends DCLogic {
     const pkg = this.buildCustomPackage(capacityKw, tier, null);
     return systemType === 'hybrid' ? pkg.recommendedHybridInverterQty : pkg.recommendedGridInverterQty;
   };
+  getAltRecommendedPanelQty = (key, srcState) => {
+    const s = srcState || this.state;
+    const sep = String(key).indexOf(':');
+    const capacityRaw = String(key).slice(sep + 1);
+    const capacity = capacityRaw === 'custom' ? 'custom' : Number(capacityRaw);
+    const capacityKw = this.capacityKwOf(capacity, s);
+    const tier = (capacityKw === 3 || capacityKw === 6 || capacityKw === 10) ? capacityKw : null;
+    return this.buildCustomPackage(capacityKw, tier, null).panelCount;
+  };
+  cartListName(category) {
+    return category === 'panel' ? 'panels' : (category === 'inverter' ? 'inverters' : 'batteries');
+  }
   addCatalogItem = (key, category, entry) => {
     this.updateAltConfig(key, cfg => {
-      const listName = category === 'inverter' ? 'inverters' : 'batteries';
+      const listName = this.cartListName(category);
       const list = cfg[listName];
+      if (category === 'panel') list.splice(0, list.length);
       const at = list.findIndex(l => l.id === entry.id);
       // Re-adding an existing product increments it rather than creating a duplicate row.
       if (at !== -1) list[at] = { ...list[at], qty: this.normalizeCartQty(list[at].qty + 1) };
       else list.push({
-        id: entry.id, model: entry.model, brand: entry.brand, unitPrice: entry.unitPrice, qty: 1,
+        id: entry.id, model: entry.model, brand: entry.brand, unitPrice: entry.unitPrice, qty: category === 'panel' ? this.getAltRecommendedPanelQty(key) : 1,
+        wattage: entry.wattage != null ? entry.wattage : null,
         ratingKw: entry.ratingKw != null ? entry.ratingKw : null, phase: entry.phase || null,
         capacityKwh: entry.capacityKwh != null ? entry.capacityKwh : null, voltage: entry.voltage || null
       });
@@ -4428,14 +4522,14 @@ class Component extends DCLogic {
   };
   setCartQty = (key, category, id, qty) => {
     this.updateAltConfig(key, cfg => {
-      const listName = category === 'inverter' ? 'inverters' : 'batteries';
+      const listName = this.cartListName(category);
       cfg[listName] = cfg[listName].map(l => l.id === id ? { ...l, qty: this.normalizeCartQty(qty) } : l);
       return cfg;
     });
   };
   stepCartQty = (key, category, id, delta) => {
     const cfg = this.getAltConfig(key);
-    const listName = category === 'inverter' ? 'inverters' : 'batteries';
+    const listName = this.cartListName(category);
     const line = (cfg[listName] || []).find(l => l.id === id);
     if (!line) return;
     const next = this.normalizeCartQty(line.qty) + delta;
@@ -4445,7 +4539,7 @@ class Component extends DCLogic {
   };
   removeCartItem = (key, category, id) => {
     this.updateAltConfig(key, cfg => {
-      const listName = category === 'inverter' ? 'inverters' : 'batteries';
+      const listName = this.cartListName(category);
       cfg[listName] = cfg[listName].filter(l => l.id !== id);
       return cfg;
     });
@@ -4453,7 +4547,7 @@ class Component extends DCLogic {
   setAltModeRecommended = (key) => {
     const cfg = this.getAltConfig(key);
     // Confirm before discarding a non-empty cart.
-    if ((cfg.inverters || []).length || (cfg.batteries || []).length) { this.setState({ showCartResetConfirmFor: key }); return; }
+    if ((cfg.panels || []).length || (cfg.inverters || []).length || (cfg.batteries || []).length) { this.setState({ showCartResetConfirmFor: key }); return; }
     this.updateAltConfig(key, c => ({ ...c, mode: 'recommended' }));
   };
   setAltModeCustom = (key) => this.updateAltConfig(key, c => ({ ...c, mode: 'custom' }));
@@ -4474,7 +4568,7 @@ class Component extends DCLogic {
     const s = srcState || this.state;
     const key = this.altKey(a.systemType, a.capacity);
     const inp = a.inputs || null;
-    const cfg = { mode: a.configurationMode, inverters: a.cart.inverters, batteries: a.cart.batteries, inverterQty: inp ? inp.inverterQty : null };
+    const cfg = { mode: a.configurationMode, panels: a.cart.panels || [], inverters: a.cart.inverters || [], batteries: a.cart.batteries || [], inverterQty: inp ? inp.inverterQty : null };
     const base = { ...s, altConfigs: { ...s.altConfigs, [key]: cfg } };
     if (!inp) return base; // saved before inputs were frozen — fall back to current values
     return {
@@ -5279,6 +5373,7 @@ class Component extends DCLogic {
 
     // The capacity-matched recommended product for the ACTIVE alternative, so it can be listed
     // first and badged. Derived from that alternative's own package — never from another option.
+    const recommendedPanelModel = this.PANEL.model;
     const recommendedInverterModel = activeAltForCatalog
       ? (activeAltForCatalog.systemType === 'hybrid' ? activeAltForCatalog.boq.pkg.hybridInverter.model : activeAltForCatalog.boq.pkg.gridInverter.model)
       : null;
@@ -5298,7 +5393,9 @@ class Component extends DCLogic {
       const priced = l.unitPrice != null && l.unitPrice > 0;
       return {
         id: l.id, model: l.model, brand: l.brand || '—', qty,
-        specLine: category === 'inverter'
+        specLine: category === 'panel'
+          ? [l.wattage != null ? this.num(l.wattage, 0) + ' Wp' : 'Wattage not specified', 'Solar panel'].join(' · ')
+          : category === 'inverter'
           ? [l.ratingKw != null ? this.num(l.ratingKw, 0) + ' kW' : null, l.phase || null, alt.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid'].filter(Boolean).join(' · ')
           : [l.capacityKwh != null ? this.num(l.capacityKwh, 2) + ' kWh' : null, l.voltage || null].filter(Boolean).join(' · '),
         unitPriceDisplay: priced ? '₱' + this.num(l.unitPrice, 0) : 'Price setup required',
@@ -5325,6 +5422,7 @@ class Component extends DCLogic {
       const pricing = legacy ? built.pricing : a.pricing;
       const capacityKw = a.capacityKw != null ? a.capacityKw : built.capacityKw;
       const isRecDesign = a.configurationMode !== 'custom';
+      const panelCustom = legacy ? built.boq.components.panelCustomized : !!boq.panelCustomized;
       const invCustom = legacy ? built.boq.components.inverterCustomized : boq.inverterCustomized;
       const batCustom = legacy ? built.boq.components.batteryCustomized : boq.batteryCustomized;
       const criticalW = (a.inputs && a.inputs.totalCriticalLoadsW != null) ? a.inputs.totalCriticalLoadsW : criticalLoadsW;
@@ -5333,9 +5431,11 @@ class Component extends DCLogic {
       // The frozen line items. Hoisted so the compact BOQ summary and the full BOQ table are two
       // renderings of the SAME array rather than two calculations.
       const optBoqLines = legacy ? this.buildBoqLines(built.boq, a.systemType, this.stateForSavedAlternative(a, src)) : boq.lines;
-      const panelLineStr = legacy
-        ? built.boq.pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.PANEL.title
-        : boq.panelCount + ' × ' + boq.panelWattage + 'W ' + boq.panelTitle;
+      const panelLineStr = panelCustom
+        ? (a.cart.panels || []).map(l => this.normalizeCartQty(l.qty) + ' × ' + (l.wattage ? l.wattage + 'W ' : '') + l.model).join(' · ')
+        : (legacy
+          ? built.boq.pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.PANEL.title
+          : boq.panelCount + ' × ' + boq.panelWattage + 'W ' + boq.panelTitle);
       const invLinesArr = invCustom
         ? (a.cart.inverters || []).map(l => this.normalizeCartQty(l.qty) + ' × ' + l.model)
         : [legacy
@@ -5358,14 +5458,17 @@ class Component extends DCLogic {
       // Compact BOQ buckets: a pure REGROUPING of optBoqLines. Every line lands in exactly one
       // bucket, so the buckets always sum to this option's own vatExclusive — no second BOQ.
       const optVerified = legacy ? !!built.boq.verified : !!boq.verified;
-      const residualLabel = optVerified ? 'Pre-approved Package & Installation' : 'Mounting, Protection, Labor & Other';
+      const residualLabel = optVerified ? 'PRE-APPROVED PACKAGE TOTAL' : 'GENERAL REQUIREMENTS';
       const bucketTotals = {};
       for (const l of optBoqLines) {
         const t = (l.label || '').toLowerCase();
-        const b = t.indexOf('panel') !== -1 ? 'Solar Panels'
-          : t.indexOf('inverter') !== -1 ? 'Inverter'
-          : t.indexOf('battery') !== -1 ? 'Battery'
-          : t.indexOf('cable') !== -1 ? 'AC / DC Wire'
+        const b = t.indexOf('panel') !== -1 || t.indexOf('inverter') !== -1 || t.indexOf('battery') !== -1 ? 'MAJOR COMPONENTS'
+          : t.indexOf('mounting') !== -1 ? 'PV MOUNTING STRUCTURE'
+          : t.indexOf('dc pv cable') !== -1 ? 'DC CABLES & ACCESSORIES'
+          : t.indexOf('ac cable') !== -1 ? 'AC CABLES & ACCESSORIES'
+          : t.indexOf('conduit') !== -1 ? 'CONDUITS'
+          : t.indexOf('protective') !== -1 ? 'PROTECTIVE DEVICES'
+          : t.indexOf('grounding') !== -1 ? 'GROUNDING SYSTEM'
           : residualLabel;
         bucketTotals[b] = (bucketTotals[b] || 0) + l.amount;
       }
@@ -5373,10 +5476,10 @@ class Component extends DCLogic {
       // pre-approved total and can legitimately be negative (a measured run cheaper than the
       // allowance it replaces). The bucket is named for what it actually is, so a "-₱6,871"
       // beside a plain "AC / DC Wire" label can never read as a pricing error.
-      const boqSummaryRows = ['Solar Panels', 'Inverter', 'Battery', 'AC / DC Wire', residualLabel]
+      const boqSummaryRows = ['GENERAL REQUIREMENTS', 'PV MOUNTING STRUCTURE', 'DC CABLES & ACCESSORIES', 'AC CABLES & ACCESSORIES', 'CONDUITS', 'PROTECTIVE DEVICES', 'GROUNDING SYSTEM', 'MAJOR COMPONENTS', 'PRE-APPROVED PACKAGE TOTAL']
         .filter(b => bucketTotals[b] !== undefined)
         .map(b => ({
-          label: (optVerified && b !== residualLabel) ? b + ' adjustment' : b,
+          label: (optVerified && b !== residualLabel) ? b + ' ADJUSTMENT' : b,
           amountDisplay: this.num(bucketTotals[b], 2)
         }));
       // Generation/offset for THIS option, from the inputs frozen with it — the same expression the
@@ -5483,7 +5586,7 @@ class Component extends DCLogic {
         boqVatLabel: 'VAT (' + this.num(optVatRate, 0) + '%) — reference',
         finalPriceDisplay: this.num(pricing.finalProposalPrice, 2),
         showBoqDetail,
-        boqToggleLabel: showBoqDetail ? 'Hide Full BOQ' : 'View Full BOQ',
+        boqToggleLabel: showBoqDetail ? 'Collapse BOQ' : 'Expand BOQ',
         onToggleBoq: () => this.toggleBoqDetail(optKey),
         showEngineeringReviewNote: !!a.needsEngineeringReview,
         engineeringReviewNoteLine: '⚠ Engineering review required for this option before installation.',
@@ -5515,15 +5618,39 @@ class Component extends DCLogic {
     // The panel/inverter the DOCUMENT names. Taken from the frozen saved option so the proposal's
     // equipment list, its prices and its BOQ all describe the same system.
     const hsBoq = (headlineSavedAlt && headlineSavedAlt.boq) ? headlineSavedAlt.boq : null;
-    const docPanel = hsBoq
-      ? { brand: this.PANEL.brand, model: this.PANEL.model, wattage: hsBoq.panelWattage, efficiency: 21.5, count: hsBoq.panelCount }
-      : panel;
-    const docInverter = hsBoq
-      ? { brand: hsBoq.inverter.brand || (headlineSavedAlt.systemType === 'hybrid' ? 'Solis' : 'Approved Grid-Tied'), model: hsBoq.inverter.model, qty: hsBoq.inverter.qty, ratedPower: docKw * 1000, maxPvInput: docKw * 1500 }
-      : inverter;
-    const docBatteryDisplay = hsBoq
-      ? (hsBoq.battery ? (hsBoq.battery.qty + ' × ' + hsBoq.battery.model) : 'No Battery (On-Grid)')
-      : (isHybrid ? (pkgData.battery.qty + ' × ' + pkgData.battery.model) : 'No Battery (On-Grid)');
+    const hsPanelLines = (headlineSavedAlt && hsBoq && hsBoq.panelCustomized) ? ((headlineSavedAlt.cart && headlineSavedAlt.cart.panels) || []) : [];
+    const hsInverterLines = (headlineSavedAlt && hsBoq && hsBoq.inverterCustomized) ? ((headlineSavedAlt.cart && headlineSavedAlt.cart.inverters) || []) : [];
+    const hsBatteryLines = (headlineSavedAlt && hsBoq && hsBoq.batteryCustomized) ? ((headlineSavedAlt.cart && headlineSavedAlt.cart.batteries) || []) : [];
+    // Panel selection is single-model replacement in the configurator, so the first frozen line
+    // is the exact module that should drive the hero, system summary and generated proposal.
+    const hsPanelLine = hsPanelLines[0] || null;
+    const docPanel = hsPanelLine
+      ? { brand: hsPanelLine.brand || 'Solar Panel', model: hsPanelLine.model, wattage: hsPanelLine.wattage || hsBoq.panelWattage, efficiency: 21.5, count: this.normalizeCartQty(hsPanelLine.qty) }
+      : (hsBoq
+        ? { brand: this.PANEL.brand, model: this.PANEL.model, wattage: hsBoq.panelWattage, efficiency: 21.5, count: hsBoq.panelCount }
+        : panel);
+    const docPanelKwp = docPanel.wattage
+      ? docPanel.count * docPanel.wattage / 1000
+      : (hsBoq ? hsBoq.designKwp : pkgData.designKwp);
+    const docInverter = hsInverterLines.length
+      ? {
+          brand: hsInverterLines.map(l => l.brand || 'Approved Inverter').join(' + '),
+          model: hsInverterLines.map(l => l.model).join(' + '),
+          qty: hsInverterLines.reduce((n, l) => n + this.normalizeCartQty(l.qty), 0),
+          ratedPower: docKw * 1000, maxPvInput: docKw * 1500
+        }
+      : (hsBoq
+        ? { brand: hsBoq.inverter.brand || (headlineSavedAlt.systemType === 'hybrid' ? 'Solis' : 'Approved Grid-Tied'), model: hsBoq.inverter.model, qty: hsBoq.inverter.qty, ratedPower: docKw * 1000, maxPvInput: docKw * 1500 }
+        : inverter);
+    const docBatteryDisplay = hsBatteryLines.length
+      ? hsBatteryLines.map(l => this.normalizeCartQty(l.qty) + ' × ' + l.model).join(' · ')
+      : (hsBoq
+        ? (hsBoq.battery ? (hsBoq.battery.qty + ' × ' + hsBoq.battery.model) : 'No Battery (On-Grid)')
+        : (isHybrid ? (pkgData.battery.qty + ' × ' + pkgData.battery.model) : 'No Battery (On-Grid)'));
+    const customBatteryCapacityKwh = hsBatteryLines.reduce((n, l) => n + (Number(l.capacityKwh) || 0) * this.normalizeCartQty(l.qty), 0);
+    const docBatteryCapacityDisplay = customBatteryCapacityKwh > 0
+      ? this.num(customBatteryCapacityKwh, 2) + ' kWh'
+      : (hsBoq && hsBoq.battery ? hsBoq.battery.spec.split('·')[0].trim() : pkgData.battery.spec.split('·')[0].trim());
     const docIsHybrid = headlineSavedAlt ? headlineSavedAlt.systemType === 'hybrid' : isHybrid;
     // The document's headline capacity is the SAVED option's, never the company recommendation.
     // The hero used to print recommendedSizeDisplay — so a client who saved 3 kW and 10 kW was
@@ -6073,10 +6200,10 @@ class Component extends DCLogic {
       showCartPanel: !isMobile || !!s.mobileCartOpen,
       onToggleMobileCart: this.toggleMobileCart,
       onCloseMobileCart: this.closeMobileCart,
-      mobileCartToggleLabel: 'View Selection (' + (activeAlt ? ((activeAltCfg.inverters || []).length + (activeAltCfg.batteries || []).length) : 0) + ')',
+      mobileCartToggleLabel: 'View Selection (' + (activeAlt ? ((activeAltCfg.panels || []).length + (activeAltCfg.inverters || []).length + (activeAltCfg.batteries || []).length) : 0) + ')',
       selectionSummaryRows: draftAlternatives.map((a, i) => {
         const cfg = this.getAltConfig(a.key, s);
-        const n = (cfg.inverters || []).length + (cfg.batteries || []).length;
+        const n = (cfg.panels || []).length + (cfg.inverters || []).length + (cfg.batteries || []).length;
         const issues = [...a.validation.blocking, ...a.validation.warnings];
         return {
           title: 'Option ' + (i + 1) + ' — ' + (a.capacity === 'custom' ? this.num(a.capacityKw, a.capacityKw % 1 === 0 ? 0 : 1) + ' kW Custom' : a.capacity + ' kW') + ' ' + (a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid'),
@@ -6127,15 +6254,18 @@ class Component extends DCLogic {
         ? this.num(this.buildBoq(activeAlt.capacityKw, activeAlt.systemType, (activeAlt.capacityKw === 3 || activeAlt.capacityKw === 6 || activeAlt.capacityKw === 10) ? activeAlt.capacityKw : null, s, null, this.emptyAltConfig()).finalProposalPrice, 0)
         : '0',
       // --- catalog tabs + search (Part 7) ---
-      catalogTabInverterStyle: modeBtnLight(s.catalogTab !== 'battery'),
+      catalogTabPanelStyle: modeBtnLight(s.catalogTab === 'panel'),
+      catalogTabInverterStyle: modeBtnLight(s.catalogTab === 'inverter'),
       catalogTabBatteryStyle: modeBtnLight(s.catalogTab === 'battery'),
+      onCatalogTabPanel: this.showPanelCatalog,
       onCatalogTabInverter: this.showInverterCatalog,
       onCatalogTabBattery: this.showBatteryCatalog,
-      showInverterTab: s.catalogTab !== 'battery',
+      showPanelTab: s.catalogTab === 'panel',
+      showInverterTab: s.catalogTab === 'inverter',
       showBatteryTab: s.catalogTab === 'battery' && !!activeAlt && activeAlt.systemType === 'hybrid',
       catalogSearch: s.catalogSearch || '',
       onCatalogSearch: this.onCatalogSearch,
-      cartItemCount: activeAlt ? ((activeAltCfg.inverters || []).length + (activeAltCfg.batteries || []).length) : 0,
+      cartItemCount: activeAlt ? ((activeAltCfg.panels || []).length + (activeAltCfg.inverters || []).length + (activeAltCfg.batteries || []).length) : 0,
       priceDifferenceDisplay: activeAlt ? this.num(Math.abs(activeAlt.boq.components.componentDelta), 0) : '0',
       priceDifferenceLabel: activeAlt ? (activeAlt.boq.components.componentDelta >= 0 ? 'more than Recommended Design' : 'less than Recommended Design') : '',
       showPriceDifference: !!activeAlt && activeAlt.boq.components.componentDelta !== 0,
@@ -6150,33 +6280,46 @@ class Component extends DCLogic {
       onCustomizeComponents: () => activeAlt && this.setAltModeCustom(activeAlt.key),
       showBatterySection: !!activeAlt && activeAlt.systemType === 'hybrid',
       onGridBatteryNote: 'Battery storage is not part of an On-Grid system, so no battery is offered or charged for this option.',
+      panelCatalogItems: activeAlt ? catalogFilter(this.getPanelCatalog(), recommendedPanelModel).map(e => ({
+        id: e.id, model: e.model, brand: e.brand,
+        specLine: e.wattage != null ? this.num(e.wattage, 0) + ' Wp' : 'Wattage not specified in BOQ',
+        priceDisplay: '₱' + this.num(e.unitPrice, 0),
+        priceSourceLabel: e.priceSourceLabel || 'BOQ · STEC Actual',
+        isRecommended: e.model === recommendedPanelModel,
+        onAdd: () => this.addCatalogItem(activeAlt.key, 'panel', e)
+      })) : [],
       inverterCatalogItems: activeAlt ? catalogFilter(this.getInverterCatalogFor(activeAlt.systemType), recommendedInverterModel).map(e => ({
         id: e.id, model: e.model, brand: e.brand,
         specLine: [e.ratingKw != null ? this.num(e.ratingKw, 0) + ' kW' : null, e.phase || 'Phase not specified', activeAlt.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid'].filter(Boolean).join(' · '),
-        priceDisplay: e.unitPrice != null ? '₱' + this.num(e.unitPrice, 0) : 'Price setup required',
+        priceDisplay: '₱' + this.num(e.unitPrice, 0),
+        priceSourceLabel: e.priceSourceLabel || 'BOQ · STEC Actual',
         isUnpriced: e.unitPrice == null,
         priceStyle: e.unitPrice != null
           ? 'font:700 12px Inter,sans-serif;color:#16232F;margin-top:3px'
           : 'font:700 11px Inter,sans-serif;color:#933333;margin-top:3px',
-        isRecommended: e.model === recommendedInverterModel || e.model === recommendedBatteryModel,
+        isRecommended: e.model === recommendedInverterModel,
         onAdd: () => this.addCatalogItem(activeAlt.key, 'inverter', e)
       })) : [],
       batteryCatalogItems: activeAlt ? catalogFilter(this.getBatteryCatalogFor(activeAlt.systemType), recommendedBatteryModel).map(e => ({
         id: e.id, model: e.model, brand: e.brand,
         specLine: [e.capacityKwh != null ? this.num(e.capacityKwh, 2) + ' kWh' : null, e.voltage || 'Voltage not specified'].filter(Boolean).join(' · '),
-        priceDisplay: e.unitPrice != null ? '₱' + this.num(e.unitPrice, 0) : 'Price setup required',
+        priceDisplay: '₱' + this.num(e.unitPrice, 0),
+        priceSourceLabel: e.priceSourceLabel || 'BOQ · STEC Actual',
         isUnpriced: e.unitPrice == null,
         priceStyle: e.unitPrice != null
           ? 'font:700 12px Inter,sans-serif;color:#16232F;margin-top:3px'
           : 'font:700 11px Inter,sans-serif;color:#933333;margin-top:3px',
-        isRecommended: e.model === recommendedInverterModel || e.model === recommendedBatteryModel,
+        isRecommended: e.model === recommendedBatteryModel,
         onAdd: () => this.addCatalogItem(activeAlt.key, 'battery', e)
       })) : [],
+      cartPanelLines: activeAlt ? cartLineProps(activeAlt, 'panel', activeAltCfg.panels) : [],
       cartInverterLines: activeAlt ? cartLineProps(activeAlt, 'inverter', activeAltCfg.inverters) : [],
       cartBatteryLines: activeAlt ? cartLineProps(activeAlt, 'battery', activeAltCfg.batteries) : [],
+      cartHasPanels: activeAlt ? (activeAltCfg.panels || []).length > 0 : false,
       cartHasInverters: activeAlt ? (activeAltCfg.inverters || []).length > 0 : false,
       cartHasBatteries: activeAlt ? (activeAltCfg.batteries || []).length > 0 : false,
-      cartIsEmpty: activeAlt ? !((activeAltCfg.inverters || []).length || (activeAltCfg.batteries || []).length) : true,
+      cartIsEmpty: activeAlt ? !((activeAltCfg.panels || []).length || (activeAltCfg.inverters || []).length || (activeAltCfg.batteries || []).length) : true,
+      cartPanelSubtotalDisplay: activeAlt ? this.num(activeAlt.boq.components.customPanelTotal, 0) : '0',
       cartInverterSubtotalDisplay: activeAlt ? this.num(activeAlt.boq.components.customInverterTotal, 0) : '0',
       cartBatterySubtotalDisplay: activeAlt ? this.num(activeAlt.boq.components.customBatteryTotal, 0) : '0',
       cartComponentTotalDisplay: activeAlt ? this.num(activeAlt.boq.components.customComponentTotal, 0) : '0',
@@ -6409,7 +6552,7 @@ class Component extends DCLogic {
         'Average electricity consumption of ' + this.num(monthlyKwh, 0) + ' kWh/month (₱' + this.num(avgBill, 0) + ' average bill) at ₱' + this.num(src.rate, 2) + '/kWh.',
         'Load usage profile: ' + (src.loadUsage || 'Mixed / Both') + '.',
         'Selected ' + this.num(selectedKw, selectedKw % 1 === 0 ? 0 : 1) + ' kW ' + (isHybrid ? 'Hybrid' : 'On-Grid') + ' system is estimated to offset approximately ' + this.num(offsetPercent, 0) + '% of consumption under current assumptions.'
-      ].concat(isHybrid ? ['Battery storage (' + pkgData.battery.spec + ') sized to support backup and evening/night usage.'] : [])
+      ].concat(isHybrid ? ['Battery storage (' + docBatteryCapacityDisplay + ') sized to support backup and evening/night usage.'] : [])
         .concat(ti.status === 'completed' && ti.roofCondition ? ['Roof condition reported as ' + ti.roofCondition + ' during site inspection.'] : [])
         .concat(ti.status === 'completed' && ti.breakerAT ? ['Main breaker rated at ' + ti.breakerAT + ', reviewed for compatibility.'] : [])
         // Recorded as a measured site fact only. No sizing formula consumes it: this codebase has
@@ -6664,8 +6807,8 @@ class Component extends DCLogic {
       setVisualDay: this.setVisualDay,
       setVisualEvening: this.setVisualEvening,
       setVisualNight: this.setVisualNight,
-      pkgDesignKwpDisplay: pkgData.designKwp.toFixed(2),
-      batteryCapacityDisplay: pkgData.battery.spec.split('·')[0].trim(),
+      pkgDesignKwpDisplay: docPanelKwp.toFixed(2),
+      batteryCapacityDisplay: docBatteryCapacityDisplay,
       energyFlowBatteryText: isHybrid ? ' → battery' : '',
       energyFlowOpen: s.energyFlowOpen,
       toggleEnergyFlow: this.toggleEnergyFlow,

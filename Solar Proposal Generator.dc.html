@@ -759,7 +759,6 @@
             <div style="display:flex;flex-direction:column;gap:10px;font:500 13px Inter,sans-serif;color:#3A4756">
               <button onClick="{{ editEnergy }}" data-noprint style="all:unset;cursor:pointer;display:flex;justify-content:space-between;border-radius:8px;padding:4px 6px;margin:0 -6px" aria-label="Edit average monthly bill"><span style="color:#667485">Average Monthly Bill</span><span>₱{{ avgBillDisplay }} ✎</span></button>
               <div style="display:flex;justify-content:space-between"><span style="color:#667485">Load Usage</span><span>{{ loadUsage }}</span></div>
-<<<<<<< HEAD
               <div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#667485">Technical Inspection</span><span style="{{ inspectionBadgeStyle }}">{{ inspectionBadgeLabel }}</span></div>
               <sc-if value="{{ hasAcWireDistance }}" hint-placeholder-val="{{ false }}">
                 <div style="display:flex;justify-content:space-between"><span style="color:#667485">AC Wire Distance</span><span>{{ acWireDistanceDisplay }}</span></div>
@@ -773,9 +772,6 @@
               <sc-if value="{{ hasMeasuredWireCost }}" hint-placeholder-val="{{ false }}">
                 <div style="display:flex;justify-content:space-between"><span style="color:#667485">Wire Run Cost</span><span>₱{{ totalWireCostDisplay }}</span></div>
               </sc-if>
-=======
-              <button onClick="{{ editTechnical }}" data-noprint style="all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-radius:8px;padding:4px 6px;margin:0 -6px" aria-label="Edit technical inspection"><span style="color:#667485">Technical Inspection</span><span style="{{ inspectionBadgeStyle }}">{{ inspectionBadgeLabel }} ✎</span></button>
->>>>>>> origin/main
               <p style="margin:0;font:400 12px Inter,sans-serif;color:#98A3AD;line-height:1.5">{{ technicalSummaryText }}</p>
             </div>
           </div>
@@ -2049,7 +2045,6 @@ class Component extends DCLogic {
     this.setState(s => {
       // Only adopt server progress if this browser has nothing more recent locally (avoids
       // clobbering an in-progress local edit with a stale server copy on first load).
-<<<<<<< HEAD
       const adopted = (project.progressData && Object.keys(project.progressData).length && !s.customer.name) ? project.progressData : {};
       return {
         supabaseAccessToken: project.accessToken,
@@ -2063,11 +2058,6 @@ class Component extends DCLogic {
         dcWireRatePerMeter: this.seedWireRate(adopted.dcWireRatePerMeter, s.dcWireRatePerMeter),
       };
     });
-=======
-      ...(project.progressData && Object.keys(project.progressData).length && !s.customer.name ? project.progressData : {}),
-    }));
-    this.loadAssistantHistory();
->>>>>>> origin/main
   };
   // Restores the Solar Engineer Assistant's active conversation on mount/reload, so a reload
   // within the server-enforced 1-hour retention window still shows prior turns instead of an
@@ -2449,7 +2439,6 @@ class Component extends DCLogic {
     return { ok, message: ok ? '' : 'Configuration mismatch detected. Please review system components.' };
   }
 
-<<<<<<< HEAD
   // Provenance for the shipped default wire rates. Non-client-facing: this is surfaced only in
   // the Advanced Settings drawer (data-noprint, reached from the ADMIN / ENGINEERING sidebar
   // section) and never appears on a proposal. Nothing here is fetched at runtime — these are
@@ -2552,26 +2541,6 @@ class Component extends DCLogic {
       const vatInclusive = vatExclusive * (1 + s.vatRatePct / 100);
       const finalProposalPrice = p.hybridFinal + wiring.allowanceDelta * (1 + s.markupRatePct / 100);
       return { pkg, wiring, isHybrid, vatExclusive, vatInclusive, finalProposalPrice, verified: true };
-=======
-  buildBoq(kw, systemType, tier, srcState, inverterQtyOverride) {
-    const s = srcState || this.state;
-    const pkg = this.buildCustomPackage(kw, tier, inverterQtyOverride);
-    const isHybrid = systemType === 'hybrid';
-    const activeInverter = isHybrid ? pkg.hybridInverter : pkg.gridInverter;
-    const recommendedQty = isHybrid ? pkg.recommendedHybridInverterQty : pkg.recommendedGridInverterQty;
-    // Change 6: a customized inverter quantity must actually move pricing, never be cosmetic.
-    // The verified tiers (3/6/10kW hybrid) normally price off one fixed, pre-approved package
-    // total (p.hybridVatEx/hybridFinal) rather than summing components — that flat total has no
-    // notion of "times N inverters" in it. So the instant the client's quantity departs from the
-    // package's own recommended quantity, this falls through to the same component-summed
-    // (majorComponentsCost) formula the app already uses for non-verified/custom-kW systems —
-    // no new pricing math, just routing into the existing one, and pkg.hybridInverter.cost *
-    // pkg.hybridInverter.qty below is what actually scales the subtotal with quantity.
-    const qtyMismatch = activeInverter.qty !== recommendedQty;
-    if (isHybrid && pkg.verified && !qtyMismatch) {
-      const p = this.getEffectivePackages()[tier];
-      return { pkg, isHybrid, vatExclusive: p.hybridVatEx, vatInclusive: p.hybridVatEx * (1 + s.vatRatePct / 100), finalProposalPrice: p.hybridFinal, verified: true, qtyMismatch: false };
->>>>>>> origin/main
     }
     const generalReq = 4500 + 5000 + 10000 + 5000 + (s.laborRatePerKwp * pkg.designKwp) + (isHybrid ? s.batteryLaborCost : 0);
     const protective = isHybrid ? pkg.protectiveHybrid : pkg.protectiveGrid;
@@ -2582,16 +2551,26 @@ class Component extends DCLogic {
     const vatExclusive = generalReq + pkg.mounting + wiring.dcLineCost + wiring.acLineCost + pkg.conduits + protective + pkg.grounding + majorComponentsCost;
     const vatInclusive = vatExclusive * (1 + s.vatRatePct / 100);
     const finalProposalPrice = vatExclusive * (1 + s.markupRatePct / 100);
-<<<<<<< HEAD
     return { pkg, wiring, isHybrid, vatExclusive, vatInclusive, finalProposalPrice, verified: false };
-=======
-    return { pkg, isHybrid, vatExclusive, vatInclusive, finalProposalPrice, verified: false, qtyMismatch };
->>>>>>> origin/main
   }
 
+  normalizePhone = (raw) => (raw || '').replace(/[\s\-().]/g, '');
+  isValidPhone = (raw) => /^\d{11}$/.test(this.normalizePhone(raw));
+  isValidEmailFormat = (raw) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((raw || '').trim());
+  // Single source of truth for "is Client Information complete enough to move on" — reused by
+  // the Client step's own inline errors, the navigation guard (canLeaveClientStep), and the
+  // final revalidation immediately before Generate Proposal (Change 2), so all three can never
+  // disagree with each other.
+  validateClientContact = (customer) => {
+    const errors = {};
+    if (!this.isValidPhone(customer.phone)) errors.phone = 'Enter a valid 11-digit mobile number.';
+    if (!this.isValidEmailFormat(customer.email)) {
+      errors.email = (customer.email || '').trim() ? 'Enter a valid email address.' : 'Email is required.';
+    }
+    return errors;
+  };
   propertyTypes = ['Residential', 'Commercial', 'Industrial'];
 
-<<<<<<< HEAD
   // Single conversion boundary for the optional numeric site-survey inputs (AC/DC wire runs,
   // total critical loads). Blank stays blank in the form; everything that CALCULATES reads
   // through here, so a blank, a stray letter, a negative, NaN or Infinity can never reach the
@@ -2614,27 +2593,6 @@ class Component extends DCLogic {
     return !Number.isFinite(n) || n < 0;
   };
 
-=======
-  // Strips only user-friendly formatting characters (spaces, dashes, dots, parentheses) — never
-  // letters. A stray letter therefore always survives into the cleaned value and correctly fails
-  // the exactly-11-digits check below, instead of being silently discarded as if it were valid
-  // phone content (e.g. "abc09171234567" stays invalid, it does not become "09171234567").
-  normalizePhone = (raw) => (raw || '').replace(/[\s\-().]/g, '');
-  isValidPhone = (raw) => /^\d{11}$/.test(this.normalizePhone(raw));
-  isValidEmailFormat = (raw) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((raw || '').trim());
-  // Single source of truth for "is Client Information complete enough to move on" — reused by
-  // the Client step's own inline errors, the navigation guard (canLeaveClientStep), and the
-  // final revalidation immediately before Generate Proposal (Change 2), so all three can never
-  // disagree with each other.
-  validateClientContact = (customer) => {
-    const errors = {};
-    if (!this.isValidPhone(customer.phone)) errors.phone = 'Enter a valid 11-digit mobile number.';
-    if (!this.isValidEmailFormat(customer.email)) {
-      errors.email = (customer.email || '').trim() ? 'Enter a valid email address.' : 'Email is required.';
-    }
-    return errors;
-  };
->>>>>>> origin/main
   onCustomerChange = (e) => {
     const { name, value } = e.target;
     const nextValue = name === 'phone' ? this.normalizePhone(value) : value;
@@ -2962,26 +2920,8 @@ class Component extends DCLogic {
         client: s.customer,
         energy: { billLabels: s.billLabels, bills: s.bills, rate: s.rate, manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage },
         technical: s.technicalInspection,
-<<<<<<< HEAD
         config: { mode: s.mode, customKw: s.customKw, selectedFinance: s.selectedFinance, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct, laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost, acWireRatePerMeter: s.acWireRatePerMeter, dcWireRatePerMeter: s.dcWireRatePerMeter, capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours },
         recommendation: { kw: selectedKwNow, tier: selectedTierNow || 'custom', isHybrid: isHybridNow, ruleId: matchedRule ? matchedRule.id : null, pricingPackageId: matchedPricingId },
-=======
-        config: { mode: s.mode, customKw: s.customKw, selectedFinance: s.selectedFinance, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct, laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost, capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours },
-        recommendation: { kw: selectedKwNow, tier: selectedTierNow || 'custom', isHybrid: isHybridNow, ruleId: matchedRule ? matchedRule.id : null, pricingPackageId: matchedPricingId, finalPrice: genPkg.pricing.finalProposalPrice },
-      }).catch(() => {});
-
-      // Persist the proposal itself immediately at generation time — not gated behind the
-      // customer choosing to email it (see migration 0007's rationale). Built from the local
-      // `snapshot` object above, not this.state.snapshot (setState above hasn't committed
-      // yet), so this call and the on-screen snapshot are guaranteed to agree. Best-effort:
-      // uploadAndSendProposal() re-finalizes with the actual send-to email later, so a failure
-      // here never blocks Generate — it only means the row appears a little later than usual.
-      window.DataService.finalizeProposal(this.state.supabaseAccessToken, {
-        id: proposalId, clientName: genPkg.client_name, clientEmail: genPkg.client_email,
-        projectName: genPkg.project_name, recommendedSystem: genPkg.recommended_system,
-        pricing: genPkg.pricing, financialAnalysis: genPkg.financial_analysis,
-        ruleId: genPkg.rule_id, pricingPackageId: genPkg.pricing_package_id, snapshot: genPkg.full_snapshot,
->>>>>>> origin/main
       }).catch(() => {});
     }
   };

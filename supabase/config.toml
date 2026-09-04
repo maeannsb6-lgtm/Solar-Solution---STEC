@@ -20,3 +20,26 @@ static_files = [
   "./functions/assistant-chat/knowledge.json",
   "./functions/assistant-chat/graphify-knowledge.json",
 ]
+
+# sheets-sync reads mapping.ts via a static import from its entrypoint, so the default bundler
+# already includes it — no static_files entry is needed here (unlike assistant-chat, whose JSON
+# assets are read at runtime rather than imported).
+#
+# verify_jwt = true so the platform rejects unauthenticated calls before the function runs. The
+# function ALSO re-checks the caller against admin_profiles itself, because verify_jwt only
+# proves "some signed-in user", not "an active administrator" — and this function uses the
+# service-role key, which bypasses RLS entirely.
+[functions.sheets-sync]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/sheets-sync/index.ts"
+
+# sheets-webhook is called by Google Apps Script, which has no Supabase session and therefore no
+# JWT to present — so verify_jwt MUST be false here. The GOOGLE_SYNC_SECRET shared secret in the
+# x-sync-secret header is the authentication, checked in constant time before the request body is
+# read. This is the only function in the project that is not JWT-gated; it writes nothing at all
+# unless sheet_sync_state.auto_apply has been explicitly turned on (migration 0020).
+[functions.sheets-webhook]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/sheets-webhook/index.ts"

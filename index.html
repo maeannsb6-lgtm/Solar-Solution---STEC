@@ -1783,6 +1783,60 @@
   </div>
 
 
+  <!-- ===================== EMAIL MY PROPOSAL ===================== -->
+  <sc-if value="{{ showEmailProposal }}" hint-placeholder-val="{{ false }}">
+  <div data-noprint style="position:fixed;inset:0;background:rgba(11,27,43,0.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box">
+    <div style="background:#fff;border-radius:20px;padding:32px;max-width:420px;width:100%;box-sizing:border-box">
+      <div style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px">Email My Proposal</div>
+
+      <sc-if value="{{ emailStepIsEdit }}" hint-placeholder-val="{{ true }}">
+        <p style="margin:0 0 16px;font:400 13px Inter,sans-serif;color:#667485;line-height:1.5">Confirm the email address for this proposal.</p>
+        <input type="email" value="{{ proposalEmail }}" onChange="{{ onProposalEmailChange }}" placeholder="juan@email.com" style="width:100%;border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:13px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
+        <sc-if value="{{ hasEmailError }}" hint-placeholder-val="{{ false }}">
+          <p style="margin:8px 0 0;font:600 12px Inter,sans-serif;color:#933333">{{ emailError }}</p>
+        </sc-if>
+        <div style="display:flex;gap:10px;margin-top:18px">
+          <button onClick="{{ cancelEmailProposal }}" style="flex:1;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:13px 0;cursor:pointer">Cancel</button>
+          <button onClick="{{ sendProposalEmail }}" style="flex:1;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:13px 0;cursor:pointer">Send Proposal</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ emailStepIsSending }}" hint-placeholder-val="{{ false }}">
+        <p style="margin:0;font:500 13px Inter,sans-serif;color:#667485">Sending to {{ proposalEmail }}…</p>
+      </sc-if>
+
+      <sc-if value="{{ emailStepIsSent }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#E8F3EC;border:1px solid rgba(46,125,91,0.25);border-radius:12px;padding:14px 16px;margin-bottom:18px">
+          <div style="font:700 13px Inter,sans-serif;color:#215E45;margin-bottom:4px">Proposal sent successfully</div>
+          <div style="font:500 12px Inter,sans-serif;color:#2E7D5B">Sent to: {{ proposalEmail }}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button onClick="{{ reopenEmailForm }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Send Again</button>
+          <button onClick="{{ downloadPdf }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Download PDF</button>
+          <button onClick="{{ cancelEmailProposal }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Return to Proposal</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ emailStepIsFailed }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:14px 16px;margin-bottom:18px;font:500 13px Inter,sans-serif;color:#933333;line-height:1.5">{{ emailError }}</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button onClick="{{ retryEmail }}" style="width:100%;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Retry Email</button>
+          <button onClick="{{ reopenEmailForm }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Change Email Address</button>
+          <button onClick="{{ downloadPdf }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Download PDF</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ emailStepIsSetupRequired }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:12px;padding:14px 16px;margin-bottom:16px;font:500 13px Inter,sans-serif;color:#8A6A22;line-height:1.5">Email delivery isn't connected yet — this feature needs a Supabase project and email provider to be configured (see supabase/functions/send-proposal-email). Your proposal is still ready to download in the meantime.</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button onClick="{{ downloadPdf }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Download PDF</button>
+          <button onClick="{{ cancelEmailProposal }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Close</button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+
   <!-- ===================== ADMIN DRAWERS ===================== -->
   <sc-if value="{{ showAdvanced }}" hint-placeholder-val="{{ false }}">
   <div data-noprint style="position:fixed;top:0;right:0;height:100vh;width:380px;max-width:92vw;background:#16232F;z-index:50;box-shadow:-12px 0 40px rgba(0,0,0,0.25);padding:28px 26px;overflow-y:auto;box-sizing:border-box">
@@ -1898,6 +1952,8 @@
         <button onClick="{{ setAdminTabRules }}" style="{{ adminTabBtnStyle(isAdminTabRules) }}">Recommendation Rules</button>
         <button onClick="{{ setAdminTabPricing }}" style="{{ adminTabBtnStyle(isAdminTabPricing) }}">Pricing</button>
         <button onClick="{{ setAdminTabProducts }}" style="{{ adminTabBtnStyle(isAdminTabProducts) }}">Products</button>
+        <button onClick="{{ setAdminTabEngineering }}" style="{{ adminTabBtnStyle(isAdminTabEngineering) }}">Engineering</button>
+        <button onClick="{{ setAdminTabSheets }}" style="{{ adminTabBtnStyle(isAdminTabSheets) }}">Google Sheets</button>
         <button onClick="{{ setAdminTabAudit }}" style="{{ adminTabBtnStyle(isAdminTabAudit) }}">Audit Log</button>
         <button onClick="{{ setAdminTabExcel }}" style="{{ adminTabBtnStyle(isAdminTabExcel) }}">Excel Import</button>
       </div>
@@ -1920,7 +1976,7 @@
             </div>
             <div style="display:flex;gap:6px">
               <button onClick="{{ r.onEdit }}" style="background:#F0EDE5;color:#3A4756;font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 10px;cursor:pointer">Edit</button>
-              <button onClick="{{ r.onDelete }}" style="background:#FBEAEA;color:#933333;font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 10px;cursor:pointer">Delete</button>
+              <button onClick="{{ r.onDeactivate }}" style="background:#FBEAEA;color:#933333;font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 10px;cursor:pointer">Deactivate</button>
             </div>
           </div>
         </sc-for>
@@ -1955,7 +2011,7 @@
             </div>
             <div style="display:flex;gap:6px">
               <button onClick="{{ p.onEdit }}" style="background:#F0EDE5;color:#3A4756;font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 10px;cursor:pointer">Edit</button>
-              <button onClick="{{ p.onDelete }}" style="background:#FBEAEA;color:#933333;font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 10px;cursor:pointer">Delete</button>
+              <button onClick="{{ p.onDeactivate }}" style="background:#FBEAEA;color:#933333;font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 10px;cursor:pointer">Deactivate</button>
             </div>
           </div>
         </sc-for>
@@ -1992,7 +2048,7 @@
             </div>
             <div style="display:flex;gap:6px">
               <button onClick="{{ pr.onEdit }}" style="background:#F0EDE5;color:#3A4756;font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 10px;cursor:pointer">Edit</button>
-              <button onClick="{{ pr.onDelete }}" style="background:#FBEAEA;color:#933333;font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 10px;cursor:pointer">Delete</button>
+              <button onClick="{{ pr.onDeactivate }}" style="background:#FBEAEA;color:#933333;font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 10px;cursor:pointer">Deactivate</button>
             </div>
           </div>
         </sc-for>
@@ -2017,6 +2073,86 @@
       </sc-if>
 
       <!-- Audit Log -->
+      <!-- Engineering: the COMPANY DEFAULTS in app_settings (migration 0015). Editing these
+           changes what every new project starts from and what buildCustomPackage() interpolates
+           between. It does not retroactively alter a project that already overrode a rate in
+           Advanced Settings, and it never alters an already-generated proposal. -->
+      <sc-if value="{{ isAdminTabEngineering }}" hint-placeholder-val="{{ false }}">
+        <div style="font:700 13px Inter,sans-serif;color:#16232F;margin-bottom:4px">Commercial &amp; Performance Rates</div>
+        <p style="margin:0 0 12px;font:400 12px Inter,sans-serif;color:#667485;line-height:1.5">Company-wide defaults. New projects start from these. Proposals already generated keep the figures they were quoted at.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px">
+          <sc-for list="{{ engineeringConfigRows }}" as="ec" hint-placeholder-count="8">
+            <label style="display:flex;flex-direction:column;gap:5px">
+              <span style="font:600 11px Inter,sans-serif;color:#667485">{{ ec.label }}</span>
+              <input type="number" value="{{ ec.value }}" data-key="{{ ec.key }}" onChange="{{ onEngineeringConfigChange }}" style="border:1px solid rgba(22,35,47,0.14);border-radius:9px;padding:9px 10px;font:500 13px Inter,sans-serif;color:#16232F;min-height:40px;box-sizing:border-box"></input>
+            </label>
+          </sc-for>
+        </div>
+        <div style="font:700 13px Inter,sans-serif;color:#16232F;margin-bottom:4px">BOQ Interpolation Anchors</div>
+        <p style="margin:0 0 12px;font:400 12px Inter,sans-serif;color:#667485;line-height:1.5">Material costs at the 6 kW and 10 kW reference designs. Any capacity that is not a verified 3/6/10 package is priced by interpolating between these two.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px">
+          <sc-for list="{{ engineeringAnchorRows }}" as="an" hint-placeholder-count="16">
+            <label style="display:flex;flex-direction:column;gap:5px">
+              <span style="font:600 11px Inter,sans-serif;color:#667485">{{ an.label }}</span>
+              <input type="number" value="{{ an.value }}" data-key="{{ an.key }}" onChange="{{ onEngineeringAnchorChange }}" style="border:1px solid rgba(22,35,47,0.14);border-radius:9px;padding:9px 10px;font:500 13px Inter,sans-serif;color:#16232F;min-height:40px;box-sizing:border-box"></input>
+            </label>
+          </sc-for>
+        </div>
+        <sc-if value="{{ engineeringIsDirty }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:10px;align-items:center">
+            <button onClick="{{ saveEngineeringConfig }}" style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Save Engineering Defaults</button>
+            <button onClick="{{ cancelEngineeringConfig }}" style="background:#F0EDE5;color:#3A4756;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Discard Changes</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ engineeringUsesFallback }}" hint-placeholder-val="{{ false }}">
+          <p style="margin:12px 0 0;font:600 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">Showing the built-in defaults — these values have not been read from Supabase. Apply migration 0015 and reload before editing, or saving will create these rows for the first time.</p>
+        </sc-if>
+      </sc-if>
+
+      <!-- Google Sheets: a SECONDARY editing surface. Supabase stays canonical — nothing here
+           changes the site until an admin approves each row below. -->
+      <sc-if value="{{ isAdminTabSheets }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <div style="font:700 13px Inter,sans-serif;color:#16232F">Google Sheets</div>
+          <span style="font:700 11px Inter,sans-serif;color:{{ sheetsStatusColor }};background:{{ sheetsStatusBg }};padding:4px 10px;border-radius:999px">{{ sheetsStatusLabel }}</span>
+        </div>
+        <p style="margin:0 0 12px;font:400 12px Inter,sans-serif;color:#667485;line-height:1.5">Last sync: {{ sheetsLastSyncDisplay }} · {{ sheetsLastSummary }}</p>
+        <sc-if value="{{ sheetsHasSetupMessage }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:12px;padding:12px 14px;margin-bottom:12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">{{ sheetsSetupMessage }}</div>
+        </sc-if>
+        <sc-if value="{{ sheetsHasError }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:12px 14px;margin-bottom:12px;font:500 12px Inter,sans-serif;color:#933333;line-height:1.5">{{ sheetsErrorMessage }}</div>
+        </sc-if>
+        <div style="display:flex;gap:10px;margin-bottom:16px">
+          <button onClick="{{ sheetsSyncNow }}" style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">{{ sheetsSyncNowLabel }}</button>
+          <sc-if value="{{ sheetsHasChanges }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ sheetsApplyDecisions }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Apply Selected Changes</button>
+            <button onClick="{{ sheetsDiscardChanges }}" style="background:#F0EDE5;color:#3A4756;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Discard</button>
+          </sc-if>
+        </div>
+        <sc-if value="{{ sheetsHasChanges }}" hint-placeholder-val="{{ false }}">
+          <div style="font:700 12px Inter,sans-serif;color:#16232F;margin-bottom:8px">{{ sheetsChangeCountLabel }}</div>
+          <sc-for list="{{ sheetsChangeRows }}" as="ch" hint-placeholder-count="5">
+            <div style="border:1px solid rgba(22,35,47,0.1);border-radius:10px;padding:10px 12px;margin-bottom:8px">
+              <div style="font:600 12px Inter,sans-serif;color:#16232F;margin-bottom:4px">{{ ch.title }}</div>
+              <div style="font:500 12px Inter,sans-serif;color:#3A4756;margin-bottom:6px">Database: {{ ch.dbDisplay }} · Sheet: {{ ch.sheetDisplay }}</div>
+              <div style="font:400 11px Inter,sans-serif;color:#98A3AD;margin-bottom:8px">{{ ch.provenance }}</div>
+              <div style="display:flex;gap:6px">
+                <button data-key="{{ ch.key }}" data-resolution="use_sheet" onClick="{{ onSheetsResolution }}" style="{{ ch.useSheetStyle }}">Use Sheet</button>
+                <button data-key="{{ ch.key }}" data-resolution="keep_database" onClick="{{ onSheetsResolution }}" style="{{ ch.keepDbStyle }}">Keep Database</button>
+                <button data-key="{{ ch.key }}" data-resolution="skip" onClick="{{ onSheetsResolution }}" style="{{ ch.skipStyle }}">Skip</button>
+              </div>
+            </div>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{ sheetsHasWarnings }}" hint-placeholder-val="{{ false }}">
+          <div style="font:700 12px Inter,sans-serif;color:#8A6A22;margin:12px 0 6px">Rows that could not be read</div>
+          <sc-for list="{{ sheetsWarningRows }}" as="w" hint-placeholder-count="3">
+            <div style="font:500 11px Inter,sans-serif;color:#8A6A22;line-height:1.5;margin-bottom:4px">{{ w.text }}</div>
+          </sc-for>
+        </sc-if>
+      </sc-if>
+
       <sc-if value="{{ isAdminTabAudit }}" hint-placeholder-val="{{ false }}">
         <div style="font:700 13px Inter,sans-serif;color:#16232F;margin-bottom:10px">Recent Admin Changes</div>
         <sc-for list="{{ adminAuditRows }}" as="a" hint-placeholder-count="8">
@@ -2126,7 +2262,6 @@
 </div>
 </sc-if>
 
-<<<<<<< HEAD
 <!-- ============ PROPOSAL DOCUMENT (Visual + Comparison) ============
      ONE implementation, rendered in two shells:
        • preview modal  — opened from the format cards (view stays 'calculator'), read-only,
@@ -2138,65 +2273,6 @@
 <sc-if value="{{ isProposalDocumentVisible }}" hint-placeholder-val="{{ false }}">
 <div class="pv-shell" data-preview-mode="{{ previewMode }}">
 <div id="proposal-preview-dialog" class="pv-panel" role="{{ previewDialogRole }}" aria-modal="{{ previewDialogAriaModal }}" aria-label="{{ previewDialogTitle }}" tabindex="-1">
-=======
-  <!-- ===================== EMAIL MY PROPOSAL ===================== -->
-  <sc-if value="{{ showEmailProposal }}" hint-placeholder-val="{{ false }}">
-  <div data-noprint style="position:fixed;inset:0;background:rgba(11,27,43,0.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box">
-    <div style="background:#fff;border-radius:20px;padding:32px;max-width:420px;width:100%;box-sizing:border-box">
-      <div style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px">Email My Proposal</div>
-
-      <sc-if value="{{ emailStepIsEdit }}" hint-placeholder-val="{{ true }}">
-        <p style="margin:0 0 16px;font:400 13px Inter,sans-serif;color:#667485;line-height:1.5">Confirm the email address for this proposal.</p>
-        <input type="email" value="{{ proposalEmail }}" onChange="{{ onProposalEmailChange }}" placeholder="juan@email.com" style="width:100%;border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:13px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
-        <sc-if value="{{ hasEmailError }}" hint-placeholder-val="{{ false }}">
-          <p style="margin:8px 0 0;font:600 12px Inter,sans-serif;color:#933333">{{ emailError }}</p>
-        </sc-if>
-        <div style="display:flex;gap:10px;margin-top:18px">
-          <button onClick="{{ cancelEmailProposal }}" style="flex:1;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:13px 0;cursor:pointer">Cancel</button>
-          <button onClick="{{ sendProposalEmail }}" style="flex:1;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:13px 0;cursor:pointer">Send Proposal</button>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ emailStepIsSending }}" hint-placeholder-val="{{ false }}">
-        <p style="margin:0;font:500 13px Inter,sans-serif;color:#667485">Sending to {{ proposalEmail }}…</p>
-      </sc-if>
-
-      <sc-if value="{{ emailStepIsSent }}" hint-placeholder-val="{{ false }}">
-        <div style="background:#E8F3EC;border:1px solid rgba(46,125,91,0.25);border-radius:12px;padding:14px 16px;margin-bottom:18px">
-          <div style="font:700 13px Inter,sans-serif;color:#215E45;margin-bottom:4px">Proposal sent successfully</div>
-          <div style="font:500 12px Inter,sans-serif;color:#2E7D5B">Sent to: {{ proposalEmail }}</div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <button onClick="{{ reopenEmailForm }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Send Again</button>
-          <button onClick="{{ downloadPdf }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Download PDF</button>
-          <button onClick="{{ cancelEmailProposal }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Return to Proposal</button>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ emailStepIsFailed }}" hint-placeholder-val="{{ false }}">
-        <div style="background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:14px 16px;margin-bottom:18px;font:500 13px Inter,sans-serif;color:#933333;line-height:1.5">{{ emailError }}</div>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <button onClick="{{ retryEmail }}" style="width:100%;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Retry Email</button>
-          <button onClick="{{ reopenEmailForm }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Change Email Address</button>
-          <button onClick="{{ downloadPdf }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Download PDF</button>
-        </div>
-      </sc-if>
-
-      <sc-if value="{{ emailStepIsSetupRequired }}" hint-placeholder-val="{{ false }}">
-        <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:12px;padding:14px 16px;margin-bottom:16px;font:500 13px Inter,sans-serif;color:#8A6A22;line-height:1.5">Email delivery isn't connected yet — this feature needs a Supabase project and email provider to be configured (see supabase/functions/send-proposal-email). Your proposal is still ready to download in the meantime.</div>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <button onClick="{{ downloadPdf }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Download PDF</button>
-          <button onClick="{{ cancelEmailProposal }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Close</button>
-        </div>
-      </sc-if>
-    </div>
-  </div>
-  </sc-if>
-
-<!-- ============ PROPOSAL PREVIEW (Visual + Comparison) ============ -->
-<sc-if value="{{ isPreviewView }}" hint-placeholder-val="{{ false }}">
-<div style="max-width:1200px;margin:0 auto;padding-bottom:60px">
->>>>>>> origin/main
 
   <sc-if value="{{ isPreviewModal }}" hint-placeholder-val="{{ false }}">
   <div class="pv-head" data-noprint>
@@ -2629,7 +2705,6 @@ class Component extends DCLogic {
     // default whenever this is null, so existing pricing is unaffected until a client explicitly
     // customizes it.
     selectedInverterQty: null,
-<<<<<<< HEAD
     // Guards the automatic "email the generated proposal to the client" trigger (Change 3) so
     // re-rendering, tab-switching between Visual/Two-Option, or reopening the same preview never
     // fires a second send for the same proposalId.
@@ -2644,8 +2719,6 @@ class Component extends DCLogic {
     //                          opens, and it is separate from which format is *recommended*.
     previewFormat: null,
     selectedProposalFormat: null,
-=======
->>>>>>> origin/main
     billLabels: ['January', 'February', 'March', 'April', 'May'],
     bills: [3500, 2600, 3000, 4500, 5000],
     rate: 10,
@@ -2673,6 +2746,9 @@ class Component extends DCLogic {
     markupRatePct: 35,
     laborRatePerKwp: 5000,
     batteryLaborCost: 5000,
+    // Flat general-requirements allowance (mobilisation, permits, testing, commissioning) for a
+    // non-verified system. Previously inline in buildBoq() as `4500 + 5000 + 10000 + 5000`.
+    generalRequirementsBase: 24500,
     // Per-ROUTE-meter AC/DC wire rates for the distances captured in the Technical Site
     // Inspection. MATERIAL ONLY — no labor, conduit, connectors, delivery, wastage, markup or
     // VAT is baked in here; those keep coming from the existing pricing pipeline exactly once.
@@ -2759,6 +2835,13 @@ class Component extends DCLogic {
     dbRules: null,
     dbPricing: null,
     dbProducts: null,
+    // app_settings map from Supabase (migration 0015): engineering_config + boq_anchor_6/10.
+    // null = not loaded / unreachable, which is the only state allowed to fall back to the
+    // hardcoded constants. See getEffectiveEngineeringConfig() / getEffectiveAnchors().
+    dbSettings: null,
+    // Keys the user deliberately changed in Advanced Settings FOR THIS PROJECT. A key listed
+    // here is project data and is never overwritten by a later company-default refresh.
+    engineeringOverrides: {},
     supabaseAccessToken: '',
     supabaseProjectCode: '',
     supabaseProjectId: '',
@@ -2778,6 +2861,15 @@ class Component extends DCLogic {
     adminPricingList: [],
     adminProductsList: [],
     adminAuditLogs: [],
+    // Unsaved edits in the Engineering tab. null = form mirrors the canonical values.
+    engineeringDraft: null,
+    // Google Sheets sync. sheetsChanges is null until a preview has been run; an empty array
+    // means "previewed, nothing differs", which is a different thing the UI must not conflate.
+    sheetsStatus: null,
+    sheetsChanges: null,
+    sheetsDecisions: {},
+    sheetsWarnings: [],
+    sheetsBusy: false,
     adminRuleDraft: null,
     adminPricingDraft: null,
     adminProductDraft: null,
@@ -2826,8 +2918,45 @@ class Component extends DCLogic {
     this.refreshAdminSession();
     this.subscribeAdminAuth();
     this.initGoogleMaps();
+    this.subscribeConfigFreshness();
   }
+
+  // Phase 9 — keeps a long-lived browser session from quoting yesterday's prices.
+  //
+  // No Realtime subscription, deliberately. Supabase Realtime would mean putting the config
+  // tables on a publication and streaming row payloads to every anonymous visitor, for a signal
+  // this app can get from two events it already receives for free. The requirement is that a NEW
+  // calculation uses current data — not that an idle tab redraws the instant an admin saves.
+  //
+  //   'online'          — the reconnect case. Anything cached while offline is now suspect.
+  //   'visibilitychange' — the tab that sat in the background for an afternoon while an admin
+  //                        changed a price on another machine.
+  //
+  // Throttled so that flicking between tabs does not produce a request per switch. An admin
+  // saving in THIS tab does not depend on any of it: those paths refetch explicitly and
+  // immediately via loadAdminData().
+  CONFIG_REFRESH_MIN_INTERVAL_MS = 60000;
+  subscribeConfigFreshness = () => {
+    this._lastConfigFetchAt = Date.now();
+    this._onOnline = () => this.refreshConfigIfStale(true);
+    this._onVisible = () => { if (!document.hidden) this.refreshConfigIfStale(false); };
+    window.addEventListener('online', this._onOnline);
+    document.addEventListener('visibilitychange', this._onVisible);
+  };
+  // force=true skips the throttle: a reconnect is exactly the moment the cache is least
+  // trustworthy, so it always refetches.
+  refreshConfigIfStale = (force) => {
+    if (!window.DataService || !window.DataService.isConfigured()) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return; // offline: keep the last verified config
+    const since = Date.now() - (this._lastConfigFetchAt || 0);
+    if (!force && since < this.CONFIG_REFRESH_MIN_INTERVAL_MS) return;
+    this._lastConfigFetchAt = Date.now();
+    this.loadDbConfig();
+  };
+
   componentWillUnmount() {
+    if (this._onOnline) window.removeEventListener('online', this._onOnline);
+    if (this._onVisible) document.removeEventListener('visibilitychange', this._onVisible);
     if (this.handleResize) window.removeEventListener('resize', this.handleResize);
     if (this.adminAuthSub) this.adminAuthSub.unsubscribe();
     if (this._previewKeyHandler) document.removeEventListener('keydown', this._previewKeyHandler);
@@ -2840,17 +2969,13 @@ class Component extends DCLogic {
     // (same pattern as the two calls above) so it catches both "SDK finished loading" and
     // "user navigated to the client step" without needing a dedicated effect system.
     if (this.state.mapsAvailable && this.state.activeStep === 'client') this.mountLocationMap();
-<<<<<<< HEAD
     // Change 3 — idempotent per proposalId, same "runs every update, no-ops once done" shape as
     // mountLocationMap() above. Fires only once the preview DOM (#proposal-page/#comparison-page)
     // actually exists, since componentDidUpdate runs after the view change has already committed.
-    this.maybeAutoSendProposalEmail();
+    this.maybeAutoSendProposal();
     // Proposal preview modal: scroll lock / Escape / focus handling. No-ops unless the modal's
     // open state actually changed on this tick.
     this.syncProposalPreviewModal();
-=======
-    this.maybeAutoSendProposal();
->>>>>>> origin/main
     // Change 1/2/4 — focuses an invalid field after a validation bounce, or scrolls/focuses a
     // Review "Edit" deep-link target, once each time its target changes (not on every render).
     this.scrollToPendingTarget();
@@ -2863,12 +2988,48 @@ class Component extends DCLogic {
   // dependency (section 8: "Preserve current engineering behavior first").
   loadDbConfig = async () => {
     if (!window.DataService || !window.DataService.isConfigured()) return;
-    const [rules, pricing, products] = await Promise.all([
-      window.DataService.loadCalculationRules(),
-      window.DataService.loadPricingPackages(),
-      window.DataService.loadProducts(),
-    ]);
-    this.setState({ dbRules: rules, dbPricing: pricing, dbProducts: products });
+    const { rules, pricing, products, settings } = await window.DataService.refreshEngineeringData();
+    this._lastConfigFetchAt = Date.now();
+    // Each slice is written ONLY when the fetch actually returned something. A null means the
+    // read failed (offline, RLS, unreachable) — keeping the last verified value is correct there,
+    // whereas writing the null would drop a working config back to the shipped constants and
+    // silently change prices mid-session. This is the "offline: last verified config wins,
+    // online: Supabase wins" rule, and it is why the loaders return null rather than [].
+    const next = {};
+    if (rules) next.dbRules = rules;
+    if (pricing) next.dbPricing = pricing;
+    if (products) next.dbProducts = products;
+    if (settings) next.dbSettings = settings;
+    if (Object.keys(next).length) this.setState(next);
+    // Canonical rates only reach a project through here. Applied AFTER setState above so it
+    // reads the settings that just landed, and only to keys this project has not explicitly
+    // overridden — see applyEngineeringDefaults().
+    this.applyEngineeringDefaults(settings);
+  };
+
+  // Supabase wins over the shipped constants AND over a stale localStorage session — but never
+  // over a deliberate per-project override. A markup an engineer typed into Advanced Settings for
+  // THIS client is project data; the company default in app_settings is configuration. Only the
+  // latter is refreshed here.
+  //
+  // engineeringOverrides records which keys the user actually edited (set by the Advanced
+  // Settings handlers, persisted with the session), so reconnecting after an admin changed a
+  // company rate updates every untouched project without ever reverting a negotiated figure.
+  applyEngineeringDefaults = (settings) => {
+    const cfg = settings && settings.engineering_config;
+    if (!cfg || typeof cfg !== 'object') return;
+    this.setState(s => {
+      const overrides = s.engineeringOverrides || {};
+      const next = {};
+      for (const key of this.ENGINEERING_CONFIG_KEYS) {
+        if (overrides[key]) continue;                       // project-level override wins
+        const v = Number(cfg[key]);
+        if (!isFinite(v)) continue;                         // ignore malformed/missing entries
+        if (Number(s[key]) === v) continue;                 // already current — no needless render
+        next[key] = v;
+      }
+      return Object.keys(next).length ? next : null;
+    });
   };
 
   // Public project persistence (section 12): mints or resumes a Supabase `projects` row via
@@ -3099,6 +3260,10 @@ class Component extends DCLogic {
         // admin actually configured (including a deliberate 0) is passed through untouched.
         acWireRatePerMeter: this.seedWireRate(saved.acWireRatePerMeter, this.WIRE_RATE_SOURCES.ac.rate),
         dcWireRatePerMeter: this.seedWireRate(saved.dcWireRatePerMeter, this.WIRE_RATE_SOURCES.dc.rate),
+        // Sessions saved before per-project overrides existed carry no map. Treated as "nothing
+        // was overridden", so loadDbConfig()'s applyEngineeringDefaults() is free to bring those
+        // projects up to the current company rates — the cache must not outrank the database.
+        engineeringOverrides: (saved.engineeringOverrides && typeof saved.engineeringOverrides === 'object') ? saved.engineeringOverrides : {},
         sidebarOpen: false, showAdvanced: false, showAdmin: false, assistantOpen: false, previewFormat: null
       }));
     } catch (e) {}
@@ -3112,6 +3277,7 @@ class Component extends DCLogic {
         technicalInspection: s.technicalInspection, capacityFactor: s.capacityFactor,
         peakSunHours: s.peakSunHours, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct,
         laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost,
+        generalRequirementsBase: s.generalRequirementsBase,
         acWireRatePerMeter: s.acWireRatePerMeter, dcWireRatePerMeter: s.dcWireRatePerMeter,
         selectedFinance: s.selectedFinance, mode: s.mode, customKw: s.customKw,
         // Proposal alternatives: draft picks, every per-alternative cart, and the explicitly
@@ -3121,14 +3287,14 @@ class Component extends DCLogic {
         savedSelectionAt: s.savedSelectionAt, savedSignature: s.savedSignature,
         comparisonPackageIds: s.comparisonPackageIds, activeStep: s.activeStep,
         proposalEmail: s.proposalEmail, snapshot: s.snapshot, proposalId: s.proposalId,
-<<<<<<< HEAD
         selectedInverterQty: s.selectedInverterQty, autoEmailSentForProposalId: s.autoEmailSentForProposalId,
         // The confirmed proposal format survives a refresh; previewFormat deliberately does not,
         // so a reload never reopens a modal the client had closed.
-        selectedProposalFormat: s.selectedProposalFormat
-=======
-        selectedInverterQty: s.selectedInverterQty
->>>>>>> origin/main
+        selectedProposalFormat: s.selectedProposalFormat,
+        // Which rates this project deliberately overrode. Without this, a reload would restore
+        // the overridden VALUES from localStorage but forget they were overrides, and the next
+        // applyEngineeringDefaults() would quietly reset them to the company default.
+        engineeringOverrides: s.engineeringOverrides
       };
       localStorage.setItem('stec_session_' + this.projectId, JSON.stringify(persistable));
     } catch (e) {}
@@ -3141,6 +3307,17 @@ class Component extends DCLogic {
     3: { panelCount: 5, hybridInverterModel: 'SOLIS S6-EH1P5K-L-PLUS Inverter', hybridInverterRating: 5, hybridInverterQty: 1, batteryModel: 'FOX ESS 5.76kWh Battery (100Ah) IP65', batterySpec: '5.76 kWh · 100Ah · IP65', batteryUnitCost: 57500, batteryQty: 1, hybridVatEx: 239696.58, hybridFinal: 323590.39 },
     6: { panelCount: 10, hybridInverterModel: 'SOLIS S6-EH1P6K-L-PLUS Inverter', hybridInverterRating: 6, hybridInverterQty: 1, batteryModel: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', batterySpec: '16 kWh · 51.2V', batteryUnitCost: 113000, batteryQty: 1, hybridVatEx: 347858.4333, hybridFinal: 469608.89 },
     10: { panelCount: 16, hybridInverterModel: 'SOLIS S6-EH1P10K-L-PLUS Inverter', hybridInverterRating: 10, hybridInverterQty: 1, batteryModel: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', batterySpec: '16 kWh · 51.2V', batteryUnitCost: 113000, batteryQty: 1, hybridVatEx: 439908.6333, hybridFinal: 593876.655 }
+  };
+  // Offline fallback for app_settings.engineering_config (migration 0015). These numbers MUST
+  // stay identical to the corresponding `state` defaults above — they are the same shipped
+  // figures viewed from two places: `state` is what a project starts with before Supabase
+  // answers, this is what getEffectiveEngineeringConfig() reports as the company default when
+  // Supabase is unreachable. Changing one without the other makes the Engineering tab display a
+  // default the calculator is not actually using.
+  ENGINEERING_CONFIG_FALLBACK = {
+    capacityFactor: 80, peakSunHours: 4, vatRatePct: 12, markupRatePct: 35,
+    laborRatePerKwp: 5000, batteryLaborCost: 5000, acWireRatePerMeter: 180, dcWireRatePerMeter: 150,
+    generalRequirementsBase: 24500,
   };
   ANCHOR_6 = { designKwp: 6.3, mounting: 8988, dcCables: 5506, acCables: 4170, conduits: 9524.25, grounding: 2937.4, protectiveHybrid: 20640, protectiveGrid: 3180 };
   ANCHOR_10 = { designKwp: 10.08, mounting: 14802, dcCables: 6691.2, acCables: 9030, conduits: 9524.25, grounding: 2937.4, protectiveHybrid: 20340, protectiveGrid: 3340 };
@@ -3258,6 +3435,48 @@ class Component extends DCLogic {
   // Database-driven calculation hooks (section 8/9). Each falls back to the hardcoded value
   // above/below when state.dbRules/dbPricing/dbProducts is null (unconfigured or not yet
   // loaded) so current engineering behavior is unchanged until Supabase is seeded+configured.
+  // The editable commercial/performance rates, in one list, so the DB refresh, the override
+  // bookkeeping and the persistence layer can never disagree about which keys are configuration.
+  ENGINEERING_CONFIG_KEYS = [
+    'capacityFactor', 'peakSunHours', 'vatRatePct', 'markupRatePct',
+    'laborRatePerKwp', 'batteryLaborCost', 'acWireRatePerMeter', 'dcWireRatePerMeter',
+    'generalRequirementsBase',
+  ];
+
+  // Company defaults as they currently stand: Supabase's app_settings.engineering_config when it
+  // loaded, the shipped constants otherwise. This is what the Engineering admin tab edits and
+  // what a new project starts from — NOT what the current project is using, which is
+  // this.state.<key> (it may carry a per-project override).
+  getEffectiveEngineeringConfig() {
+    const cfg = this.state.dbSettings && this.state.dbSettings.engineering_config;
+    const out = {};
+    for (const key of this.ENGINEERING_CONFIG_KEYS) {
+      const v = cfg ? Number(cfg[key]) : NaN;
+      out[key] = isFinite(v) ? v : this.ENGINEERING_CONFIG_FALLBACK[key];
+    }
+    return out;
+  }
+
+  // BOQ interpolation anchors. Same precedence rule as every other getEffective*(): a complete,
+  // numerically valid row from Supabase wins; anything missing or malformed falls back to the
+  // shipped ANCHOR_6/ANCHOR_10 wholesale rather than per-field, so buildCustomPackage() can never
+  // lerp between a live anchor and a stale one and produce a price that came from neither.
+  getEffectiveAnchors() {
+    const s = this.state.dbSettings;
+    const pick = (key, fallback) => {
+      const row = s && s[key];
+      if (!row || typeof row !== 'object') return fallback;
+      const out = {};
+      for (const f of Object.keys(fallback)) {
+        const v = Number(row[f]);
+        if (!isFinite(v)) return fallback;
+        out[f] = v;
+      }
+      return out;
+    };
+    return { a6: pick('boq_anchor_6', this.ANCHOR_6), a10: pick('boq_anchor_10', this.ANCHOR_10) };
+  }
+
   getEffectivePackages() {
     const dbPricing = this.state.dbPricing;
     if (!dbPricing || !dbPricing.length) return this.PACKAGES;
@@ -3268,18 +3487,98 @@ class Component extends DCLogic {
     }
     return merged;
   }
-  getEffectivePanelUnitCost() {
+  // Full canonical descriptor for the active panel / battery, not just its price.
+  //
+  // Before this existed, only unit_price and wattage were read from Supabase while the brand,
+  // model, title, spec text and image stayed hardcoded. An admin who switched the catalogue to a
+  // different panel got the new PRICE everywhere and the old NAME everywhere — the BOQ line, the
+  // proposal component list and the PDF would each describe a product that was not the one being
+  // charged for. Identity and price now resolve from the same row or fall back together.
+  //
+  // Presentation-only fields (title/spec/image) come from the products row's `specifications`
+  // JSON when present, since 0003 has no dedicated columns for them; each falls back
+  // individually because a real catalogue row will often set a price and a model but no image.
+  // Reads one engineering-config number from a calculation source — which is live state for a
+  // new calculation and a FROZEN SNAPSHOT when re-rendering an already-generated proposal.
+  //
+  // The fallback is deliberately ENGINEERING_CONFIG_FALLBACK (the shipped constant) and never
+  // the current company default: a proposal snapshot taken before a given key existed must keep
+  // reproducing the figure that was hardcoded when it was generated. Falling back to today's
+  // app_settings value would silently re-price historical proposals whenever an admin edits a
+  // rate — precisely what the snapshot exists to prevent.
+  // Stable fingerprint of everything a quotation's numbers depend on. Two Generate actions with
+  // the same fingerprint are the same commercial document; a different one is a new version.
+  //
+  // Deliberately EXCLUDED: anything cosmetic or navigational — proposalEmail (changing the
+  // recipient re-sends the same quote, it does not re-quote it), activeStep, view, previewFormat,
+  // selectedProposalFormat. Including those would mint a new proposal id for actions that did
+  // not change a single figure, which is the duplicate-record problem in the other direction.
+  buildProposalFingerprint(s) {
+    const alternatives = (s.savedAlternatives || []).map(a => ({
+      systemType: a.systemType, capacityKw: a.capacityKw, configurationMode: a.configurationMode,
+      cart: a.cart,
+      // The saved option's own frozen price — the single value that most directly decides
+      // whether this is the same document as last time.
+      finalProposalPrice: a.pricing ? a.pricing.finalProposalPrice : null,
+    }));
+    const rates = {};
+    for (const key of this.ENGINEERING_CONFIG_KEYS) rates[key] = s[key];
+    return JSON.stringify({
+      customer: s.customer,
+      billLabels: s.billLabels, bills: s.bills, rate: s.rate,
+      manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage,
+      mode: s.mode, customKw: s.customKw, selectedFinance: s.selectedFinance,
+      selectedInverterQty: s.selectedInverterQty,
+      technicalInspection: s.technicalInspection,
+      alternatives, rates,
+    });
+  }
+
+  configNum(src, key) {
+    const v = Number(src && src[key]);
+    return isFinite(v) ? v : this.ENGINEERING_CONFIG_FALLBACK[key];
+  }
+
+  getEffectivePanel() {
     const p = (this.state.dbProducts || []).find(x => x.category === 'panel' && x.active !== false);
-    return p ? Number(p.unit_price) : this.PANEL.unitCost;
+    if (!p) return this.PANEL;
+    const spec = (p.specifications && typeof p.specifications === 'object') ? p.specifications : {};
+    const watt = Number(p.wattage_or_capacity);
+    const price = Number(p.unit_price);
+    const brand = p.brand || this.PANEL.brand;
+    return {
+      brand,
+      model: p.model || this.PANEL.model,
+      // A sensible display name from the row itself ("JA Solar 630W") rather than the shipped
+      // constant, so the label always matches the product actually being quoted.
+      title: spec.title || (isFinite(watt) && watt > 0 ? (brand + ' ' + watt + 'W') : this.PANEL.title),
+      spec: spec.spec || this.PANEL.spec,
+      wattage: (isFinite(watt) && watt > 0) ? watt : this.PANEL.wattage,
+      unitCost: isFinite(price) ? price : this.PANEL.unitCost,
+      image: spec.image || this.PANEL.image,
+    };
   }
-  getEffectivePanelWattage() {
-    const p = (this.state.dbProducts || []).find(x => x.category === 'panel' && x.active !== false);
-    return (p && p.wattage_or_capacity) ? Number(p.wattage_or_capacity) : this.PANEL.wattage;
+  getEffectiveBattery() {
+    const b = (this.state.dbProducts || []).find(x => x.category === 'battery' && x.active !== false);
+    if (!b) return this.BATTERY;
+    const spec = (b.specifications && typeof b.specifications === 'object') ? b.specifications : {};
+    const price = Number(b.unit_price);
+    const cap = Number(b.wattage_or_capacity);
+    return {
+      title: spec.title || ((b.brand ? b.brand + ' ' : '') + (b.model || '')).trim() || this.BATTERY.title,
+      model: b.model || this.BATTERY.model,
+      spec: spec.spec || (isFinite(cap) && cap > 0 ? cap + ' kWh' : this.BATTERY.spec),
+      unitCost: isFinite(price) ? price : this.BATTERY.unitCost,
+      image: spec.image || this.BATTERY.image,
+    };
   }
-  getEffectiveBatteryUnitCost() {
-    const p = (this.state.dbProducts || []).find(x => x.category === 'battery' && x.active !== false);
-    return p ? Number(p.unit_price) : this.BATTERY.unitCost;
-  }
+  // Narrow accessors kept for their existing call sites, but they now DELEGATE rather than
+  // repeat the lookup. Duplicating the "first active row of this category, else the constant"
+  // rule in four places is how the price and the wattage came to be resolved by two slightly
+  // different code paths in the first place; there is exactly one rule now.
+  getEffectivePanelUnitCost() { return this.getEffectivePanel().unitCost; }
+  getEffectivePanelWattage() { return this.getEffectivePanel().wattage; }
+  getEffectiveBatteryUnitCost() { return this.getEffectiveBattery().unitCost; }
   getEffectiveHybridInverters() {
     const rows = (this.state.dbProducts || []).filter(x => x.category === 'inverter' && x.active !== false && x.specifications && x.specifications.system === 'hybrid');
     if (!rows.length) return this.HYBRID_INVERTERS;
@@ -3326,7 +3625,9 @@ class Component extends DCLogic {
   buildCustomPackage(kw, tier, inverterQtyOverride) {
     const PACKAGES = this.getEffectivePackages();
     const panelWattage = this.getEffectivePanelWattage();
-    const a6 = this.ANCHOR_6, a10 = this.ANCHOR_10;
+    // Anchors come from Supabase when available (app_settings.boq_anchor_6/10, migration 0015),
+    // falling back to the shipped constants — same precedence as PACKAGES/PANEL/inverters above.
+    const { a6, a10 } = this.getEffectiveAnchors();
     const verified = tier === 3 || tier === 6 || tier === 10;
     const panelCount = verified ? PACKAGES[tier].panelCount : Math.max(1, Math.ceil((Math.max(2, Math.min(kw, 16)) * 1000) / panelWattage));
     const designKwp = panelCount * panelWattage / 1000;
@@ -3360,7 +3661,7 @@ class Component extends DCLogic {
     }
     const battery = verified
       ? { model: PACKAGES[tier].batteryModel, spec: PACKAGES[tier].batterySpec, unitCost: PACKAGES[tier].batteryUnitCost, qty: PACKAGES[tier].batteryQty }
-      : { model: this.BATTERY.title + ' ' + this.BATTERY.model, spec: this.BATTERY.spec, unitCost: this.getEffectiveBatteryUnitCost(), qty: 1 };
+      : { model: this.getEffectiveBattery().title + ' ' + this.getEffectiveBattery().model, spec: this.getEffectiveBattery().spec, unitCost: this.getEffectiveBatteryUnitCost(), qty: 1 };
     return {
       panelCount, designKwp, mounting, dcCables, acCables, conduits, grounding, protectiveHybrid, protectiveGrid,
       hybridInverter, gridInverter, battery, verified, recommendedHybridInverterQty, recommendedGridInverterQty,
@@ -3610,7 +3911,10 @@ class Component extends DCLogic {
       // and its adjustments as separate, adding-up lines instead of a single opaque figure.
       return { pkg, wiring, components, isHybrid, vatExclusive, vatInclusive, finalProposalPrice, verified: true, qtyMismatch: false, packageBase: p.hybridVatEx, tier };
     }
-    const generalReq = 4500 + 5000 + 10000 + 5000 + (s.laborRatePerKwp * pkg.designKwp) + (isHybrid ? s.batteryLaborCost : 0);
+    // Reads from `s` (live state OR a frozen snapshot). A proposal generated before this key
+    // existed has no value on its snapshot, so it falls back to the exact figure that was inline
+    // at the time — reopening an old proposal still reproduces its original price.
+    const generalReq = this.configNum(s, 'generalRequirementsBase') + (s.laborRatePerKwp * pkg.designKwp) + (isHybrid ? s.batteryLaborCost : 0);
     const protective = isHybrid ? pkg.protectiveHybrid : pkg.protectiveGrid;
     const majorComponentsCost = (pkg.panelCount * this.getEffectivePanelUnitCost()) + (isHybrid ? pkg.hybridInverter.cost * pkg.hybridInverter.qty : pkg.gridInverter.cost * pkg.gridInverter.qty) + (isHybrid ? pkg.battery.unitCost * pkg.battery.qty : 0);
     // wiring.dcLineCost/acLineCost stand in for pkg.dcCables/pkg.acCables — the measured run when
@@ -3655,7 +3959,7 @@ class Component extends DCLogic {
       return lines;
     }
 
-    add('Solar PV Panels', pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.PANEL.title + ' @ ₱' + this.num(this.getEffectivePanelUnitCost(), 0), pkg.panelCount * this.getEffectivePanelUnitCost());
+    add('Solar PV Panels', pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.getEffectivePanel().title + ' @ ₱' + this.num(this.getEffectivePanelUnitCost(), 0), pkg.panelCount * this.getEffectivePanelUnitCost());
     if (c.inverterCustomized) {
       for (const l of (c.inverterLines || [])) add('Inverter (client selected)', this.normalizeCartQty(l.qty) + ' × ' + l.model + (l.unitPrice != null ? ' @ ₱' + this.num(l.unitPrice, 0) : ' — price setup required'), (l.unitPrice != null ? l.unitPrice : 0) * this.normalizeCartQty(l.qty));
     } else {
@@ -3763,13 +4067,21 @@ class Component extends DCLogic {
   // ELECTRIC"). Value is only ever shown/used while utilityProvider === 'Other'.
   onOtherUtilityProviderChange = (e) => this.setState({ otherUtilityProvider: e.target.value.toUpperCase().replace(/^\s+/, '') });
   setBrownoutFrequency = (value) => this.setState({ brownoutFrequency: value });
-  onCapacityFactorChange = (e) => this.setState({ capacityFactor: parseFloat(e.target.value) || 0 });
-  onPeakSunHoursChange = (e) => this.setState({ peakSunHours: parseFloat(e.target.value) || 0 });
-  onVatRateChange = (e) => this.setState({ vatRatePct: parseFloat(e.target.value) || 0 });
-  onMarkupRateChange = (e) => this.setState({ markupRatePct: parseFloat(e.target.value) || 0 });
-  onLaborRateChange = (e) => this.setState({ laborRatePerKwp: parseFloat(e.target.value) || 0 });
-  onAcWireRateChange = (e) => this.setState({ acWireRatePerMeter: this.normalizeNonNegativeNumber(e.target.value) });
-  onDcWireRateChange = (e) => this.setState({ dcWireRatePerMeter: this.normalizeNonNegativeNumber(e.target.value) });
+  // Advanced Settings edits are PER-PROJECT overrides, not company defaults. Each records its
+  // key in engineeringOverrides so a later applyEngineeringDefaults() refresh (reconnect, or an
+  // admin changing a company rate) leaves this project's negotiated figure alone. Editing the
+  // company default is a separate, admin-authenticated action - see the Engineering tab.
+  setEngineeringOverride = (key, value) => this.setState(s => ({
+    [key]: value,
+    engineeringOverrides: { ...s.engineeringOverrides, [key]: true },
+  }));
+  onCapacityFactorChange = (e) => this.setEngineeringOverride("capacityFactor", parseFloat(e.target.value) || 0);
+  onPeakSunHoursChange = (e) => this.setEngineeringOverride("peakSunHours", parseFloat(e.target.value) || 0);
+  onVatRateChange = (e) => this.setEngineeringOverride("vatRatePct", parseFloat(e.target.value) || 0);
+  onMarkupRateChange = (e) => this.setEngineeringOverride("markupRatePct", parseFloat(e.target.value) || 0);
+  onLaborRateChange = (e) => this.setEngineeringOverride("laborRatePerKwp", parseFloat(e.target.value) || 0);
+  onAcWireRateChange = (e) => this.setEngineeringOverride("acWireRatePerMeter", this.normalizeNonNegativeNumber(e.target.value));
+  onDcWireRateChange = (e) => this.setEngineeringOverride("dcWireRatePerMeter", this.normalizeNonNegativeNumber(e.target.value));
   toggleAdvanced = () => this.setState(s => ({ showAdvanced: !s.showAdvanced }));
   // Opens the admin drawer. Real gating happens via adminSession.isAdmin (set only after a
   // successful Supabase Auth sign-in + admin_profiles check — see submitAdminLogin below),
@@ -3817,8 +4129,151 @@ class Component extends DCLogic {
       adminProductsList: products.data || [], adminAuditLogs: audit.data || [],
     });
     this.loadDbConfig();
+    // Sync connection state is admin-only and comes from the Edge Function, so it is refreshed
+    // alongside the rest of the admin data rather than on a timer.
+    this.loadSheetsStatus();
   };
-  setAdminTab = (tab) => () => this.setState({ adminTab: tab, adminMessage: '', adminRuleDraft: null, adminPricingDraft: null, adminProductDraft: null });
+  setAdminTab = (tab) => () => this.setState({ adminTab: tab, adminMessage: '', adminRuleDraft: null, adminPricingDraft: null, adminProductDraft: null, engineeringDraft: null });
+
+  // --- Google Sheets manual sync (Phase 7) ---------------------------------------------
+  // Every decision here is the ADMIN's. Sync Now only previews; nothing reaches Supabase until
+  // Apply, and Apply sends only the rows explicitly marked "Use Sheet". Default resolution is
+  // 'skip', so a change the admin never looked at is never written.
+  loadSheetsStatus = async () => {
+    if (!window.DataService || !window.DataService.isConfigured()) return;
+    const res = await window.DataService.sheetsSyncStatus();
+    this.setState({ sheetsStatus: res });
+  };
+  sheetsSyncNow = async () => {
+    this.setState({ sheetsBusy: true, adminMessage: '', sheetsChanges: null, sheetsDecisions: {} });
+    const res = await window.DataService.sheetsSyncPreview();
+    this.setState({ sheetsBusy: false });
+    if (!res.ok) { this.setState({ adminMessage: res.message || 'Could not read the Google Sheet.' }); return; }
+    const decisions = {};
+    for (const c of res.changes || []) decisions[this.sheetsChangeKey(c)] = 'skip';
+    this.setState({
+      sheetsChanges: res.changes || [], sheetsDecisions: decisions, sheetsWarnings: res.errors || [],
+      adminMessage: (res.changes || []).length ? '' : 'The Google Sheet matches the database — nothing to apply.',
+    });
+  };
+  // Identity of one proposed change, shared with the Edge Function's own key format so a
+  // decision can be matched back to the change it was made about.
+  sheetsChangeKey = (c) => c.entityType + '::' + c.key + '::' + c.field;
+  onSheetsResolution = (e) => {
+    const key = e.target.getAttribute('data-key');
+    const resolution = e.target.getAttribute('data-resolution');
+    this.setState(s => ({ sheetsDecisions: { ...s.sheetsDecisions, [key]: resolution } }));
+  };
+  sheetsDiscardChanges = () => this.setState({ sheetsChanges: null, sheetsDecisions: {}, sheetsWarnings: [], adminMessage: '' });
+  sheetsApplyDecisions = async () => {
+    const changes = this.state.sheetsChanges || [];
+    const decisions = this.state.sheetsDecisions || {};
+    const payload = changes.map(c => ({
+      entityType: c.entityType, key: c.key, field: c.field,
+      resolution: decisions[this.sheetsChangeKey(c)] || 'skip',
+      // The value the admin was actually shown. The function compares this against the current
+      // database value and refuses the row if it moved since the preview, rather than
+      // overwriting a change nobody reviewed.
+      dbValue: c.dbValue,
+    }));
+    const useCount = payload.filter(p => p.resolution === 'use_sheet').length;
+    if (!useCount && !payload.some(p => p.resolution === 'keep_database')) {
+      this.setState({ adminMessage: 'Nothing selected. Mark at least one change as "Use Sheet" or "Keep Database" before applying.' });
+      return;
+    }
+    if (!window.confirm('Apply ' + useCount + ' change(s) from the Google Sheet to the database? Proposals already generated are unaffected.')) return;
+    this.setState({ sheetsBusy: true, adminMessage: '' });
+    const res = await window.DataService.sheetsSyncApply(payload);
+    this.setState({ sheetsBusy: false });
+    if (!res.ok) { this.setState({ adminMessage: res.message || 'The sync could not be applied.' }); return; }
+    this.setState({ sheetsChanges: null, sheetsDecisions: {}, sheetsWarnings: res.errors || [], adminMessage: 'Sync applied — ' + (res.summary || '') });
+    // Refresh both the admin lists and the live calculation config, so an applied price change
+    // is visible immediately without a reload.
+    this.loadAdminData();
+    this.loadSheetsStatus();
+  };
+
+  // --- Engineering defaults (app_settings) ---------------------------------------------
+  // Human labels for the two app_settings blobs. Kept beside the keys rather than inside the
+  // markup so the field list and the persisted shape can never drift apart.
+  ENGINEERING_CONFIG_LABELS = {
+    capacityFactor: 'System Performance Factor (%)', peakSunHours: 'Peak Sun Hours',
+    vatRatePct: 'VAT Rate (%)', markupRatePct: 'Markup Rate (%)',
+    laborRatePerKwp: 'Labor Rate (₱ per kWp)', batteryLaborCost: 'Battery Labor Cost (₱)',
+    acWireRatePerMeter: 'AC Wire Rate (₱ per route-m)', dcWireRatePerMeter: 'DC Wire Rate (₱ per route-m)',
+    generalRequirementsBase: 'General Requirements Allowance (₱)',
+  };
+  ENGINEERING_ANCHOR_FIELDS = ['designKwp', 'mounting', 'dcCables', 'acCables', 'conduits', 'grounding', 'protectiveHybrid', 'protectiveGrid'];
+  ENGINEERING_ANCHOR_LABELS = {
+    designKwp: 'Design kWp', mounting: 'Mounting', dcCables: 'DC Cables', acCables: 'AC Cables',
+    conduits: 'Conduits', grounding: 'Grounding', protectiveHybrid: 'Protective (Hybrid)', protectiveGrid: 'Protective (On-Grid)',
+  };
+
+  // The draft is seeded lazily from whatever getEffective*() currently resolves to, so the form
+  // always opens showing the values the calculator is actually using — DB when loaded, shipped
+  // constants when not — rather than an empty form or a stale copy.
+  engineeringDraftOrCurrent() {
+    if (this.state.engineeringDraft) return this.state.engineeringDraft;
+    const { a6, a10 } = this.getEffectiveAnchors();
+    return { config: this.getEffectiveEngineeringConfig(), a6: { ...a6 }, a10: { ...a10 } };
+  }
+  onEngineeringConfigChange = (e) => {
+    const key = e.target.getAttribute('data-key');
+    const value = e.target.value;
+    const base = this.engineeringDraftOrCurrent();
+    this.setState({ engineeringDraft: { ...base, config: { ...base.config, [key]: value } }, adminMessage: '' });
+  };
+  // Anchor inputs are keyed "a6.mounting" / "a10.grounding" so one handler serves both blocks.
+  onEngineeringAnchorChange = (e) => {
+    const [anchor, field] = (e.target.getAttribute('data-key') || '').split('.');
+    if (anchor !== 'a6' && anchor !== 'a10') return;
+    const value = e.target.value;
+    const base = this.engineeringDraftOrCurrent();
+    this.setState({ engineeringDraft: { ...base, [anchor]: { ...base[anchor], [field]: value } }, adminMessage: '' });
+  };
+  cancelEngineeringConfig = () => this.setState({ engineeringDraft: null, adminMessage: '' });
+
+  saveEngineeringConfig = async () => {
+    const draft = this.state.engineeringDraft;
+    if (!draft) return;
+    // Validate before writing anything. A rate that silently becomes NaN would propagate into
+    // every BOQ line and every proposal price, so a bad field blocks the whole save rather than
+    // being coerced to 0 — a 0% markup is a legitimate value and must stay distinguishable from
+    // "the admin typed something that isn't a number".
+    const config = {};
+    for (const key of this.ENGINEERING_CONFIG_KEYS) {
+      const v = Number(draft.config[key]);
+      if (!isFinite(v) || v < 0) { this.setState({ adminMessage: this.ENGINEERING_CONFIG_LABELS[key] + ' must be a number of 0 or more.' }); return; }
+      config[key] = v;
+    }
+    const anchors = {};
+    for (const anchor of ['a6', 'a10']) {
+      const out = {};
+      for (const f of this.ENGINEERING_ANCHOR_FIELDS) {
+        const v = Number(draft[anchor][f]);
+        if (!isFinite(v) || v < 0) { this.setState({ adminMessage: (anchor === 'a6' ? '6 kW' : '10 kW') + ' anchor — ' + this.ENGINEERING_ANCHOR_LABELS[f] + ' must be a number of 0 or more.' }); return; }
+        out[f] = v;
+      }
+      anchors[anchor] = out;
+    }
+    // The two anchors define the interpolation line; identical design capacities make its slope
+    // undefined and every custom-capacity price meaningless.
+    if (anchors.a6.designKwp === anchors.a10.designKwp) { this.setState({ adminMessage: 'The 6 kW and 10 kW anchors must have different Design kWp values — interpolation needs two distinct reference points.' }); return; }
+
+    this.setState({ adminBusy: true, adminMessage: '' });
+    const results = await Promise.all([
+      window.DataService.adminSaveSetting('engineering_config', config),
+      window.DataService.adminSaveSetting('boq_anchor_6', anchors.a6),
+      window.DataService.adminSaveSetting('boq_anchor_10', anchors.a10),
+    ]);
+    this.setState({ adminBusy: false });
+    const failed = results.find(r => !r.ok);
+    if (failed) { this.setState({ adminMessage: failed.error }); return; }
+    // Only now is the draft cleared and the engine refreshed — never before the write is
+    // confirmed. loadAdminData() re-reads app_settings, so the form redraws from the database.
+    this.setState({ engineeringDraft: null, adminMessage: 'Engineering defaults saved.' });
+    this.loadAdminData();
+  };
 
   // --- Recommendation Rules (calculation_rules) ---
   newRuleDraft = () => this.setState({ adminRuleDraft: { id: null, min_value: '', max_value: '', recommended_kw: '', priority: (this.state.adminRulesList.length + 1) * 10, active: true }, adminMessage: '' });
@@ -3834,8 +4289,20 @@ class Component extends DCLogic {
     const min = parseFloat(d.min_value), max = parseFloat(d.max_value), kw = parseFloat(d.recommended_kw), priority = parseInt(d.priority, 10) || 0;
     if (!isFinite(min) || !isFinite(max) || !isFinite(kw)) { this.setState({ adminMessage: 'Enter valid numbers for minimum, maximum, and recommended kW.' }); return; }
     if (min >= max) { this.setState({ adminMessage: 'Minimum value must be less than maximum value.' }); return; }
+    // A rule set is the input to every recommendation the site makes, so a corrupt row is not a
+    // cosmetic problem — it silently mis-sizes systems. Each check below mirrors a constraint
+    // migration 0016 also enforces in the database, because Excel import and the Google Sheets
+    // sync write these same rows without passing through this form.
+    if (min < 0) { this.setState({ adminMessage: 'Minimum bill cannot be negative.' }); return; }
+    if (kw <= 0) { this.setState({ adminMessage: 'Recommended kW must be greater than zero — a rule that recommends nothing would size the system at 0 kW.' }); return; }
+    if (!isFinite(priority) || priority < 0) { this.setState({ adminMessage: 'Priority must be zero or a positive whole number.' }); return; }
     const overlaps = d.active && this.state.adminRulesList.some(r => r.id !== d.id && r.active && min < Number(r.max_value) && max > Number(r.min_value));
     if (overlaps) { this.setState({ adminMessage: 'This range overlaps an existing active rule. Adjust the range or disable the conflicting rule first.' }); return; }
+    // Priority decides which rule wins when ranges are adjacent, so two active rules sharing one
+    // priority makes the outcome depend on row order — the same bill could resolve differently
+    // between two page loads.
+    const duplicatePriority = d.active && this.state.adminRulesList.some(r => r.id !== d.id && r.active && Number(r.priority) === priority);
+    if (duplicatePriority) { this.setState({ adminMessage: 'Another active rule already uses priority ' + priority + '. Give each active rule its own priority so the matching order is unambiguous.' }); return; }
     this.setState({ adminBusy: true, adminMessage: '' });
     const result = await window.DataService.adminRules().save({ id: d.id || undefined, min_value: min, max_value: max, recommended_kw: kw, priority, active: !!d.active });
     this.setState({ adminBusy: false });
@@ -3843,11 +4310,17 @@ class Component extends DCLogic {
     this.setState({ adminRuleDraft: null });
     this.loadAdminData();
   };
-  deleteRule = (id) => async () => {
-    if (!window.confirm('Delete this recommendation rule?')) return;
-    this.setState({ adminBusy: true });
-    await window.DataService.adminRules().remove(id);
+  // Deactivate, never delete — see data-service.js crud().deactivate() for why (proposals and
+  // system_recommendations reference these rows by id). The result is checked before anything
+  // is reported: a failed mutation must never be followed by a silent refresh that looks like
+  // it worked, which is exactly how the `permission denied for table products` error used to
+  // disappear unreported.
+  deactivateRule = (id) => async () => {
+    if (!window.confirm('Deactivate this recommendation rule? It stops applying to new calculations immediately. Proposals already generated from it are unaffected.')) return;
+    this.setState({ adminBusy: true, adminMessage: '' });
+    const result = await window.DataService.adminRules().deactivate(id);
     this.setState({ adminBusy: false });
+    if (!result.ok) { this.setState({ adminMessage: 'Could not deactivate this rule: ' + result.error }); return; }
     this.loadAdminData();
   };
 
@@ -3867,11 +4340,12 @@ class Component extends DCLogic {
     this.setState({ adminPricingDraft: null });
     this.loadAdminData();
   };
-  deletePricing = (id) => async () => {
-    if (!window.confirm('Delete this pricing package?')) return;
-    this.setState({ adminBusy: true });
-    await window.DataService.adminPricing().remove(id);
+  deactivatePricing = (id) => async () => {
+    if (!window.confirm('Deactivate this pricing package? New calculations stop using it immediately. Proposals already generated at this price keep their original figures.')) return;
+    this.setState({ adminBusy: true, adminMessage: '' });
+    const result = await window.DataService.adminPricing().deactivate(id);
     this.setState({ adminBusy: false });
+    if (!result.ok) { this.setState({ adminMessage: 'Could not deactivate this pricing package: ' + result.error }); return; }
     this.loadAdminData();
   };
 
@@ -3892,11 +4366,12 @@ class Component extends DCLogic {
     this.setState({ adminProductDraft: null });
     this.loadAdminData();
   };
-  deleteProduct = (id) => async () => {
-    if (!window.confirm('Delete this product?')) return;
-    this.setState({ adminBusy: true });
-    await window.DataService.adminProducts().remove(id);
+  deactivateProduct = (id) => async () => {
+    if (!window.confirm('Deactivate this product? It disappears from new configurations immediately. Proposals already quoted with it keep their original components and prices.')) return;
+    this.setState({ adminBusy: true, adminMessage: '' });
+    const result = await window.DataService.adminProducts().deactivate(id);
     this.setState({ adminBusy: false });
+    if (!result.ok) { this.setState({ adminMessage: 'Could not deactivate this product: ' + result.error }); return; }
     this.loadAdminData();
   };
 
@@ -3971,36 +4446,31 @@ class Component extends DCLogic {
     // render) whenever view !== 'calculator', which is what keeps the PDF and the emailed
     // data numerically identical — both are built from this frozen object, never recomputed
     // separately.
-<<<<<<< HEAD
     // Proposal-alternative gate. Every one of these refuses with an actionable message rather
     // than silently adjusting the client's selection, and each is checked against the SAVED
     // selection — never against whatever the configuration screen currently shows.
     const gate = this.validateSavedSelection(s);
     if (!gate.ok) { this.setState({ generateBlockedMessage: gate.message, activeStep: 'review' }); return; }
 
-    const proposalId = 'SPG-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-=======
-    // Reuse the SAME proposal id (rather than minting a new one) when nothing that actually
-    // affects the quotation has changed since the last Generate — this is what makes a rapid
-    // double-click, or a network retry that re-invokes Generate, resolve to ONE proposal
-    // (finalize_proposal()'s upsert-by-id below just updates the same row) instead of two.
-    // Only a real change to the inputs — "Edit Inputs", a sidebar step jump, tweaking a toggle
-    // on the Review step, etc. — changes this fingerprint and mints a genuinely new id, i.e. a
-    // new version, per the product rule for this flow.
-    const inputFingerprint = JSON.stringify({
-      customer: s.customer, billLabels: s.billLabels, bills: s.bills, rate: s.rate,
-      manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage, mode: s.mode, customKw: s.customKw,
-      selectedFinance: s.selectedFinance, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct,
-      laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost,
-      capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours, technicalInspection: s.technicalInspection,
-    });
-    const isSameGeneration = !!(this._lastProposalInputFingerprint === inputFingerprint && this._lastProposalId);
+    // ---- Proposal identity -------------------------------------------------------------
+    // Reuse the SAME proposal id when nothing that affects the quotation has changed since the
+    // last Generate. That is what makes a double-click, a bounce back through Review and
+    // straight out again, or a retry after a failed network call resolve to ONE proposal rather
+    // than a pile of near-identical ones — finalize_proposal() upserts by id, so a reused id
+    // updates the existing row instead of inserting a second.
+    //
+    // The fingerprint covers the inputs the PRICE depends on. In this build the proposal IS the
+    // saved alternatives, so those are the dominant term: a client who reopens Configuration and
+    // saves a different capacity or cart has genuinely produced a new commercial document and
+    // must get a new id and a new generated_at. The engineering rates are included for the same
+    // reason — regenerating after an admin changed the markup is a new quote, not a resend.
+    const inputFingerprint = this.buildProposalFingerprint(s);
+    const isSameGeneration = !!(this._lastProposalFingerprint === inputFingerprint && this._lastProposalId);
     const proposalId = isSameGeneration
       ? this._lastProposalId
       : 'SPG-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-    this._lastProposalInputFingerprint = inputFingerprint;
+    this._lastProposalFingerprint = inputFingerprint;
     this._lastProposalId = proposalId;
->>>>>>> origin/main
     // Stamp which approved rule/pricing row (if any) drove this recommendation — section 11's
     // "rule IDs/version used". Old proposals keep pointing at these exact ids even after an
     // admin later edits or deactivates the row, since the ids (and the rest of this object)
@@ -4027,6 +4497,10 @@ class Component extends DCLogic {
       markupRatePct: s.markupRatePct,
       laborRatePerKwp: s.laborRatePerKwp,
       batteryLaborCost: s.batteryLaborCost,
+      // Frozen with the other rates for the same reason: buildBoq() adds this allowance to every
+      // non-verified system, so an admin editing the company figure later must not move the
+      // price of a proposal that was already issued.
+      generalRequirementsBase: s.generalRequirementsBase,
       // Frozen alongside the other pricing rates so redisplaying this proposal later reprices
       // the measured wire runs at the rates that were in force when it was generated.
       acWireRatePerMeter: s.acWireRatePerMeter,
@@ -4047,61 +4521,57 @@ class Component extends DCLogic {
       ruleId: matchedRule ? matchedRule.id : null,
       pricingPackageId: matchedPricingId
     };
-<<<<<<< HEAD
     // A newly generated proposal starts with no format chosen and no preview open — the client
     // picks a format on the Generate step, after previewing it.
-    this.setState(s2 => ({ activeStep: 'generate', snapshot, proposalId, comparisonPackageIds: [6, 10], previewFormat: null, selectedProposalFormat: null, proposalEmail: s2.proposalEmail || s2.customer.email || '' }));
-=======
-    this.setState(s2 => ({
-      activeStep: 'generate', snapshot, proposalId, comparisonPackageIds: [6, 10],
-      proposalEmail: s2.proposalEmail || s2.customer.email || '',
-      // A genuinely new proposal id (an actual input change, not a reused double-click/retry
-      // id) must not inherit the previous version's auto-send outcome.
-      ...(isSameGeneration ? {} : { autoEmailStatus: 'idle', autoEmailSentTo: '' }),
-    }));
->>>>>>> origin/main
+    this.setState(s2 => ({ activeStep: 'generate', snapshot, proposalId, comparisonPackageIds: [6, 10], previewFormat: null, selectedProposalFormat: null, proposalEmail: s2.proposalEmail || s2.customer.email || '',
+      // Only a GENUINELY new proposal (new fingerprint, hence new id) clears the auto-send
+      // outcome. Resetting it for a reused id — a double-click, or bouncing through Review and
+      // straight back out — would let maybeAutoSendProposal() fire a second time and email the
+      // client the same quote twice.
+      ...(isSameGeneration ? {} : { autoEmailStatus: 'idle', autoEmailSentTo: '' }) }));
 
     // Best-effort normalization into client_information/energy_profiles/technical_inspections/
     // system_configurations/system_recommendations (section 12/9) — never blocks proposal
     // generation if Supabase isn't configured or the call fails; the localStorage-backed
     // snapshot above is already the thing every downstream screen actually renders from.
     if (window.DataService && window.DataService.isConfigured() && this.state.supabaseAccessToken) {
-<<<<<<< HEAD
       const isHybridNow = (headlineSaved ? headlineSaved.systemType : s.selectedFinance) === 'hybrid';
       // Re-assert the frozen options server-side alongside the normalized project rows, so a
       // proposal generated without a prior Save round trip still lands in proposal_alternatives.
       this.pushSavedAlternatives();
-=======
-      const isHybridNow = s.selectedFinance === 'hybrid';
-      // Computed once, up front, so both calls below share the exact same authoritative final
-      // price — the same figure getSnapshotPackage() already produces for proposals.pricing —
-      // rather than recomputing or duplicating the pricing logic here.
-      const genPkg = this.getSnapshotPackage(snapshot);
->>>>>>> origin/main
       window.DataService.finalizeProject(this.state.supabaseAccessToken, {
         client: s.customer,
         energy: { billLabels: s.billLabels, bills: s.bills, rate: s.rate, manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage },
         technical: s.technicalInspection,
-<<<<<<< HEAD
         config: { mode: s.mode, customKw: s.customKw, selectedFinance: s.selectedFinance, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct, laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost, acWireRatePerMeter: s.acWireRatePerMeter, dcWireRatePerMeter: s.dcWireRatePerMeter, capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours },
         recommendation: { kw: selectedKwNow, tier: selectedTierNow || 'custom', isHybrid: isHybridNow, ruleId: matchedRule ? matchedRule.id : null, pricingPackageId: matchedPricingId },
-=======
-        config: { mode: s.mode, customKw: s.customKw, selectedFinance: s.selectedFinance, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct, laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost, capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours },
-        recommendation: { kw: selectedKwNow, tier: selectedTierNow || 'custom', isHybrid: isHybridNow, ruleId: matchedRule ? matchedRule.id : null, pricingPackageId: matchedPricingId, finalPrice: genPkg.pricing.finalProposalPrice },
       }).catch(() => {});
 
-      // Persist the proposal itself immediately at generation time — not gated behind the
-      // customer choosing to email it (see migration 0007's rationale). Built from the local
-      // `snapshot` object above, not this.state.snapshot (setState above hasn't committed
-      // yet), so this call and the on-screen snapshot are guaranteed to agree. Best-effort:
-      // uploadAndSendProposal() re-finalizes with the actual send-to email later, so a failure
-      // here never blocks Generate — it only means the row appears a little later than usual.
-      window.DataService.finalizeProposal(this.state.supabaseAccessToken, {
-        id: proposalId, clientName: genPkg.client_name, clientEmail: genPkg.client_email,
-        projectName: genPkg.project_name, recommendedSystem: genPkg.recommended_system,
-        pricing: genPkg.pricing, financialAnalysis: genPkg.financial_analysis,
-        ruleId: genPkg.rule_id, pricingPackageId: genPkg.pricing_package_id, snapshot: genPkg.full_snapshot,
->>>>>>> origin/main
+      // Persist the proposal itself HERE, at generation — not when the client happens to email
+      // it. Generation is the correct lifecycle point: the saved-selection gate above has
+      // already passed, so this is a complete, client-confirmed commercial document, not a
+      // draft. Previewing a format does not reach this code (it never calls generateProposal),
+      // so an incomplete draft is still never finalized.
+      //
+      // Built from the LOCAL `snapshot` object, not this.state.snapshot — the setState above has
+      // not committed yet, so passing it explicitly is what guarantees the stored row and the
+      // on-screen document contain the same figures.
+      //
+      // Best-effort by design: uploadAndSendProposal() re-finalizes the same id later with the
+      // actual send-to address, and finalize_proposal() is an upsert, so a failure here only
+      // means the row appears a little later — it never blocks Generate.
+      const genPkg = this.getSnapshotPackage(snapshot);
+      window.DataService.getEngineeringConfigVersion().then(configVersion => {
+        return window.DataService.finalizeProposal(this.state.supabaseAccessToken, {
+          id: proposalId, clientName: genPkg.client_name, clientEmail: genPkg.client_email,
+          projectName: genPkg.project_name, recommendedSystem: genPkg.recommended_system,
+          pricing: genPkg.pricing, financialAnalysis: genPkg.financial_analysis,
+          ruleId: genPkg.rule_id, pricingPackageId: genPkg.pricing_package_id,
+          snapshot: genPkg.full_snapshot,
+          // Provenance (migration 0017): which configuration generation produced this quote,
+          // and the fingerprint that decided this id was reused rather than newly minted.
+          configVersion, inputFingerprint,
+        });
       }).catch(() => {});
     }
   };
@@ -4377,13 +4847,14 @@ class Component extends DCLogic {
         dcWireRatePerMeter: this.normalizeNonNegativeNumber(s.dcWireRatePerMeter),
         vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct,
         laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost,
+        generalRequirementsBase: s.generalRequirementsBase,
         capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours, rate: s.rate,
         inverterQty: this.getAltConfig(alt.key, s).inverterQty
       },
       boq: {
         verified: !!boq.verified,
         panelCount: boq.pkg.panelCount, panelWattage: this.getEffectivePanelWattage(),
-        panelTitle: this.PANEL.title, designKwp: boq.pkg.designKwp,
+        panelTitle: this.getEffectivePanel().title, designKwp: boq.pkg.designKwp,
         inverter: { qty: activeInverter.qty, model: activeInverter.model, brand: activeInverter.brand || null, unitCost: activeInverter.cost },
         battery: alt.systemType === 'hybrid'
           ? { qty: boq.pkg.battery.qty, model: boq.pkg.battery.model, spec: boq.pkg.battery.spec, unitCost: boq.pkg.battery.unitCost }
@@ -4686,9 +5157,12 @@ class Component extends DCLogic {
   // uses (getRecommendedKw/buildCustomPackage/buildBoq), applied to the frozen
   // state.snapshot — never live state — so these numbers match what's on screen and in the
   // PDF at generate time, not whatever the form holds if the user keeps editing afterward.
-<<<<<<< HEAD
-  getSnapshotPackage = () => {
-    const src = this.state.snapshot || this.state;
+  // srcOverride lets generateProposal() build the package from the snapshot object it has just
+  // constructed locally, BEFORE that snapshot has been committed to state. Without it, calling
+  // this during generation would read the PREVIOUS snapshot (or live state) and persist a
+  // proposal whose stored figures disagree with the document on screen.
+  getSnapshotPackage = (srcOverride) => {
+    const src = srcOverride || this.state.snapshot || this.state;
     const saved = src.savedAlternatives || [];
     // The proposal IS the saved options. The headline figures report Option 1 — a capacity the
     // client actually chose — and every option travels alongside it. Deriving these from
@@ -4728,22 +5202,6 @@ class Component extends DCLogic {
       const boq = this.buildBoq(kw, isHybrid ? 'hybrid' : 'ongrid', needsCustom ? null : tier, src, null);
       return { kw, isHybrid, panelCount: pkgData.panelCount, inverterModel: isHybrid ? pkgData.hybridInverter.model : pkgData.gridInverter.model, price: boq.finalProposalPrice, savings: kw * (src.capacityFactor / 100) * src.peakSunHours * src.rate * 30 };
     })();
-=======
-  getSnapshotPackage = (srcOverride) => {
-    const src = srcOverride || this.state.snapshot || this.state;
-    const { recommendedDisplayKw, isInvalidRange } = this.getRecommendedKw(src);
-    const mode = src.mode || 'recommended';
-    const selectedKw = mode === 'custom' ? (src.customKw || recommendedDisplayKw) : recommendedDisplayKw;
-    const selectedTier = (selectedKw === 3 || selectedKw === 6 || selectedKw === 10) ? selectedKw : 'custom';
-    const needsCustomAssessment = selectedTier === 'custom' || (mode === 'recommended' && isInvalidRange);
-    const isHybrid = src.selectedFinance === 'hybrid';
-    const pkgData = this.buildCustomPackage(selectedKw, needsCustomAssessment ? null : selectedTier, src.selectedInverterQty);
-    const boq = this.buildBoq(selectedKw, isHybrid ? 'hybrid' : 'ongrid', needsCustomAssessment ? null : selectedTier, src, src.selectedInverterQty);
-    // Same formula render() uses for monthlySavings — buildBoq() doesn't carry this figure,
-    // so it's reproduced here from src rather than left out or guessed at.
-    const dailyProduction = selectedKw * (src.capacityFactor / 100) * src.peakSunHours;
-    const monthlySavings = dailyProduction * src.rate * 30;
->>>>>>> origin/main
     return {
       proposal_id: src.id || this.state.proposalId,
       client_name: src.customer.name || 'Prospective Customer',
@@ -5328,7 +5786,7 @@ class Component extends DCLogic {
     const afterBill = Math.max(avgBill - monthlySavings, 0);
     const maxBill = Math.max(...s.bills, 1);
 
-    const panel = { brand: this.PANEL.brand, model: this.PANEL.model, wattage: this.getEffectivePanelWattage(), efficiency: 21.5, count: pkgData.panelCount };
+    const panel = { brand: this.getEffectivePanel().brand, model: this.getEffectivePanel().model, wattage: this.getEffectivePanelWattage(), efficiency: 21.5, count: pkgData.panelCount };
     const inverter = isHybrid
       ? { brand: pkgData.hybridInverter.brand, model: pkgData.hybridInverter.model, qty: pkgData.hybridInverter.qty, ratedPower: selectedKw * 1000, maxPvInput: selectedKw * 1500 }
       : { brand: 'Approved Grid-Tied', model: pkgData.gridInverter.model, qty: pkgData.gridInverter.qty, ratedPower: selectedKw * 1000, maxPvInput: selectedKw * 1500 };
@@ -5439,7 +5897,7 @@ class Component extends DCLogic {
       // renderings of the SAME array rather than two calculations.
       const optBoqLines = legacy ? this.buildBoqLines(built.boq, a.systemType, this.stateForSavedAlternative(a, src)) : boq.lines;
       const panelLineStr = legacy
-        ? built.boq.pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.PANEL.title
+        ? built.boq.pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.getEffectivePanel().title
         : boq.panelCount + ' × ' + boq.panelWattage + 'W ' + boq.panelTitle;
       const invLinesArr = invCustom
         ? (a.cart.inverters || []).map(l => this.normalizeCartQty(l.qty) + ' × ' + l.model)
@@ -5621,7 +6079,7 @@ class Component extends DCLogic {
     // equipment list, its prices and its BOQ all describe the same system.
     const hsBoq = (headlineSavedAlt && headlineSavedAlt.boq) ? headlineSavedAlt.boq : null;
     const docPanel = hsBoq
-      ? { brand: this.PANEL.brand, model: this.PANEL.model, wattage: hsBoq.panelWattage, efficiency: 21.5, count: hsBoq.panelCount }
+      ? { brand: this.getEffectivePanel().brand, model: this.getEffectivePanel().model, wattage: hsBoq.panelWattage, efficiency: 21.5, count: hsBoq.panelCount }
       : panel;
     const docInverter = hsBoq
       ? { brand: hsBoq.inverter.brand || (headlineSavedAlt.systemType === 'hybrid' ? 'Solis' : 'Approved Grid-Tied'), model: hsBoq.inverter.model, qty: hsBoq.inverter.qty, ratedPower: docKw * 1000, maxPvInput: docKw * 1500 }
@@ -5833,7 +6291,7 @@ class Component extends DCLogic {
             panelDots: Array.from({ length: Math.min(pd.panelCount, 16) }, (_, i) => i),
             panelGridStyle: 'display:grid;grid-template-columns:repeat(' + (pd.panelCount === 10 ? 5 : 4) + ',1fr);gap:3px',
             dcCapacityDisplay: (kw === 6 || kw === 10 ? this.num(kw, 0) : this.num(pd.designKwp, 2)) + ' kWp',
-            panelLine: pd.panelCount + ' × ' + this.PANEL.title,
+            panelLine: pd.panelCount + ' × ' + this.getEffectivePanel().title,
             inverterLine: pd.hybridInverter.qty + ' × ' + pd.hybridInverter.model,
             batteryLine: pd.battery.qty + ' × ' + pd.battery.model,
             batterySpec: pd.battery.spec,
@@ -5982,11 +6440,84 @@ class Component extends DCLogic {
       isAdminTabRules: s.adminTab === 'rules',
       isAdminTabPricing: s.adminTab === 'pricing',
       isAdminTabProducts: s.adminTab === 'products',
+      isAdminTabEngineering: s.adminTab === 'engineering',
+      isAdminTabSheets: s.adminTab === 'sheets',
       isAdminTabAudit: s.adminTab === 'audit',
       isAdminTabExcel: s.adminTab === 'excel',
       setAdminTabRules: this.setAdminTab('rules'),
       setAdminTabPricing: this.setAdminTab('pricing'),
       setAdminTabProducts: this.setAdminTab('products'),
+      setAdminTabEngineering: this.setAdminTab('engineering'),
+      setAdminTabSheets: this.setAdminTab('sheets'),
+      // --- Google Sheets sync panel ---
+      sheetsSyncNow: this.sheetsSyncNow,
+      sheetsApplyDecisions: this.sheetsApplyDecisions,
+      sheetsDiscardChanges: this.sheetsDiscardChanges,
+      onSheetsResolution: this.onSheetsResolution,
+      sheetsSyncNowLabel: s.sheetsBusy ? 'Working…' : 'Sync Now',
+      sheetsStatusLabel: !s.sheetsStatus ? 'Checking…' : (s.sheetsStatus.connected ? 'Connected' : 'Not Connected'),
+      sheetsStatusColor: (s.sheetsStatus && s.sheetsStatus.connected) ? '#215E45' : '#8A6A22',
+      sheetsStatusBg: (s.sheetsStatus && s.sheetsStatus.connected) ? '#E8F3EC' : '#FBF1DC',
+      sheetsLastSyncDisplay: (s.sheetsStatus && s.sheetsStatus.lastSyncAt)
+        ? new Date(s.sheetsStatus.lastSyncAt).toLocaleString('en-PH') : 'never',
+      sheetsLastSummary: (s.sheetsStatus && s.sheetsStatus.lastSyncSummary) || 'no changes recorded yet',
+      sheetsHasSetupMessage: !!(s.sheetsStatus && s.sheetsStatus.setupMessage),
+      sheetsSetupMessage: (s.sheetsStatus && s.sheetsStatus.setupMessage) || '',
+      sheetsHasError: !!(s.sheetsStatus && s.sheetsStatus.lastError),
+      sheetsErrorMessage: (s.sheetsStatus && s.sheetsStatus.lastError) || '',
+      // null (never previewed) and [] (previewed, identical) must not look the same.
+      sheetsHasChanges: !!(s.sheetsChanges && s.sheetsChanges.length),
+      sheetsChangeCountLabel: (s.sheetsChanges || []).length + ' difference(s) found — choose what to do with each, then Apply.',
+      sheetsChangeRows: (s.sheetsChanges || []).map(c => {
+        const key = this.sheetsChangeKey(c);
+        const chosen = (s.sheetsDecisions || {})[key] || 'skip';
+        const btn = (active, activeBg) => 'font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 10px;cursor:pointer;'
+          + (active ? ('background:' + activeBg + ';color:#fff') : 'background:#F0EDE5;color:#3A4756');
+        const entityLabel = { products: 'Product', pricing_packages: 'Pricing', calculation_rules: 'Rule' }[c.entityType] || c.entityType;
+        return {
+          key,
+          title: entityLabel + ' ' + c.key + (c.kind === 'create' ? ' — NEW record from the Sheet' : ' · ' + c.field),
+          dbDisplay: c.kind === 'create' ? '(does not exist)' : JSON.stringify(c.dbValue),
+          sheetDisplay: JSON.stringify(c.sheetValue),
+          // The conflict signal: when and by which path the database value was last set. A row
+          // last written by the Admin UI more recently than the Sheet edit is very likely a
+          // deliberate change the Sheet would clobber — shown, never auto-resolved.
+          provenance: c.dbUpdatedAt
+            ? ('Database last changed ' + new Date(c.dbUpdatedAt).toLocaleString('en-PH') + ' via ' + (c.dbUpdatedSource || 'unknown'))
+            : 'No recorded change history for this database row.',
+          useSheetStyle: btn(chosen === 'use_sheet', '#B9822A'),
+          keepDbStyle: btn(chosen === 'keep_database', '#16232F'),
+          skipStyle: btn(chosen === 'skip', '#667485'),
+        };
+      }),
+      sheetsHasWarnings: !!(s.sheetsWarnings && s.sheetsWarnings.length),
+      sheetsWarningRows: (s.sheetsWarnings || []).map((text, i) => ({ id: i, text })),
+      // Engineering tab rows. Rendered from the draft when one exists, otherwise from whatever
+      // getEffective*() currently resolves to — so the form always shows the figures the
+      // calculation engine is actually using, never a separate copy of them.
+      engineeringConfigRows: (() => {
+        const d = this.engineeringDraftOrCurrent();
+        return this.ENGINEERING_CONFIG_KEYS.map(key => ({ key, label: this.ENGINEERING_CONFIG_LABELS[key], value: d.config[key] }));
+      })(),
+      engineeringAnchorRows: (() => {
+        const d = this.engineeringDraftOrCurrent();
+        const rows = [];
+        for (const anchor of ['a6', 'a10']) {
+          const prefix = anchor === 'a6' ? '6 kW · ' : '10 kW · ';
+          for (const f of this.ENGINEERING_ANCHOR_FIELDS) {
+            rows.push({ key: anchor + '.' + f, label: prefix + this.ENGINEERING_ANCHOR_LABELS[f], value: d[anchor][f] });
+          }
+        }
+        return rows;
+      })(),
+      onEngineeringConfigChange: this.onEngineeringConfigChange,
+      onEngineeringAnchorChange: this.onEngineeringAnchorChange,
+      saveEngineeringConfig: this.saveEngineeringConfig,
+      cancelEngineeringConfig: this.cancelEngineeringConfig,
+      engineeringIsDirty: !!s.engineeringDraft,
+      // True when app_settings could not be read, so the form is showing the shipped constants.
+      // Surfaced because saving from that state CREATES the rows rather than updating them.
+      engineeringUsesFallback: !(s.dbSettings && s.dbSettings.engineering_config),
       setAdminTabAudit: this.setAdminTab('audit'),
       setAdminTabExcel: this.setAdminTab('excel'),
       adminTabBtnStyle: (active) => 'font:700 11px Inter,sans-serif;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;' + (active ? 'background:#16232F;color:#fff' : 'background:#F0EDE5;color:#3A4756'),
@@ -5999,7 +6530,7 @@ class Component extends DCLogic {
         id: r.id, summary: this.num(r.min_value, 0) + ' – ' + this.num(r.max_value, 0) + ' → ' + this.num(r.recommended_kw, 1) + ' kW',
         priority: r.priority, activeLabel: r.active ? 'Active' : 'Disabled',
         activeStyle: 'font:700 10px Inter,sans-serif;padding:3px 8px;border-radius:999px;' + (r.active ? 'background:#E8F3EC;color:#2E7D5B' : 'background:#F0EDE5;color:#98A3AD'),
-        onEdit: this.editRuleDraft(r), onDelete: this.deleteRule(r.id),
+        onEdit: this.editRuleDraft(r), onDeactivate: this.deactivateRule(r.id),
       })),
       hasRuleDraft: !!s.adminRuleDraft,
       adminRuleDraft: s.adminRuleDraft || {},
@@ -6013,7 +6544,7 @@ class Component extends DCLogic {
         detail: 'base ₱' + this.num(p.base_price, 0) + ' + install ₱' + this.num(p.installation_price, 0) + ' + other ₱' + this.num(p.additional_costs, 0),
         activeLabel: p.active ? 'Active' : 'Disabled',
         activeStyle: 'font:700 10px Inter,sans-serif;padding:3px 8px;border-radius:999px;' + (p.active ? 'background:#E8F3EC;color:#2E7D5B' : 'background:#F0EDE5;color:#98A3AD'),
-        onEdit: this.editPricingDraft(p), onDelete: this.deletePricing(p.id),
+        onEdit: this.editPricingDraft(p), onDeactivate: this.deactivatePricing(p.id),
       })),
       hasPricingDraft: !!s.adminPricingDraft,
       adminPricingDraft: s.adminPricingDraft || {},
@@ -6029,7 +6560,7 @@ class Component extends DCLogic {
         detail: (p.wattage_or_capacity ? p.wattage_or_capacity + ' · ' : '') + '₱' + this.num(p.unit_price, 0),
         activeLabel: p.active ? 'Active' : 'Disabled',
         activeStyle: 'font:700 10px Inter,sans-serif;padding:3px 8px;border-radius:999px;' + (p.active ? 'background:#E8F3EC;color:#2E7D5B' : 'background:#F0EDE5;color:#98A3AD'),
-        onEdit: this.editProductDraft(p), onDelete: this.deleteProduct(p.id),
+        onEdit: this.editProductDraft(p), onDeactivate: this.deactivateProduct(p.id),
       })),
       hasProductDraft: !!s.adminProductDraft,
       adminProductDraft: s.adminProductDraft || {},
@@ -6040,9 +6571,36 @@ class Component extends DCLogic {
       productCategoryOptions: ['panel', 'inverter', 'battery'],
 
       // --- Audit log ---
-      adminAuditRows: (s.adminAuditLogs || []).map(a => ({
-        id: a.id, when: new Date(a.created_at).toLocaleString('en-PH'), summary: a.action.toUpperCase() + ' · ' + a.entity_type + ' #' + String(a.entity_id).slice(0, 8),
-      })),
+      // An audit row is only useful if it says WHAT changed. The previous summary was the action,
+      // the table and eight characters of an opaque uuid — enough to prove something happened,
+      // useless for answering "who changed the 6 kW price and what was it before?". These rows
+      // now name the record and diff the fields that actually differ.
+      adminAuditRows: (s.adminAuditLogs || []).map(a => {
+        const oldV = a.old_value || {}, newV = a.new_value || {};
+        const row = a.new_value || a.old_value || {};
+        // A human-recognisable name for the record, per table.
+        const label = row.model ? [row.brand, row.model].filter(Boolean).join(' ')
+          : row.system_kw != null ? row.system_kw + ' kW package'
+          : row.min_value != null ? '₱' + row.min_value + '–₱' + row.max_value + ' rule'
+          : row.key ? row.key
+          : String(a.entity_id || '').slice(0, 8);
+        // Field-level diff, skipping the bookkeeping columns the triggers maintain — listing
+        // updated_at on every single edit would bury the change the reader is looking for.
+        const skip = { updated_at: 1, created_at: 1, updated_by: 1, updated_source: 1, id: 1 };
+        const changes = a.action === 'update'
+          ? Object.keys(newV).filter(k => !skip[k] && JSON.stringify(oldV[k]) !== JSON.stringify(newV[k]))
+              .map(k => k + ': ' + JSON.stringify(oldV[k]) + ' → ' + JSON.stringify(newV[k]))
+          : [];
+        const verb = a.action === 'insert' ? 'Created' : a.action === 'delete' ? 'Deleted'
+          : (oldV.active === true && newV.active === false) ? 'Deactivated'
+          : (oldV.active === false && newV.active === true) ? 'Reactivated' : 'Updated';
+        const sourceLabel = { admin_ui: 'Admin', excel_import: 'Excel import', google_sheets: 'Google Sheets', system: 'System' }[a.source] || a.source || 'Admin';
+        return {
+          id: a.id,
+          when: new Date(a.created_at).toLocaleString('en-PH'),
+          summary: verb + ' ' + label + ' · ' + sourceLabel + (changes.length ? ' · ' + changes.join(', ') : ''),
+        };
+      }),
 
       // --- Excel import (admin only) ---
       excelImportIsIdle: s.excelImportStep === 'idle',
@@ -6074,7 +6632,7 @@ class Component extends DCLogic {
         const p = bh.pkg;
         return {
           label: kw + ' kW Package (' + p.designKwp.toFixed(2) + ' kWp designed)',
-          panelCount: p.panelCount, panelWatt: this.PANEL.wattage, designKwp: p.designKwp,
+          panelCount: p.panelCount, panelWatt: this.getEffectivePanel().wattage, designKwp: p.designKwp,
           hybridInverter: p.hybridInverter.qty + ' × ' + p.hybridInverter.model, gridInverter: p.gridInverter.model,
           battery: p.battery.qty + ' × ' + p.battery.model + ' (Hybrid only)',
           hybridFinalDisplay: this.num(bh.finalProposalPrice, 2), gridFinalDisplay: this.num(bg.finalProposalPrice, 0)
@@ -6228,7 +6786,7 @@ class Component extends DCLogic {
       activeAltRecommendedInverter: activeAlt ? (isHybrid ? activeAlt.boq.pkg.hybridInverter : activeAlt.boq.pkg.gridInverter) : null,
       activeAltRecommendedBatteryDisplay: activeAlt ? (activeAlt.systemType === 'hybrid' ? activeAlt.boq.pkg.battery.qty + ' × ' + activeAlt.boq.pkg.battery.model : 'No battery (On-Grid)') : '',
       activeAltRecommendedInverterDisplay: activeAlt ? ((isHybrid ? activeAlt.boq.pkg.hybridInverter.qty : activeAlt.boq.pkg.gridInverter.qty) + ' × ' + (isHybrid ? activeAlt.boq.pkg.hybridInverter.model : activeAlt.boq.pkg.gridInverter.model)) : '',
-      activeAltPanelDisplay: activeAlt ? (activeAlt.boq.pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.PANEL.title) : '',
+      activeAltPanelDisplay: activeAlt ? (activeAlt.boq.pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.getEffectivePanel().title) : '',
       onUseRecommendedDesign: () => activeAlt && this.setAltModeRecommended(activeAlt.key),
       onCustomizeComponents: () => activeAlt && this.setAltModeCustom(activeAlt.key),
       showBatterySection: !!activeAlt && activeAlt.systemType === 'hybrid',
@@ -6479,11 +7037,11 @@ class Component extends DCLogic {
         const hybridCard = activeAlt ? activeAlt.systemType === 'hybrid' : isHybrid;
         const inv = hybridCard ? p.hybridInverter : p.gridInverter;
         return [
-          { category: 'panel', isPanel: true, isInverter: false, isBattery: false, title: this.PANEL.title, model: this.PANEL.model, spec: this.PANEL.spec + ' · Qty: ' + p.panelCount, image: this.PANEL.image },
+          { category: 'panel', isPanel: true, isInverter: false, isBattery: false, title: this.getEffectivePanel().title, model: this.getEffectivePanel().model, spec: this.getEffectivePanel().spec + ' · Qty: ' + p.panelCount, image: this.getEffectivePanel().image },
           hybridCard
             ? { category: 'inverter', isPanel: false, isInverter: true, isBattery: false, title: inv.model, model: inv.brand, spec: (inv.qty > 1 ? inv.qty + ' × ' : '') + inv.rating + 'kW Hybrid Inverter', image: this.INVERTER_IMAGE }
             : { category: 'inverter', isPanel: false, isInverter: true, isBattery: false, title: 'Grid-Tied Inverter', model: inv.model, spec: (inv.qty > 1 ? inv.qty + ' × ' : '') + inv.rating + 'kW Grid-Tied Inverter', image: this.INVERTER_IMAGE }
-        ].concat(hybridCard ? [{ category: 'battery', isPanel: false, isInverter: false, isBattery: true, title: p.battery.model, model: '', spec: p.battery.spec + (p.battery.qty > 1 ? ' · Qty: ' + p.battery.qty : ''), image: this.BATTERY.image }] : []);
+        ].concat(hybridCard ? [{ category: 'battery', isPanel: false, isInverter: false, isBattery: true, title: p.battery.model, model: '', spec: p.battery.spec + (p.battery.qty > 1 ? ' · Qty: ' + p.battery.qty : ''), image: this.getEffectiveBattery().image }] : []);
       })(),
       configValid: !isHybrid || configCheck.ok,
       configInvalid: isHybrid && !configCheck.ok,
@@ -6519,9 +7077,9 @@ class Component extends DCLogic {
       docDailyProductionDisplay: this.num(docDailyProduction, 1),
       selectedCostDisplay: this.num(docCost, 0),
       selectedPaybackYearsDisplay: this.num(docPaybackYears, 2),
-      panelImage: this.PANEL.image,
+      panelImage: this.getEffectivePanel().image,
       inverterImage: this.INVERTER_IMAGE,
-      batteryImage: this.BATTERY.image,
+      batteryImage: this.getEffectiveBattery().image,
       heroPropertyImage: 'https://images.unsplash.com/photo-1745187946672-2c1d8cf26a2b?w=1400&q=80&auto=format&fit=crop',
       proposalMetrics: [
         { icon: '₱', value: '₱' + this.num(avgBill, 0), label: 'Current Monthly Bill' },

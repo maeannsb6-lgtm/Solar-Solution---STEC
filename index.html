@@ -863,49 +863,38 @@
                       </sc-for>
                     </div>
 
-                    <!-- BOQ SUMMARY — compact by default, expandable to the full frozen line items -->
-                    <div style="margin-top:18px;background:#F7F5EF;border-radius:12px;padding:16px 18px">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
-                        <div style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.04em">BILL OF QUANTITIES — {{ opt.capacityDisplay }}</div>
-                        <button onClick="{{ opt.onToggleBoq }}" data-noprint style="{{ reviewEditBtnStyle }}">{{ opt.boqToggleLabel }}</button>
+                    <!-- BOQ — mirrors the source sheet's collapsed A1-H group layout. -->
+                    <div style="margin-top:18px;background:#fff;border:1px solid rgba(22,35,47,0.12);border-radius:12px;overflow:hidden">
+                      <div style="padding:16px 18px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                        <div><div style="font:800 12px 'Plus Jakarta Sans',sans-serif;color:#16232F;letter-spacing:.04em">BILL OF QUANTITIES — {{ opt.capacityDisplay }}</div><div style="font:500 10px Inter,sans-serif;color:#667485;margin-top:3px">Pricing and quantities follow STEC -BOQ (3).xlsx · BOQ and SIZING sheets</div></div>
+                        <div style="font:700 10px Inter,sans-serif;color:#215E45;background:#E8F3EC;border-radius:999px;padding:6px 10px">STEC ACTUAL</div>
                       </div>
-                      <div style="display:flex;flex-direction:column;gap:8px">
-                        <sc-for list="{{ opt.boqSummaryRows }}" as="brow" hint-placeholder-count="5">
-                          <div style="display:flex;justify-content:space-between;gap:12px;font:500 12px Inter,sans-serif;color:#3A4756;background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:8px;padding:9px 11px">
-                            <span style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.02em">＋ {{ brow.label }}</span><span style="font:700 12px Inter,sans-serif;color:#16232F;white-space:nowrap">₱{{ brow.amountDisplay }}</span>
+                      <sc-if value="{{ opt.showExcelBoq }}" hint-placeholder-val="{{ true }}">
+                        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><div style="min-width:760px">
+                          <div style="display:grid;grid-template-columns:115px minmax(260px,1fr) 120px minmax(240px,1fr);border-top:1px solid #B8B8B8;border-left:1px solid #B8B8B8;font:600 11px Inter,sans-serif;color:#16232F">
+                            <div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777">Project:</div><div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777">{{ opt.boqProjectDisplay }}</div><div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777">Type of System</div><div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777">{{ opt.boqSystemTypeDisplay }}</div>
+                            <div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777">Solar Capacity</div><div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777">{{ opt.capacityDisplay }}</div><div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777">Battery Capacity</div><div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777">{{ opt.boqBatteryCapacityDisplay }}</div>
+                            <div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777">Client:</div><div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777">{{ opt.boqClientDisplay }}</div><div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777">Location:</div><div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777">{{ opt.boqLocationDisplay }}</div>
+                            <div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777">DC Capacity (kWp)</div><div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777">{{ opt.boqDcCapacityDisplay }}</div><div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777"></div><div style="padding:6px;border-right:1px solid #B8B8B8;border-bottom:1px dotted #777"></div>
                           </div>
-                        </sc-for>
-                      </div>
-                      <sc-if value="{{ opt.showBoqSummaryNote }}" hint-placeholder-val="{{ false }}">
-                        <p style="margin:10px 0 0;font:400 11px Inter,sans-serif;color:#98A3AD;line-height:1.5">{{ opt.boqSummaryNote }}</p>
-                      </sc-if>
-
-                      <sc-if value="{{ opt.showBoqDetail }}" hint-placeholder-val="{{ false }}">
-                        <div style="{{ boqTableWrapStyle }}">
-                          <div style="min-width:420px;border-top:1px solid rgba(22,35,47,0.1);padding-top:12px">
-                            <div style="display:flex;justify-content:space-between;gap:12px;font:700 10px Inter,sans-serif;color:#667485;letter-spacing:.04em;padding-bottom:8px">
-                              <span>ITEM &amp; DESCRIPTION</span><span>AMOUNT</span>
+                          <div style="display:grid;grid-template-columns:50px minmax(220px,1fr) 42px 42px 70px 70px 80px 80px 92px;text-align:center;font:800 9px Inter,sans-serif;color:#16232F;border-left:1px solid #777">
+                            <div style="background:#12AFE1;padding:9px 5px;border-right:1px solid #777;border-bottom:1px solid #777">Item No.</div><div style="background:#12AFE1;padding:9px 5px;border-right:1px solid #777;border-bottom:1px solid #777">Description</div><div style="background:#12AFE1;padding:9px 5px;border-right:1px solid #777;border-bottom:1px solid #777">Qty</div><div style="background:#12AFE1;padding:9px 5px;border-right:1px solid #777;border-bottom:1px solid #777">Unit</div><div style="background:#FFF4D7;padding:5px;border-right:1px solid #777;border-bottom:1px solid #777">UNIT COST<br>(PHP)<br>Materials</div><div style="background:#FFF4D7;padding:5px;border-right:1px solid #777;border-bottom:1px solid #777">UNIT COST<br>(PHP)<br>Labor</div><div style="background:#FFF4D7;padding:5px;border-right:1px solid #777;border-bottom:1px solid #777">TOTAL COST<br>(PHP)<br>Materials</div><div style="background:#FFF4D7;padding:5px;border-right:1px solid #777;border-bottom:1px solid #777">TOTAL COST<br>(PHP)<br>Labor</div><div style="background:#FFE8AA;padding:9px 5px;border-right:1px solid #777;border-bottom:1px solid #777">Total Amount<br>(PHP)</div>
+                          </div>
+                          <sc-for list="{{ opt.boqSections }}" as="bsec" hint-placeholder-count="8">
+                            <div style="display:grid;grid-template-columns:50px minmax(220px,1fr) 42px 42px 70px 70px 80px 80px 92px;border-left:1px solid #777;background:#E5EFF7;align-items:stretch">
+                              <div style="padding:8px 6px;border-right:1px dotted #777;border-bottom:1px dotted #777;display:flex;align-items:center;gap:7px;font:800 11px Inter,sans-serif;color:#16232F"><button onClick="{{ bsec.onToggle }}" data-noprint aria-label="Toggle {{ bsec.title }}" style="width:22px;height:22px;border:1px solid #6B7280;border-radius:4px;background:#fff;color:#16232F;font:800 14px/1 Inter,sans-serif;cursor:pointer">{{ bsec.toggleLabel }}</button>{{ bsec.code }}</div>
+                              <div style="padding:7px 8px;border-right:1px dotted #777;border-bottom:1px dotted #777"><div style="font:800 11px Inter,sans-serif;color:#16232F">{{ bsec.title }}</div><div style="font:500 10px Inter,sans-serif;color:#3A4756;line-height:1.35;margin-top:2px">{{ bsec.summary }}</div></div>
+                              <div style="grid-column:3 / 8;border-right:1px dotted #777;border-bottom:1px dotted #777"></div><div style="padding:8px 5px;border-right:1px dotted #777;border-bottom:1px dotted #777;text-align:center;font:800 9px Inter,sans-serif;color:#16232F">{{ bsec.subtotalLabel }}</div><div style="padding:8px 7px;border-right:1px solid #777;border-bottom:1px dotted #777;text-align:right;font:800 11px Inter,sans-serif;color:#16232F">{{ bsec.subtotalDisplay }}</div>
                             </div>
-                            <sc-for list="{{ opt.boqLines }}" as="line" hint-placeholder-count="8">
-                              <div style="display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid rgba(22,35,47,0.06)">
-                                <div>
-                                  <div style="font:700 12px Inter,sans-serif;color:#16232F">{{ line.label }}</div>
-                                  <div style="font:500 11px Inter,sans-serif;color:#667485;line-height:1.5">{{ line.detail }}</div>
-                                </div>
-                                <div style="font:700 12px Inter,sans-serif;color:#16232F;white-space:nowrap">₱{{ line.amountDisplay }}</div>
+                            <sc-if value="{{ bsec.expanded }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ bsec.lines }}" as="bline" hint-placeholder-count="3">
+                              <div style="display:grid;grid-template-columns:50px minmax(220px,1fr) 42px 42px 70px 70px 80px 80px 92px;border-left:1px solid #777;background:#fff;font:500 9px Inter,sans-serif;color:#16232F">
+                                <div style="padding:7px;text-align:center;border-right:1px dotted #777;border-bottom:1px dotted #777">{{ bline.itemNo }}</div><div style="padding:7px;border-right:1px dotted #777;border-bottom:1px dotted #777">{{ bline.description }}</div><div style="padding:7px;text-align:center;border-right:1px dotted #777;border-bottom:1px dotted #777">{{ bline.qtyDisplay }}</div><div style="padding:7px;text-align:center;border-right:1px dotted #777;border-bottom:1px dotted #777">{{ bline.unit }}</div><div style="padding:7px;text-align:right;border-right:1px dotted #777;border-bottom:1px dotted #777">{{ bline.materialUnitCostDisplay }}</div><div style="padding:7px;text-align:right;border-right:1px dotted #777;border-bottom:1px dotted #777">{{ bline.laborUnitCostDisplay }}</div><div style="padding:7px;text-align:right;border-right:1px dotted #777;border-bottom:1px dotted #777">{{ bline.materialTotalDisplay }}</div><div style="padding:7px;text-align:right;border-right:1px dotted #777;border-bottom:1px dotted #777">{{ bline.laborTotalDisplay }}</div><div style="padding:7px;text-align:right;border-right:1px solid #777;border-bottom:1px dotted #777;font-weight:700">{{ bline.amountDisplay }}</div>
                               </div>
-                            </sc-for>
-                          </div>
-                        </div>
+                            </sc-for></sc-if>
+                          </sc-for>
+                          <div style="display:grid;grid-template-columns:50px minmax(220px,1fr) 42px 42px 70px 70px 80px 80px 92px;border-left:1px solid #777;background:#8FD14F;font:800 10px Inter,sans-serif;color:#16232F"><div style="grid-column:1 / 8;padding:10px;border-right:1px dotted #496B2A;border-bottom:1px solid #496B2A">TOTAL</div><div style="padding:10px 5px;text-align:center;border-right:1px dotted #496B2A;border-bottom:1px solid #496B2A">TOTAL VAT INC:</div><div style="padding:10px 7px;text-align:right;border-right:1px solid #496B2A;border-bottom:1px solid #496B2A">{{ opt.boqTotalVatIncDisplay }}</div></div>
+                        </div></div>
                       </sc-if>
-
-                      <div style="border-top:1px solid rgba(22,35,47,0.12);margin-top:12px;padding-top:12px;display:flex;flex-direction:column;gap:7px">
-                        <div style="display:flex;justify-content:space-between;gap:12px;font:600 12px Inter,sans-serif;color:#3A4756"><span>BOQ Subtotal (VAT-exclusive)</span><span style="white-space:nowrap">₱{{ opt.boqSubtotalDisplay }}</span></div>
-                        <div style="display:flex;justify-content:space-between;gap:12px;font:600 12px Inter,sans-serif;color:#3A4756"><span>{{ opt.boqMarkupLabel }}</span><span style="white-space:nowrap">₱{{ opt.boqMarkupDisplay }}</span></div>
-                        <div style="display:flex;justify-content:space-between;gap:12px;font:500 11px Inter,sans-serif;color:#98A3AD"><span>{{ opt.boqVatLabel }}</span><span style="white-space:nowrap">₱{{ opt.vatAmountDisplay }}</span></div>
-                        <div style="display:flex;justify-content:space-between;gap:12px;font:500 11px Inter,sans-serif;color:#98A3AD"><span>Total VAT-inclusive — reference</span><span style="white-space:nowrap">₱{{ opt.vatInclusiveDisplay }}</span></div>
-                        <div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:1px solid rgba(22,35,47,0.12);padding-top:9px"><span style="font:800 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">FINAL PROJECT PRICE</span><span style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;white-space:nowrap">₱{{ opt.finalPriceDisplay }}</span></div>
-                      </div>
                     </div>
 
                     <!-- FINANCIAL REVIEW — the option's own frozen figures -->
@@ -3127,7 +3116,7 @@ class Component extends DCLogic {
   BATTERY = { title: 'Pylontech FIDUS Battery', model: 'FB-L', spec: '16 kWh · 51.2V', unitCost: 113000, image: 'data:image/svg+xml,%3Csvg width="200" height="200" xmlns="http://www.w3.org/2000/svg"%3E%3Crect fill="%235a6a7a" width="200" height="200"/%3E%3Ctext x="50%" y="50%" font-size="16" fill="%23fff" text-anchor="middle" dominant-baseline="middle"%3EBattery Unit%3C/text%3E%3C/svg%3E' };
   INVERTER_IMAGE = 'data:image/svg+xml,%3Csvg width="200" height="200" xmlns="http://www.w3.org/2000/svg"%3E%3Crect fill="%23333333" width="200" height="200"/%3E%3Ctext x="50%" y="50%" font-size="18" fill="%23fff" text-anchor="middle" dominant-baseline="middle"%3EInverter%3C/text%3E%3C/svg%3E';
   PACKAGES = {
-    3: { panelCount: 5, hybridInverterModel: 'SOLIS S6-EH1P5K-L-PLUS Inverter', hybridInverterRating: 5, hybridInverterQty: 1, batteryModel: 'FOX ESS 5.76kwh Battery (100Ah) IP65', batterySpec: '5.76 kWh · 100Ah · IP65', batteryUnitCost: 57500, batteryQty: 1, hybridVatEx: 239696.58, hybridFinal: 323590.39 },
+    3: { panelCount: 5, hybridInverterModel: 'SOLIS S6-EH1P5K-L-PLUS Inverter', hybridInverterRating: 5, hybridInverterQty: 1, batteryModel: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', batterySpec: '16 kWh · 51.2V', batteryUnitCost: 113000, batteryQty: 1, hybridVatEx: 0, hybridFinal: 0 },
     6: { panelCount: 10, hybridInverterModel: 'SOLIS S6-EH1P6K-L-PLUS Inverter', hybridInverterRating: 6, hybridInverterQty: 1, batteryModel: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', batterySpec: '16 kWh · 51.2V', batteryUnitCost: 113000, batteryQty: 1, hybridVatEx: 347858.4333, hybridFinal: 469608.89 },
     10: { panelCount: 16, hybridInverterModel: 'SOLIS S6-EH1P10K-L-PLUS Inverter', hybridInverterRating: 10, hybridInverterQty: 1, batteryModel: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', batterySpec: '16 kWh · 51.2V', batteryUnitCost: 113000, batteryQty: 1, hybridVatEx: 439908.6333, hybridFinal: 593876.655 }
   };
@@ -3142,9 +3131,54 @@ class Component extends DCLogic {
     { rating: 16, brand: 'Solis', model: 'SOLIS S6-EH1P16K03-NV-YD-L Inverter', cost: 113000 }
   ];
   GRID_INVERTERS = [
-    { rating: 3, model: 'Goodwe 3kW Gridtie', cost: 16000 }, { rating: 5, model: 'Goodwe 5kW Gridtie', cost: 26200 },
-    { rating: 6, model: 'Goodwe 6kW Gridtie', cost: 27200 }, { rating: 8, model: 'Goodwe 8kW Gridtie', cost: 33500 },
-    { rating: 10, model: 'Skyworth 10kW On-Grid', cost: 45000 }
+    { rating: 3, model: 'Goodwe 3 kW Gridtie Inverter', cost: 16000 }, { rating: 5, model: 'Goodwe 5 kW Gridtie Inverter', cost: 26200 },
+    { rating: 6, model: 'Goodwe 6 kW Gridtie Inverter', cost: 27200 }, { rating: 8, model: 'Goodwe 8 kW Gridtie Inverter', cost: 33500 },
+    { rating: 10, model: 'SKYWORTH On Grid Inverter 10 kW Single Phase', cost: 45000 }
+  ];
+  // Exact data model transcribed from the BOQ and SIZING sheets in STEC -BOQ (3).xlsx.
+  // q is [3 kW, 6 kW, 10 kW]. qh/qg preserve the workbook's separate Hybrid/Grid-Tied columns.
+  // Every normal line uses BOQ I/J = unit cost × quantity × (1 + U2), where U2 is 35%.
+  BOQ_EXCEL_PROFIT_RATE = 0.35;
+  BOQ_EXCEL_SECTIONS = [
+    { code:'A1', title:'GENERAL REQUIREMENTS', summary:'Insurances, Safety Supervision, Labor Cost, Delivery and Logistics, Testing and Commissioning', items:[] },
+    { code:'B', title:'PV MOUNTING STRUCTURE', summary:'End clamp, Mid Clamp, PV rail, L Foot, Grounding Clip, Grounding Lug, Rail Connector / Splice', items:[
+      ['End Clamp (33mm)','pc',30,[8,8,12]], ['Mid Clamp (33mm)','pc',30,[8,20,30]], ['PV Rail (2400mm)','pc',480,[6,12,18]],
+      ['L Feet w/ Metal Screw and EPDM Rubber','pc',55,[16,32,72]], ['Grounding Clip','pc',7,[5,20,30]],
+      ['Grounding Lug','pc',30,[4,4,6]], ['Rail Connector / Splice','pc',43,[4,8,12]]
+    ]},
+    { code:'C', title:'DC CABLES AND ACCESSORIES', summary:'DC Cables, MC4 connector, Communication cable, Connector', items:[
+      ['4mm DC Cable','lm',42,null,[60,80,120],[60,100,120]], ['MC4 Connector','pairs',35,[8,8,12]],
+      ['Communication Cable (RS485, LAN)','lm',52.6,null,[6,5,12],[6,10,12]], ['Connector','pc',50,null,[8,6,12],[8,10,12]]
+    ]},
+    { code:'D', title:'AC CABLES & ACCESSORIES', summary:'AC cables, CT cables', items:[
+      ['3.5 mm sq. Cu THHN/THWN-2 600V - Black','lm',64,[30,0,0],null,null,0], ['3.5 mm sq. Cu THHN/THWN-2 600V - White','lm',64,[30,0,0],null,null,0],
+      ['5.5 mm sq. Cu THHN/THWN-2 600V - Black','lm',57,[0,30,0],null,null,0], ['5.5 mm sq. Cu THHN/THWN-2 600V - White','lm',57,[0,30,0],null,null,0],
+      ['14 mm sq. Cu THHN/THWN-2 600V - Black','lm',138,[0,0,30],null,null,0], ['14 mm sq. Cu THHN/THWN-2 600V - White','lm',138,[0,0,30],null,null,0],
+      ['1.25 mm sq. Cu THHN/THWN-2 600V','lm',30,null,[25,35,25],[25,25,25],0]
+    ]},
+    { code:'E', title:'CONDUITS, PULLBOXES & CABLETRAYS', summary:'Conduits, Connectors, Flexible Conduit, Square Box, Cable Trays, Moulding white, Consumables', items:[
+      ['1/2" Flexible Conduit HDPE (CT wire)','lm',52,[25,25,25]], ['1/2" HDPE Connector (CT wire)','pc',34.5,[4,4,4]],
+      ['3/4" HDPE Conduit','lm',34.5,[25,25,25]], ['3/4" HDPE Connector','pc',36.3,[4,4,4]],
+      ['1" Flexible Conduit HDPE','pc',36,[25,25,25]], ['1" HDPE Connector','lm',51.75,[4,4,4]],
+      ['Square Box 100 x 100 x 55 mm NEMA 3R','pc',200,[2,2,2]], ['60mm x 40mm cable tray, 2m length','pc',200,[1,1,1]],
+      ['1.5in x 1.5in x 8ft Plastic Moulding White (AC)','pc',800,[5,5,5]], ['Roof Sealant (Prosil)','pc',246,[1,1,1]],
+      ['Cable Ties','box',120,[1,1,1]], ['Electrical Tape','pc',52,[1,1,1],null,null,0], ['Blind Rivet','box',140,[1,1,1]],
+      ['Metal C-Clamps','pc',20,[30,30,30]], ['Tux and Screw','pairs',2.5,[30,30,30]]
+    ]},
+    { code:'F', title:'PANELBOARDS & PROTECTIVE DEVICES', summary:'Distribution Box, AC Breaker, DC Breaker, DC SPD, AC SPD, ATS, Battery Breaker, Battery Cables, Critical Loads', items:[
+      ['12 Ways Surface Mounted Distribution box','pc',320,[2,2,2]], ['AC Breaker, 20AT, 2-pole','pc',220,[2,0,0]],
+      ['AC Breaker, 30AT, 2-pole','pc',220,[0,2,0]], ['AC Breaker, 50AT, 2-pole','pc',300,[0,0,2]],
+      ['DC Breaker, 20AT, 1000Vdc, 2-pole','pc',350,[2,2,2]], ['Solar DC SPD 40kA 1000V dc','pc',500,[2,2,2]],
+      ['Solar AC SPD 40kA','pc',400,[1,1,1]], ['ATS 20AT 230V 2-POLE','pc',1600,null,[1,0,0],[1,0,0]],
+      ['ATS 30AT 230V 2-POLE','pc',1660,null,[0,1,0],[0,0,0]], ['ATS 60AT 230V 2-POLE','pc',1200,null,[0,0,1],[0,0,0]],
+      ['Battery Breaker  150AT DC with enclosure','assy',2800,null,[1,1,1],[0,0,0]], ['Battery Cables and lugs (set)','set',3000,null,[1,1,1],[0,0,0]],
+      ['Critical Loads Installation','lot',10000,null,[1,1,1],[0,0,0]]
+    ]},
+    { code:'G', title:'GROUNDING SYSTEM', summary:'Ground Rod, Ground Bus, Ground Wire, Ground Clamps', items:[
+      ['Gnd Rod Cu Clad Steel 20mm Dia. x 3m L','pc',500,[1,1,1]], ['2.0mm² Green THHN','lm',46.58,[30,30,30]],
+      ['Ground Bus','pc',1000,[1,1,1]], ['Grounding Clamps','pc',40,[1,1,1]]
+    ]},
+    { code:'H', title:'MAJOR COMPONENTS', summary:'Solar Panels, Inverter, Battery Storage', items:[] }
   ];
   // ==========================================================================
   // CUSTOMIZABLE COMPONENT CATALOGS (add-to-cart)
@@ -3237,8 +3271,9 @@ class Component extends DCLogic {
   // An admin-configured products row always outranks the hardcoded figure, matching every other
   // getEffective*() hook. Falls back to the catalog price, then to "unpriced".
   getCatalogUnitPrice(entry, category) {
-    const row = (this.state.dbProducts || []).find(x => x.category === category && x.active !== false && x.model === entry.model);
-    if (row && row.unit_price != null && Number(row.unit_price) > 0) return Number(row.unit_price);
+    // The workbook is the pricing authority requested for this proposal flow. Keeping this lookup
+    // on the transcribed STEC Actual/fallback value prevents an older database seed from silently
+    // changing a BOQ line away from the supplied Excel file.
     return (entry.unitPrice != null && entry.unitPrice > 0) ? entry.unitPrice : null;
   }
   getPanelCatalog() {
@@ -3264,36 +3299,22 @@ class Component extends DCLogic {
   // above/below when state.dbRules/dbPricing/dbProducts is null (unconfigured or not yet
   // loaded) so current engineering behavior is unchanged until Supabase is seeded+configured.
   getEffectivePackages() {
-    const dbPricing = this.state.dbPricing;
-    if (!dbPricing || !dbPricing.length) return this.PACKAGES;
-    const merged = {};
-    for (const tier of [3, 6, 10]) {
-      const row = dbPricing.find(p => Number(p.system_kw) === tier && p.active !== false);
-      merged[tier] = row ? { ...this.PACKAGES[tier], hybridVatEx: Number(row.base_price), hybridFinal: Number(row.total_price) } : this.PACKAGES[tier];
-    }
-    return merged;
+    return this.PACKAGES;
   }
   getEffectivePanelUnitCost() {
-    const p = (this.state.dbProducts || []).find(x => x.category === 'panel' && x.active !== false);
-    return p ? Number(p.unit_price) : this.PANEL.unitCost;
+    return this.PANEL.unitCost;
   }
   getEffectivePanelWattage() {
-    const p = (this.state.dbProducts || []).find(x => x.category === 'panel' && x.active !== false);
-    return (p && p.wattage_or_capacity) ? Number(p.wattage_or_capacity) : this.PANEL.wattage;
+    return this.PANEL.wattage;
   }
   getEffectiveBatteryUnitCost() {
-    const p = (this.state.dbProducts || []).find(x => x.category === 'battery' && x.active !== false);
-    return p ? Number(p.unit_price) : this.BATTERY.unitCost;
+    return this.BATTERY.unitCost;
   }
   getEffectiveHybridInverters() {
-    const rows = (this.state.dbProducts || []).filter(x => x.category === 'inverter' && x.active !== false && x.specifications && x.specifications.system === 'hybrid');
-    if (!rows.length) return this.HYBRID_INVERTERS;
-    return rows.map(r => ({ rating: Number(r.wattage_or_capacity), brand: r.brand, model: r.model, cost: Number(r.unit_price) })).sort((a, b) => a.rating - b.rating);
+    return this.HYBRID_INVERTERS;
   }
   getEffectiveGridInverters() {
-    const rows = (this.state.dbProducts || []).filter(x => x.category === 'inverter' && x.active !== false && x.specifications && x.specifications.system === 'ongrid');
-    if (!rows.length) return this.GRID_INVERTERS;
-    return rows.map(r => ({ rating: Number(r.wattage_or_capacity), model: r.model, cost: Number(r.unit_price) })).sort((a, b) => a.rating - b.rating);
+    return this.GRID_INVERTERS;
   }
   getMatchedCalculationRule(avgBill) {
     const rules = this.state.dbRules;
@@ -3349,7 +3370,7 @@ class Component extends DCLogic {
     const hybridInverter = verified
       ? { rating: PACKAGES[tier].hybridInverterRating, brand: 'Solis', model: PACKAGES[tier].hybridInverterModel, qty: PACKAGES[tier].hybridInverterQty, cost: this.pickInverter(designKwp, hybridInverters).cost }
       : Object.assign({ qty: 1 }, this.pickInverter(designKwp, hybridInverters));
-    const gridInverter = Object.assign({ qty: 1 }, this.pickInverter(designKwp, gridInverters));
+    const gridInverter = Object.assign({ qty: 1 }, this.pickInverter(kw, gridInverters));
     // Recommended/calculated quantities, captured BEFORE any client override is applied below —
     // this is what Change 5's "Recommended: 1 inverter / Selected: 2 inverters" distinction and
     // Change 6's mismatch warning compare against, so the recommendation itself is never
@@ -3584,6 +3605,83 @@ class Component extends DCLogic {
     };
   }
 
+  getExcelCatalogPrice(model, fallback) {
+    const entries = this.PANEL_CATALOG.concat(this.INVERTER_CATALOG, this.BATTERY_CATALOG);
+    const found = entries.find(e => e.model === model);
+    return found && found.unitPrice > 0 ? found.unitPrice : fallback;
+  }
+
+  // Match Excel's displayed currency rounding. The tolerance prevents a binary x.xx5 value
+  // from being represented just below the half-cent boundary.
+  roundExcelCurrency(value) {
+    return Math.round((Number(value) + 1e-8) * 100) / 100;
+  }
+
+  // Builds the same A1-H section structure and the same row arithmetic as the source BOQ sheet.
+  // Material/labor totals already include BOQ!U2 (35%); there is no second VAT or markup layer.
+  buildExcelBoqSections(kw, systemType, cfg, pkg) {
+    const tierIndex = kw === 3 ? 0 : kw === 6 ? 1 : kw === 10 ? 2 : -1;
+    if (tierIndex < 0) return [];
+    const isHybrid = systemType === 'hybrid';
+    const profit = this.BOQ_EXCEL_PROFIT_RATE;
+    const makeLine = (itemNo, description, qty, unit, unitCost, costType, profitOverride) => {
+      const appliedProfit = profitOverride == null ? profit : profitOverride;
+      const extended = qty * unitCost * (1 + appliedProfit);
+      const isLabor = costType === 'labor';
+      return {
+        itemNo, description, qty, qtyDisplay: this.num(qty, qty % 1 === 0 ? 0 : 2), unit,
+        materialUnitCost: isLabor ? 0 : unitCost, laborUnitCost: isLabor ? unitCost : 0,
+        materialUnitCostDisplay: isLabor ? '—' : this.num(unitCost, 2),
+        laborUnitCostDisplay: isLabor ? this.num(unitCost, 2) : '—',
+        materialTotal: isLabor ? 0 : extended, laborTotal: isLabor ? extended : 0,
+        materialTotalDisplay: isLabor ? '—' : this.num(extended, 2),
+        laborTotalDisplay: isLabor ? this.num(extended, 2) : '—',
+        totalAmount: extended, amountDisplay: this.num(this.roundExcelCurrency(extended), 2)
+      };
+    };
+    const result = this.BOQ_EXCEL_SECTIONS.map(section => {
+      const lines = [];
+      if (section.code === 'A1') {
+        lines.push(makeLine(1, "Contractor's All Risk Insurance", 1, 'lot', 4500, 'material'));
+        lines.push(makeLine(2, 'Construction Health & Safety', 1, 'lot', 4300, 'material'));
+        lines.push(makeLine(3, 'Labor cost for Solar PV System only', kw, 'kWp', 5000, 'labor'));
+        if (isHybrid) lines.push(makeLine(4, 'Additional Labor Cost for Battery', 1, 'lot', 5000, 'labor'));
+        lines.push(makeLine(5, 'Delivery and logistics outside Greater Manila', 1, 'lot', 30958.333333333332, 'material'));
+        lines.push(makeLine(6, 'Testing and Commissioning', 1, 'lot', 5000, 'material'));
+      } else if (section.code === 'H') {
+        const panelLines = cfg.mode === 'custom' && (cfg.panels || []).length ? cfg.panels : [{
+          model: this.PANEL.model, qty: pkg.panelCount, unitPrice: this.getExcelCatalogPrice(this.PANEL.model, this.PANEL.unitCost)
+        }];
+        const inverter = isHybrid ? pkg.hybridInverter : pkg.gridInverter;
+        const inverterLines = cfg.mode === 'custom' && (cfg.inverters || []).length ? cfg.inverters : [{
+          model: inverter.model, qty: inverter.qty, unitPrice: this.getExcelCatalogPrice(inverter.model, inverter.cost)
+        }];
+        const batteryLines = !isHybrid ? [] : (cfg.mode === 'custom' && (cfg.batteries || []).length ? cfg.batteries : [{
+          model: pkg.battery.model, qty: pkg.battery.qty, unitPrice: this.getExcelCatalogPrice(pkg.battery.model, pkg.battery.unitCost)
+        }]);
+        let n = 1;
+        panelLines.forEach(l => lines.push(makeLine(n++, l.model, this.normalizeCartQty(l.qty), 'pc', l.unitPrice, 'material')));
+        inverterLines.forEach(l => lines.push(makeLine(n++, l.model, this.normalizeCartQty(l.qty), 'pc', l.unitPrice, 'material')));
+        batteryLines.forEach(l => lines.push(makeLine(n++, l.model, this.normalizeCartQty(l.qty), 'pc', l.unitPrice, 'material')));
+      } else {
+        let n = 1;
+        for (const item of section.items) {
+          const qtySet = item[3] || (isHybrid ? item[4] : item[5]);
+          const qty = qtySet ? Number(qtySet[tierIndex] || 0) : 0;
+          if (qty <= 0) continue;
+          lines.push(makeLine(n++, item[0], qty, item[1], item[2], 'material', item[6]));
+        }
+      }
+      const subtotal = lines.reduce((sum, line) => sum + line.totalAmount, 0);
+      return {
+        code: section.code, title: section.title, summary: section.summary, lines, subtotal,
+        subtotalLabel: 'SUB TOTAL ' + section.code,
+        subtotalDisplay: this.num(this.roundExcelCurrency(subtotal), 2)
+      };
+    });
+    return result;
+  }
+
   buildBoq(kw, systemType, tier, srcState, inverterQtyOverride, altConfig) {
     const s = srcState || this.state;
     const pkg = this.buildCustomPackage(kw, tier, inverterQtyOverride);
@@ -3593,6 +3691,18 @@ class Component extends DCLogic {
     const isHybrid = systemType === 'hybrid';
     const activeInverter = isHybrid ? pkg.hybridInverter : pkg.gridInverter;
     const recommendedQty = isHybrid ? pkg.recommendedHybridInverterQty : pkg.recommendedGridInverterQty;
+    const excelSections = this.buildExcelBoqSections(kw, systemType, cfg, pkg);
+    if (excelSections.length) {
+      const total = this.roundExcelCurrency(excelSections.reduce((sum, section) => sum + section.subtotal, 0));
+      const byCode = code => (excelSections.find(section => section.code === code) || { subtotal: 0 }).subtotal;
+      components.pricedComponentDelta = components.componentDelta * (1 + this.BOQ_EXCEL_PROFIT_RATE);
+      return {
+        pkg, wiring, components, isHybrid, excelSections, excelAligned: true,
+        vatExclusive: total, vatInclusive: total, finalProposalPrice: total,
+        verified: true, qtyMismatch: activeInverter.qty !== recommendedQty, packageBase: total, tier,
+        generalReq: byCode('A1'), protective: byCode('F'), majorComponentsCost: byCode('H')
+      };
+    }
     // Change 6: a customized inverter quantity must actually move pricing, never be cosmetic.
     // The verified tiers (3/6/10kW hybrid) normally price off one fixed, pre-approved package
     // total (p.hybridVatEx/hybridFinal) rather than summing components — that flat total has no
@@ -3650,6 +3760,14 @@ class Component extends DCLogic {
     const pkg = boq.pkg, w = boq.wiring, c = boq.components;
     const lines = [];
     const add = (label, detail, amount) => lines.push({ label, detail, amount });
+    if (boq.excelAligned && boq.excelSections) {
+      for (const section of boq.excelSections) {
+        for (const line of section.lines) {
+          add(line.description, line.qtyDisplay + ' ' + line.unit + ' @ ₱' + (line.materialUnitCostDisplay === '—' ? line.laborUnitCostDisplay : line.materialUnitCostDisplay), line.totalAmount);
+        }
+      }
+      return lines;
+    }
     const acDetail = w.acBasis === 'measured'
       ? this.num(w.acMeters, w.acMeters % 1 === 0 ? 0 : 1) + ' route-m × ₱' + this.num(w.acRate, 0) + '/route-m'
       : 'package allowance (no measured route)';
@@ -4203,6 +4321,7 @@ class Component extends DCLogic {
     const c = boq.components;
 
     if (!(capacityKw > 0)) blocking.push('Enter a valid positive system size in kW for this alternative.');
+    if (!boq.excelAligned) blocking.push('The supplied BOQ workbook has exact pricing tables only for 3 kW, 6 kW, and 10 kW. Select one of those capacities so no unsupported pricing formula is used.');
     if (c.hasUnpricedItem) blocking.push('One or more selected products have no confirmed price. An administrator must set a price in Admin / Engineering before this alternative can be proposed.');
     if (systemType !== 'hybrid' && (cfg.batteries || []).length) blocking.push('Batteries are not supported on an On-Grid system. Remove them or switch this proposal to Hybrid.');
 
@@ -4373,6 +4492,12 @@ class Component extends DCLogic {
       },
       boq: {
         verified: !!boq.verified,
+        excelAligned: !!boq.excelAligned,
+        excelSections: (boq.excelSections || []).map(section => ({
+          code: section.code, title: section.title, summary: section.summary,
+          subtotal: section.subtotal, subtotalLabel: section.subtotalLabel, subtotalDisplay: section.subtotalDisplay,
+          lines: section.lines.map(line => ({ ...line }))
+        })),
         panelCount: boq.pkg.panelCount, panelWattage: this.getEffectivePanelWattage(),
         panelTitle: this.PANEL.title, designKwp: boq.pkg.designKwp,
         inverter: { qty: activeInverter.qty, model: activeInverter.model, brand: activeInverter.brand || null, unitCost: activeInverter.cost },
@@ -5010,6 +5135,11 @@ class Component extends DCLogic {
     const keys = s.expandedBoqKeys || [];
     return { expandedBoqKeys: keys.indexOf(key) === -1 ? keys.concat([key]) : keys.filter(k => k !== key) };
   });
+  toggleBoqSection = (optionKey, sectionCode) => this.setState(s => {
+    const key = optionKey + '::' + sectionCode;
+    const keys = s.expandedBoqKeys || [];
+    return { expandedBoqKeys: keys.indexOf(key) === -1 ? keys.concat([key]) : keys.filter(k => k !== key) };
+  });
 
   FIELD_LABELS = { floors: 'Number of Floors', roofArea: 'Estimated Roof Area', roofType: 'Roof Type', roofAge: 'Roof Age', roofCondition: 'Roof Condition', rafterSize: 'Rafter Size', rafterSpacing: 'Rafter Spacing', breakerAT: 'Main Breaker AT', voltage: 'Voltage', phase: 'Phase', breakerSpace: 'Available Breaker Space' };
   // Page-aware suggestion chips for the floating assistant — vary by wizard step so the
@@ -5431,6 +5561,7 @@ class Component extends DCLogic {
       // The frozen line items. Hoisted so the compact BOQ summary and the full BOQ table are two
       // renderings of the SAME array rather than two calculations.
       const optBoqLines = legacy ? this.buildBoqLines(built.boq, a.systemType, this.stateForSavedAlternative(a, src)) : boq.lines;
+      const optExcelSections = legacy ? (built.boq.excelSections || []) : (boq.excelSections || []);
       const panelLineStr = panelCustom
         ? (a.cart.panels || []).map(l => this.normalizeCartQty(l.qty) + ' × ' + (l.wattage ? l.wattage + 'W ' : '') + l.model).join(' · ')
         : (legacy
@@ -5492,6 +5623,25 @@ class Component extends DCLogic {
       const optMarkupRate = optInputs.markupRatePct != null ? optInputs.markupRatePct : src.markupRatePct;
       const optMarkupAmount = legacy ? (built.boq.finalProposalPrice - built.boq.vatExclusive) : boq.markupAmount;
       const showBoqDetail = (s.expandedBoqKeys || []).indexOf(optKey) !== -1;
+      const boqSections = optExcelSections.map(section => {
+        const sectionKey = optKey + '::' + section.code;
+        const expanded = (s.expandedBoqKeys || []).indexOf(sectionKey) !== -1;
+        return {
+          code: section.code, title: section.title, summary: section.summary,
+          subtotalLabel: section.subtotalLabel, subtotalDisplay: this.num(this.roundExcelCurrency(section.subtotal), 2),
+          expanded, toggleLabel: expanded ? '−' : '+',
+          onToggle: () => this.toggleBoqSection(optKey, section.code),
+          lines: (section.lines || []).map(line => ({
+            ...line,
+            qtyDisplay: line.qtyDisplay != null ? line.qtyDisplay : this.num(line.qty, line.qty % 1 === 0 ? 0 : 2),
+            materialUnitCostDisplay: line.materialUnitCostDisplay || '—',
+            laborUnitCostDisplay: line.laborUnitCostDisplay || '—',
+            materialTotalDisplay: line.materialTotalDisplay || '—',
+            laborTotalDisplay: line.laborTotalDisplay || '—',
+            amountDisplay: line.amountDisplay || this.num(line.totalAmount, 2)
+          }))
+        };
+      });
       return {
         key: optKey,
         optionLabel: 'Proposal Option ' + (i + 1),
@@ -5578,6 +5728,15 @@ class Component extends DCLogic {
           { label: 'Estimated Monthly Generation', value: this.num(optMonthlyProduction, 0) + ' kWh' }
         ],
         boqSummaryRows,
+        boqSections,
+        showExcelBoq: boqSections.length > 0,
+        boqProjectDisplay: src.customer.project || '—',
+        boqSystemTypeDisplay: a.systemType === 'hybrid' ? 'Hybrid' : 'Grid-Tied',
+        boqBatteryCapacityDisplay: batterySpecDisplay,
+        boqClientDisplay: src.customer.name || '—',
+        boqLocationDisplay: src.customer.location || '—',
+        boqDcCapacityDisplay: this.num(capacityKw, 3),
+        boqTotalVatIncDisplay: this.num(this.roundExcelCurrency(optExcelSections.reduce((sum, section) => sum + this.roundExcelCurrency(section.subtotal), 0)), 2),
         showBoqSummaryNote: optVerified,
         boqSummaryNote: 'This option is priced from a pre-approved package total, so the summary shows that package plus the adjustments made to it. Open the full BOQ for the exact items.',
         boqSubtotalDisplay: this.num(pricing.vatExclusive, 2),
@@ -6266,9 +6425,9 @@ class Component extends DCLogic {
       catalogSearch: s.catalogSearch || '',
       onCatalogSearch: this.onCatalogSearch,
       cartItemCount: activeAlt ? ((activeAltCfg.panels || []).length + (activeAltCfg.inverters || []).length + (activeAltCfg.batteries || []).length) : 0,
-      priceDifferenceDisplay: activeAlt ? this.num(Math.abs(activeAlt.boq.components.componentDelta), 0) : '0',
-      priceDifferenceLabel: activeAlt ? (activeAlt.boq.components.componentDelta >= 0 ? 'more than Recommended Design' : 'less than Recommended Design') : '',
-      showPriceDifference: !!activeAlt && activeAlt.boq.components.componentDelta !== 0,
+      priceDifferenceDisplay: activeAlt ? this.num(Math.abs(activeAlt.boq.components.pricedComponentDelta != null ? activeAlt.boq.components.pricedComponentDelta : activeAlt.boq.components.componentDelta), 0) : '0',
+      priceDifferenceLabel: activeAlt ? ((activeAlt.boq.components.pricedComponentDelta != null ? activeAlt.boq.components.pricedComponentDelta : activeAlt.boq.components.componentDelta) >= 0 ? 'more than Recommended Design' : 'less than Recommended Design') : '',
+      showPriceDifference: !!activeAlt && (activeAlt.boq.components.pricedComponentDelta != null ? activeAlt.boq.components.pricedComponentDelta : activeAlt.boq.components.componentDelta) !== 0,
       activeAltLabel: activeAlt ? activeAlt.label : '',
       activeAltIsRecommendedMode: activeAltCfg.mode !== 'custom',
       activeAltIsCustomMode: activeAltCfg.mode === 'custom',

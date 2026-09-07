@@ -12,6 +12,7 @@ const steps = [
   'prepare-financial-analysis-boundary.cjs',
   'apply-financial-analysis-revision.cjs',
   'apply-financial-analysis-source-of-truth-fix.cjs',
+  'apply-financial-analysis-price-click-fix.cjs',
   'apply-engineering-control-center-main.cjs',
   'generate-runtime-config.cjs'
 ];

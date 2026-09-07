@@ -94,6 +94,20 @@
     #sec-energy>div{min-width:0!important}
     #energy-kpi-grid{grid-template-columns:1fr 1fr!important}
   }
+  .energy-choice:focus-visible,.energy-system-card:focus-visible{outline:3px solid #D9A441;outline-offset:3px}
+  .energy-system-card{transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+  .energy-system-card:hover{transform:translateY(-1px)}
+  .energy-recommendation-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media (max-width:640px){
+    .energy-input-card{display:flex!important;flex-direction:column!important;padding:22px!important}
+    .energy-input-header{order:1}
+    .energy-bills-section{order:2}
+    .energy-reliability-section{order:3}
+    .energy-consumption-section{order:4}
+    #energy-kpi-grid{grid-template-columns:1fr!important}
+    .energy-system-grid,.energy-recommendation-metrics,.energy-consumption-grid{grid-template-columns:1fr!important}
+    .energy-card-pad{padding:20px!important}
+  }
   .assistant-fab{transition:transform .15s ease, box-shadow .15s ease}
   .assistant-fab:hover{transform:scale(1.06);box-shadow:0 14px 34px rgba(185,130,42,0.5)}
   .assistant-fab-tooltip{opacity:0;transform:translateY(4px);transition:opacity .15s ease, transform .15s ease;pointer-events:none}
@@ -294,15 +308,15 @@
       <!-- ============ STEP 02 — ENERGY PROFILE ============ -->
       <sc-if value="{{ isStepEnergy }}" hint-placeholder-val="{{ false }}">
       <div id="sec-energy" data-screen-label="Energy Profile" style="display:grid;grid-template-columns:1fr 1.3fr;gap:28px;align-items:start;animation:fadeUp .3s ease">
-        <div id="monthly-bill-section" data-review-anchor="monthly-bill" style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:20px;padding:32px">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px">
+        <div id="monthly-bill-section" class="energy-input-card" data-review-anchor="monthly-bill" style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:20px;padding:32px">
+          <div class="energy-input-header" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px">
             <div style="font:800 20px 'Plus Jakarta Sans',sans-serif;color:#16232F">Electricity Usage</div>
             <div style="flex-shrink:0;font:700 11px Inter,sans-serif;color:{{ billsStatusColor }};background:{{ billsStatusBg }};padding:6px 12px;border-radius:999px;white-space:nowrap">{{ billsStatusLabel }}</div>
           </div>
-          <p style="margin:0 0 22px;font:400 13px Inter,sans-serif;color:#667485">Enter at least three (3) previous months of electricity bills for a reliable estimate.</p>
+          <p class="energy-input-header" style="margin:0 0 22px;font:400 13px Inter,sans-serif;color:#667485">Enter at least three (3) previous months of electricity bills for a reliable estimate.</p>
 
           <!-- 1. Utility & Power Reliability -->
-          <div style="border-top:1px solid rgba(22,35,47,0.08);padding-top:20px;margin-bottom:24px">
+          <div class="energy-reliability-section" style="border-top:1px solid rgba(22,35,47,0.08);padding-top:20px;margin-bottom:24px">
             <div style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.03em;margin-bottom:14px">UTILITY &amp; POWER RELIABILITY</div>
             <label style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
               <span style="font:600 12px Inter,sans-serif;color:#667485">Electric Cooperative / Utility Provider</span>
@@ -319,17 +333,57 @@
             </label>
             <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
               <span style="font:600 12px Inter,sans-serif;color:#667485">Brownout Frequency</span>
-              <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <div role="radiogroup" aria-label="Brownout frequency" style="display:flex;flex-wrap:wrap;gap:8px">
                 <sc-for list="{{ brownoutOptions }}" as="bo" hint-placeholder-count="5">
-                  <button onClick="{{ bo.onClick }}" style="{{ bo.style }}">{{ bo.label }}</button>
+                  <button type="button" class="energy-choice" role="radio" aria-checked="{{ bo.ariaChecked }}" onClick="{{ bo.onClick }}" style="{{ bo.style }}">{{ bo.label }}</button>
                 </sc-for>
               </div>
             </div>
             <div style="background:#F7F5EF;border-radius:10px;padding:10px 12px;font:500 12px Inter,sans-serif;color:#667485;line-height:1.5">Frequent outages may favor a Hybrid system.</div>
+
+            <div style="border-top:1px solid rgba(22,35,47,0.08);padding-top:20px;margin-top:20px">
+              <div style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.03em;margin-bottom:10px">DAYTIME USAGE DURING POWER INTERRUPTIONS</div>
+              <div style="font:600 13px/1.5 Inter,sans-serif;color:#3A4756;margin-bottom:10px">{{ daytimeUsageQuestion }}</div>
+              <div role="radiogroup" aria-label="{{ daytimeUsageQuestion }}" style="display:flex;gap:8px;margin-bottom:14px">
+                <sc-for list="{{ daytimeUsageOptions }}" as="du" hint-placeholder-count="2">
+                  <button type="button" class="energy-choice" role="radio" aria-checked="{{ du.ariaChecked }}" onClick="{{ du.onClick }}" style="{{ du.style }}">{{ du.label }}</button>
+                </sc-for>
+              </div>
+
+              <sc-if value="{{ showBackupRequirements }}" hint-placeholder-val="{{ false }}">
+                <label style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px">
+                  <span style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.03em">BACKUP LOAD</span>
+                  <span style="font:600 12px Inter,sans-serif;color:#667485">Estimated power required during a brownout</span>
+                  <div style="position:relative;display:flex;align-items:center">
+                    <input type="number" min="0" step="any" inputmode="decimal" value="{{ backupLoadKw }}" onChange="{{ onBackupLoadChange }}" aria-invalid="{{ backupLoadAriaInvalid }}" aria-describedby="backup-load-help backup-load-error" style="{{ backupLoadInputStyle }}"></input>
+                    <span style="position:absolute;right:14px;font:700 12px Inter,sans-serif;color:#667485">kW</span>
+                  </div>
+                  <span id="backup-load-help" style="font:400 11px/1.5 Inter,sans-serif;color:#98A3AD">{{ backupLoadHelper }}</span>
+                  <sc-if value="{{ hasBackupLoadError }}" hint-placeholder-val="{{ false }}">
+                    <span id="backup-load-error" role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ backupLoadError }}</span>
+                  </sc-if>
+                </label>
+
+                <div>
+                  <div style="font:600 12px/1.5 Inter,sans-serif;color:#667485;margin-bottom:10px">{{ backupEquipmentQuestion }}</div>
+                  <div role="group" aria-label="{{ backupEquipmentQuestion }}" style="display:flex;flex-wrap:wrap;gap:8px">
+                    <sc-for list="{{ backupEquipmentOptions }}" as="eq" hint-placeholder-count="8">
+                      <button type="button" class="energy-choice" role="checkbox" aria-checked="{{ eq.ariaChecked }}" onClick="{{ eq.onClick }}" style="{{ eq.style }}">{{ eq.label }}</button>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ showBackupEquipmentOther }}" hint-placeholder-val="{{ false }}">
+                    <label style="display:flex;flex-direction:column;gap:6px;margin-top:12px">
+                      <span style="font:600 12px Inter,sans-serif;color:#667485">Specify appliance or equipment</span>
+                      <input value="{{ backupEquipmentOther }}" onChange="{{ onBackupEquipmentOtherChange }}" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:12px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
+                    </label>
+                  </sc-if>
+                </div>
+              </sc-if>
+            </div>
           </div>
 
           <!-- 2. Monthly Electricity Bills -->
-          <div style="border-top:1px solid rgba(22,35,47,0.08);padding-top:20px;margin-bottom:24px">
+          <div class="energy-bills-section" style="border-top:1px solid rgba(22,35,47,0.08);padding-top:20px;margin-bottom:24px">
             <div style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.03em;margin-bottom:12px">MONTHLY ELECTRICITY BILLS</div>
             <div style="display:flex;justify-content:space-between;padding:0 6px 6px;font:600 10px Inter,sans-serif;color:#98A3AD;letter-spacing:.03em">
               <span>MONTH</span>
@@ -349,9 +403,9 @@
           </div>
 
           <!-- 3. Additional Consumption Information -->
-          <div style="border-top:1px solid rgba(22,35,47,0.08);padding-top:20px">
+          <div class="energy-consumption-section" style="border-top:1px solid rgba(22,35,47,0.08);padding-top:20px">
             <div style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.03em;margin-bottom:14px">ADDITIONAL CONSUMPTION INFORMATION</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="energy-consumption-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
               <label style="display:flex;flex-direction:column;gap:6px">
                 <span style="font:600 12px Inter,sans-serif;color:#667485">Electricity Rate (₱/kWh)</span>
                 <input type="number" value="{{ rate }}" onChange="{{ onRateChange }}" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:12px 14px;font:600 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
@@ -395,24 +449,93 @@
             </div>
           </div>
 
-          <!-- Power Reliability Insight -->
-          <div style="background:#E8F3EC;border:1px solid rgba(46,125,91,0.28);border-radius:16px;padding:20px 22px;margin-bottom:20px;display:flex;gap:14px;align-items:flex-start">
+          <!-- Dynamic reliability recommendation -->
+          <div class="energy-card-pad" style="background:#E8F3EC;border:1px solid rgba(46,125,91,0.28);border-radius:16px;padding:20px 22px;margin-bottom:20px;display:flex;gap:14px;align-items:flex-start">
             <div style="flex-shrink:0;width:36px;height:36px;border-radius:10px;background:#fff;border:1px solid rgba(46,125,91,0.3);display:flex;align-items:center;justify-content:center">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" stroke="#2E7D5B" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
             </div>
             <div style="min-width:0">
-              <div style="font:800 13px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:8px">Power Reliability Insight</div>
-              <p style="margin:0;font:400 12px Inter,sans-serif;color:#3A4756;line-height:1.6">Brownout frequency will be considered when selecting the most suitable solar system.</p>
-              <sc-if value="{{ hasBrownoutSelection }}" hint-placeholder-val="{{ false }}">
-                <p style="margin:10px 0 0;font:700 12px Inter,sans-serif;color:#16232F;line-height:1.5">{{ brownoutInsightLine }}</p>
-                <p style="margin:6px 0 0;font:500 11px Inter,sans-serif;color:{{ reliabilityFollowUpColor }};line-height:1.5">{{ reliabilityFollowUpLine }}</p>
-              </sc-if>
+              <div style="font:800 13px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:8px">POWER RELIABILITY RECOMMENDATION</div>
+              <p style="margin:0;font:500 12px/1.65 Inter,sans-serif;color:#3A4756">{{ powerReliabilityRecommendation }}</p>
             </div>
+          </div>
+
+          <!-- Guidance and user choice intentionally remain separate. -->
+          <div class="energy-card-pad" style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:24px;margin-bottom:20px">
+            <div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">SYSTEM TYPE</div>
+            <p style="margin:5px 0 16px;font:400 12px Inter,sans-serif;color:#667485">Choose how you want your solar system to operate.</p>
+            <div class="energy-system-grid" role="radiogroup" aria-label="System type" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <sc-for list="{{ energySystemTypeCards }}" as="est" hint-placeholder-count="2">
+                <button type="button" class="energy-system-card" role="radio" aria-checked="{{ est.ariaChecked }}" onClick="{{ est.onClick }}" style="{{ est.style }}">
+                  <span style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+                    <span style="font:800 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ est.title }}</span>
+                    <span style="{{ est.badgeStyle }}">{{ est.badge }}</span>
+                  </span>
+                  <span style="display:block;font:400 11px/1.55 Inter,sans-serif;color:#667485;margin-bottom:9px">{{ est.description }}</span>
+                  <span style="display:block;font:700 9px Inter,sans-serif;color:#8A6A22;letter-spacing:.04em;margin-bottom:4px">BEST SUITED WHEN</span>
+                  <span style="display:block;font:500 10px/1.5 Inter,sans-serif;color:#3A4756">{{ est.bestFor }}</span>
+                </button>
+              </sc-for>
+            </div>
+            <sc-if value="{{ showSystemChoiceDifference }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:12px;background:#FBF1DC;border-radius:10px;padding:10px 12px;font:600 11px/1.5 Inter,sans-serif;color:#8A6A22">Solar Solutions recommends {{ recommendedSystemTypeLabel }}. Your {{ selectedSystemTypeLabel }} selection is preserved.</div>
+            </sc-if>
+          </div>
+
+          <div class="energy-card-pad" style="background:linear-gradient(155deg,#162F43,#0B1B2B);border-radius:20px;padding:26px;margin-bottom:20px;color:#fff;overflow:hidden">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px">
+              <div>
+                <div style="font:800 16px 'Plus Jakarta Sans',sans-serif">YOUR SOLAR RECOMMENDATION</div>
+                <div style="font:400 11px Inter,sans-serif;color:#B7C0C9;margin-top:4px">Based on your current energy profile</div>
+              </div>
+              <div style="{{ earlyRecommendationBadgeStyle }}">{{ earlyRecommendationBadge }}</div>
+            </div>
+
+            <sc-if value="{{ showInsufficientRecommendation }}" hint-placeholder-val="{{ false }}">
+              <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:20px">
+                <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;margin-bottom:7px">Complete your Energy Profile to receive a solar recommendation.</div>
+                <div style="font:500 11px Inter,sans-serif;color:#B7C0C9;margin-bottom:10px">Still needed:</div>
+                <sc-for list="{{ recommendationMissingItems }}" as="missing" hint-placeholder-count="2">
+                  <div style="font:500 11px/1.6 Inter,sans-serif;color:#fff">• {{ missing }}</div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ showEarlyRecommendation }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+                <span style="font:800 52px/1 'Plus Jakarta Sans',sans-serif;word-break:break-word">{{ earlySystemKwDisplay }}</span>
+                <span style="font:700 13px/1.25 'Plus Jakarta Sans',sans-serif;color:#E3A73B;padding-bottom:5px">kW<br>SOLAR PV SYSTEM</span>
+              </div>
+              <div class="energy-recommendation-metrics">
+                <sc-for list="{{ earlyRecommendationMetrics }}" as="erm" hint-placeholder-count="8">
+                  <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:11px;padding:12px;min-width:0">
+                    <div style="font:600 9px Inter,sans-serif;color:#8CA0B3;letter-spacing:.03em;margin-bottom:5px">{{ erm.label }}</div>
+                    <div style="font:700 12px/1.45 'Plus Jakarta Sans',sans-serif;color:#fff;overflow-wrap:anywhere">{{ erm.value }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <sc-if value="{{ showPreliminaryGuidance }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:14px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:11px;padding:12px">
+                  <div style="font:700 10px Inter,sans-serif;color:#E3A73B;letter-spacing:.04em;margin-bottom:6px">TO FINALIZE THIS RECOMMENDATION</div>
+                  <sc-for list="{{ recommendationMissingItems }}" as="missing" hint-placeholder-count="2">
+                    <div style="font:500 11px/1.6 Inter,sans-serif;color:#fff">â€¢ {{ missing }}</div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ earlyEngineeringReview }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:14px;background:rgba(227,167,59,0.14);border:1px solid rgba(227,167,59,0.36);border-radius:11px;padding:12px;font:600 11px/1.55 Inter,sans-serif;color:#F3CF88"><b>ENGINEERING REVIEW REQUIRED</b><br>{{ earlyEngineeringReviewMessage }}</div>
+              </sc-if>
+              <div style="margin-top:18px;border-top:1px solid rgba(255,255,255,0.12);padding-top:16px">
+                <div style="font:700 10px Inter,sans-serif;color:#E3A73B;letter-spacing:.05em;margin-bottom:7px">WHY THIS SYSTEM?</div>
+                <p style="margin:0;font:400 11px/1.65 Inter,sans-serif;color:#D5DDE4">{{ whyThisSystem }}</p>
+              </div>
+              <button type="button" onClick="{{ previewEnergyFlowFromProfile }}" style="margin-top:16px;background:transparent;color:#fff;font:700 11px Inter,sans-serif;border:1px solid rgba(255,255,255,0.24);border-radius:10px;padding:10px 14px;cursor:pointer">Explore Energy Flow →</button>
+            </sc-if>
           </div>
 
           <sc-if value="{{ hasEnoughData }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;justify-content:flex-end">
-              <button onClick="{{ goToTechnical }}" style="background:#16232F;color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:13px 24px;cursor:pointer">Continue to Technical Inspection →</button>
+              <button type="button" onClick="{{ goToTechnical }}" style="background:#16232F;color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:13px 24px;cursor:pointer">Continue to Technical Inspection →</button>
             </div>
           </sc-if>
         </div>
@@ -709,8 +832,9 @@
         <div style="{{ reviewGridStyle }}">
           <div style="{{ reviewCardStyle }}">
             <div style="font:700 10px Inter,sans-serif;color:#8A6A22;letter-spacing:.06em;margin-bottom:8px">ENGINEERING RECOMMENDATION</div>
-            <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:8px">{{ recommendedStandardDisplay }}</div>
+            <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:8px">{{ recommendedStandardDisplay }} · {{ recommendedSystemTypeLabel }}</div>
             <p style="margin:0;font:400 12px Inter,sans-serif;color:#667485;line-height:1.6">{{ engineeringReviewNote }}</p>
+            <p style="margin:8px 0 0;font:500 11px/1.55 Inter,sans-serif;color:#3A4756">{{ powerReliabilityRecommendation }}</p>
           </div>
           <div style="{{ reviewCardStyle }}">
             <div style="font:700 10px Inter,sans-serif;color:#215E45;letter-spacing:.06em;margin-bottom:8px">CLIENT SAVED / SELECTED OPTIONS</div>
@@ -2641,16 +2765,16 @@ class Component extends DCLogic {
     bills: [3500, 2600, 3000, 4500, 5000],
     rate: 10,
     manualDailyKwh: '',
-    // Energy Profile UI-only fields (Utility & Power Reliability subsection). Not sent to
-    // Supabase (saveProgress/finalizeProject) and never read by any calculation/recommendation
-    // logic — purely informational context for the client-facing Power Reliability Insight
-    // panel.
+    // Energy Profile reliability inputs. These are part of the saved project, drive the shared
+    // early/final recommendation experience, and remain separate from the client's system choice.
     utilityProvider: '',
-    // Free-text provider name, only shown/used when utilityProvider === 'Other'. Same
-    // UI-only scope as utilityProvider above — not sent to Supabase, not read by any
-    // calculation/recommendation logic.
     otherUtilityProvider: '',
     brownoutFrequency: '',
+    daytimeUsage: '',
+    backupLoadKw: '',
+    backupEquipment: [],
+    backupEquipmentOther: '',
+    energyReliabilityError: '',
     loadUsage: 'Mixed / Both',
     // acWireDistanceM/dcWireDistanceM/totalCriticalLoadsW are kept as raw input STRINGS here,
     // exactly like every other technicalInspection field, so a half-typed or cleared value round
@@ -2874,6 +2998,7 @@ class Component extends DCLogic {
         supabaseProjectCode: project.projectCode,
         supabaseProjectId: project.id,
         ...adopted,
+        ...(adopted.customer ? { customer: { ...adopted.customer, propertyType: this.normalizePropertyType(adopted.customer.propertyType) } } : {}),
         // Same seeding rule as restoreSession(), applied only to the progress actually adopted:
         // cloud data saved before these rates existed must not restore them as undefined, but a
         // configured rate — server-side or already in state — is never overwritten.
@@ -3051,7 +3176,11 @@ class Component extends DCLogic {
       const s = this.state;
       window.DataService.saveProgress(s.supabaseAccessToken, {
         customer: s.customer, billLabels: s.billLabels, bills: s.bills, rate: s.rate,
-        manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage, technicalInspection: s.technicalInspection,
+        manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage,
+        utilityProvider: s.utilityProvider, otherUtilityProvider: s.otherUtilityProvider,
+        brownoutFrequency: s.brownoutFrequency, daytimeUsage: s.daytimeUsage,
+        backupLoadKw: s.backupLoadKw, backupEquipment: s.backupEquipment,
+        backupEquipmentOther: s.backupEquipmentOther, technicalInspection: s.technicalInspection,
         activeStep: s.activeStep, mode: s.mode, customKw: s.customKw, selectedFinance: s.selectedFinance,
         selectedInverterQty: s.selectedInverterQty,
         selectedCapacities: s.selectedCapacities, altConfigs: s.altConfigs,
@@ -3080,6 +3209,7 @@ class Component extends DCLogic {
       const saved = JSON.parse(raw);
       this.setState(s => ({
         ...s, ...saved,
+        customer: { ...s.customer, ...(saved.customer || {}), propertyType: this.normalizePropertyType(saved.customer && saved.customer.propertyType) },
         // Sessions saved before the wire rates existed carry no rate keys at all, and a corrupted
         // one could carry a null/NaN/negative. Seed those from the shipped defaults; a rate the
         // admin actually configured (including a deliberate 0) is passed through untouched.
@@ -3095,6 +3225,10 @@ class Component extends DCLogic {
       const persistable = {
         customer: s.customer, billLabels: s.billLabels, bills: s.bills, rate: s.rate,
         manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage,
+        utilityProvider: s.utilityProvider, otherUtilityProvider: s.otherUtilityProvider,
+        brownoutFrequency: s.brownoutFrequency, daytimeUsage: s.daytimeUsage,
+        backupLoadKw: s.backupLoadKw, backupEquipment: s.backupEquipment,
+        backupEquipmentOther: s.backupEquipmentOther,
         technicalInspection: s.technicalInspection, capacityFactor: s.capacityFactor,
         peakSunHours: s.peakSunHours, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct,
         laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost,
@@ -3358,7 +3492,10 @@ class Component extends DCLogic {
     const panelWattage = this.getEffectivePanelWattage();
     const a6 = this.ANCHOR_6, a10 = this.ANCHOR_10;
     const verified = tier === 3 || tier === 6 || tier === 10;
-    const panelCount = verified ? PACKAGES[tier].panelCount : Math.max(1, Math.ceil((Math.max(2, Math.min(kw, 16)) * 1000) / panelWattage));
+    // Custom/C&I arrays must represent the full calculated requirement. The previous 16 kW
+    // clamp silently showed a residential-sized array for 20–100+ kW projects.
+    const safeKw = Number.isFinite(Number(kw)) && Number(kw) > 0 ? Number(kw) : 2;
+    const panelCount = verified ? PACKAGES[tier].panelCount : Math.max(1, Math.ceil((Math.max(2, safeKw) * 1000) / panelWattage));
     const designKwp = panelCount * panelWattage / 1000;
     let t = (designKwp - a6.designKwp) / (a10.designKwp - a6.designKwp);
     t = Math.max(-1.5, Math.min(t, 2.5));
@@ -3819,7 +3956,7 @@ class Component extends DCLogic {
     return lines;
   }
 
-  propertyTypes = ['Residential', 'Commercial', 'Industrial'];
+  propertyTypes = ['Residential', 'Commercial and Industrial'];
 
   // Single conversion boundary for the optional numeric site-survey inputs (AC/DC wire runs,
   // total critical loads). Blank stays blank in the form; everything that CALCULATES reads
@@ -3862,9 +3999,17 @@ class Component extends DCLogic {
     }
     return errors;
   };
+  normalizePropertyType = (value) => {
+    const text = String(value || '').trim();
+    return text === 'Commercial' || text === 'Industrial' || text === 'Commercial and Industrial'
+      ? 'Commercial and Industrial'
+      : 'Residential';
+  };
+  RESIDENTIAL_BACKUP_EQUIPMENT = ['Refrigerator', 'Electric Fan', 'Air Conditioner', 'Lights', 'Wi-Fi Router', 'Television', 'Desktop Computer', 'Laptop', 'Water Pump', 'CCTV', 'Rice Cooker', 'Other'];
+  COMMERCIAL_BACKUP_EQUIPMENT = ['Lighting', 'Air Conditioning / HVAC', 'Computers', 'POS Systems', 'Servers / Network Equipment', 'Refrigeration / Freezers', 'CCTV / Security', 'Water Pumps', 'Motors', 'Production Equipment', 'Control Systems', 'Compressors', 'Office Equipment', 'Critical Machinery', 'Other'];
   onCustomerChange = (e) => {
     const { name, value } = e.target;
-    const nextValue = name === 'phone' ? this.normalizePhone(value) : value;
+    const nextValue = name === 'phone' ? this.normalizePhone(value) : (name === 'propertyType' ? this.normalizePropertyType(value) : value);
     this.setState(s => {
       const customer = { ...s.customer, [name]: nextValue };
       let clientErrors = s.clientErrors;
@@ -3879,7 +4024,14 @@ class Component extends DCLogic {
         }
       }
       const clientTopError = (clientErrors.phone || clientErrors.email) ? s.clientTopError : '';
-      return { customer, clientErrors, clientTopError };
+      // Old saved Commercial/Industrial values normalize to the one supported C&I option. When
+      // the property category changes, clear category-specific equipment chips so residential
+      // appliance names can never leak into a facility recommendation (or vice versa).
+      const propertyChanged = name === 'propertyType' && this.normalizePropertyType(s.customer.propertyType) !== nextValue;
+      return {
+        customer, clientErrors, clientTopError,
+        ...(propertyChanged ? { backupEquipment: [], backupEquipmentOther: '' } : {})
+      };
     });
   };
   onBillChange = (e) => {
@@ -3894,15 +4046,22 @@ class Component extends DCLogic {
   };
   onRateChange = (e) => this.setState({ rate: parseFloat(e.target.value) || 0 });
   onManualDailyChange = (e) => this.setState({ manualDailyKwh: e.target.value });
-  // Utility & Power Reliability — UI-only, informational (see state comment above). Never
-  // read by getRecommendedKw/buildCustomPackage/buildBoq or sent to Supabase.
   onUtilityProviderChange = (e) => this.setState({ utilityProvider: e.target.value });
   // Uppercases as the user types (so "romelco" becomes "ROMELCO" without them needing Caps
   // Lock) and strips only LEADING spaces — trimming trailing/internal spaces on every
   // keystroke would make it impossible to type a space between words (e.g. "BATANGAS
   // ELECTRIC"). Value is only ever shown/used while utilityProvider === 'Other'.
   onOtherUtilityProviderChange = (e) => this.setState({ otherUtilityProvider: e.target.value.toUpperCase().replace(/^\s+/, '') });
-  setBrownoutFrequency = (value) => this.setState({ brownoutFrequency: value });
+  setBrownoutFrequency = (value) => this.setState({ brownoutFrequency: value, energyReliabilityError: '' });
+  setDaytimeUsage = (value) => this.setState({ daytimeUsage: value, energyReliabilityError: '' });
+  onBackupLoadChange = (e) => this.setState({ backupLoadKw: e.target.value, energyReliabilityError: '' });
+  toggleBackupEquipment = (value) => this.setState(s => ({
+    backupEquipment: (s.backupEquipment || []).indexOf(value) === -1
+      ? [...(s.backupEquipment || []), value]
+      : (s.backupEquipment || []).filter(item => item !== value),
+    backupEquipmentOther: value === 'Other' && (s.backupEquipment || []).indexOf(value) !== -1 ? '' : s.backupEquipmentOther,
+  }));
+  onBackupEquipmentOtherChange = (e) => this.setState({ backupEquipmentOther: e.target.value });
   onCapacityFactorChange = (e) => this.setState({ capacityFactor: parseFloat(e.target.value) || 0 });
   onPeakSunHoursChange = (e) => this.setState({ peakSunHours: parseFloat(e.target.value) || 0 });
   onVatRateChange = (e) => this.setState({ vatRatePct: parseFloat(e.target.value) || 0 });
@@ -4120,6 +4279,10 @@ class Component extends DCLogic {
     const inputFingerprint = JSON.stringify({
       customer: s.customer, billLabels: s.billLabels, bills: s.bills, rate: s.rate,
       manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage, mode: s.mode, customKw: s.customKw,
+      utilityProvider: s.utilityProvider, otherUtilityProvider: s.otherUtilityProvider,
+      brownoutFrequency: s.brownoutFrequency, daytimeUsage: s.daytimeUsage,
+      backupLoadKw: s.backupLoadKw, backupEquipment: s.backupEquipment,
+      backupEquipmentOther: s.backupEquipmentOther,
       selectedFinance: s.selectedFinance, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct,
       laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost,
       capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours, technicalInspection: s.technicalInspection,
@@ -4150,6 +4313,13 @@ class Component extends DCLogic {
       rate: s.rate,
       manualDailyKwh: s.manualDailyKwh,
       loadUsage: s.loadUsage,
+      utilityProvider: s.utilityProvider,
+      otherUtilityProvider: s.otherUtilityProvider,
+      brownoutFrequency: s.brownoutFrequency,
+      daytimeUsage: s.daytimeUsage,
+      backupLoadKw: s.backupLoadKw,
+      backupEquipment: [...(s.backupEquipment || [])],
+      backupEquipmentOther: s.backupEquipmentOther,
       mode: s.mode,
       customKw: s.customKw,
       selectedFinance: s.selectedFinance,
@@ -4198,7 +4368,14 @@ class Component extends DCLogic {
       const genPkg = this.getSnapshotPackage(snapshot);
       window.DataService.finalizeProject(this.state.supabaseAccessToken, {
         client: s.customer,
-        energy: { billLabels: s.billLabels, bills: s.bills, rate: s.rate, manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage },
+        energy: {
+          billLabels: s.billLabels, bills: s.bills, rate: s.rate,
+          manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage,
+          utilityProvider: s.utilityProvider, otherUtilityProvider: s.otherUtilityProvider,
+          brownoutFrequency: s.brownoutFrequency, daytimeUsage: s.daytimeUsage,
+          backupLoadKw: s.backupLoadKw, backupEquipment: s.backupEquipment,
+          backupEquipmentOther: s.backupEquipmentOther
+        },
         technical: s.technicalInspection,
         config: { mode: s.mode, customKw: s.customKw, selectedFinance: s.selectedFinance, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct, laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost, acWireRatePerMeter: s.acWireRatePerMeter, dcWireRatePerMeter: s.dcWireRatePerMeter, capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours },
         recommendation: { kw: selectedKwNow, tier: selectedTierNow || 'custom', isHybrid: isHybridNow, ruleId: matchedRule ? matchedRule.id : null, pricingPackageId: matchedPricingId, finalPrice: genPkg.pricing.finalProposalPrice },
@@ -5096,9 +5273,23 @@ class Component extends DCLogic {
     }
     return true;
   };
+  canLeaveEnergyStep = (targetStep) => {
+    if (this.state.activeStep !== 'energy' || targetStep === 'client' || targetStep === 'energy') return true;
+    if (this.state.daytimeUsage !== 'yes') return true;
+    const raw = String(this.state.backupLoadKw == null ? '' : this.state.backupLoadKw).trim();
+    if (raw === '') {
+      this.setState({ energyReliabilityError: 'Enter the estimated backup load in kW.' });
+      return false;
+    }
+    if (this.isInvalidOptionalNumber(raw)) {
+      this.setState({ energyReliabilityError: 'Enter a valid non-negative backup load in kW.' });
+      return false;
+    }
+    return true;
+  };
   goToClient = () => this.setState({ activeStep: 'client', sidebarOpen: false });
   goToEnergy = () => { if (this.canLeaveClientStep('energy')) this.setState({ activeStep: 'energy', sidebarOpen: false }); };
-  goToRecommendation = () => { if (this.canLeaveClientStep('recommendation')) this.setState({ activeStep: 'recommendation', sidebarOpen: false }); };
+  goToRecommendation = () => { if (this.canLeaveClientStep('recommendation') && this.canLeaveEnergyStep('recommendation')) this.setState({ activeStep: 'recommendation', sidebarOpen: false }); };
   // Seeds the capacity picker with the company's recommended capacity the first time the client
   // reaches this step, so Recommended Design really is the default rather than an empty screen.
   // Only ever seeds an EMPTY selection — a client's own picks are never overwritten.
@@ -5109,13 +5300,13 @@ class Component extends DCLogic {
     return { selectedCapacities: [cap], activeAltKey: this.altKey(s.selectedFinance, cap) };
   }
   goToConfiguration = () => {
-    if (!this.canLeaveClientStep('configuration')) return;
+    if (!this.canLeaveClientStep('configuration') || !this.canLeaveEnergyStep('configuration')) return;
     this.setState(s => ({ activeStep: 'configuration', sidebarOpen: false, ...(this.seedCapacitySelection(s) || {}) }));
   };
-  goToFinance = () => { if (this.canLeaveClientStep('finance')) this.setState({ activeStep: 'finance', sidebarOpen: false }); };
+  goToFinance = () => { if (this.canLeaveClientStep('finance') && this.canLeaveEnergyStep('finance')) this.setState({ activeStep: 'finance', sidebarOpen: false }); };
   goToSummary = () => { if (this.canLeaveClientStep('summary')) this.setState({ activeStep: 'summary', sidebarOpen: false }); };
-  goToReview = () => { if (this.canLeaveClientStep('review')) this.setState({ activeStep: 'review', sidebarOpen: false }); };
-  goToGenerate = () => { if (this.canLeaveClientStep('generate')) this.setState({ activeStep: 'generate', sidebarOpen: false }); };
+  goToReview = () => { if (this.canLeaveClientStep('review') && this.canLeaveEnergyStep('review')) this.setState({ activeStep: 'review', sidebarOpen: false }); };
+  goToGenerate = () => { if (this.canLeaveClientStep('generate') && this.canLeaveEnergyStep('generate')) this.setState({ activeStep: 'generate', sidebarOpen: false }); };
   // Review -> step deep link (Change 4). `section` is an optional anchor id
   // (data-review-anchor="...") that the step scrolls/focuses to once rendered — see
   // scrollToReviewAnchor() in componentDidUpdate. editingFromReview:true is what makes
@@ -5133,6 +5324,23 @@ class Component extends DCLogic {
   setVisualEvening = () => this.setState({ systemVisualMode: 'evening' });
   setVisualNight = () => this.setState({ systemVisualMode: 'night' });
   toggleEnergyFlow = () => this.setState(s => ({ energyFlowOpen: !s.energyFlowOpen }));
+  selectEnergySystemType = (systemType) => {
+    if (this.state.selectedFinance === systemType) return;
+    const s = this.state;
+    const hasCustomCart = (s.selectedCapacities || []).some(cap => {
+      const cfg = this.getAltConfig(this.altKey(s.selectedFinance, cap), s);
+      return cfg.mode === 'custom' && ((cfg.panels || []).length || (cfg.inverters || []).length || (cfg.batteries || []).length);
+    });
+    if (hasCustomCart && !window.confirm('Switch system type? Your capacity choices will remain, and each system type will keep its own component configuration.')) return;
+    this.applySystemType(systemType);
+  };
+  selectEnergyOnGrid = () => this.selectEnergySystemType('ongrid');
+  selectEnergyHybrid = () => this.selectEnergySystemType('hybrid');
+  previewEnergyFlowFromProfile = () => {
+    if (!this.canLeaveEnergyStep('recommendation')) return;
+    const seed = this.seedCapacitySelection(this.state) || {};
+    this.setState({ ...seed, activeStep: 'recommendation', energyFlowOpen: true, sidebarOpen: false });
+  };
   // Expand/collapse one saved option's full BOQ on the System Recommendation review. Keyed by the
   // option's own altKey, so opening Option 2 never opens Option 1.
   toggleBoqDetail = (key) => this.setState(s => {
@@ -5208,6 +5416,87 @@ class Component extends DCLogic {
     };
   }
 
+  // Shared projection used by Energy Profile and the later recommendation flow. Capacity,
+  // panels, inverter, battery and production all come from the existing engineering functions;
+  // this layer only adds reliability context and property-aware explanation.
+  getSolarRecommendation(srcState) {
+    const s = srcState || this.state;
+    const rec = this.getRecommendedKw(s);
+    const bills = s.bills || [];
+    const validBills = bills.filter(b => Number(b) > 0).length;
+    const validSum = bills.reduce((sum, b) => sum + (Number(b) > 0 ? Number(b) : 0), 0);
+    const avgBill = validBills ? validSum / validBills : 0;
+    const monthlyKwh = Number(s.rate) > 0 ? avgBill / Number(s.rate) : 0;
+    const manualDaily = Number(s.manualDailyKwh);
+    const dailyKwh = String(s.manualDailyKwh == null ? '' : s.manualDailyKwh).trim() !== '' && Number.isFinite(manualDaily) && manualDaily > 0
+      ? manualDaily
+      : monthlyKwh / 30;
+    const hasConsumption = dailyKwh > 0 || avgBill > 0;
+    const hasRate = Number(s.rate) > 0;
+    const backupLoadKw = s.daytimeUsage === 'yes' ? this.normalizeNonNegativeNumber(s.backupLoadKw) : 0;
+    const backupEquipment = s.daytimeUsage === 'yes' ? (s.backupEquipment || []) : [];
+    const significantBrownouts = ['Often', 'Very Often'].indexOf(s.brownoutFrequency) !== -1;
+    const occasionalBrownouts = s.brownoutFrequency === 'Sometimes';
+    const continuityNeeded = s.daytimeUsage === 'yes' && (backupLoadKw > 0 || backupEquipment.length > 0 || occasionalBrownouts || significantBrownouts);
+    const recommendedSystemType = (significantBrownouts || continuityNeeded) ? 'hybrid' : 'ongrid';
+    const reliabilityComplete = !!s.brownoutFrequency && !!s.daytimeUsage;
+    const status = !hasConsumption || !hasRate
+      ? 'insufficient'
+      : (validBills < 3 || !reliabilityComplete || (s.daytimeUsage === 'yes' && String(s.backupLoadKw == null ? '' : s.backupLoadKw).trim() === '') ? 'preliminary' : 'ready');
+    const missing = [];
+    if (!hasConsumption) missing.push('Electricity consumption');
+    if (!hasRate) missing.push('Electricity rate');
+    if (hasConsumption && hasRate && validBills < 3) missing.push('At least three months of bill history');
+    if (hasConsumption && hasRate && !s.brownoutFrequency) missing.push('Brownout frequency');
+    if (hasConsumption && hasRate && !s.daytimeUsage) missing.push('Daytime occupancy or operating schedule');
+    if (s.daytimeUsage === 'yes' && String(s.backupLoadKw == null ? '' : s.backupLoadKw).trim() === '') missing.push('Estimated backup load');
+
+    const systemKw = rec.recommendedDisplayKw;
+    const tier = rec.recommendedTier === 'custom' ? null : rec.recommendedTier;
+    const pkg = status === 'insufficient' ? null : this.buildCustomPackage(systemKw, tier, null);
+    const dailyProduction = pkg ? systemKw * ((Number(s.capacityFactor) || 0) / 100) * (Number(s.peakSunHours) || 0) : 0;
+    const offsetPercent = dailyKwh > 0 ? Math.min(100, dailyProduction / dailyKwh * 100) : 0;
+    const backupExceedsSystem = backupLoadKw > 0 && systemKw > 0 && backupLoadKw > systemKw;
+    const engineeringReview = status !== 'insufficient' && (rec.needsEngineeringDesign || backupExceedsSystem);
+    const batteryCapacity = recommendedSystemType === 'hybrid' && pkg && !rec.needsEngineeringDesign
+      ? this.normalizeNonNegativeNumber(String(pkg.battery.spec || '').match(/[\d.]+/) ? String(pkg.battery.spec).match(/[\d.]+/)[0] : 0)
+      : 0;
+    const propertyType = this.normalizePropertyType(s.customer && s.customer.propertyType);
+    const isCommercial = propertyType === 'Commercial and Industrial';
+    const subject = isCommercial ? 'Your establishment or facility' : 'Your home';
+    const loadNoun = isCommercial ? 'equipment' : 'priority loads';
+    const brownoutPhrase = ({
+      Never: 'Brownouts are not expected',
+      Rarely: 'Brownouts are rare',
+      Sometimes: 'Brownouts occur sometimes',
+      Often: 'Brownouts occur often',
+      'Very Often': 'Brownouts occur very often'
+    })[s.brownoutFrequency] || 'Brownout frequency has not been selected yet';
+    let reliabilitySentence = '';
+    if (recommendedSystemType === 'hybrid') {
+      reliabilitySentence = brownoutPhrase + (s.daytimeUsage === 'yes' ? ' and ' + subject.toLowerCase() + ' needs daytime continuity' : '') +
+        (backupLoadKw > 0 ? ' for approximately ' + this.num(backupLoadKw, backupLoadKw % 1 === 0 ? 0 : 2) + ' kW of ' + loadNoun : '') +
+        '. A Hybrid Solar System is recommended to combine energy savings with backup capability.';
+      reliabilitySentence += batteryCapacity > 0
+        ? ' Approximately ' + this.num(batteryCapacity, batteryCapacity % 1 === 0 ? 0 : 2) + ' kWh of package battery storage should be considered for the priority loads.'
+        : ' Battery capacity requires engineering confirmation for this custom requirement.';
+    } else {
+      reliabilitySentence = brownoutPhrase + ' and no significant daytime backup requirement was identified. An On-Grid Solar System is recommended when the primary objective is reducing electricity costs.';
+    }
+    const providerName = s.utilityProvider === 'Other' ? String(s.otherUtilityProvider || '').trim() : String(s.utilityProvider || '').trim();
+    if (providerName) reliabilitySentence += ' Utility service is recorded under ' + providerName + '.';
+    const why = isCommercial
+      ? subject + ' uses an estimated ' + this.num(dailyKwh, 1) + ' kWh per day. The existing sizing rules indicate a ' + this.num(systemKw, systemKw % 1 === 0 ? 0 : 1) + ' kW solar system. ' + (recommendedSystemType === 'hybrid' ? 'Daytime operations and power-reliability needs favor a Hybrid Commercial and Industrial configuration.' : 'The current reliability profile favors an On-Grid configuration for energy savings.')
+      : 'Your estimated daily energy use is ' + this.num(dailyKwh, 1) + ' kWh. Based on the existing sizing rules, a ' + this.num(systemKw, systemKw % 1 === 0 ? 0 : 1) + ' kW solar system is recommended. ' + (recommendedSystemType === 'hybrid' ? 'Because power continuity is important, a Hybrid configuration with battery storage is preferred.' : 'With no significant backup requirement identified, an On-Grid configuration is preferred for bill reduction.');
+
+    return {
+      ...rec, status, missing, validBills, avgBill, monthlyKwh, dailyKwh,
+      backupLoadKw, backupEquipment, recommendedSystemType, pkg,
+      dailyProduction, offsetPercent, engineeringReview, backupExceedsSystem,
+      batteryCapacity, reliabilitySentence, why
+    };
+  }
+
   isTechnicalAnyFilled(ti) {
     return ['floors', 'roofArea', 'roofType', 'roofAge', 'roofCondition', 'rafterSize', 'rafterSpacing', 'breakerAT', 'voltage', 'phase', 'breakerSpace', 'acWireDistanceM', 'dcWireDistanceM', 'totalCriticalLoadsW', 'remarks'].some(k => (ti[k] || '').toString().trim() !== '');
   }
@@ -5217,7 +5506,10 @@ class Component extends DCLogic {
     this.setState(s => ({ technicalInspection: { ...s.technicalInspection, [name]: value, status: s.technicalInspection.status === 'skipped' ? 'pending' : s.technicalInspection.status } }));
   };
   onLoadUsageChange = (e) => this.setState({ loadUsage: e.target.value });
-  goToTechnical = () => { if (this.canLeaveClientStep('technical')) this.setState({ activeStep: 'technical', sidebarOpen: false }); };
+  goToTechnical = () => {
+    if (!this.canLeaveClientStep('technical') || !this.canLeaveEnergyStep('technical')) return;
+    this.setState({ activeStep: 'technical', sidebarOpen: false, energyReliabilityError: '' });
+  };
   skipTechnical = () => this.setState(s => ({ technicalInspection: { ...s.technicalInspection, status: 'skipped' }, activeStep: 'configuration', sidebarOpen: false }));
   completeTechnicalAndContinue = () => this.setState(s => ({ technicalInspection: { ...s.technicalInspection, status: this.isTechnicalAnyFilled(s.technicalInspection) ? 'completed' : s.technicalInspection.status }, activeStep: 'configuration', sidebarOpen: false }));
 
@@ -5401,7 +5693,8 @@ class Component extends DCLogic {
         : 'Enter a valid electricity rate.';
     }
 
-    const recExact = this.getRecommendedKw(src);
+    const solarRecommendation = this.getSolarRecommendation(src);
+    const recExact = solarRecommendation;
     const { recommendedPackageKw, isInvalidRange, recommendedDisplayKw, recommendedTier } = recExact;
 
     const mode = src.mode || 'recommended';
@@ -5482,6 +5775,32 @@ class Component extends DCLogic {
     const dailySourceLabel = useManual ? 'MANUALLY ENTERED' : 'AUTOMATICALLY CALCULATED';
     const dailySourceColor = useManual ? '#B9822A' : '#2E7D5B';
     const dailySourceBg = useManual ? '#FBF1DC' : '#E8F3EC';
+    const normalizedPropertyType = this.normalizePropertyType(src.customer && src.customer.propertyType);
+    const isCommercialProperty = normalizedPropertyType === 'Commercial and Industrial';
+    const backupLoadRaw = String(src.backupLoadKw == null ? '' : src.backupLoadKw).trim();
+    const backupLoadInvalid = src.daytimeUsage === 'yes' && this.isInvalidOptionalNumber(backupLoadRaw);
+    const backupLoadMissing = src.daytimeUsage === 'yes' && backupLoadRaw === '';
+    const backupLoadError = backupLoadInvalid
+      ? 'Enter a valid non-negative backup load in kW.'
+      : (src.energyReliabilityError || (backupLoadMissing ? '' : ''));
+    const earlyPkg = solarRecommendation.pkg;
+    const earlyBatteryDisplay = solarRecommendation.recommendedSystemType === 'hybrid'
+      ? (solarRecommendation.batteryCapacity > 0
+        ? this.num(solarRecommendation.batteryCapacity, solarRecommendation.batteryCapacity % 1 === 0 ? 0 : 2) + ' kWh'
+        : 'Engineering sizing required')
+      : 'Not required for standard On-Grid';
+    const earlyInverterDisplay = solarRecommendation.engineeringReview
+      ? 'Engineering selection required'
+      : (earlyPkg
+        ? (solarRecommendation.recommendedSystemType === 'hybrid' ? earlyPkg.hybridInverter.model : earlyPkg.gridInverter.model)
+        : 'Pending');
+    const earlyRecommendationBadge = solarRecommendation.status === 'ready'
+      ? 'RECOMMENDATION READY'
+      : (solarRecommendation.status === 'preliminary' ? 'PRELIMINARY RECOMMENDATION' : 'INSUFFICIENT DATA');
+    const earlyRecommendationBadgeStyle = 'flex-shrink:0;font:700 8px Inter,sans-serif;letter-spacing:.05em;padding:6px 9px;border-radius:999px;' +
+      (solarRecommendation.status === 'ready' ? 'background:#E8F3EC;color:#2E7D5B' : (solarRecommendation.status === 'preliminary' ? 'background:#FBF1DC;color:#8A6A22' : 'background:rgba(255,255,255,0.1);color:#B7C0C9'));
+    const recommendedSystemTypeLabel = solarRecommendation.recommendedSystemType === 'hybrid' ? 'Hybrid' : 'On-Grid';
+    const selectedSystemTypeLabel = src.selectedFinance === 'hybrid' ? 'Hybrid' : 'On-Grid';
 
     // ---- Proposal alternatives (System Configuration revision) --------------------------
     // Every alternative is rebuilt from state on each render, so a cart edit, a capacity change
@@ -6109,8 +6428,8 @@ class Component extends DCLogic {
         { label: 'Daily Consumption', value: this.num(dailyKwh, 1) + ' kWh', hint: useManual ? 'Manually entered' : 'Estimated' },
         { label: 'Annual Electricity Cost', value: '₱' + this.num(annualCost, 0), hint: 'Estimated' }
       ],
-      // Utility & Power Reliability — UI-only (see state comment). Never touches
-      // getRecommendedKw/buildCustomPackage/buildBoq or the System Recommendation step.
+      // Utility, reliability and early recommendation use the same engineering projection as
+      // the later recommendation step.
       utilityProvider: s.utilityProvider,
       onUtilityProviderChange: this.onUtilityProviderChange,
       utilityProviderOptions: ['TIELCO', 'MERALCO', 'Other'],
@@ -6120,22 +6439,87 @@ class Component extends DCLogic {
       brownoutFrequency: s.brownoutFrequency,
       brownoutOptions: ['Never', 'Rarely', 'Sometimes', 'Often', 'Very Often'].map(label => ({
         label,
+        ariaChecked: s.brownoutFrequency === label ? 'true' : 'false',
         style: modeBtnLight(s.brownoutFrequency === label),
         onClick: () => this.setBrownoutFrequency(label)
       })),
       hasBrownoutSelection: !!s.brownoutFrequency,
-      brownoutInsightLine: 'You selected "' + s.brownoutFrequency + '" for brownouts.',
-      // Display-only follow-up copy for the Power Reliability Insight card — never touches
-      // getRecommendedKw/buildCustomPackage/buildBoq, never auto-selects Hybrid, never
-      // changes Best Value logic. Purely which sentence/color to show based on the already-
-      // selected brownoutFrequency.
-      reliabilityFollowUpLine: (() => {
-        if (!s.brownoutFrequency) return '';
-        return ['Sometimes', 'Often', 'Very Often'].includes(s.brownoutFrequency)
-          ? 'This may be a good candidate for a Hybrid system to ensure reliable power.'
-          : 'Grid reliability appears relatively stable based on the selected brownout frequency.';
-      })(),
-      reliabilityFollowUpColor: ['Sometimes', 'Often', 'Very Often'].includes(s.brownoutFrequency) ? '#8A6A22' : '#667485',
+      daytimeUsageQuestion: isCommercialProperty
+        ? 'Is the establishment or facility normally operating during daytime hours (8:00 AM–5:00 PM)?'
+        : 'Are people usually at home during daytime hours (8:00 AM–5:00 PM)?',
+      daytimeUsageOptions: [
+        { label: 'Yes', ariaChecked: s.daytimeUsage === 'yes' ? 'true' : 'false', style: modeBtnLight(s.daytimeUsage === 'yes'), onClick: () => this.setDaytimeUsage('yes') },
+        { label: 'No', ariaChecked: s.daytimeUsage === 'no' ? 'true' : 'false', style: modeBtnLight(s.daytimeUsage === 'no'), onClick: () => this.setDaytimeUsage('no') }
+      ],
+      showBackupRequirements: s.daytimeUsage === 'yes',
+      backupLoadKw: s.backupLoadKw,
+      onBackupLoadChange: this.onBackupLoadChange,
+      backupLoadInputStyle: 'width:100%;border:1px solid ' + ((backupLoadInvalid || !!s.energyReliabilityError) ? '#C0504D' : 'rgba(22,35,47,0.14)') + ';border-radius:12px;padding:12px 48px 12px 14px;font:600 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box',
+      backupLoadAriaInvalid: (backupLoadInvalid || !!s.energyReliabilityError) ? 'true' : 'false',
+      backupLoadHelper: isCommercialProperty
+        ? 'Enter the estimated combined power of the equipment that should remain operational during an outage.'
+        : 'Enter the estimated combined power of the appliances that should continue operating during an outage.',
+      hasBackupLoadError: !!backupLoadError,
+      backupLoadError,
+      backupEquipmentQuestion: isCommercialProperty
+        ? 'What equipment should continue operating during a brownout?'
+        : 'What appliances should continue operating during a brownout?',
+      backupEquipmentOptions: (isCommercialProperty ? this.COMMERCIAL_BACKUP_EQUIPMENT : this.RESIDENTIAL_BACKUP_EQUIPMENT).map(label => {
+        const selected = (s.backupEquipment || []).indexOf(label) !== -1;
+        return { label, ariaChecked: selected ? 'true' : 'false', style: modeBtnLight(selected), onClick: () => this.toggleBackupEquipment(label) };
+      }),
+      showBackupEquipmentOther: (s.backupEquipment || []).indexOf('Other') !== -1,
+      backupEquipmentOther: s.backupEquipmentOther,
+      onBackupEquipmentOtherChange: this.onBackupEquipmentOtherChange,
+      powerReliabilityRecommendation: solarRecommendation.reliabilitySentence,
+      recommendedSystemTypeLabel,
+      selectedSystemTypeLabel,
+      showSystemChoiceDifference: solarRecommendation.status !== 'insufficient' && solarRecommendation.recommendedSystemType !== s.selectedFinance,
+      energySystemTypeCards: [
+        {
+          title: 'ON-GRID',
+          description: 'Designed primarily for electricity bill reduction while connected to the utility grid.',
+          bestFor: 'Brownouts are minimal, backup power is not a priority, and the main goal is electricity savings.',
+          systemType: 'ongrid', onClick: this.selectEnergyOnGrid
+        },
+        {
+          title: 'HYBRID',
+          description: 'Combines solar energy savings with battery backup during power interruptions.',
+          bestFor: 'Brownouts are frequent, important loads must remain operational, or backup power is required.',
+          systemType: 'hybrid', onClick: this.selectEnergyHybrid
+        }
+      ].map(card => {
+        const selected = s.selectedFinance === card.systemType;
+        const recommended = solarRecommendation.status !== 'insufficient' && solarRecommendation.recommendedSystemType === card.systemType;
+        const badge = recommended && selected ? 'RECOMMENDED · SELECTED' : (recommended ? 'RECOMMENDED' : (selected ? 'YOUR SELECTION' : ''));
+        return {
+          ...card, badge, ariaChecked: selected ? 'true' : 'false',
+          badgeStyle: badge ? 'font:700 7px Inter,sans-serif;letter-spacing:.04em;padding:4px 6px;border-radius:999px;background:' + (recommended ? '#E8F3EC' : '#FBF1DC') + ';color:' + (recommended ? '#2E7D5B' : '#8A6A22') : 'display:none',
+          style: 'width:100%;min-height:174px;text-align:left;background:#fff;border:' + (selected ? '2px solid #E3A73B' : (recommended ? '2px solid #7DB59A' : '1px solid rgba(22,35,47,0.12)')) + ';border-radius:14px;padding:16px;cursor:pointer;box-shadow:' + (selected ? '0 8px 20px rgba(227,167,59,0.12)' : 'none')
+        };
+      }),
+      earlyRecommendationBadge,
+      earlyRecommendationBadgeStyle,
+      showInsufficientRecommendation: solarRecommendation.status === 'insufficient',
+      showEarlyRecommendation: solarRecommendation.status !== 'insufficient',
+      showPreliminaryGuidance: solarRecommendation.status === 'preliminary' && solarRecommendation.missing.length > 0,
+      recommendationMissingItems: solarRecommendation.missing,
+      earlySystemKwDisplay: this.num(solarRecommendation.recommendedDisplayKw, solarRecommendation.recommendedDisplayKw % 1 === 0 ? 0 : 1),
+      earlyRecommendationMetrics: earlyPkg ? [
+        { label: 'SYSTEM SIZE', value: this.num(earlyPkg.designKwp, 2) + ' kWp' },
+        { label: 'SOLAR PANELS', value: earlyPkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W' },
+        { label: 'RECOMMENDED SYSTEM TYPE', value: recommendedSystemTypeLabel },
+        { label: 'RECOMMENDED BATTERY', value: earlyBatteryDisplay },
+        { label: 'RECOMMENDED INVERTER', value: earlyInverterDisplay },
+        { label: 'EST. DAILY PRODUCTION', value: this.num(solarRecommendation.dailyProduction, 1) + ' kWh' },
+        { label: 'EST. ENERGY OFFSET', value: this.num(solarRecommendation.offsetPercent, 0) + '%' }
+      ] : [],
+      earlyEngineeringReview: solarRecommendation.engineeringReview,
+      earlyEngineeringReviewMessage: solarRecommendation.backupExceedsSystem
+        ? 'The estimated backup load exceeds the recommended solar capacity. A custom power-continuity design is required.'
+        : 'The calculated requirement exceeds the verified standard package range. A custom Commercial and Industrial system configuration is recommended.',
+      whyThisSystem: solarRecommendation.why,
+      previewEnergyFlowFromProfile: this.previewEnergyFlowFromProfile,
       showAdvanced: s.showAdvanced,
       // Host feature flag can only RESTRICT the admin entry point (drawer + login form);
       // it never grants access on its own — a missing/undefined prop must never be read as
@@ -6547,7 +6931,13 @@ class Component extends DCLogic {
         { label: 'Estimated Monthly Consumption', value: this.num(monthlyKwh, 0) + ' kWh', note: 'Calculated' },
         { label: 'Daily Consumption', value: this.num(dailyKwh, 1) + ' kWh', note: useManual ? 'Entered by client' : 'Calculated' },
         { label: 'Annual Electricity Cost', value: '₱' + this.num(annualCost, 0), note: 'Calculated' },
-        { label: 'Load Usage Profile', value: this.reviewText(src.loadUsage), note: 'Entered by client' }
+        { label: 'Load Usage Profile', value: this.reviewText(src.loadUsage), note: 'Entered by client' },
+        { label: 'Utility Provider', value: this.reviewText(src.utilityProvider === 'Other' ? src.otherUtilityProvider : src.utilityProvider), note: 'Entered by client' },
+        { label: 'Brownout Frequency', value: this.reviewText(src.brownoutFrequency), note: 'Entered by client' },
+        { label: isCommercialProperty ? 'Operating During Daytime' : 'People Home During Daytime', value: src.daytimeUsage === 'yes' ? 'Yes' : (src.daytimeUsage === 'no' ? 'No' : 'Not provided'), note: 'Entered by client' },
+        { label: 'Estimated Backup Load', value: src.daytimeUsage === 'yes' ? this.num(solarRecommendation.backupLoadKw, solarRecommendation.backupLoadKw % 1 === 0 ? 0 : 2) + ' kW' : 'Not required', note: 'Entered by client' },
+        { label: isCommercialProperty ? 'Backup Equipment' : 'Backup Appliances', value: src.daytimeUsage === 'yes' && (src.backupEquipment || []).length ? (src.backupEquipment || []).map(item => item === 'Other' && src.backupEquipmentOther ? src.backupEquipmentOther : item).join(', ') : 'None selected', note: 'Entered by client' },
+        { label: 'System Type Guidance', value: recommendedSystemTypeLabel, note: 'Calculated — your selection remains ' + selectedSystemTypeLabel }
       ],
       energyBillRows: (src.bills || []).map((amount, i) => ({
         label: (src.billLabels || [])[i] || ('Month ' + (i + 1)),

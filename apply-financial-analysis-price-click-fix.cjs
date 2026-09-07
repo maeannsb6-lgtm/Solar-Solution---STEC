@@ -16,53 +16,26 @@ const replaceOnce = (label, search, replacement) => {
   if (src === before) fail(label);
 };
 
-// Use one top-level event handler rather than a nested callback stored inside each repeated card.
-// The DC runtime reliably resolves top-level handlers; the clicked card supplies only its index.
+// The DC runtime already supports callbacks stored on repeated list items (the same pattern used
+// throughout the builder for step.onClick / modify / delete actions). Keep the selector on the
+// repeated financial card itself instead of depending on a DOM event object, which the runtime
+// does not reliably forward to top-level handlers.
 replaceOnce(
-  'event based finance selector',
-  '  printProposal = () => window.print();',
-  `  selectFinancialOptionFromEvent = (event) => {
-    const target = event && event.currentTarget ? event.currentTarget : null;
-    if (!target) return;
-    const index = Number(target.getAttribute('data-financial-index'));
-    if (!Number.isInteger(index) || index < 0) return;
-    const option = (this.state.savedAlternatives || [])[index];
-    if (!option) return;
-    const optionId = option.id || option.key || ('saved-option-' + index);
-    // Read-only selection only. No configuration, quantity, pricing, or saved alternative is changed.
-    this.setState({ activeFinancialOptionId: optionId });
-    if (typeof window !== 'undefined') {
-      window.setTimeout(() => {
-        const el = document.getElementById('financial-analysis-details');
-        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 0);
-    }
-  };
-  printProposal = () => window.print();`
+  'financial card zero target flag',
+  "        return { ...card, optionId, isFinancialActive: active, ariaPressed: active ? 'true' : 'false',",
+  "        return { ...card, optionId, financialIndex: index, isZeroBillingTarget: raw.capacity === 'zero_billing' || raw.capacityMode === 'zero_billing' || raw.isZeroBillingTarget === true, isFinancialActive: active, ariaPressed: active ? 'true' : 'false',"
 );
 
-// Each displayed card carries its stable list index plus a 0 Billing Target flag.
+// Keep the price as a real accessible button, but bind directly to the per-card callback created
+// by apply-financial-analysis-revision.cjs. This callback only changes activeFinancialOptionId.
 replaceOnce(
-  'financial card index and zero target',
-  '        return { ...card, optionId, isFinancialActive: active, ariaPressed: active ? \'true\' : \'false\',',
-  '        return { ...card, optionId, financialIndex: index, isZeroBillingTarget: raw.capacity === \'zero_billing\' || raw.capacityMode === \'zero_billing\' || raw.isZeroBillingTarget === true, isFinancialActive: active, ariaPressed: active ? \'true\' : \'false\','
-);
-
-// Bind the actual price button to the top-level event handler. The price remains the primary trigger.
-replaceOnce(
-  'price button handler',
+  'price button reliable callback',
   '<button type="button" onClick="{{ fa.onPriceClick }}" aria-pressed="{{ fa.ariaPressed }}" aria-label="{{ fa.priceAriaLabel }}" style="{{ fa.priceButtonStyle }}">',
-  '<button type="button" data-financial-index="{{ fa.financialIndex }}" onClick="{{ selectFinancialOptionFromEvent }}" aria-pressed="{{ fa.ariaPressed }}" aria-label="{{ fa.priceAriaLabel }}" style="{{ fa.priceButtonStyle }}">'
+  '<button type="button" onClick="{{ fa.onPriceClick }}" aria-pressed="{{ fa.ariaPressed }}" aria-label="{{ fa.priceAriaLabel }}" style="{{ fa.priceButtonStyle }}">'
 );
 
-// Expose the top-level handler to the template.
-replaceOnce(
-  'finance event render binding',
-  '      financialOptionCards: savedAltCards.map((card, index) => {',
-  '      selectFinancialOptionFromEvent: this.selectFinancialOptionFromEvent,\n      financialOptionCards: savedAltCards.map((card, index) => {'
-);
-
-// Mark 0 Billing Target beside the price label instead of implying that every option is a standard package.
+// Mark 0 Billing Target beside the price label instead of implying that every option is a
+// standard package. The actual Expected After Solar value still comes from the selected option.
 replaceOnce(
   'zero billing price label',
   '<div style="font:600 10px Inter,sans-serif;color:#667485;margin-bottom:5px">Final Project Price</div>',
@@ -79,14 +52,10 @@ const financeEnd = src.indexOf('<!-- ============ STEP 06', financeStart);
 if (financeStart < 0 || financeEnd < 0) fail('finance section bounds');
 let finance = src.slice(financeStart, financeEnd);
 
-// Make Before/After occupy the available width once Solar Coverage is hidden.
 finance = finance.replace(
   'display:grid;grid-template-columns:1.3fr 1fr;gap:20px;margin-bottom:24px',
   'display:grid;grid-template-columns:1fr;gap:20px;margin-bottom:24px'
 );
-
-// Tag the Solar Coverage title, then hide its containing card via :has(). This avoids disturbing
-// the existing savings / Before-vs-Expected-After markup and calculations.
 finance = finance.replace('>Solar Coverage</div>', ' class="finance-solar-coverage-title">Solar Coverage</div>');
 src = src.slice(0, financeStart) + finance + src.slice(financeEnd);
 
@@ -101,4 +70,4 @@ replaceOnce(
 );
 
 fs.writeFileSync(indexPath, src);
-console.log('[financial-price-click-fix] price click reveal restored; 0 Billing Target labeling added; Solar Coverage card omitted.');
+console.log('[financial-price-click-fix] reliable per-card price click retained; 0 Billing Target label added; Solar Coverage omitted.');

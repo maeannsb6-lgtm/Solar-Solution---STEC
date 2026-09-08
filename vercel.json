@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "node apply-build-revisions.cjs",
+  "buildCommand": "node generate-runtime-config.cjs",
   "outputDirectory": ".",
   "cleanUrls": false,
   "trailingSlash": false,

@@ -45,6 +45,7 @@ const steps = [
   'apply-financial-analysis-revision.cjs',
   'apply-financial-analysis-source-of-truth-fix.cjs',
   'apply-skip-proposal-review.cjs',
+  'apply-client-proposal-boq-summary.cjs',
   'generate-runtime-config.cjs'
 ];
 

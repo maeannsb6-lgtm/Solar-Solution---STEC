@@ -6591,11 +6591,6 @@ class Component extends DCLogic {
         ? this.num(solarRecommendation.batteryCapacity, solarRecommendation.batteryCapacity % 1 === 0 ? 0 : 2) + ' kWh'
         : 'Engineering sizing required')
       : 'Not required for standard On-Grid';
-    const earlyInverterDisplay = solarRecommendation.engineeringReview
-      ? 'Engineering selection required'
-      : (earlyPkg
-        ? (solarRecommendation.recommendedSystemType === 'hybrid' ? earlyPkg.hybridInverter.model : earlyPkg.gridInverter.model)
-        : 'Pending');
     const earlyRecommendationBadge = solarRecommendation.status === 'ready'
       ? 'RECOMMENDATION READY'
       : (solarRecommendation.status === 'preliminary' ? 'PRELIMINARY RECOMMENDATION' : 'INSUFFICIENT DATA');
@@ -7335,7 +7330,6 @@ class Component extends DCLogic {
         { label: 'SOLAR PANELS', value: earlyPkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W' },
         { label: 'RECOMMENDED SYSTEM TYPE', value: recommendedSystemTypeLabel },
         { label: 'RECOMMENDED BATTERY', value: earlyBatteryDisplay },
-        { label: 'RECOMMENDED INVERTER', value: earlyInverterDisplay },
         { label: 'EST. DAILY PRODUCTION', value: this.num(solarRecommendation.dailyProduction, 1) + ' kWh' },
         { label: 'EST. ENERGY OFFSET', value: this.num(solarRecommendation.offsetPercent, 0) + '%' }
       ] : [],

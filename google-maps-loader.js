@@ -66,3 +66,14 @@
   script.setAttribute('data-roof-age-advisory', 'true');
   document.head.appendChild(script);
 })();
+
+// System Recommendation presentation cleanup. This hides only the large dark recommendation
+// visual identified in the client UI and leaves System Overview and proposal logic untouched.
+(function loadRecommendationVisualCleanup() {
+  if (document.querySelector('script[data-recommendation-visual-cleanup]')) return;
+  var script = document.createElement('script');
+  script.src = './recommendation-visual-cleanup.js';
+  script.async = false;
+  script.setAttribute('data-recommendation-visual-cleanup', 'true');
+  document.head.appendChild(script);
+})();

@@ -524,6 +524,41 @@
                 <input value="{{ otherUtilityProvider }}" onChange="{{ onOtherUtilityProviderChange }}" placeholder="ENTER PROVIDER NAME" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:12px 14px;font:500 14px Inter,sans-serif;color:#16232F;background:#fff;min-height:44px;box-sizing:border-box;text-transform:uppercase"></input>
               </sc-if>
             </label>
+            <div style="border-top:1px solid rgba(22,35,47,0.08);padding-top:16px;margin-bottom:18px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px">
+                <span style="font:600 12px Inter,sans-serif;color:#667485">Does the client have Net Metering?</span>
+                <span style="font:500 10px Inter,sans-serif;color:#98A3AD">Optional</span>
+              </div>
+              <div role="radiogroup" aria-label="Does the client have Net Metering?" style="display:flex;flex-wrap:wrap;gap:8px">
+                <sc-for list="{{ netMeteringOptions }}" as="nm" hint-placeholder-count="3">
+                  <button type="button" class="energy-choice" role="radio" aria-checked="{{ nm.ariaChecked }}" onClick="{{ nm.onClick }}" style="{{ nm.style }}">{{ nm.label }}</button>
+                </sc-for>
+              </div>
+              <sc-if value="{{ showNetMeteringDetails }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:14px;background:#F7F5EF;border:1px solid rgba(22,35,47,0.08);border-radius:12px;padding:14px">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+                    <span style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.03em">NET METERING DETAILS</span>
+                    <span style="font:700 9px Inter,sans-serif;color:#2E7D5B;background:#E8F3EC;border-radius:999px;padding:5px 9px">ACTIVE</span>
+                  </div>
+                  <div class="energy-consumption-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                    <label style="display:flex;flex-direction:column;gap:6px">
+                      <span style="font:600 11px/1.4 Inter,sans-serif;color:#667485">Existing Solar System Capacity <span style="color:#98A3AD;font-weight:500">(Optional)</span></span>
+                      <div style="position:relative;display:flex;align-items:center">
+                        <input type="number" min="0" step="any" inputmode="decimal" value="{{ netMeteringExistingCapacityKw }}" onChange="{{ onNetMeteringExistingCapacityChange }}" placeholder="0.0" style="width:100%;border:1px solid rgba(22,35,47,0.14);border-radius:10px;padding:10px 42px 10px 12px;font:600 13px Inter,sans-serif;color:#16232F;min-height:42px;box-sizing:border-box;background:#fff"></input>
+                        <span style="position:absolute;right:12px;font:600 11px Inter,sans-serif;color:#98A3AD">kW</span>
+                      </div>
+                    </label>
+                    <label style="display:flex;flex-direction:column;gap:6px">
+                      <span style="font:600 11px/1.4 Inter,sans-serif;color:#667485">Average Exported / Excess Energy <span style="color:#98A3AD;font-weight:500">(Optional)</span></span>
+                      <div style="position:relative;display:flex;align-items:center">
+                        <input type="number" min="0" step="any" inputmode="decimal" value="{{ netMeteringExportedEnergyKwh }}" onChange="{{ onNetMeteringExportedEnergyChange }}" placeholder="0.0" style="width:100%;border:1px solid rgba(22,35,47,0.14);border-radius:10px;padding:10px 76px 10px 12px;font:600 13px Inter,sans-serif;color:#16232F;min-height:42px;box-sizing:border-box;background:#fff"></input>
+                        <span style="position:absolute;right:12px;font:600 10px Inter,sans-serif;color:#98A3AD">kWh/mo</span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
             <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
               <span style="font:600 12px Inter,sans-serif;color:#667485">Brownout Frequency</span>
               <div role="radiogroup" aria-label="Brownout frequency" style="display:flex;flex-wrap:wrap;gap:8px">
@@ -3086,6 +3121,11 @@ class Component extends DCLogic {
     // early/final recommendation experience, and remain separate from the client's system choice.
     utilityProvider: '',
     otherUtilityProvider: '',
+    // Optional current-setup information only. These values are saved and reported, but do not
+    // alter sizing, savings, or payback calculations until a dedicated Net Metering model exists.
+    netMeteringStatus: '',
+    netMeteringExistingCapacityKw: '',
+    netMeteringExportedEnergyKwh: '',
     brownoutFrequency: '',
     daytimeUsage: '',
     backupLoadKw: '',
@@ -3508,6 +3548,9 @@ class Component extends DCLogic {
         customer: s.customer, billLabels: s.billLabels, bills: s.bills, rate: s.rate,
         manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage,
         utilityProvider: s.utilityProvider, otherUtilityProvider: s.otherUtilityProvider,
+        netMeteringStatus: s.netMeteringStatus,
+        netMeteringExistingCapacityKw: s.netMeteringExistingCapacityKw,
+        netMeteringExportedEnergyKwh: s.netMeteringExportedEnergyKwh,
         brownoutFrequency: s.brownoutFrequency, daytimeUsage: s.daytimeUsage,
         backupLoadKw: s.backupLoadKw, backupEquipment: s.backupEquipment,
         backupEquipmentOther: s.backupEquipmentOther, technicalInspection: s.technicalInspection,
@@ -3599,6 +3642,9 @@ class Component extends DCLogic {
         customer: s.customer, billLabels: s.billLabels, bills: s.bills, rate: s.rate,
         manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage,
         utilityProvider: s.utilityProvider, otherUtilityProvider: s.otherUtilityProvider,
+        netMeteringStatus: s.netMeteringStatus,
+        netMeteringExistingCapacityKw: s.netMeteringExistingCapacityKw,
+        netMeteringExportedEnergyKwh: s.netMeteringExportedEnergyKwh,
         brownoutFrequency: s.brownoutFrequency, daytimeUsage: s.daytimeUsage,
         backupLoadKw: s.backupLoadKw, backupEquipment: s.backupEquipment,
         backupEquipmentOther: s.backupEquipmentOther,
@@ -4494,6 +4540,9 @@ class Component extends DCLogic {
   // keystroke would make it impossible to type a space between words (e.g. "BATANGAS
   // ELECTRIC"). Value is only ever shown/used while utilityProvider === 'Other'.
   onOtherUtilityProviderChange = (e) => this.setState({ otherUtilityProvider: e.target.value.toUpperCase().replace(/^\s+/, '') });
+  setNetMeteringStatus = (value) => this.setState({ netMeteringStatus: value });
+  onNetMeteringExistingCapacityChange = (e) => this.setState({ netMeteringExistingCapacityKw: e.target.value });
+  onNetMeteringExportedEnergyChange = (e) => this.setState({ netMeteringExportedEnergyKwh: e.target.value });
   setBrownoutFrequency = (value) => this.setState({ brownoutFrequency: value, energyReliabilityError: '' });
   setDaytimeUsage = (value) => this.setState({ daytimeUsage: value, energyReliabilityError: '' });
   onBackupLoadChange = (e) => this.setState({ backupLoadKw: e.target.value, energyReliabilityError: '' });
@@ -4722,6 +4771,9 @@ class Component extends DCLogic {
       customer: s.customer, billLabels: s.billLabels, bills: s.bills, rate: s.rate,
       manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage, mode: s.mode, customKw: s.customKw,
       utilityProvider: s.utilityProvider, otherUtilityProvider: s.otherUtilityProvider,
+      netMeteringStatus: s.netMeteringStatus,
+      netMeteringExistingCapacityKw: s.netMeteringExistingCapacityKw,
+      netMeteringExportedEnergyKwh: s.netMeteringExportedEnergyKwh,
       brownoutFrequency: s.brownoutFrequency, daytimeUsage: s.daytimeUsage,
       backupLoadKw: s.backupLoadKw, backupEquipment: s.backupEquipment,
       backupEquipmentOther: s.backupEquipmentOther,
@@ -4757,6 +4809,9 @@ class Component extends DCLogic {
       loadUsage: s.loadUsage,
       utilityProvider: s.utilityProvider,
       otherUtilityProvider: s.otherUtilityProvider,
+      netMeteringStatus: s.netMeteringStatus,
+      netMeteringExistingCapacityKw: s.netMeteringExistingCapacityKw,
+      netMeteringExportedEnergyKwh: s.netMeteringExportedEnergyKwh,
       brownoutFrequency: s.brownoutFrequency,
       daytimeUsage: s.daytimeUsage,
       backupLoadKw: s.backupLoadKw,
@@ -4814,6 +4869,9 @@ class Component extends DCLogic {
           billLabels: s.billLabels, bills: s.bills, rate: s.rate,
           manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage,
           utilityProvider: s.utilityProvider, otherUtilityProvider: s.otherUtilityProvider,
+          netMeteringStatus: s.netMeteringStatus,
+          netMeteringExistingCapacityKw: s.netMeteringExistingCapacityKw,
+          netMeteringExportedEnergyKwh: s.netMeteringExportedEnergyKwh,
           brownoutFrequency: s.brownoutFrequency, daytimeUsage: s.daytimeUsage,
           backupLoadKw: s.backupLoadKw, backupEquipment: s.backupEquipment,
           backupEquipmentOther: s.backupEquipmentOther
@@ -6598,6 +6656,11 @@ class Component extends DCLogic {
       (solarRecommendation.status === 'ready' ? 'background:#E8F3EC;color:#2E7D5B' : (solarRecommendation.status === 'preliminary' ? 'background:#FBF1DC;color:#8A6A22' : 'background:rgba(255,255,255,0.1);color:#B7C0C9'));
     const recommendedSystemTypeLabel = solarRecommendation.recommendedSystemType === 'hybrid' ? 'Hybrid' : 'On-Grid';
     const selectedSystemTypeLabel = src.selectedFinance === 'hybrid' ? 'Hybrid' : 'On-Grid';
+    const netMeteringStatusDisplay = src.netMeteringStatus === 'yes'
+      ? 'Yes â€” Active'
+      : (src.netMeteringStatus === 'no'
+        ? 'No'
+        : (src.netMeteringStatus === 'planning' ? 'For Application / Planning to Apply' : 'Not provided'));
 
     // ---- Proposal alternatives (System Configuration revision) --------------------------
     // One live draft is rebuilt while the option editor is open. Completed options remain frozen
@@ -7256,6 +7319,21 @@ class Component extends DCLogic {
       isOtherUtilityProvider: s.utilityProvider === 'Other',
       otherUtilityProvider: s.otherUtilityProvider,
       onOtherUtilityProviderChange: this.onOtherUtilityProviderChange,
+      netMeteringOptions: [
+        { value: 'yes', label: 'Yes' },
+        { value: 'no', label: 'No' },
+        { value: 'planning', label: 'Planning to Apply' }
+      ].map(option => ({
+        ...option,
+        ariaChecked: s.netMeteringStatus === option.value ? 'true' : 'false',
+        style: modeBtnLight(s.netMeteringStatus === option.value),
+        onClick: () => this.setNetMeteringStatus(option.value)
+      })),
+      showNetMeteringDetails: s.netMeteringStatus === 'yes',
+      netMeteringExistingCapacityKw: s.netMeteringExistingCapacityKw,
+      netMeteringExportedEnergyKwh: s.netMeteringExportedEnergyKwh,
+      onNetMeteringExistingCapacityChange: this.onNetMeteringExistingCapacityChange,
+      onNetMeteringExportedEnergyChange: this.onNetMeteringExportedEnergyChange,
       brownoutFrequency: s.brownoutFrequency,
       brownoutOptions: ['Never', 'Rarely', 'Sometimes', 'Often', 'Very Often'].map(label => ({
         label,
@@ -7831,6 +7909,11 @@ class Component extends DCLogic {
         { label: 'Annual Electricity Cost', value: '₱' + this.num(annualCost, 0), note: 'Calculated' },
         { label: 'Load Usage Profile', value: this.reviewText(src.loadUsage), note: 'Entered by client' },
         { label: 'Utility Provider', value: this.reviewText(src.utilityProvider === 'Other' ? src.otherUtilityProvider : src.utilityProvider), note: 'Entered by client' },
+        { label: 'Net Metering', value: netMeteringStatusDisplay, note: src.netMeteringStatus === 'planning' ? 'Stored for proposal planning; calculations unchanged' : 'Entered by client' },
+        ...(src.netMeteringStatus === 'yes' ? [
+          { label: 'Existing Solar Capacity', value: String(src.netMeteringExistingCapacityKw == null ? '' : src.netMeteringExistingCapacityKw).trim() ? this.num(this.normalizeNonNegativeNumber(src.netMeteringExistingCapacityKw), 2) + ' kW' : 'Not provided', note: 'Optional client information' },
+          { label: 'Average Exported / Excess Energy', value: String(src.netMeteringExportedEnergyKwh == null ? '' : src.netMeteringExportedEnergyKwh).trim() ? this.num(this.normalizeNonNegativeNumber(src.netMeteringExportedEnergyKwh), 2) + ' kWh/month' : 'Not provided', note: 'Optional client information' }
+        ] : []),
         { label: 'Brownout Frequency', value: this.reviewText(src.brownoutFrequency), note: 'Entered by client' },
         { label: isCommercialProperty ? 'Operating During Daytime' : 'People Home During Daytime', value: src.daytimeUsage === 'yes' ? 'Yes' : (src.daytimeUsage === 'no' ? 'No' : 'Not provided'), note: 'Entered by client' },
         { label: 'Estimated Backup Load', value: src.daytimeUsage === 'yes' ? this.num(solarRecommendation.backupLoadKw, solarRecommendation.backupLoadKw % 1 === 0 ? 0 : 2) + ' kW' : 'Not required', note: 'Entered by client' },

@@ -77,3 +77,14 @@
   script.setAttribute('data-recommendation-visual-cleanup', 'true');
   document.head.appendChild(script);
 })();
+
+// Sidebar-only cleanup requested for the client flow. Proposal Review remains functional in the
+// wizard and proposal pipeline; only its visible sidebar navigation item is removed.
+(function loadSidebarProposalReviewCleanup() {
+  if (document.querySelector('script[data-sidebar-proposal-review-cleanup]')) return;
+  var script = document.createElement('script');
+  script.src = './sidebar-proposal-review-cleanup.js';
+  script.async = false;
+  script.setAttribute('data-sidebar-proposal-review-cleanup', 'true');
+  document.head.appendChild(script);
+})();

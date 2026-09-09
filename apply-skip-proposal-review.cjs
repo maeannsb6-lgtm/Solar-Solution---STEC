@@ -27,11 +27,18 @@ replaceOnce(
   "    const stepOrder = ['client', 'energy', 'technical', 'configuration', 'finance', 'recommendation', 'generate'];"
 );
 
+// The recommendation action belongs with the page content at the bottom, not in the sticky topbar.
+replaceOnce(
+  'hide recommendation topbar continue action',
+  "    const showTopbarContinueReview = s.activeStep === 'recommendation' && (!isHybrid || configCheck.ok);",
+  "    const showTopbarContinueReview = false;"
+);
+
 replaceOnce(
   'recommendation CTA label',
   'Continue to Proposal Review →',
-  'Generate Proposal →'
+  'Continue to Generate Proposal →'
 );
 
 fs.writeFileSync(indexPath, src);
-console.log('[skip-proposal-review] System Recommendation now proceeds directly to Generate Proposal.');
+console.log('[skip-proposal-review] System Recommendation proceeds directly to Generate Proposal using the bottom-page action only.');

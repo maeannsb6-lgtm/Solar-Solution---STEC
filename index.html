@@ -11,38 +11,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --color-primary:#176B4D;
-    --color-primary-dark:#0F5139;
-    --color-primary-soft:#EAF5F0;
-    --color-accent:#F4B942;
-    --color-accent-soft:#FFF6DE;
-    --color-text:#172532;
-    --color-muted:#66776F;
-    --color-background:#F4F7F5;
-    --color-surface:#FFFFFF;
-    --color-border:#DDE7E2;
-    --color-success:#23845F;
-    --color-warning:#A66A12;
-    --color-danger:#A23E3E;
-    --radius-sm:8px;
-    --radius-md:12px;
-    --radius-lg:18px;
-    --shadow-sm:0 1px 2px rgba(18,32,45,.05),0 8px 24px -20px rgba(18,32,45,.28);
-    --shadow-md:0 18px 48px -32px rgba(18,32,45,.34);
-    --space-xs:6px;
-    --space-sm:10px;
-    --space-md:16px;
-    --space-lg:24px;
-    --space-xl:36px;
-  }
-  *{box-sizing:border-box}
-  html{background:var(--color-background)}
-  body{margin:0;background:var(--color-background);color:var(--color-text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-  ::selection{background:#CFE9DD;color:var(--color-primary-dark)}
-  a{color:var(--color-primary)}
-  a:hover{color:var(--color-primary-dark)}
-  input:focus,select:focus,textarea:focus{outline:3px solid rgba(23,107,77,.22);outline-offset:1px;border-color:var(--color-primary)!important}
+  body{margin:0;background:#FAF8F3;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:#B9822A}
+  a:hover{color:#8F6520}
+  input:focus,select:focus,textarea:focus{outline:2px solid #D9A441;outline-offset:1px}
   @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
   @media print{
     [data-noprint]{display:none!important}
@@ -173,7 +145,7 @@
      Screen-only refinements deliberately leave the A4/print rules and proposal calculations
      untouched. Most legacy markup uses inline layout styles, so these scoped selectors normalize
      the presentation without renaming any functional hook, binding or control. */
-  @media screen{
+  @media screen and (max-width:0px){
     .app-shell{
       background:
         radial-gradient(circle at 92% 4%,rgba(244,185,66,.12),transparent 22rem),
@@ -308,14 +280,14 @@
     .mobile-step-nav button{min-width:58px;min-height:46px;border-radius:10px!important}
   }
 
-  @media screen and (max-width:1024px){
+  @media screen and (max-width:0px){
     .app-workspace{padding:28px 26px 104px!important}
     .app-page-heading{min-width:0}
     .app-page-description{display:none}
     .app-step-progress{max-width:180px}
     #sec-client{grid-template-columns:1fr!important}
   }
-  @media screen and (max-width:640px){
+  @media screen and (max-width:0px){
     .app-sidebar{width:282px!important}
     .app-topbar{min-height:68px;padding:10px 16px!important;gap:11px!important}
     .app-page-heading{flex:1 1 auto}
@@ -406,12 +378,10 @@
     <!-- TOPBAR -->
     <header class="app-topbar" data-noprint style="position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid rgba(22,35,47,0.08);padding:14px 28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
       <button onClick="{{ toggleSidebar }}" style="{{ hamburgerStyle }}">☰</button>
-      <div class="app-page-heading" style="flex-shrink:0">
-        <div class="app-page-eyebrow" style="font:700 10px Inter,sans-serif;color:#B9822A;letter-spacing:.1em;margin-bottom:2px">{{ currentStepEyebrow }}</div>
+      <div style="flex-shrink:0">
+        <div style="font:700 10px Inter,sans-serif;color:#B9822A;letter-spacing:.1em;margin-bottom:2px">SOLAR SOLUTIONS</div>
         <div style="font:800 19px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ currentStepTitle }}</div>
-        <div class="app-page-description">{{ currentStepDescription }}</div>
       </div>
-      <div class="app-step-progress" aria-hidden="true"><span style="{{ currentStepProgressStyle }}"></span></div>
       <div style="display:flex;align-items:center;gap:10px;margin-left:auto;flex-shrink:0">
         <sc-if value="{{ showTopbarContinueReview }}" hint-placeholder-val="{{ false }}">
           <button class="btn-primary" onClick="{{ goToReview }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 12px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:10px;padding:10px 18px;cursor:pointer">Continue to Review →</button>

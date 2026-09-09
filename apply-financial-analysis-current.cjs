@@ -44,6 +44,7 @@ const steps = [
   'prepare-financial-analysis-boundary.cjs',
   'apply-financial-analysis-revision.cjs',
   'apply-financial-analysis-source-of-truth-fix.cjs',
+  'apply-skip-proposal-review.cjs',
   'generate-runtime-config.cjs'
 ];
 

@@ -578,6 +578,16 @@
                 </sc-for>
               </div>
 
+              <div style="background:#F7F5EF;border:1px solid rgba(22,35,47,0.08);border-radius:12px;padding:14px;margin-bottom:14px">
+                <div style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.03em;margin-bottom:6px">TYPICAL LOAD USAGE</div>
+                <div style="font:500 12px/1.5 Inter,sans-serif;color:#667485;margin-bottom:10px">When does the property normally use the most electricity?</div>
+                <div role="radiogroup" aria-label="Typical load usage" style="display:flex;flex-wrap:wrap;gap:8px">
+                  <sc-for list="{{ loadUsageChoices }}" as="lu" hint-placeholder-count="4">
+                    <button type="button" class="energy-choice" role="radio" aria-checked="{{ lu.ariaChecked }}" onClick="{{ lu.onClick }}" style="{{ lu.style }}">{{ lu.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+
               <sc-if value="{{ showBackupRequirements }}" hint-placeholder-val="{{ false }}">
                 <label style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px">
                   <span style="font:700 11px Inter,sans-serif;color:#16232F;letter-spacing:.03em">BACKUP LOAD</span>
@@ -860,7 +870,6 @@
               <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">VOLTAGE</span><input name="voltage" value="{{ ti.voltage }}" onChange="{{ onTechChange }}" placeholder="e.g. 220/230 V" style="{{ techInputStyle }}"></input><span style="font:400 11px Inter,sans-serif;color:#B08276">Record the measured or confirmed service voltage.</span></label>
               <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">PHASE</span><select name="phase" value="{{ ti.phase }}" onChange="{{ onTechChange }}" style="{{ phaseFieldStyle }}" aria-invalid="{{ phaseAriaInvalid }}"><option value="">Select Phase</option><sc-for list="{{ phaseOptions }}" as="ph" hint-placeholder-count="2"><option value="{{ ph }}">{{ ph }}</option></sc-for></select><sc-if value="{{ hasPhaseError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ phaseError }}</span></sc-if></label>
               <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">AVAILABLE BREAKER SLOTS</span><input name="breakerSpace" type="number" min="0" step="1" inputmode="numeric" value="{{ ti.breakerSpace }}" onChange="{{ onTechChange }}" placeholder="e.g. 2" style="{{ breakerSpaceFieldStyle }}" aria-invalid="{{ breakerSpaceAriaInvalid }}"></input><span style="font:400 11px Inter,sans-serif;color:#B08276">Number of available breaker positions in the existing panel board.</span><sc-if value="{{ hasBreakerSpaceError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ breakerSpaceError }}</span></sc-if></label>
-              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">LOAD USAGE PROFILE</span><select value="{{ loadUsage }}" onChange="{{ onLoadUsageChange }}" style="{{ techInputStyle }}"><sc-for list="{{ loadUsageOptions }}" as="lu" hint-placeholder-count="4"><option value="{{ lu }}">{{ lu }}</option></sc-for></select></label>
             </div>
           </section>
 
@@ -919,14 +928,6 @@
             <label style="display:flex;flex-direction:column;gap:6px">
               <span style="{{ techLabelStyle }}">Available Breaker Space</span>
               <input name="breakerSpace" value="{{ ti.breakerSpace }}" onChange="{{ onTechChange }}" placeholder="e.g. 2 slots" style="{{ techInputStyle }}"></input>
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="{{ techLabelStyle }}">Load Usage Profile</span>
-              <select value="{{ loadUsage }}" onChange="{{ onLoadUsageChange }}" style="{{ techInputStyle }}">
-                <sc-for list="{{ loadUsageOptions }}" as="lu" hint-placeholder-count="3">
-                  <option value="{{ lu }}">{{ lu }}</option>
-                </sc-for>
-              </select>
             </label>
           </div>
 
@@ -6357,7 +6358,6 @@ class Component extends DCLogic {
     delete technicalValidationErrors['roofPlane:' + id];
     return { technicalInspection: next, technicalValidationErrors };
   });
-  onLoadUsageChange = (e) => this.setState({ loadUsage: this.normalizeLoadUsage(e.target.value) });
   goToTechnical = () => {
     if (!this.canLeaveClientStep('technical') || !this.canLeaveEnergyStep('technical')) return;
     this.setState({ activeStep: 'technical', sidebarOpen: false, energyReliabilityError: '' });
@@ -7349,6 +7349,12 @@ class Component extends DCLogic {
         { label: 'Yes', ariaChecked: s.daytimeUsage === 'yes' ? 'true' : 'false', style: modeBtnLight(s.daytimeUsage === 'yes'), onClick: () => this.setDaytimeUsage('yes') },
         { label: 'No', ariaChecked: s.daytimeUsage === 'no' ? 'true' : 'false', style: modeBtnLight(s.daytimeUsage === 'no'), onClick: () => this.setDaytimeUsage('no') }
       ],
+      loadUsageChoices: ['Mostly Daytime', 'Mostly Evening', 'Mostly Nighttime', 'Mixed / Balanced'].map(label => ({
+        label,
+        ariaChecked: this.normalizeLoadUsage(s.loadUsage) === label ? 'true' : 'false',
+        style: modeBtnLight(this.normalizeLoadUsage(s.loadUsage) === label),
+        onClick: () => this.setState({ loadUsage: label })
+      })),
       showBackupRequirements: s.daytimeUsage === 'yes',
       backupLoadKw: s.backupLoadKw,
       onBackupLoadChange: this.onBackupLoadChange,
@@ -7939,7 +7945,6 @@ class Component extends DCLogic {
         { label: 'Main Breaker', value: String(ti.breakerAT || '').trim() ? ti.breakerAT + ' A' : 'Not provided' },
         { label: 'Voltage', value: this.reviewText(ti.voltage) },
         { label: 'Available Breaker Slots', value: this.reviewText(ti.breakerSpace) },
-        { label: 'Load Usage Profile', value: this.reviewText(this.normalizeLoadUsage(src.loadUsage)) },
         { label: 'AC Cable Route', value: acWireMeters > 0 ? this.num(acWireMeters, acWireMeters % 1 === 0 ? 0 : 1) + ' m' : 'Not provided' },
         { label: 'DC Cable Route', value: dcWireMeters > 0 ? this.num(dcWireMeters, dcWireMeters % 1 === 0 ? 0 : 1) + ' m' : 'Not provided' },
         { label: 'Technically Verified Critical Load', value: criticalLoadsW > 0 ? this.num(criticalLoadsW / 1000, 2) + ' kW (' + this.num(criticalLoadsW, 0) + ' W)' : 'Not provided' },
@@ -8282,9 +8287,6 @@ class Component extends DCLogic {
       isReadyToGenerate: reviewIssues.length === 0,
       technicalSummaryText: ti.status === 'skipped' ? 'Skipped by user — proposal generated without on-site inspection data.' : (ti.status === 'completed' ? 'Completed.' : 'Not completed — treated as skipped for this proposal.'),
       completionPct,
-      loadUsage: this.normalizeLoadUsage(s.loadUsage),
-      onLoadUsageChange: this.onLoadUsageChange,
-      loadUsageOptions: ['Mostly Daytime', 'Mostly Evening', 'Mostly Nighttime', 'Mixed / Balanced'],
       ti,
       roofTypeOptions: this.roofTypeOptionsList,
       roofConditionOptions: this.roofConditionOptionsList,

@@ -1206,7 +1206,7 @@
             <sc-if value="{{ showFinanceNoSelectionWarning }}" hint-placeholder-val="{{ false }}">
               <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.3);border-radius:12px;padding:16px 18px">
                 <div style="font:700 13px Inter,sans-serif;color:#8A6A22;margin-bottom:6px">No saved proposal selection</div>
-                <p style="margin:0 0 12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">This review reports the proposal options saved in System Configuration. Choose a system type and {{ capacityRangeSentenceFragment }}, then press Save Proposal Selection.</p>
+                <p style="margin:0 0 12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">This review reports the proposal options saved in System Configuration. Add {{ capacityRangeSentenceFragment }}, then press Save Proposal Selection.</p>
                 <button onClick="{{ reviewEditConfiguration }}" data-noprint style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Go to System Configuration</button>
               </div>
             </sc-if>
@@ -1563,108 +1563,192 @@
           <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F">Your Solar System</div>
         </div>
 
-        <!-- ===== SYSTEM TYPE — the ONLY system-type selector. Radio semantics; the whole card
-             (including its whitespace) is the control, and Enter/Space activate it. ===== -->
-        <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:24px;margin-bottom:20px">
-          <div style="font:600 10px Inter,sans-serif;color:#B9822A;letter-spacing:.08em;margin-bottom:4px">STEP 1 OF 4</div>
-          <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:4px">Choose System Type</div>
-          <p style="margin:0 0 16px;font:400 12px Inter,sans-serif;color:#667485">Choose one system type. This applies to every proposal option.</p>
-          <div role="radiogroup" aria-label="Solar system type" style="{{ systemTypeGridStyle }}">
-            <sc-for list="{{ systemTypeCards }}" as="stc" hint-placeholder-count="2">
-              <div role="radio" aria-checked="{{ stc.ariaChecked }}" tabindex="{{ stc.tabIndex }}" data-system-type="{{ stc.type }}" onClick="{{ stc.onClick }}" onKeyDown="{{ stc.onKeyDown }}" aria-label="{{ stc.title }}" style="{{ stc.style }}">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;gap:10px">
-                  <div>
-                    <div style="font:600 11px Inter,sans-serif;color:#B9822A;letter-spacing:.04em;margin-bottom:6px">{{ stc.optionLabel }}</div>
-                    <div style="font:700 17px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ stc.title }}</div>
-                  </div>
-                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
-                    <sc-if value="{{ stc.selected }}" hint-placeholder-val="{{ false }}">
-                      <span style="{{ stc.selectedBadgeStyle }}">✓ Selected</span>
-                    </sc-if>
-                    <sc-if value="{{ stc.isBest }}" hint-placeholder-val="{{ false }}">
-                      <span style="background:#2E7D5B;color:#fff;font:700 10px Inter,sans-serif;padding:5px 10px;border-radius:999px">BEST VALUE</span>
-                    </sc-if>
-                  </div>
-                </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-                  <div><div style="font:600 10px Inter,sans-serif;color:#667485;margin-bottom:3px">Estimated Investment</div><div style="font:800 19px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ stc.costDisplay }}</div></div>
-                  <div><div style="font:600 10px Inter,sans-serif;color:#667485;margin-bottom:3px">Monthly Savings</div><div style="font:800 19px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ monthlySavingsDisplay }}</div></div>
-                  <div><div style="font:600 10px Inter,sans-serif;color:#667485;margin-bottom:3px">Payback</div><div style="font:800 19px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ stc.paybackDisplay }} yrs</div></div>
-                </div>
+        <!-- ===== PROPOSAL OPTIONS OVERVIEW — shown whenever the 4-step editor is closed ===== -->
+        <sc-if value="{{ optionEditorClosed }}" hint-placeholder-val="{{ true }}">
+        <div>
+          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:24px;margin-bottom:20px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:6px">
+              <div>
+                <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F">Proposal Options</div>
+                <p style="margin:6px 0 0;font:400 12px Inter,sans-serif;color:#667485;max-width:520px">Create {{ capacityRangeSentenceFragment }}. Each option can use its own system type, capacity and component configuration.</p>
               </div>
-            </sc-for>
-          </div>
-          <sc-if value="{{ showSystemTypeSwitchConfirm }}" hint-placeholder-val="{{ false }}">
-            <div data-noprint style="margin-top:16px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.3);border-radius:12px;padding:14px 16px">
-              <div style="font:600 12px Inter,sans-serif;color:#8A6A22;line-height:1.5;margin-bottom:10px">{{ systemTypeSwitchMessage }}</div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button onClick="{{ onConfirmSystemTypeSwitch }}" style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:9px 16px;cursor:pointer">Switch system type</button>
-                <button onClick="{{ onCancelSystemTypeSwitch }}" style="background:none;color:#667485;font:600 12px Inter,sans-serif;border:1px solid rgba(22,35,47,0.14);border-radius:9px;padding:9px 16px;cursor:pointer">Keep current</button>
-              </div>
+              <div style="background:#FBF9F4;border:1px solid rgba(185,130,42,0.22);border-radius:11px;padding:9px 14px;font:600 12px Inter,sans-serif;color:#8A6A22;white-space:nowrap">{{ recommendedBannerText }}</div>
             </div>
-          </sc-if>
-        </div>
 
-        <sc-if value="{{ needsCustomAssessment }}" hint-placeholder-val="{{ false }}">
-        <div style="margin-bottom:20px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.25);border-radius:16px;padding:18px 22px">
-          <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#8A6A22">Engineering Review Required</div>
-          <p style="margin:6px 0 0;font:400 12px Inter,sans-serif;color:#6B5019;line-height:1.5">{{ engineeringReviewNote }} Final configuration and pricing subject to engineering/site validation.</p>
-        </div>
-        </sc-if>
-
-        <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;margin-bottom:24px">
-          <div style="font:600 10px Inter,sans-serif;color:#B9822A;letter-spacing:.08em;margin-bottom:4px">STEP 2 OF 4</div>
-          <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:4px">
-            <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F">Choose Proposal Capacities</div>
-            <div style="font:700 12px Inter,sans-serif;color:#16232F">{{ capacityCounterText }}</div>
-          </div>
-          <p style="margin:0 0 10px;font:400 12px Inter,sans-serif;color:#667485">{{ capacitySelectionHelpSentence }}</p>
-          <!-- The exact Energy Profile figure and the verified package it maps to are shown as
-               two separate facts, so a client is never told 3.5 kW and 6 kW are the same thing. -->
-          <div style="background:#FBF9F4;border:1px solid rgba(185,130,42,0.22);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;gap:22px;flex-wrap:wrap">
-            <div><div style="font:600 10px Inter,sans-serif;color:#667485">CALCULATED REQUIREMENT</div><div style="font:800 15px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ calculatedRequirementDisplay }} kW</div></div>
-            <div><div style="font:600 10px Inter,sans-serif;color:#667485">RECOMMENDED STANDARD PACKAGE</div><div style="font:800 15px 'Plus Jakarta Sans',sans-serif;color:#B9822A">{{ recommendedStandardDisplay }}</div></div>
-          </div>
-          <div style="{{ capacityGridStyle }}">
-            <sc-for list="{{ capacityCards }}" as="card" hint-placeholder-count="4">
-              <div role="checkbox" aria-checked="{{ card.ariaChecked }}" tabindex="0" aria-label="{{ card.label }}" onClick="{{ card.onClick }}" onKeyDown="{{ card.onKeyDown }}" style="{{ card.style }}">
-                <sc-if value="{{ card.isRecommendedForUsage }}" hint-placeholder-val="{{ false }}"><span style="{{ bestFitBadgeStyle }}">{{ card.recommendedBadgeText }}</span></sc-if>
-                {{ card.label }}
-                <sc-if value="{{ card.selected }}" hint-placeholder-val="{{ false }}">
-                  <div style="margin-top:6px;font:700 10px Inter,sans-serif;color:#B9822A">✓ SELECTED</div>
-                </sc-if>
+            <sc-if value="{{ showEmptyOptionsState }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:12px;border:1.5px dashed rgba(22,35,47,0.16);border-radius:14px;padding:26px;text-align:center">
+                <div style="font:600 13px Inter,sans-serif;color:#3A4756;margin-bottom:14px">No proposal options yet. Add your first option to get started.</div>
+                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap" data-noprint>
+                  <button onClick="{{ onAddRecommendedOption }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:11px;padding:12px 20px;cursor:pointer">+ Add Recommended Option</button>
+                  <button onClick="{{ onAddOption }}" style="background:#16232F;color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:11px;padding:12px 20px;cursor:pointer">+ Add Option</button>
+                </div>
               </div>
-            </sc-for>
-          </div>
-          <sc-if value="{{ hasCapacityNotice }}" hint-placeholder-val="{{ false }}">
-            <div data-noprint style="margin-top:14px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.3);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">{{ capacitySelectionNotice }}</div>
-          </sc-if>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px" data-noprint>
-            <button onClick="{{ setModeRecommended }}" style="{{ recommendedModeBtnStyleLight }}">Use Recommended System</button>
-            <sc-if value="{{ isCustomMode }}" hint-placeholder-val="{{ false }}">
-              <select value="{{ customKw }}" onChange="{{ onCustomKwChange }}" style="background:#FAF8F3;border:1px solid rgba(22,35,47,0.14);border-radius:10px;color:#16232F;font:600 13px Inter,sans-serif;padding:9px 12px">
-                <sc-for list="{{ customKwOptions }}" as="opt" hint-placeholder-count="6">
-                  <option value="{{ opt }}">{{ opt }} kW</option>
-                </sc-for>
-              </select>
+            </sc-if>
+
+            <sc-if value="{{ hasProposalOptions }}" hint-placeholder-val="{{ false }}">
+            <div style="{{ proposalOptionsGridStyle }}margin-top:18px">
+              <sc-for list="{{ proposalOptionCards }}" as="opt" hint-placeholder-count="2">
+                <div style="background:#FAF8F3;border:1px solid rgba(22,35,47,0.1);border-radius:14px;padding:18px 20px">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+                    <div>
+                      <div style="font:600 10px Inter,sans-serif;color:#B9822A;letter-spacing:.05em;margin-bottom:4px">{{ opt.optionNumberLabel }}</div>
+                      <div style="font:700 20px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px">{{ opt.capacityDisplay }} · {{ opt.systemTypeLabel }}</div>
+                      <span style="{{ opt.statusBadgeStyle }}">{{ opt.statusLabel }}</span>
+                    </div>
+                    <div style="text-align:right">
+                      <div style="font:600 10px Inter,sans-serif;color:#667485;margin-bottom:2px">Estimated Price</div>
+                      <div style="font:800 20px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ opt.priceDisplay }}</div>
+                    </div>
+                  </div>
+                  <sc-if value="{{ opt.preliminaryNote }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin-top:10px;background:#FBF1DC;border-radius:9px;padding:8px 12px;font:500 11px Inter,sans-serif;color:#8A6A22;line-height:1.5">{{ opt.preliminaryNote }}</div>
+                  </sc-if>
+                  <sc-if value="{{ opt.hasIssue }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin-top:10px;background:#FBEAEA;border-radius:9px;padding:8px 12px;font:500 11px Inter,sans-serif;color:#933333;line-height:1.5">{{ opt.issueMessage }}</div>
+                  </sc-if>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px" data-noprint>
+                    <button onClick="{{ opt.onModify }}" style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:9px 16px;cursor:pointer">Modify</button>
+                    <button onClick="{{ opt.onDuplicate }}" style="background:none;color:#3A4756;font:600 12px Inter,sans-serif;border:1px solid rgba(22,35,47,0.14);border-radius:9px;padding:9px 16px;cursor:pointer">Duplicate</button>
+                    <button onClick="{{ opt.onDelete }}" style="background:none;color:#933333;font:600 12px Inter,sans-serif;border:1px solid rgba(147,51,51,0.25);border-radius:9px;padding:9px 16px;cursor:pointer">Delete</button>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px" data-noprint>
+              <button onClick="{{ onAddOption }}" disabled="{{ addOptionDisabled }}" style="background:#16232F;color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:11px;padding:12px 20px;cursor:pointer">+ Add Option</button>
+              <sc-if value="{{ showAddOptionLimit }}" hint-placeholder-val="{{ false }}">
+                <span style="font:500 12px Inter,sans-serif;color:#98A3AD">{{ addOptionLimitMessage }}</span>
+              </sc-if>
+            </div>
             </sc-if>
           </div>
 
-        </div>
-
-        <!-- ===== PROPOSAL OPTION CUSTOMIZATION ===== -->
-        <sc-if value="{{ hasAlternatives }}" hint-placeholder-val="{{ true }}">
-        <div data-noprint style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;margin-bottom:24px">
-          <div style="font:600 10px Inter,sans-serif;color:#B9822A;letter-spacing:.08em;margin-bottom:4px">STEP 3 OF 4</div>
-          <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:12px">Configure Selected Options</div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-            <sc-for list="{{ alternativeTabs }}" as="tab" hint-placeholder-count="2">
-              <div onClick="{{ tab.onClick }}" style="{{ tab.style }}">
-                <div style="font:700 12px Inter,sans-serif;color:#16232F">{{ tab.label }}</div>
-                <div style="font:500 10px Inter,sans-serif;color:#667485;margin-top:2px">{{ tab.statusLine }}</div>
-              </div>
-            </sc-for>
+          <!-- ===== SAVE PROPOSAL SELECTION — freezes every option above for Review/PDF/Email ===== -->
+          <div data-noprint style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;margin-bottom:24px">
+            <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:12px">Save Proposal Selection</div>
+            <button onClick="{{ onSaveProposalSelection }}" disabled="{{ saveSelectionDisabled }}" style="{{ saveSelectionStyle }}">{{ saveSelectionLabel }}</button>
+            <sc-if value="{{ showSavedConfirmation }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:12px;background:#E8F3EC;border:1px solid rgba(46,125,91,0.25);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#215E45">✓ {{ savedConfirmationText }}</div>
+            </sc-if>
+            <sc-if value="{{ showSelectionDirty }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:12px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.3);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#8A6A22">Unsaved changes — the generated proposal still uses your last saved configuration. Press Update Saved Selection to apply these changes.</div>
+            </sc-if>
           </div>
+        </div>
+        </sc-if>
+
+        <!-- ===== OPTION EDITOR — 4-step wizard for ONE proposal option ===== -->
+        <sc-if value="{{ optionEditorOpen }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <!-- Sticky-in-spirit context header: always shows what is being configured and which
+               step, so the client never has to remember an earlier screen's choice. -->
+          <div style="background:#16232F;border-radius:18px;padding:18px 22px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+            <div>
+              <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#fff">{{ optionEditorHeaderLabel }}</div>
+              <div style="font:500 12px Inter,sans-serif;color:#B7C0C9;margin-top:2px">{{ optionEditorSystemTypeLabel }} · {{ optionEditorCapacityLabel }}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font:600 10px Inter,sans-serif;color:#E3A73B;letter-spacing:.08em">{{ optionEditorStepLabel }}</div>
+              <div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#fff">{{ optionEditorStepTitle }}</div>
+            </div>
+          </div>
+
+          <!-- ----- STEP 1 — CHOOSE SYSTEM TYPE (per option; no financial figures shown here) --- -->
+          <sc-if value="{{ isOptionEditorStep1 }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:24px;margin-bottom:20px">
+            <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:4px">Choose System Type</div>
+            <p style="margin:0 0 16px;font:400 12px Inter,sans-serif;color:#667485">This choice belongs only to this option — other options may use a different system type.</p>
+            <div role="radiogroup" aria-label="Solar system type" style="{{ systemTypeGridStyle }}">
+              <sc-for list="{{ optionEditorSystemTypeCards }}" as="stc" hint-placeholder-count="2">
+                <div role="radio" aria-checked="{{ stc.ariaChecked }}" tabindex="{{ stc.tabIndex }}" data-system-type="{{ stc.type }}" onClick="{{ stc.onClick }}" onKeyDown="{{ stc.onKeyDown }}" aria-label="{{ stc.title }}" style="{{ stc.style }}">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;gap:10px">
+                    <div style="font:700 17px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ stc.title }}</div>
+                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
+                      <sc-if value="{{ stc.selected }}" hint-placeholder-val="{{ false }}">
+                        <span style="{{ stc.selectedBadgeStyle }}">✓ Selected</span>
+                      </sc-if>
+                      <sc-if value="{{ stc.isProfileRecommended }}" hint-placeholder-val="{{ false }}">
+                        <span style="{{ stc.profileBadgeStyle }}">RECOMMENDED FOR YOUR PROFILE</span>
+                      </sc-if>
+                    </div>
+                  </div>
+                  <div style="font:600 11px Inter,sans-serif;color:#667485;letter-spacing:.03em;margin-bottom:6px">BEST FOR</div>
+                  <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:14px">
+                    <sc-for list="{{ stc.bestFor }}" as="bf" hint-placeholder-count="4">
+                      <div style="font:500 12px Inter,sans-serif;color:#3A4756">• {{ bf }}</div>
+                    </sc-for>
+                  </div>
+                  <div style="border-top:1px solid rgba(22,35,47,0.08);padding-top:12px;display:flex;flex-direction:column;gap:6px;font:500 12px Inter,sans-serif;color:#667485">
+                    <div><b style="color:#3A4756">Battery Backup —</b> {{ stc.batteryLine }}</div>
+                    <div><b style="color:#3A4756">During Grid Outage —</b> {{ stc.outageLine }}</div>
+                    <div><b style="color:#3A4756">Net Metering —</b> {{ stc.netMeteringLine }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ showSystemTypeSwitchConfirm }}" hint-placeholder-val="{{ false }}">
+              <div data-noprint style="margin-top:16px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.3);border-radius:12px;padding:14px 16px">
+                <div style="font:600 12px Inter,sans-serif;color:#8A6A22;line-height:1.5;margin-bottom:10px">{{ systemTypeSwitchMessage }}</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button onClick="{{ onConfirmSystemTypeSwitch }}" style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:9px 16px;cursor:pointer">Switch system type</button>
+                  <button onClick="{{ onCancelSystemTypeSwitch }}" style="background:none;color:#667485;font:600 12px Inter,sans-serif;border:1px solid rgba(22,35,47,0.14);border-radius:9px;padding:9px 16px;cursor:pointer">Keep current</button>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+          </sc-if>
+
+          <!-- ----- STEP 2 — CHOOSE CAPACITY (per option, including 0 Billing Package) --------- -->
+          <sc-if value="{{ isOptionEditorStep2 }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;margin-bottom:20px">
+            <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:4px">Choose Capacity</div>
+            <p style="margin:0 0 10px;font:400 12px Inter,sans-serif;color:#667485">Based on your current Energy Profile. This capacity applies only to this option.</p>
+            <div style="background:#FBF9F4;border:1px solid rgba(185,130,42,0.22);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;gap:22px;flex-wrap:wrap">
+              <div><div style="font:600 10px Inter,sans-serif;color:#667485">CALCULATED ENERGY REQUIREMENT</div><div style="font:800 15px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ optionEditorCalculatedRequirementDisplay }} kW</div></div>
+              <div><div style="font:600 10px Inter,sans-serif;color:#667485">RECOMMENDED PACKAGE</div><div style="font:800 15px 'Plus Jakarta Sans',sans-serif;color:#B9822A">{{ optionEditorRecommendedStandardDisplay }}</div></div>
+            </div>
+            <div style="{{ optionEditorCapacityGridStyle }}">
+              <sc-for list="{{ optionEditorCapacityCards }}" as="card" hint-placeholder-count="5">
+                <div role="radio" aria-checked="{{ card.ariaChecked }}" tabindex="0" aria-label="{{ card.label }}" onClick="{{ card.onClick }}" onKeyDown="{{ card.onKeyDown }}" style="{{ card.style }}">
+                  <sc-if value="{{ card.isRecommendedForUsage }}" hint-placeholder-val="{{ false }}"><span style="{{ bestFitBadgeStyle }}">{{ card.recommendedBadgeText }}</span></sc-if>
+                  {{ card.label }}
+                  <sc-if value="{{ card.subLabel }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin-top:4px;font:600 10px Inter,sans-serif;color:#667485">{{ card.subLabel }}</div>
+                  </sc-if>
+                  <sc-if value="{{ card.selected }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin-top:6px;font:700 10px Inter,sans-serif;color:#B9822A">✓ SELECTED</div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ showOptionEditorCustomKw }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:16px" data-noprint>
+                <select value="{{ optionEditorCustomKw }}" onChange="{{ onOptionEditorCustomKwChange }}" style="background:#FAF8F3;border:1px solid rgba(22,35,47,0.14);border-radius:10px;color:#16232F;font:600 13px Inter,sans-serif;padding:9px 12px">
+                  <sc-for list="{{ optionEditorCustomKwOptions }}" as="opt" hint-placeholder-count="6">
+                    <option value="{{ opt }}">{{ opt }} kW</option>
+                  </sc-for>
+                </select>
+              </div>
+            </sc-if>
+            <sc-if value="{{ showZeroBillingExplainer }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:16px;background:#FBF9F4;border:1px solid rgba(185,130,42,0.22);border-radius:12px;padding:14px 16px">
+                <div style="font:700 12px Inter,sans-serif;color:#16232F;margin-bottom:6px">
+                  <sc-if value="{{ zeroBillingPreliminary }}" hint-placeholder-val="{{ false }}"><span style="background:#8A6A22;color:#fff;font:700 9px Inter,sans-serif;padding:3px 8px;border-radius:999px;margin-right:6px">PRELIMINARY</span></sc-if>
+                  Calculated PV Requirement: {{ zeroBillingTargetKwDisplay }} kW
+                </div>
+                <p style="margin:0;font:400 12px Inter,sans-serif;color:#667485;line-height:1.6">Based on the client's energy consumption, this option targets the highest practical solar offset while considering available system capacity and site constraints. This is a 0 Billing Target, not a guaranteed ₱0 utility bill — fixed/minimum charges, taxes, demand charges, nighttime consumption and net-metering rules can still leave a balance.</p>
+              </div>
+            </sc-if>
+            <sc-if value="{{ hasCapacityNotice }}" hint-placeholder-val="{{ false }}">
+              <div data-noprint style="margin-top:14px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.3);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">{{ capacitySelectionNotice }}</div>
+            </sc-if>
+          </div>
+          </sc-if>
+
+          <!-- ----- STEP 3 — CONFIGURE COMPONENTS ---------------------------------------------- -->
+          <sc-if value="{{ isOptionEditorStep3 }}" hint-placeholder-val="{{ false }}">
+          <div data-noprint style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;margin-bottom:20px">
+            <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:12px">Configure Components</div>
 
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
             <button onClick="{{ onUseRecommendedDesign }}" style="{{ recommendedDesignBtnStyle }}">Use Recommended Design</button>
@@ -1852,71 +1936,129 @@
         </div>
         </sc-if>
 
-        <!-- ===== SECTION 4: REVIEW AND SAVE — the single primary action for this step. ===== -->
-        <div data-noprint style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;margin-bottom:24px">
-          <div style="font:600 10px Inter,sans-serif;color:#B9822A;letter-spacing:.08em;margin-bottom:4px">STEP 4 OF 4</div>
-          <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:12px">Review &amp; Save</div>
-          <sc-if value="{{ hasAlternatives }}" hint-placeholder-val="{{ true }}">
-            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
-              <sc-for list="{{ selectionSummaryRows }}" as="row" hint-placeholder-count="2">
-                <div style="background:#FAF8F3;border:1px solid rgba(22,35,47,0.1);border-radius:11px;padding:11px 14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
-                  <div>
-                    <div style="font:700 12px Inter,sans-serif;color:#16232F">{{ row.title }}</div>
-                    <div style="font:400 11px Inter,sans-serif;color:#667485">{{ row.detail }}</div>
-                    <sc-if value="{{ row.hasIssues }}" hint-placeholder-val="{{ false }}">
-                      <div style="font:600 11px Inter,sans-serif;color:#933333;margin-top:3px">{{ row.issues }}</div>
+        <!-- Panels/Inverter/Battery photo cards + engineering-review note for the option
+             currently in the editor — its own step-3-gated block, kept separate from the
+             catalog/cart section above so a reset there can never touch this block's markup. -->
+        <sc-if value="{{ isOptionEditorStep3 }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <sc-if value="{{ needsCustomAssessment }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:20px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.25);border-radius:16px;padding:18px 22px">
+            <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#8A6A22">Engineering Review Required</div>
+            <p style="margin:6px 0 0;font:400 12px Inter,sans-serif;color:#6B5019;line-height:1.5">{{ engineeringReviewNote }} Final configuration and pricing subject to engineering/site validation.</p>
+          </div>
+          </sc-if>
+
+          <div id="inverter-quantity" data-review-anchor="inverter-quantity" style="{{ majorComponentsGridStyle }}">
+            <sc-for list="{{ majorComponents }}" as="comp" hint-placeholder-count="3">
+              <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:24px">
+                <div style="height:140px;border-radius:12px;margin-bottom:16px;overflow:hidden;background:#F7F5EF;display:flex;align-items:center;justify-content:center;padding:12px">
+                  <sc-if value="{{ comp.isPanel }}" hint-placeholder-val="{{ false }}"><img src="data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Crect fill='%231a3a52' width='200' height='200'/%3E%3Ctext x='50%25' y='50%25' font-size='18' fill='%23fff' text-anchor='middle' dominant-baseline='middle'%3ESolar Panel%3C/text%3E%3C/svg%3E" alt="{{ comp.title }}" style="max-width:70%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block"></img></sc-if>
+                  <sc-if value="{{ comp.isInverter }}" hint-placeholder-val="{{ false }}"><img src="data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Crect fill='%23333333' width='200' height='200'/%3E%3Ctext x='50%25' y='50%25' font-size='18' fill='%23fff' text-anchor='middle' dominant-baseline='middle'%3EInverter%3C/text%3E%3C/svg%3E" alt="{{ comp.title }}" style="max-width:70%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block"></img></sc-if>
+                  <sc-if value="{{ comp.isBattery }}" hint-placeholder-val="{{ false }}"><img src="data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Crect fill='%235a6a7a' width='200' height='200'/%3E%3Ctext x='50%25' y='50%25' font-size='16' fill='%23fff' text-anchor='middle' dominant-baseline='middle'%3EBattery Unit%3C/text%3E%3C/svg%3E" alt="{{ comp.title }}" style="max-width:70%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block"></img></sc-if>
+                </div>
+                <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px">{{ comp.title }}</div>
+                <div style="font:600 12px Inter,sans-serif;color:#B9822A;margin-bottom:4px">{{ comp.model }}</div>
+                <div style="font:500 13px Inter,sans-serif;color:#667485">{{ comp.spec }}</div>
+
+                <!-- customizable inverter quantity (this card only, scoped to this option) -->
+                <sc-if value="{{ comp.isInverter }}" hint-placeholder-val="{{ false }}">
+                  <div data-noprint style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(22,35,47,0.08)">
+                    <div style="font:600 11px Inter,sans-serif;color:#667485;letter-spacing:.03em;margin-bottom:8px">QUANTITY</div>
+                    <div style="display:flex;align-items:center;gap:12px">
+                      <button onClick="{{ onActiveAltInverterQtyDecrease }}" disabled="{{ activeAltInverterQtyDecreaseDisabled }}" aria-label="Decrease inverter quantity for this proposal option" style="width:34px;height:34px;border-radius:9px;border:1px solid rgba(22,35,47,0.16);background:#fff;color:#16232F;font:700 16px Inter,sans-serif;cursor:pointer;line-height:1">−</button>
+                      <span style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;min-width:20px;text-align:center">{{ activeAltInverterQty }}</span>
+                      <button onClick="{{ onActiveAltInverterQtyIncrease }}" disabled="{{ activeAltInverterQtyIncreaseDisabled }}" aria-label="Increase inverter quantity for this proposal option" style="width:34px;height:34px;border-radius:9px;border:1px solid rgba(22,35,47,0.16);background:#fff;color:#16232F;font:700 16px Inter,sans-serif;cursor:pointer;line-height:1">+</button>
+                    </div>
+                    <p style="margin:8px 0 0;font:400 11px Inter,sans-serif;color:#98A3AD;line-height:1.5">Applies to this proposal option only — other options keep their own quantity.</p>
+                    <sc-if value="{{ activeAltInverterQtyMismatch }}" hint-placeholder-val="{{ false }}">
+                      <p style="margin:10px 0 0;font:500 12px Inter,sans-serif;color:#667485;line-height:1.5">Recommended: {{ activeAltInverterRecommendedQty }} inverter unit(s) · Selected: {{ activeAltInverterQty }} inverter unit(s)</p>
+                      <div style="margin-top:8px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.25);border-radius:10px;padding:9px 12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">{{ activeAltInverterQtyMismatchMessage }}</div>
+                      <button onClick="{{ onResetActiveAltInverterQty }}" style="margin-top:8px;background:none;border:none;color:#B9822A;font:700 11px Inter,sans-serif;cursor:pointer;padding:0">Reset to recommended</button>
                     </sc-if>
                   </div>
-                  <div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#16232F;white-space:nowrap">₱{{ row.priceDisplay }}</div>
-                </div>
-              </sc-for>
-            </div>
-          </sc-if>
-          <button onClick="{{ onSaveProposalSelection }}" disabled="{{ saveSelectionDisabled }}" style="{{ saveSelectionStyle }}">{{ saveSelectionLabel }}</button>
-          <sc-if value="{{ showSavedConfirmation }}" hint-placeholder-val="{{ false }}">
-            <div style="margin-top:12px;background:#E8F3EC;border:1px solid rgba(46,125,91,0.25);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#215E45">✓ {{ savedConfirmationText }}</div>
-          </sc-if>
-          <sc-if value="{{ showSelectionDirty }}" hint-placeholder-val="{{ false }}">
-            <div style="margin-top:12px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.3);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#8A6A22">Unsaved changes — the generated proposal still uses your last saved configuration. Press Update Saved Selection to apply these changes.</div>
-          </sc-if>
-        </div>
-
-        <div id="inverter-quantity" data-review-anchor="inverter-quantity" style="{{ majorComponentsGridStyle }}">
-          <sc-for list="{{ majorComponents }}" as="comp" hint-placeholder-count="3">
-            <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:24px">
-              <div style="height:140px;border-radius:12px;margin-bottom:16px;overflow:hidden;background:#F7F5EF;display:flex;align-items:center;justify-content:center;padding:12px">
-                <sc-if value="{{ comp.isPanel }}" hint-placeholder-val="{{ false }}"><img src="data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Crect fill='%231a3a52' width='200' height='200'/%3E%3Ctext x='50%25' y='50%25' font-size='18' fill='%23fff' text-anchor='middle' dominant-baseline='middle'%3ESolar Panel%3C/text%3E%3C/svg%3E" alt="{{ comp.title }}" style="max-width:70%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block"></img></sc-if>
-                <sc-if value="{{ comp.isInverter }}" hint-placeholder-val="{{ false }}"><img src="data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Crect fill='%23333333' width='200' height='200'/%3E%3Ctext x='50%25' y='50%25' font-size='18' fill='%23fff' text-anchor='middle' dominant-baseline='middle'%3EInverter%3C/text%3E%3C/svg%3E" alt="{{ comp.title }}" style="max-width:70%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block"></img></sc-if>
-                <sc-if value="{{ comp.isBattery }}" hint-placeholder-val="{{ false }}"><img src="data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Crect fill='%235a6a7a' width='200' height='200'/%3E%3Ctext x='50%25' y='50%25' font-size='16' fill='%23fff' text-anchor='middle' dominant-baseline='middle'%3EBattery Unit%3C/text%3E%3C/svg%3E" alt="{{ comp.title }}" style="max-width:70%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block"></img></sc-if>
+                </sc-if>
               </div>
-              <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px">{{ comp.title }}</div>
-              <div style="font:600 12px Inter,sans-serif;color:#B9822A;margin-bottom:4px">{{ comp.model }}</div>
-              <div style="font:500 13px Inter,sans-serif;color:#667485">{{ comp.spec }}</div>
+            </sc-for>
+          </div>
+          </sc-if>
 
-              <!-- Change 5 — customizable inverter quantity (this card only) -->
-              <sc-if value="{{ comp.isInverter }}" hint-placeholder-val="{{ false }}">
-                <div data-noprint style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(22,35,47,0.08)">
-                  <div style="font:600 11px Inter,sans-serif;color:#667485;letter-spacing:.03em;margin-bottom:8px">QUANTITY</div>
-                  <div style="display:flex;align-items:center;gap:12px">
-                    <button onClick="{{ onActiveAltInverterQtyDecrease }}" disabled="{{ activeAltInverterQtyDecreaseDisabled }}" aria-label="Decrease inverter quantity for this proposal option" style="width:34px;height:34px;border-radius:9px;border:1px solid rgba(22,35,47,0.16);background:#fff;color:#16232F;font:700 16px Inter,sans-serif;cursor:pointer;line-height:1">−</button>
-                    <span style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;min-width:20px;text-align:center">{{ activeAltInverterQty }}</span>
-                    <button onClick="{{ onActiveAltInverterQtyIncrease }}" disabled="{{ activeAltInverterQtyIncreaseDisabled }}" aria-label="Increase inverter quantity for this proposal option" style="width:34px;height:34px;border-radius:9px;border:1px solid rgba(22,35,47,0.16);background:#fff;color:#16232F;font:700 16px Inter,sans-serif;cursor:pointer;line-height:1">+</button>
-                  </div>
-                  <p style="margin:8px 0 0;font:400 11px Inter,sans-serif;color:#98A3AD;line-height:1.5">Applies to {{ activeAltLabel }} only — the other proposal option keeps its own quantity.</p>
-                  <sc-if value="{{ activeAltInverterQtyMismatch }}" hint-placeholder-val="{{ false }}">
-                    <p style="margin:10px 0 0;font:500 12px Inter,sans-serif;color:#667485;line-height:1.5">Recommended: {{ activeAltInverterRecommendedQty }} inverter unit(s) · Selected: {{ activeAltInverterQty }} inverter unit(s)</p>
-                    <div style="margin-top:8px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.25);border-radius:10px;padding:9px 12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">{{ activeAltInverterQtyMismatchMessage }}</div>
-                    <button onClick="{{ onResetActiveAltInverterQty }}" style="margin-top:8px;background:none;border:none;color:#B9822A;font:700 11px Inter,sans-serif;cursor:pointer;padding:0">Reset to recommended</button>
-                  </sc-if>
-                </div>
+          <!-- ----- STEP 4 — REVIEW OPTION ------------------------------------------------------ -->
+          <sc-if value="{{ isOptionEditorStep4 }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;margin-bottom:20px">
+            <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:4px">Review Option</div>
+            <p style="margin:0 0 16px;font:400 12px Inter,sans-serif;color:#667485">Confirm the details below, then Save Option to return to your Proposal Options.</p>
+            <div style="background:#FAF8F3;border:1px solid rgba(22,35,47,0.1);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+                <div style="font:700 18px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ optionEditorSystemTypeLabel }} · {{ optionEditorCapacityLabel }}</div>
+                <span style="{{ activeAltDesignBadgeStyle }}">{{ activeAltDesignLabel }}</span>
+              </div>
+              <div style="font:500 12px Inter,sans-serif;color:#3A4756">PV Capacity · {{ activeAltPvKwpDisplay }} kWp</div>
+              <div style="font:500 12px Inter,sans-serif;color:#3A4756">Panels · {{ activeAltPanelDisplay }}</div>
+              <sc-if value="{{ activeAltIsCustomMode }}" hint-placeholder-val="{{ false }}">
+                <sc-for list="{{ cartInverterLines }}" as="line" hint-placeholder-count="1">
+                  <div style="font:500 12px Inter,sans-serif;color:#3A4756">Inverter · {{ line.qty }} × {{ line.model }}</div>
+                </sc-for>
+                <sc-for list="{{ cartBatteryLines }}" as="bline" hint-placeholder-count="1">
+                  <div style="font:500 12px Inter,sans-serif;color:#3A4756">Battery · {{ bline.qty }} × {{ bline.model }}</div>
+                </sc-for>
+              </sc-if>
+              <sc-if value="{{ activeAltIsRecommendedMode }}" hint-placeholder-val="{{ true }}">
+                <div style="font:500 12px Inter,sans-serif;color:#3A4756">Inverter · {{ activeAltRecommendedInverterDisplay }}</div>
+                <div style="font:500 12px Inter,sans-serif;color:#3A4756">Battery · {{ activeAltRecommendedBatteryDisplay }}</div>
+              </sc-if>
+              <div style="font:500 12px Inter,sans-serif;color:#3A4756">Net Metering · {{ activeAltNetMeteringNote }}</div>
+              <sc-if value="{{ activeAltIsZeroBilling }}" hint-placeholder-val="{{ false }}">
+                <div style="font:500 12px Inter,sans-serif;color:#3A4756">Estimated Grid Energy Offset · {{ activeAltOffsetPercentDisplay }}%</div>
+              </sc-if>
+              <div style="border-top:1px solid rgba(22,35,47,0.1);padding-top:10px;font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F">Estimated Price · ₱{{ activeAltEstimateDisplay }}</div>
+              <div style="font:500 11px Inter,sans-serif;color:#667485">Estimated Monthly Savings · ₱{{ activeAltMonthlySavingsDisplay }} · Simple Payback · {{ activeAltPaybackDisplay }} yrs</div>
+            </div>
+            <sc-if value="{{ activeAltHasBlocking }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:16px;background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:14px 16px">
+                <div style="font:700 12px Inter,sans-serif;color:#933333;margin-bottom:6px">Cannot be saved yet</div>
+                <sc-for list="{{ activeAltBlocking }}" as="msg" hint-placeholder-count="1">
+                  <div style="font:500 12px Inter,sans-serif;color:#933333;line-height:1.5">{{ msg }}</div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ activeAltHasWarnings }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:16px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.3);border-radius:12px;padding:14px 16px">
+                <div style="font:700 12px Inter,sans-serif;color:#8A6A22;margin-bottom:6px">Please review before saving</div>
+                <sc-for list="{{ activeAltWarnings }}" as="wmsg" hint-placeholder-count="1">
+                  <div style="font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5;margin-bottom:8px">{{ wmsg }}</div>
+                </sc-for>
+                <sc-if value="{{ showAcknowledgeWarnings }}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{ onAcknowledgeWarnings }}" style="background:#8A6A22;color:#fff;font:700 11px Inter,sans-serif;border:none;border-radius:9px;padding:9px 14px;cursor:pointer">I understand — continue</button>
+                </sc-if>
+                <sc-if value="{{ activeAltWarningsAcknowledged }}" hint-placeholder-val="{{ false }}">
+                  <div style="font:700 11px Inter,sans-serif;color:#215E45">✓ Acknowledged</div>
+                </sc-if>
+              </div>
+            </sc-if>
+          </div>
+          </sc-if>
+
+          <!-- ----- Wizard navigation — Back / Next / Save Option, present on every step ------- -->
+          <div data-noprint style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px">
+            <button onClick="{{ onCloseOptionEditor }}" style="background:none;border:none;color:#667485;font:600 13px Inter,sans-serif;cursor:pointer">← Back to Proposal Options</button>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <sc-if value="{{ showOptionEditorBackButton }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ onOptionEditorBack }}" style="background:none;color:#3A4756;font:700 13px Inter,sans-serif;border:1px solid rgba(22,35,47,0.14);border-radius:11px;padding:12px 20px;cursor:pointer">Back</button>
+              </sc-if>
+              <sc-if value="{{ showOptionEditorNextButton }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ onOptionEditorNext }}" disabled="{{ optionEditorNextDisabled }}" style="background:#16232F;color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:11px;padding:12px 22px;cursor:pointer">Next →</button>
+              </sc-if>
+              <sc-if value="{{ isOptionEditorStep4 }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ onOptionEditorSaveOption }}" disabled="{{ optionEditorSaveDisabled }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:11px;padding:12px 22px;cursor:pointer">{{ optionEditorSaveLabel }}</button>
               </sc-if>
             </div>
-          </sc-for>
+          </div>
         </div>
+        </sc-if>
 
-        <!-- The On-Grid / Hybrid comparison cards that used to sit here have MOVED to the top of
-             this step, where they are now the single system-type selector. They are deliberately
-             not repeated below the component section. -->
+        <!-- The On-Grid / Hybrid comparison cards that used to sit here have MOVED into Step 1 of
+             the option editor, where they are now the per-option system-type selector. They are
+             deliberately not repeated below. -->
 
         <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;overflow:auto;margin-bottom:24px">
           <table style="width:100%;border-collapse:collapse">
@@ -2038,7 +2180,7 @@
           <sc-if value="{{ showFinanceNoSelectionWarning }}" hint-placeholder-val="{{ false }}">
             <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.3);border-radius:12px;padding:16px 18px">
               <div style="font:700 13px Inter,sans-serif;color:#8A6A22;margin-bottom:6px">No saved proposal selection</div>
-              <p style="margin:0 0 12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">Financial Analysis reports on the proposal options you saved in System Configuration. Choose a system type and {{ capacityRangeSentenceFragment }}, then press Save Proposal Selection.</p>
+              <p style="margin:0 0 12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">Financial Analysis reports on the proposal options you saved in System Configuration. Add {{ capacityRangeSentenceFragment }}, then press Save Proposal Selection.</p>
               <button onClick="{{ goToConfiguration }}" data-noprint style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Go to System Configuration</button>
             </div>
           </sc-if>
@@ -3822,24 +3964,29 @@ class Component extends DCLogic {
     // account for — never multiply a route distance by conductor count again.
     acWireRatePerMeter: 180,
     dcWireRatePerMeter: 150,
-    // Canonical system type for the whole wizard ('hybrid' | 'ongrid'). Unchanged name — it is
-    // read by buildBoq, the snapshot, finalizeProject and the proposal; the System Configuration
-    // step now drives it from the two large cards instead of the removed segmented toggle.
+    // Pre-Configuration default only (System Recommendation hero, fallback headline before any
+    // option is saved). No longer a lock applied to every proposal option — see proposalOptions.
     selectedFinance: 'hybrid',
     mode: 'recommended',
     customKw: 6,
-    // --- Proposal alternatives (System Configuration revision) ---------------------------
-    // Draft capacity picks, max MAX_PROPOSAL_ALTERNATIVES. Entries are 3 | 6 | 10 | 'custom'.
-    selectedCapacities: [],
+    // --- Proposal options (System Configuration revision — OPTION-BASED) -----------------
+    // Each proposal option now owns its OWN system type and capacity independently. There is no
+    // longer a single global system type/capacity list every option must share.
+    // Entry shape: { id, systemType: 'hybrid'|'ongrid', capacity: 3|6|10|'custom'|'zero_billing' }
+    proposalOptions: [],
     capacitySelectionNotice: '',
-    // Per-alternative configuration, keyed by altKey(systemType, capacity) so a 6 kW cart and a
-    // 10 kW cart are physically different objects and can never leak into one another — and so
-    // deselecting then reselecting a capacity brings its own cart back rather than a stranger's.
+    // The 4-step option editor. null = closed (showing the Proposal Options overview).
+    // editingId = null while adding a new option, or an existing option's id while modifying
+    // one — either way the editor works on a private draft that is only written into
+    // proposalOptions on "Save Option", so navigating away or cancelling never mutates an
+    // already-added option. Shape: { editingId, step, systemType, capacity, customKw }
+    optionEditor: null,
+    // Per-option configuration, keyed by 'opt:' + option.id, so two options can never share a
+    // cart — even two options that happen to pick the same system type and capacity (e.g. via
+    // Duplicate) stay physically independent until the user changes one of them.
     // Shape: { [key]: { mode: 'recommended'|'custom', inverters: [line], batteries: [line] } }
     // line: { id, model, brand, unitPrice|null, qty, ratingKw?, capacityKwh?, phase?, voltage? }
     altConfigs: {},
-    // The alternative whose customization panel is open.
-    activeAltKey: '',
     // Component customization UI: which catalog tab is open and the product filter text. Inverter
     // and battery products are never shown in the same list.
     catalogTab: 'inverter',
@@ -4348,7 +4495,7 @@ class Component extends DCLogic {
         manualDailyKwh: s.manualDailyKwh, loadUsage: s.loadUsage, technicalInspection: s.technicalInspection,
         activeStep: s.activeStep, mode: s.mode, customKw: s.customKw, selectedFinance: s.selectedFinance,
         selectedInverterQty: s.selectedInverterQty,
-        selectedCapacities: s.selectedCapacities, altConfigs: s.altConfigs,
+        proposalOptions: s.proposalOptions, altConfigs: s.altConfigs,
         savedAlternatives: s.savedAlternatives, savedSystemType: s.savedSystemType, savedSignature: s.savedSignature,
       });
     }, 2500);
@@ -4399,9 +4546,11 @@ class Component extends DCLogic {
         generalRequirementsBase: s.generalRequirementsBase,
         acWireRatePerMeter: s.acWireRatePerMeter, dcWireRatePerMeter: s.dcWireRatePerMeter,
         selectedFinance: s.selectedFinance, mode: s.mode, customKw: s.customKw,
-        // Proposal alternatives: draft picks, every per-alternative cart, and the explicitly
-        // saved selection all persist, so carts survive step navigation and a refresh.
-        selectedCapacities: s.selectedCapacities, altConfigs: s.altConfigs, activeAltKey: s.activeAltKey,
+        // Proposal options: draft options, every per-option cart, and the explicitly saved
+        // selection all persist, so carts survive step navigation and a refresh. The option
+        // editor itself is deliberately NOT persisted — a mid-edit wizard state should not
+        // survive a refresh; the user lands back on the Proposal Options overview instead.
+        proposalOptions: s.proposalOptions, altConfigs: s.altConfigs,
         savedAlternatives: s.savedAlternatives, savedSystemType: s.savedSystemType,
         savedSelectionAt: s.savedSelectionAt, savedSignature: s.savedSignature,
         comparisonPackageIds: s.comparisonPackageIds, activeStep: s.activeStep,
@@ -4891,12 +5040,64 @@ class Component extends DCLogic {
   // cart, its mode, its BOQ — hangs off this, which is what keeps two alternatives independent.
   altKey(systemType, capacity) { return systemType + ':' + capacity; }
 
-  // Resolves a capacity token ('custom' or a tier number) to the actual kW this alternative is
-  // priced at. 'custom' reads state.customKw, which the UI constrains to a positive number.
+  // Resolves a capacity token ('custom', 'zero_billing' or a tier number) to the actual kW this
+  // alternative is priced at. 'custom' reads state.customKw. 'zero_billing' is calculated from
+  // the client's own consumption — see getZeroBillingTargetKw() — never a hardcoded figure.
   capacityKwOf(capacity, srcState) {
     const s = srcState || this.state;
     if (capacity === 'custom') return this.normalizeNonNegativeNumber(s.customKw);
+    if (capacity === 'zero_billing') return this.getZeroBillingTargetKw(s).targetKw;
     return this.normalizeNonNegativeNumber(capacity);
+  }
+  // One id counter for the lifetime of the page, plus a random suffix — good enough for a
+  // client-side-only identifier that just needs to be unique within one project.
+  genOptionId() {
+    this._optionSeq = (this._optionSeq || 0) + 1;
+    return 'opt' + this._optionSeq + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+  // Every proposal option's cart lives under its own key, so two options can never collide even
+  // if they happen to share the same system type and capacity (e.g. right after Duplicate).
+  configKeyForOption(optionId) { return 'opt:' + optionId; }
+  // Daily consumption in kWh — the single source of truth also used by Financial Analysis'
+  // Solar Coverage / offset calculation. A manually entered figure always wins; otherwise it is
+  // derived from the average monthly bill and the electricity rate, exactly as render() already
+  // computed inline before this was extracted.
+  computeDailyKwh(srcState) {
+    const s = srcState || this.state;
+    const bills = s.bills || [];
+    const validBills = bills.filter(b => b > 0).length;
+    const validSum = bills.reduce((a, b) => a + (b > 0 ? b : 0), 0);
+    const avgBill = validBills > 0 ? validSum / validBills : 0;
+    const monthlyKwh = s.rate > 0 ? avgBill / s.rate : 0;
+    const dailyKwhAuto = monthlyKwh / 30;
+    const manualVal = parseFloat(s.manualDailyKwh);
+    const useManual = s.manualDailyKwh !== '' && !isNaN(manualVal) && manualVal > 0;
+    return { dailyKwh: useManual ? manualVal : dailyKwhAuto, useManual, avgBill, monthlyKwh, validBills };
+  }
+  // The "0 Billing Package" capacity target: the solar capacity whose DAILY PRODUCTION matches
+  // the client's own DAILY CONSUMPTION as closely as the array can practically deliver — never a
+  // literal promise of a ₱0 bill (fixed/minimum charges, taxes, demand charges, nighttime
+  // consumption and net-metering rules can still leave a balance). This is the exact inverse of
+  // the dailyProduction formula buildAlternative()/render() already use for monthlySavings/offset
+  // (capacityKw * capacityFactor% * peakSunHours), so a 0 Billing option and a standard option
+  // are priced from the same engine, not a second one invented for this package.
+  getZeroBillingTargetKw(srcState) {
+    const s = srcState || this.state;
+    const { dailyKwh, useManual, validBills } = this.computeDailyKwh(s);
+    const hasEnoughData = dailyKwh > 0 && (useManual || validBills >= 3) && s.capacityFactor > 0 && s.peakSunHours > 0;
+    if (!hasEnoughData) return { targetKw: 6, preliminary: true, dailyKwh };
+    const rawKw = dailyKwh / ((s.capacityFactor / 100) * s.peakSunHours);
+    return { targetKw: this.ceilToHalf(Math.max(rawKw, 0.5)), preliminary: false, dailyKwh };
+  }
+  // Which system type the Energy Profile points to — guidance only, never a lock. Reuses fields
+  // already captured on Energy Profile / Technical Site Inspection: a client who reports frequent
+  // brownouts, or who has recorded a critical load to keep powered, is pointed at Hybrid; a client
+  // with neither is pointed at On-Grid. The user may still choose either type per option.
+  getRecommendedSystemType(srcState) {
+    const s = srcState || this.state;
+    const criticalW = this.normalizeNonNegativeNumber((s.technicalInspection || {}).totalCriticalLoadsW);
+    const frequentBrownouts = ['Sometimes', 'Often', 'Very Often'].indexOf(s.brownoutFrequency) !== -1;
+    return (frequentBrownouts || criticalW > 0) ? 'hybrid' : 'ongrid';
   }
 
   // inverterQty: null means "use this alternative's own package/catalog default". It lives on the
@@ -6078,7 +6279,7 @@ class Component extends DCLogic {
       // The frozen proposal alternatives. Everything the generated document and the PDF render
       // comes from here, so what is printed is exactly what was saved — not whatever the form
       // holds if the client keeps editing afterwards.
-      selectedCapacities: [...(s.selectedCapacities || [])],
+      proposalOptions: JSON.parse(JSON.stringify(s.proposalOptions || [])),
       altConfigs: JSON.parse(JSON.stringify(s.altConfigs || {})),
       savedAlternatives: JSON.parse(JSON.stringify(s.savedAlternatives || [])),
       savedSystemType: s.savedSystemType,
@@ -6211,15 +6412,20 @@ class Component extends DCLogic {
   // Builds one fully-priced alternative from (systemType, capacity). Everything downstream —
   // the customization panel, Review, the proposal, the PDF — renders from this one function, so
   // an alternative can never show a price that differs from the one it was costed at.
-  buildAlternative(systemType, capacity, srcState) {
+  // configKey lets a caller address a cart that is NOT keyed by systemType:capacity — every
+  // option in the new option-based System Configuration flow passes its own stable
+  // configKeyForOption(id) here, so two options can never collide even with identical
+  // system type + capacity. Every pre-existing call site omits it and keeps the original
+  // systemType:capacity key (altKey), unchanged.
+  buildAlternative(systemType, capacity, srcState, configKey) {
     const s = srcState || this.state;
-    const key = this.altKey(systemType, capacity);
+    const key = configKey || this.altKey(systemType, capacity);
     const cfg = this.getAltConfig(key, s);
     const { recommendedDisplayKw, isInvalidRange } = this.getRecommendedKw(s);
     const capacityKw = this.capacityKwOf(capacity, s);
-    const isRecommendedCapacity = capacity !== 'custom' && capacity === recommendedDisplayKw;
+    const isRecommendedCapacity = capacity !== 'custom' && capacity !== 'zero_billing' && capacity === recommendedDisplayKw;
     const tier = (capacityKw === 3 || capacityKw === 6 || capacityKw === 10) ? capacityKw : null;
-    const needsCustomAssessment = capacity === 'custom' || tier === null || (isRecommendedCapacity && isInvalidRange);
+    const needsCustomAssessment = capacity === 'custom' || capacity === 'zero_billing' || tier === null || (isRecommendedCapacity && isInvalidRange);
     // The inverter quantity comes from THIS alternative's own config, never from a shared
     // top-level value — see emptyAltConfig().
     const boq = this.buildBoq(capacityKw, systemType, needsCustomAssessment ? null : tier, s, cfg.inverterQty, cfg);
@@ -6230,11 +6436,16 @@ class Component extends DCLogic {
     const dailyProduction = capacityKw * (s.capacityFactor / 100) * s.peakSunHours;
     const monthlySavings = dailyProduction * s.rate * 30;
     const paybackMonths = monthlySavings > 0 ? boq.finalProposalPrice / monthlySavings : 0;
+    const zeroBilling = capacity === 'zero_billing' ? this.getZeroBillingTargetKw(s) : null;
+    const capacityLabel = capacity === 'custom' ? 'Custom' : (capacity === 'zero_billing' ? '0 Billing Target' : capacity + ' kW');
 
     return {
       id: key, key, systemType, capacity, capacityKw, isRecommendedCapacity,
       configurationMode: cfg.mode,
-      label: (capacity === 'custom' ? 'Custom' : capacity + ' kW') + ' · ' + (systemType === 'hybrid' ? 'Hybrid' : 'On-Grid'),
+      label: capacityLabel + ' · ' + (systemType === 'hybrid' ? 'Hybrid' : 'On-Grid'),
+      isZeroBilling: capacity === 'zero_billing',
+      zeroBillingPreliminary: zeroBilling ? zeroBilling.preliminary : false,
+      offsetPercent: zeroBilling && zeroBilling.dailyKwh > 0 ? Math.min(100, (dailyProduction / zeroBilling.dailyKwh) * 100) : null,
       cart: { inverters: cfg.inverters || [], batteries: cfg.batteries || [] },
       boq, pricing: {
         vatExclusive: boq.vatExclusive, vatInclusive: boq.vatInclusive,
@@ -6282,12 +6493,12 @@ class Component extends DCLogic {
   // what stops Generate Proposal from emitting something the client never saved.
   currentSelectionSignature(srcState) {
     const s = srcState || this.state;
-    const caps = [...(s.selectedCapacities || [])];
+    const opts = [...(s.proposalOptions || [])];
     const ti = s.technicalInspection || {};
     return JSON.stringify({
-      systemType: s.selectedFinance,
-      customKw: caps.indexOf('custom') !== -1 ? s.customKw : null,
-      caps,
+      // One entry per OPTION, each carrying its own system type and capacity — replaces the old
+      // single global systemType + shared capacity list.
+      opts: opts.map(o => ({ t: o.systemType, c: o.capacity, k: o.capacity === 'custom' ? o.customKw : null })),
       // Every input that can move a saved option's PRICE belongs in the signature, not just the
       // component picks. A measured wire run, a wire rate, a VAT/markup/labor rate or an energy
       // assumption changed after saving used to reprice the "saved" options silently, because the
@@ -6300,8 +6511,8 @@ class Component extends DCLogic {
         this.normalizeNonNegativeNumber(s.dcWireRatePerMeter)
       ],
       rates: [s.vatRatePct, s.markupRatePct, s.laborRatePerKwp, s.batteryLaborCost, s.capacityFactor, s.peakSunHours, s.rate],
-      cfgs: caps.map(cap => {
-        const cfg = this.getAltConfig(this.altKey(s.selectedFinance, cap), s);
+      cfgs: opts.map(o => {
+        const cfg = this.getAltConfig(this.configKeyForOption(o.id), s);
         return {
           m: cfg.mode,
           q: cfg.inverterQty == null ? null : cfg.inverterQty,
@@ -6312,68 +6523,140 @@ class Component extends DCLogic {
     });
   }
 
-  // --- System type -----------------------------------------------------------------------
-  // Switching system type is destructive to any cart built for the other type (an On-Grid cart
-  // cannot contain the Hybrid battery, and vice versa), so a non-empty cart is confirmed first.
-  requestSystemType = (systemType) => {
+  // Scopes a shared srcState to one proposal option's own custom capacity — mirrors
+  // stateForSavedAlternative()'s existing pattern of overriding a couple of fields on a shallow
+  // copy of state, so buildAlternative() prices this option from ITS OWN custom kW instead of
+  // whatever another option (or the pre-Configuration recommendation step) left in s.customKw.
+  stateForOption(opt, srcState) {
+    const s = srcState || this.state;
+    if (opt.capacity !== 'custom') return s;
+    return { ...s, customKw: opt.customKw != null ? opt.customKw : s.customKw };
+  }
+  canAddMoreOptions(srcState) {
+    const s = srcState || this.state;
+    return (s.proposalOptions || []).length < this.MAX_PROPOSAL_ALTERNATIVES;
+  }
+
+  // --- Proposal Options — overview actions ------------------------------------------------
+  openAddOption = () => {
     const s = this.state;
-    if (s.selectedFinance === systemType) return;
-    const hasCartContent = (s.selectedCapacities || []).some(cap => {
-      const cfg = this.getAltConfig(this.altKey(s.selectedFinance, cap), s);
-      return cfg.mode === 'custom' && ((cfg.inverters || []).length || (cfg.batteries || []).length);
+    if (!this.canAddMoreOptions(s)) return;
+    this.setState({
+      optionEditor: { id: this.genOptionId(), step: 1, systemType: this.getRecommendedSystemType(s), capacity: null, customKw: s.customKw || 6 },
+      catalogSearch: '', mobileCartOpen: false, acknowledgedWarningKeys: [], capacitySelectionNotice: ''
     });
-    if (hasCartContent) { this.setState({ pendingSystemTypeSwitch: systemType }); return; }
-    this.applySystemType(systemType);
   };
-  applySystemType = (systemType) => {
+  // Pre-fills system type, capacity and (via the normal recommended-mode cart) components from
+  // the current Energy Profile recommendation. The user still walks Steps 1–4 and must press
+  // Save Option — nothing here bypasses that review.
+  openAddRecommendedOption = () => {
+    const s = this.state;
+    if (!this.canAddMoreOptions(s)) return;
+    const { recommendedStandardKw, needsEngineeringDesign } = this.getRecommendedKw(s);
+    const capacity = needsEngineeringDesign ? 'custom' : recommendedStandardKw;
+    this.setState({
+      optionEditor: { id: this.genOptionId(), step: 1, systemType: this.getRecommendedSystemType(s), capacity, customKw: s.customKw || 6 },
+      catalogSearch: '', mobileCartOpen: false, acknowledgedWarningKeys: [], capacitySelectionNotice: ''
+    });
+  };
+  openModifyOption = (id) => {
+    const s = this.state;
+    const opt = (s.proposalOptions || []).find(o => o.id === id);
+    if (!opt) return;
+    this.setState({
+      optionEditor: { id: opt.id, step: 1, systemType: opt.systemType, capacity: opt.capacity, customKw: opt.customKw != null ? opt.customKw : (s.customKw || 6) },
+      catalogSearch: '', mobileCartOpen: false, acknowledgedWarningKeys: [], capacitySelectionNotice: ''
+    });
+  };
+  // Optional convenience (section 32). Safe under the per-option config-key scheme: the copy
+  // gets its OWN id and its own altConfigs entry, so customizing the duplicate can never reach
+  // back into the option it was copied from.
+  duplicateOption = (id) => {
     this.setState(s => {
-      // Capacity picks are compatible across both system types, so they are deliberately kept.
-      // Carts are NOT carried over — each system type keeps its own altConfigs entries, so
-      // switching back restores that type's own cart rather than an incompatible one.
-      const nextKeys = (s.selectedCapacities || []).map(cap => this.altKey(systemType, cap));
+      const list = s.proposalOptions || [];
+      if (list.length >= this.MAX_PROPOSAL_ALTERNATIVES) {
+        return { capacitySelectionNotice: 'Maximum of ' + this.MAX_PROPOSAL_ALTERNATIVES + ' proposal options reached.' };
+      }
+      const src = list.find(o => o.id === id);
+      if (!src) return {};
+      const newId = this.genOptionId();
+      const srcCfg = this.getAltConfig(this.configKeyForOption(src.id), s);
       return {
-        selectedFinance: systemType,
-        pendingSystemTypeSwitch: '',
-        activeAltKey: nextKeys.indexOf(s.activeAltKey) !== -1 ? s.activeAltKey : (nextKeys[0] || ''),
-        capacitySelectionNotice: '',
-        acknowledgedWarningKeys: []
+        proposalOptions: [...list, { ...src, id: newId }],
+        altConfigs: {
+          ...s.altConfigs,
+          [this.configKeyForOption(newId)]: { mode: srcCfg.mode, inverters: [...(srcCfg.inverters || [])], batteries: [...(srcCfg.batteries || [])], inverterQty: srcCfg.inverterQty }
+        }
       };
     });
   };
-  confirmSystemTypeSwitch = () => {
-    const target = this.state.pendingSystemTypeSwitch;
-    if (target) this.applySystemType(target);
-  };
-  cancelSystemTypeSwitch = () => this.setState({ pendingSystemTypeSwitch: '' });
-  selectSystemTypeOnGrid = () => this.requestSystemType('ongrid');
-  selectSystemTypeHybrid = () => this.requestSystemType('hybrid');
-  // Enter/Space on a radio-styled card must behave exactly like a click.
-  onSystemTypeKeyDown = (e) => {
-    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
-      e.preventDefault();
-      this.requestSystemType(e.currentTarget.getAttribute('data-system-type'));
-    }
-  };
+  deleteOption = (id) => this.setState(s => ({ proposalOptions: (s.proposalOptions || []).filter(o => o.id !== id) }));
+  closeOptionEditor = () => this.setState({ optionEditor: null, pendingSystemTypeSwitch: '' });
 
-  // --- Capacity selection (1..MAX_PROPOSAL_ALTERNATIVES alternatives) ----------------------
-  toggleCapacity = (capacity) => {
+  // --- Option editor — 4-step wizard for ONE option -----------------------------------------
+  optionEditorGoStep = (step) => this.setState(s => (s.optionEditor ? { optionEditor: { ...s.optionEditor, step } } : {}));
+  optionEditorNext = () => this.setState(s => (s.optionEditor ? { optionEditor: { ...s.optionEditor, step: Math.min(4, s.optionEditor.step + 1) } } : {}));
+  optionEditorBack = () => this.setState(s => (s.optionEditor ? { optionEditor: { ...s.optionEditor, step: Math.max(1, s.optionEditor.step - 1) } } : {}));
+  // Switching system type is destructive to any cart built for the other type (an On-Grid cart
+  // cannot contain the Hybrid battery, and vice versa), so a non-empty custom cart is confirmed
+  // first — scoped to THIS option's own config key, never another option's.
+  optionEditorRequestSystemType = (systemType) => {
+    const s = this.state;
+    const ed = s.optionEditor;
+    if (!ed || ed.systemType === systemType) return;
+    const cfg = this.getAltConfig(this.configKeyForOption(ed.id), s);
+    const hasCartContent = cfg.mode === 'custom' && ((cfg.inverters || []).length || (cfg.batteries || []).length);
+    if (hasCartContent) { this.setState({ pendingSystemTypeSwitch: systemType }); return; }
+    this.optionEditorApplySystemType(systemType);
+  };
+  optionEditorApplySystemType = (systemType) => {
     this.setState(s => {
-      const cur = [...(s.selectedCapacities || [])];
-      const at = cur.indexOf(capacity);
-      if (at !== -1) {
-        cur.splice(at, 1);
-        const keys = cur.map(cap => this.altKey(s.selectedFinance, cap));
-        return { selectedCapacities: cur, capacitySelectionNotice: '', activeAltKey: keys.indexOf(s.activeAltKey) !== -1 ? s.activeAltKey : (keys[0] || '') };
-      }
-      // A pick beyond the limit never silently displaces an existing one.
-      if (cur.length >= this.MAX_PROPOSAL_ALTERNATIVES) {
-        return { capacitySelectionNotice: 'You can compare up to ' + this.MAX_PROPOSAL_ALTERNATIVES + ' proposal options. Remove one selection before adding another.' };
-      }
-      cur.push(capacity);
-      return { selectedCapacities: cur, capacitySelectionNotice: '', activeAltKey: s.activeAltKey || this.altKey(s.selectedFinance, cur[0]) };
+      const ed = s.optionEditor;
+      if (!ed) return {};
+      const key = this.configKeyForOption(ed.id);
+      return {
+        optionEditor: { ...ed, systemType },
+        // The cart is NOT carried over between types — this option's own altConfigs entry is
+        // reset so a stale Hybrid battery can never survive a switch to On-Grid, or vice versa.
+        altConfigs: { ...s.altConfigs, [key]: this.emptyAltConfig() },
+        pendingSystemTypeSwitch: '', capacitySelectionNotice: '', acknowledgedWarningKeys: []
+      };
     });
   };
-  setActiveAlt = (key) => this.setState({ activeAltKey: key, catalogSearch: '', mobileCartOpen: false });
+  optionEditorConfirmSystemTypeSwitch = () => {
+    const target = this.state.pendingSystemTypeSwitch;
+    if (target) this.optionEditorApplySystemType(target);
+  };
+  optionEditorCancelSystemTypeSwitch = () => this.setState({ pendingSystemTypeSwitch: '' });
+  // Enter/Space on a radio-styled card must behave exactly like a click.
+  onOptionEditorSystemTypeKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+      e.preventDefault();
+      this.optionEditorRequestSystemType(e.currentTarget.getAttribute('data-system-type'));
+    }
+  };
+  optionEditorSelectCapacity = (capacity) => this.setState(s => (s.optionEditor ? { optionEditor: { ...s.optionEditor, capacity }, capacitySelectionNotice: '' } : {}));
+  onOptionEditorCustomKwChange = (e) => {
+    const v = parseFloat(e.target.value) || 6;
+    this.setState(s => (s.optionEditor ? { optionEditor: { ...s.optionEditor, capacity: 'custom', customKw: v } } : {}));
+  };
+  // Commits the current draft into proposalOptions (adding, or replacing the option being
+  // modified) and returns to the Proposal Options overview — never before the client has been
+  // through all 4 steps, and never including a still-open, unsaved draft.
+  optionEditorSaveOption = () => {
+    this.setState(s => {
+      const ed = s.optionEditor;
+      if (!ed || !ed.capacity) return {};
+      const opt = { id: ed.id, systemType: ed.systemType, capacity: ed.capacity, customKw: ed.capacity === 'custom' ? ed.customKw : null };
+      const list = [...(s.proposalOptions || [])];
+      const at = list.findIndex(o => o.id === opt.id);
+      if (at !== -1) list[at] = opt; else {
+        if (list.length >= this.MAX_PROPOSAL_ALTERNATIVES) return { capacitySelectionNotice: 'Maximum of ' + this.MAX_PROPOSAL_ALTERNATIVES + ' proposal options reached.' };
+        list.push(opt);
+      }
+      return { proposalOptions: list, optionEditor: null, capacitySelectionNotice: '' };
+    });
+  };
   showInverterCatalog = () => this.setState({ catalogTab: 'inverter' });
   showBatteryCatalog = () => this.setState({ catalogTab: 'battery' });
   onCatalogSearch = (e) => this.setState({ catalogSearch: e.target.value });
@@ -6403,6 +6686,8 @@ class Component extends DCLogic {
       systemType: alt.systemType, capacity: alt.capacity, capacityKw: alt.capacityKw,
       isRecommendedCapacity: alt.isRecommendedCapacity, configurationMode: alt.configurationMode,
       label: alt.label,
+      isZeroBilling: !!alt.isZeroBilling, zeroBillingPreliminary: !!alt.zeroBillingPreliminary,
+      offsetPercent: alt.offsetPercent != null ? alt.offsetPercent : null,
       cart: { inverters: clone(alt.cart.inverters), batteries: clone(alt.cart.batteries) },
       // The exact inputs this option was priced from.
       inputs: {
@@ -6445,24 +6730,29 @@ class Component extends DCLogic {
         monthlySavings: alt.pricing.monthlySavings, paybackMonths: alt.pricing.paybackMonths
       },
       validationWarnings: [...alt.validation.warnings],
-      needsEngineeringReview: alt.capacity === 'custom' || alt.validation.hasWarnings,
+      needsEngineeringReview: alt.capacity === 'custom' || alt.capacity === 'zero_billing' || alt.validation.hasWarnings,
       savedAt: Date.now()
     };
   }
 
+  // Freezes every option currently in proposalOptions into savedAlternatives — the ONLY thing
+  // Generate Proposal, Financial Analysis, Review, the comparison table, the PDF and the email
+  // are allowed to read. Each option keeps its OWN systemType/capacity/cart (buildAlternative is
+  // called once per option, with THAT option's own config key), so a mixed On-Grid + Hybrid
+  // proposal freezes correctly — nothing here assumes a shared global system type.
   saveProposalSelection = () => {
     this.setState(s => {
-      const caps = s.selectedCapacities || [];
+      const opts = s.proposalOptions || [];
       // Each refusal explains itself instead of silently doing nothing — the button is normally
       // disabled in these states, but a keyboard or programmatic activation must still say why.
-      if (!caps.length) return { capacitySelectionNotice: 'Select at least one capacity before saving your proposal options.' };
-      if (caps.length > this.MAX_PROPOSAL_ALTERNATIVES) return { capacitySelectionNotice: 'You can save at most ' + this.MAX_PROPOSAL_ALTERNATIVES + ' proposal options. Remove one selection before saving.' };
-      const alts = caps.map(cap => this.buildAlternative(s.selectedFinance, cap, s));
+      if (!opts.length) return { capacitySelectionNotice: 'Add at least one proposal option before saving your proposal selection.' };
+      if (opts.length > this.MAX_PROPOSAL_ALTERNATIVES) return { capacitySelectionNotice: 'You can save at most ' + this.MAX_PROPOSAL_ALTERNATIVES + ' proposal options. Remove one before saving.' };
+      const alts = opts.map(o => this.buildAlternative(o.systemType, o.capacity, this.stateForOption(o, s), this.configKeyForOption(o.id)));
       const blocked = alts.find(a => a.validation.hasBlocking);
       if (blocked) return { capacitySelectionNotice: 'Proposal option "' + blocked.label + '" cannot be saved yet: ' + blocked.validation.blocking[0] };
       return {
         savedAlternatives: alts.map(a => this.freezeAlternative(a, s)),
-        savedSystemType: s.selectedFinance,
+        savedSystemType: alts[0] ? alts[0].systemType : s.selectedFinance,
         savedSelectionAt: Date.now(),
         savedSignature: this.currentSelectionSignature(s),
         capacitySelectionNotice: ''
@@ -6517,21 +6807,18 @@ class Component extends DCLogic {
   // the addressed key is touched, which is the structural reason Option 1's quantity cannot move
   // Option 2's price.
   setAltInverterQty = (key, qty) => this.updateAltConfig(key, cfg => ({ ...cfg, inverterQty: this.normalizeInverterQty(qty) }));
-  stepAltInverterQty = (key, delta) => {
+  // systemType/capacityKw are passed explicitly (rather than parsed back out of `key`) because
+  // an option's config key is no longer guaranteed to be "systemType:capacity" — see
+  // configKeyForOption(). The caller already has both values from its own built alternative.
+  stepAltInverterQty = (key, delta, systemType, capacityKw) => {
     const cfg = this.getAltConfig(key);
-    const current = cfg.inverterQty != null ? cfg.inverterQty : this.getAltRecommendedInverterQty(key);
+    const current = cfg.inverterQty != null ? cfg.inverterQty : this.getAltRecommendedInverterQty(systemType, capacityKw);
     this.setAltInverterQty(key, current + delta);
   };
   resetAltInverterQty = (key) => this.updateAltConfig(key, cfg => ({ ...cfg, inverterQty: null }));
   // The quantity this alternative's own package recommends, before any client override — the
   // figure the "Recommended: N unit(s)" notice compares against.
-  getAltRecommendedInverterQty = (key, srcState) => {
-    const s = srcState || this.state;
-    const sep = String(key).indexOf(':');
-    const systemType = String(key).slice(0, sep);
-    const capacityRaw = String(key).slice(sep + 1);
-    const capacity = capacityRaw === 'custom' ? 'custom' : Number(capacityRaw);
-    const capacityKw = this.capacityKwOf(capacity, s);
+  getAltRecommendedInverterQty = (systemType, capacityKw, srcState) => {
     const tier = (capacityKw === 3 || capacityKw === 6 || capacityKw === 10) ? capacityKw : null;
     const pkg = this.buildCustomPackage(capacityKw, tier, null);
     return systemType === 'hybrid' ? pkg.recommendedHybridInverterQty : pkg.recommendedGridInverterQty;
@@ -6622,7 +6909,7 @@ class Component extends DCLogic {
   validateSavedSelection(srcState) {
     const s = srcState || this.state;
     const saved = s.savedAlternatives || [];
-    if (!saved.length) return { ok: false, message: 'No proposal selection has been saved yet. Choose a system type and up to ' + this.MAX_PROPOSAL_ALTERNATIVES_WORD + ' capacities in System Configuration, then press Save Proposal Selection.' };
+    if (!saved.length) return { ok: false, message: 'No proposal selection has been saved yet. Add up to ' + this.MAX_PROPOSAL_ALTERNATIVES_WORD + ' proposal options in System Configuration, then press Save Proposal Selection.' };
     if (saved.length > this.MAX_PROPOSAL_ALTERNATIVES) return { ok: false, message: 'More than ' + this.MAX_PROPOSAL_ALTERNATIVES_WORD + ' proposal alternatives are saved. Remove one in System Configuration and save again.' };
     // Rebuilt live so a price that became unconfirmed, or an admin catalog change, is caught at
     // generate time rather than shipped into a client document.
@@ -6636,31 +6923,6 @@ class Component extends DCLogic {
     return { ok: true, message: '' };
   }
 
-  selectOnGrid = () => this.requestSystemType('ongrid');
-  selectHybrid = () => this.requestSystemType('hybrid');
-  // "Use Recommended System" selects the mapped recommended STANDARD capacity (6 kW for a 3.5 kW
-  // requirement) and puts that alternative back on the Recommended Design — never the raw
-  // requirement and never Custom, unless the requirement genuinely exceeds every verified package.
-  useRecommendedSystem = () => {
-    this.setState(s => {
-      const rec = this.getRecommendedKw(s);
-      const cap = rec.recommendedStandardKw != null ? rec.recommendedStandardKw : 'custom';
-      const key = this.altKey(s.selectedFinance, cap);
-      const caps = [...(s.selectedCapacities || [])];
-      if (caps.indexOf(cap) === -1) {
-        // Replace the selection only when there is no room; otherwise add alongside.
-        if (caps.length >= this.MAX_PROPOSAL_ALTERNATIVES) caps.splice(0, caps.length, cap);
-        else caps.push(cap);
-      }
-      return {
-        mode: 'recommended',
-        selectedCapacities: caps,
-        activeAltKey: key,
-        capacitySelectionNotice: '',
-        altConfigs: { ...s.altConfigs, [key]: this.emptyAltConfig() }
-      };
-    });
-  };
   setModeRecommended = () => this.setState({ mode: 'recommended' });
   setModeCustom = () => this.setState({ mode: 'custom' });
   onCustomKwChange = (e) => this.setState({ customKw: parseFloat(e.target.value) || 6 });
@@ -7005,18 +7267,12 @@ class Component extends DCLogic {
   goToClient = () => this.setState({ activeStep: 'client', sidebarOpen: false });
   goToEnergy = () => { if (this.canLeaveClientStep('energy')) this.setState({ activeStep: 'energy', sidebarOpen: false }); };
   goToRecommendation = () => { if (this.canLeaveClientStep('recommendation')) this.setState({ activeStep: 'recommendation', sidebarOpen: false }); };
-  // Seeds the capacity picker with the company's recommended capacity the first time the client
-  // reaches this step, so Recommended Design really is the default rather than an empty screen.
-  // Only ever seeds an EMPTY selection — a client's own picks are never overwritten.
-  seedCapacitySelection(s) {
-    if ((s.selectedCapacities || []).length) return null;
-    const { recommendedDisplayKw, isInvalidRange } = this.getRecommendedKw(s);
-    const cap = (!isInvalidRange && (recommendedDisplayKw === 3 || recommendedDisplayKw === 6 || recommendedDisplayKw === 10)) ? recommendedDisplayKw : 'custom';
-    return { selectedCapacities: [cap], activeAltKey: this.altKey(s.selectedFinance, cap) };
-  }
   goToConfiguration = () => {
     if (!this.canLeaveClientStep('configuration')) return;
-    this.setState(s => ({ activeStep: 'configuration', sidebarOpen: false, ...(this.seedCapacitySelection(s) || {}) }));
+    // Proposal Options intentionally starts on the overview (empty state shows "+ Add Option"
+    // and "+ Add Recommended Option" — see section 70) rather than auto-seeding a draft option,
+    // so a client's own picks are never silently pre-made for them.
+    this.setState({ activeStep: 'configuration', sidebarOpen: false });
   };
   goToFinance = () => { if (this.canLeaveClientStep('finance')) this.setState({ activeStep: 'finance', sidebarOpen: false }); };
   goToSummary = () => { if (this.canLeaveClientStep('summary')) this.setState({ activeStep: 'summary', sidebarOpen: false }); };
@@ -7076,7 +7332,7 @@ class Component extends DCLogic {
   //
   //   calculatedRequirementKw  the exact figure the Energy Profile derives from the bill (3.5 kW)
   //   recommendedStandardKw    the smallest VERIFIED package that meets or exceeds it (6 kW)
-  //   selected capacities      whatever the client actually picked (state.selectedCapacities)
+  //   selected capacities      whatever the client actually picked, per option (state.proposalOptions)
   //   per-alternative package  each saved capacity's own components (buildAlternative)
   //
   // The old code compared the exact requirement against the literal set {3,6,10}; a 3.5 kW
@@ -7384,13 +7640,21 @@ class Component extends DCLogic {
     const dailySourceColor = useManual ? '#B9822A' : '#2E7D5B';
     const dailySourceBg = useManual ? '#FBF1DC' : '#E8F3EC';
 
-    // ---- Proposal alternatives (System Configuration revision) --------------------------
-    // Every alternative is rebuilt from state on each render, so a cart edit, a capacity change
-    // or a system-type switch reprices only the alternative it belongs to, immediately.
-    const draftCapacities = s.selectedCapacities || [];
-    const draftAlternatives = draftCapacities.map(cap => this.buildAlternative(s.selectedFinance, cap, s));
-    const activeAltKey = draftAlternatives.some(a => a.key === s.activeAltKey) ? s.activeAltKey : (draftAlternatives[0] ? draftAlternatives[0].key : '');
-    const activeAlt = draftAlternatives.find(a => a.key === activeAltKey) || null;
+    // ---- Proposal Options (System Configuration revision — OPTION-BASED) ------------------
+    // Every option owns its OWN system type and capacity independently; there is no shared
+    // global. Each is rebuilt from state on each render via buildAlternative(), scoped to that
+    // option's own config key (configKeyForOption), so editing one option's cart, capacity or
+    // system type can never move another option's price — including a mixed On-Grid + Hybrid
+    // proposal, and including two options that happen to share the same type and capacity.
+    const proposalOptions = s.proposalOptions || [];
+    const buildOptionAlt = (opt) => this.buildAlternative(opt.systemType, opt.capacity, this.stateForOption(opt, s), this.configKeyForOption(opt.id));
+    const allOptionAlts = proposalOptions.map(buildOptionAlt);
+    const ed = s.optionEditor;
+    // The option currently open in the 4-step editor — a brand-new draft (ed.id not yet in
+    // proposalOptions) or an existing option being modified. Either way it prices through the
+    // exact same buildOptionAlt() pipeline as every saved option.
+    const editorDraftOpt = ed ? { id: ed.id, systemType: ed.systemType, capacity: ed.capacity, customKw: ed.customKw } : null;
+    const activeAlt = (editorDraftOpt && editorDraftOpt.capacity) ? buildOptionAlt(editorDraftOpt) : null;
     const activeAltForCatalog = activeAlt;
     const activeAltCfg = activeAlt ? this.getAltConfig(activeAlt.key, s) : this.emptyAltConfig();
     // The active option's own inverter and the quantity its package recommends — the two numbers
@@ -7398,13 +7662,107 @@ class Component extends DCLogic {
     const activeAltPkgInverter = activeAlt
       ? (activeAlt.systemType === 'hybrid' ? activeAlt.boq.pkg.hybridInverter : activeAlt.boq.pkg.gridInverter)
       : null;
-    const activeAltRecommendedQty = activeAlt ? this.getAltRecommendedInverterQty(activeAlt.key, s) : 0;
+    const activeAltRecommendedQty = activeAlt ? this.getAltRecommendedInverterQty(activeAlt.systemType, activeAlt.capacityKw) : 0;
     const selectionSignature = this.currentSelectionSignature(s);
     const hasSavedSelection = (s.savedAlternatives || []).length > 0;
     const selectionDirty = hasSavedSelection && s.savedSignature !== selectionSignature;
-    const anyBlocking = draftAlternatives.some(a => a.validation.hasBlocking);
-    const unacknowledgedWarnings = draftAlternatives.filter(a => a.validation.hasWarnings && (s.acknowledgedWarningKeys || []).indexOf(a.key) === -1);
+    const anyOptionBlocking = allOptionAlts.some(a => a.validation.hasBlocking);
+    const anyOptionUnacknowledgedWarnings = allOptionAlts.some(a => a.validation.hasWarnings && (s.acknowledgedWarningKeys || []).indexOf(a.key) === -1);
     const savedGate = this.validateSavedSelection(s);
+    const profileRecommendedSystemType = this.getRecommendedSystemType(s);
+    const zeroBillingCalc = this.getZeroBillingTargetKw(s);
+
+    // ---- Proposal Options overview cards (Modify / Delete / Duplicate) -------------------
+    const proposalOptionCards = proposalOptions.map((opt, i) => {
+      const alt = allOptionAlts[i];
+      const cfg = this.getAltConfig(alt.key, s);
+      const statusLabel = alt.isZeroBilling ? '0 BILLING TARGET' : (cfg.mode === 'custom' ? 'CUSTOMIZED' : 'RECOMMENDED DESIGN');
+      const statusBadgeStyle = 'font:700 9px Inter,sans-serif;padding:5px 10px;border-radius:999px;white-space:nowrap;' + (alt.isZeroBilling
+        ? 'background:#E8F3EC;color:#215E45'
+        : (cfg.mode === 'custom' ? 'background:#FBF1DC;color:#8A6A22' : 'background:#E3A73B;color:#16232F'));
+      return {
+        id: opt.id,
+        optionNumberLabel: 'OPTION ' + (i + 1),
+        capacityDisplay: alt.capacity === 'zero_billing' ? '0 Billing Target' : this.num(alt.capacityKw, alt.capacityKw % 1 === 0 ? 0 : 1) + ' kW',
+        systemTypeLabel: alt.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid',
+        statusLabel, statusBadgeStyle,
+        priceDisplay: this.num(alt.pricing.finalProposalPrice, 0),
+        isZeroBilling: alt.isZeroBilling,
+        preliminaryNote: alt.zeroBillingPreliminary ? 'PRELIMINARY — add more bill history or a manual daily kWh figure for a firmer estimate.' : '',
+        hasIssue: alt.validation.hasBlocking,
+        issueMessage: alt.validation.blocking[0] || '',
+        componentSummary: (cfg.mode === 'custom' ? 'Customized' : 'Recommended') + ' design',
+        onModify: () => this.openModifyOption(opt.id),
+        onDelete: () => this.deleteOption(opt.id),
+        onDuplicate: () => this.duplicateOption(opt.id)
+      };
+    });
+    const canAddOption = proposalOptions.length < this.MAX_PROPOSAL_ALTERNATIVES;
+    const addOptionLimitMessage = 'Maximum of ' + this.MAX_PROPOSAL_ALTERNATIVES + ' proposal options reached.';
+    const recommendedBannerCapacityText = recExact.recommendedStandardKw != null
+      ? this.num(recExact.recommendedStandardKw, 0) + ' kW'
+      : (recExact.needsEngineeringDesign ? 'Custom (engineering design required)' : '');
+
+    // ---- Option editor (Steps 1–4) --------------------------------------------------------
+    const optionEditorOpen = !!ed;
+    const optionEditorStep = ed ? ed.step : 1;
+    const existingOptionIndex = ed ? proposalOptions.findIndex(o => o.id === ed.id) : -1;
+    const optionEditorIsNew = ed ? existingOptionIndex === -1 : true;
+    const optionEditorOptionNumber = ed ? (existingOptionIndex !== -1 ? existingOptionIndex + 1 : proposalOptions.length + 1) : 0;
+    const optionEditorStepTitles = ['Choose System Type', 'Choose Capacity', 'Configure Components', 'Review Option'];
+    const optionEditorCanGoStep2 = !!(ed && ed.systemType);
+    const optionEditorCanGoStep3 = !!(ed && ed.systemType && ed.capacity);
+    const optionEditorNextDisabled = !ed || (optionEditorStep === 1 && !optionEditorCanGoStep2) || (optionEditorStep === 2 && !optionEditorCanGoStep3);
+    const optionEditorSaveDisabled = !activeAlt || activeAlt.validation.hasBlocking || (activeAlt.validation.hasWarnings && (s.acknowledgedWarningKeys || []).indexOf(activeAlt.key) === -1);
+    // Step 1 — per-option system type cards. Deliberately carry NO financial figures (Estimated
+    // Investment / Monthly Savings / Payback): system type alone does not determine price, only
+    // capacity and components do, and showing a number here would mislead the client before
+    // either of those is chosen. See activeAltRecommendedPriceDisplay etc. for Step 3/4, where a
+    // concrete option (type + capacity + components) actually exists.
+    const optionEditorSystemTypeCards = ['ongrid', 'hybrid'].map(type => {
+      const selected = !!(ed && ed.systemType === type);
+      return {
+        type, title: type === 'hybrid' ? 'Hybrid Solar System' : 'On-Grid Solar System',
+        selected, ariaChecked: selected ? 'true' : 'false', tabIndex: selected ? '0' : '-1',
+        isProfileRecommended: profileRecommendedSystemType === type,
+        bestFor: type === 'hybrid'
+          ? ['Solar savings', 'Battery backup', 'Brownout resilience', 'Critical load support']
+          : ['Electricity bill reduction', 'Daytime self-consumption', 'Net metering where applicable', 'Lower initial investment'],
+        batteryLine: type === 'hybrid' ? 'Required/configurable depending on design' : 'Not included by default',
+        outageLine: type === 'hybrid'
+          ? 'Backup available depending on battery, inverter and critical-load configuration.'
+          : 'Standard On-Grid systems normally stop exporting/operating unless supported by approved backup-capable equipment.',
+        netMeteringLine: type === 'hybrid' ? 'May still be considered where system and utility rules allow export.' : 'Can be considered where applicable.',
+        onClick: () => this.optionEditorRequestSystemType(type),
+        onKeyDown: this.onOptionEditorSystemTypeKeyDown,
+        style: 'position:relative;cursor:pointer;background:#fff;border:2px solid ' + (selected ? '#E3A73B' : 'rgba(22,35,47,0.08)') + ';border-radius:16px;padding:22px;box-shadow:' + (selected ? '0 8px 24px rgba(227,167,59,0.15)' : 'none'),
+        selectedBadgeStyle: 'display:inline-flex;align-items:center;gap:5px;background:#E3A73B;color:#16232F;font:700 10px Inter,sans-serif;padding:5px 10px;border-radius:999px',
+        profileBadgeStyle: 'display:inline-flex;align-items:center;gap:5px;background:#2E7D5B;color:#fff;font:700 10px Inter,sans-serif;padding:5px 10px;border-radius:999px'
+      };
+    });
+    // Step 2 — per-option capacity cards, including the 0 Billing Package alongside the
+    // verified standard packages and Custom. Pulled from the same recommendation engine
+    // (getRecommendedKw / getZeroBillingTargetKw) as every other capacity figure in the app —
+    // no capacity here is hardcoded independently of it.
+    const optionEditorCapacityCards = [3, 6, 10, 'zero_billing', 'custom'].map(kw => {
+      const isCustomCard = kw === 'custom';
+      const isZeroBillingCard = kw === 'zero_billing';
+      const selected = !!(ed && ed.capacity === kw);
+      const isRecommendedForUsage = isCustomCard ? recExact.needsEngineeringDesign : (!isZeroBillingCard && recExact.recommendedStandardKw === kw);
+      return {
+        kw, label: isCustomCard ? 'Custom' : (isZeroBillingCard ? '0 Billing Package' : kw + ' kW'),
+        isZeroBillingCard, isCustomCard, selected,
+        subLabel: isZeroBillingCard
+          ? (zeroBillingCalc.preliminary ? 'PRELIMINARY' : ('~' + this.num(zeroBillingCalc.targetKw, zeroBillingCalc.targetKw % 1 === 0 ? 0 : 1) + ' kW target'))
+          : '',
+        isRecommendedForUsage,
+        recommendedBadgeText: isCustomCard && recExact.needsEngineeringDesign ? 'ENGINEERING DESIGN REQUIRED' : 'RECOMMENDED FOR YOUR ENERGY PROFILE',
+        ariaChecked: selected ? 'true' : 'false',
+        onClick: () => this.optionEditorSelectCapacity(kw),
+        onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); this.optionEditorSelectCapacity(kw); } },
+        style: 'position:relative;text-align:center;padding:18px 10px;border-radius:14px;cursor:pointer;color:#16232F;font:800 15px \'Plus Jakarta Sans\',sans-serif;' + (selected ? 'background:#FBF1DC;border:2px solid #E3A73B' : 'background:#fff;border:1.5px solid rgba(22,35,47,0.12)')
+      };
+    });
 
     // The capacity-matched recommended product for the ACTIVE alternative, so it can be listed
     // first and badged. Derived from that alternative's own package — never from another option.
@@ -8586,58 +8944,19 @@ class Component extends DCLogic {
       recommendedStandardDisplay: recExact.recommendedStandardKw != null ? this.num(recExact.recommendedStandardKw, 0) + ' kW' : 'Engineering Design Required',
       hasRecommendedStandard: recExact.recommendedStandardKw != null,
       needsEngineeringDesign: recExact.needsEngineeringDesign,
-      capacityCounterText: 'Selected ' + draftCapacities.length + ' of ' + this.MAX_PROPOSAL_ALTERNATIVES,
-      // On a 390px viewport the four capacity cards sit two-per-row, and a nowrap badge reading
-      // "RECOMMENDED FOR YOUR USAGE" is wider than the card it belongs to, so it spilled over the
-      // neighbouring card. On mobile it wraps inside the card instead of overhanging it.
+      // On a 390px viewport the capacity cards sit two-per-row, and a nowrap badge reading
+      // "RECOMMENDED FOR YOUR ENERGY PROFILE" is wider than the card it belongs to, so it
+      // spilled over the neighbouring card. On mobile it wraps inside the card instead.
       bestFitBadgeStyle: isMobile
         ? 'position:absolute;top:-7px;left:50%;transform:translateX(-50%);background:#E3A73B;color:#16232F;font:700 7px Inter,sans-serif;padding:3px 7px;border-radius:999px;max-width:calc(100% - 8px);line-height:1.25;text-align:center;box-sizing:border-box'
         : 'position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#E3A73B;color:#16232F;font:700 8px Inter,sans-serif;padding:3px 9px;border-radius:999px;white-space:nowrap',
-      capacityCards: [3, 6, 10, 'custom'].map(kw => {
-        const isCustomCard = kw === 'custom';
-        const selected = draftCapacities.indexOf(kw) !== -1;
-        // "Recommended for Your Usage" is the consumption-derived STANDARD package and belongs to
-        // exactly one card. It is independent of what the client selected — a card can be
-        // recommended, selected, both, or neither, and each state has its own label. Custom only
-        // carries the badge when the requirement genuinely exceeds every verified package.
-        const isRecommendedForUsage = isCustomCard
-          ? recExact.needsEngineeringDesign
-          : recExact.recommendedStandardKw === kw;
-        return {
-          kw, label: isCustomCard ? 'Custom' : kw + ' kW', isBestFit: isRecommendedForUsage, isRecommendedForUsage, selected,
-          recommendedBadgeText: isCustomCard && recExact.needsEngineeringDesign ? 'ENGINEERING DESIGN REQUIRED' : 'RECOMMENDED FOR YOUR USAGE',
-          ariaChecked: selected ? 'true' : 'false',
-          onClick: () => this.toggleCapacity(kw),
-          onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); this.toggleCapacity(kw); } },
-          style: 'position:relative;text-align:center;padding:18px 10px;border-radius:14px;cursor:pointer;color:#16232F;font:800 16px \'Plus Jakarta Sans\',sans-serif;' + (selected ? 'background:#FBF1DC;border:2px solid #E3A73B' : 'background:#fff;border:1.5px solid rgba(22,35,47,0.12)')
-        };
-      }),
-      // --- system-type radio cards (moved above capacity, replacing the removed toggle) ---
-      systemTypeCards: [
-        { type: 'ongrid', title: 'On-Grid Solar System', optionLabel: 'OPTION 1', isBest: onGridPaybackMonths <= hybridPaybackMonths, costDisplay: this.num(onGridCost, 0), paybackDisplay: this.num(onGridPaybackMonths / 12, 2) },
-        { type: 'hybrid', title: 'Hybrid Solar System', optionLabel: 'OPTION 2', isBest: hybridPaybackMonths < onGridPaybackMonths, costDisplay: this.num(hybridCost, 0), paybackDisplay: this.num(hybridPaybackMonths / 12, 2) }
-      ].map(c => {
-        const selected = (c.type === 'hybrid') === isHybrid;
-        return {
-          ...c, selected, ariaChecked: selected ? 'true' : 'false', tabIndex: selected ? '0' : '-1',
-          onClick: () => this.requestSystemType(c.type),
-          onKeyDown: this.onSystemTypeKeyDown,
-          style: 'position:relative;cursor:pointer;background:#fff;border:2px solid ' + (selected ? '#E3A73B' : 'rgba(22,35,47,0.08)') + ';border-radius:16px;padding:22px;box-shadow:' + (selected ? '0 8px 24px rgba(227,167,59,0.15)' : 'none'),
-          selectedBadgeStyle: 'display:inline-flex;align-items:center;gap:5px;background:#E3A73B;color:#16232F;font:700 10px Inter,sans-serif;padding:5px 10px;border-radius:999px'
-        };
-      }),
       capacitySelectionNotice: s.capacitySelectionNotice,
       hasCapacityNotice: !!s.capacitySelectionNotice,
-      capacityHelpText: 'Select up to ' + this.MAX_PROPOSAL_ALTERNATIVES + ' proposal options',
-      // Client-facing sentence under "Choose Proposal Capacities". Derived from the constant so it
-      // cannot fall out of step with what the selector actually enforces. The recommendation is
-      // called out as NOT auto-counting: it only occupies a slot if the client picks it.
-      capacitySelectionHelpSentence: 'Select 1 to ' + this.MAX_PROPOSAL_ALTERNATIVES + ' capacities to include in the client proposal. Our recommended capacity is only included if you select it.',
-      capacityRangeSentenceFragment: 'up to ' + this.MAX_PROPOSAL_ALTERNATIVES_WORD + ' capacities',
-      // Responsive: the two system-type cards, the four capacity chips and the catalog/cart
-      // split all collapse to a single column on mobile so nothing overflows horizontally.
+      capacityRangeSentenceFragment: 'up to ' + this.MAX_PROPOSAL_ALTERNATIVES_WORD + ' proposal options',
+      // Responsive: system-type cards, capacity cards and the catalog/cart split all collapse to
+      // a single column on mobile so nothing overflows horizontally.
       systemTypeGridStyle: 'display:grid;grid-template-columns:' + (isMobile ? '1fr' : '1fr 1fr') + ';gap:' + (isMobile ? '14px' : '24px'),
-      capacityGridStyle: 'display:grid;grid-template-columns:' + (isMobile ? 'repeat(2,1fr)' : 'repeat(4,1fr)') + ';gap:14px',
+      optionEditorCapacityGridStyle: 'display:grid;grid-template-columns:' + (isMobile ? 'repeat(2,1fr)' : 'repeat(5,1fr)') + ';gap:14px',
       // Desktop: catalog left, sticky "Your Selected Components" right. The sticky element is
       // positioned inside this grid cell, so it can never float over other page content.
       // Three fixed columns cannot fit a 390 px viewport — they were the one source of horizontal
@@ -8651,50 +8970,74 @@ class Component extends DCLogic {
       onToggleMobileCart: this.toggleMobileCart,
       onCloseMobileCart: this.closeMobileCart,
       mobileCartToggleLabel: 'View Selection (' + (activeAlt ? ((activeAltCfg.inverters || []).length + (activeAltCfg.batteries || []).length) : 0) + ')',
-      selectionSummaryRows: draftAlternatives.map((a, i) => {
-        const cfg = this.getAltConfig(a.key, s);
-        const n = (cfg.inverters || []).length + (cfg.batteries || []).length;
-        const issues = [...a.validation.blocking, ...a.validation.warnings];
-        return {
-          title: 'Option ' + (i + 1) + ' — ' + (a.capacity === 'custom' ? this.num(a.capacityKw, a.capacityKw % 1 === 0 ? 0 : 1) + ' kW Custom' : a.capacity + ' kW') + ' ' + (a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid'),
-          detail: (cfg.mode === 'custom' ? 'Client Customized Design' : 'Solar Solutions Recommended Design') + ' · ' + n + ' custom component' + (n === 1 ? '' : 's'),
-          priceDisplay: this.num(a.pricing.finalProposalPrice, 0),
-          hasIssues: issues.length > 0,
-          issues: issues.join(' ')
-        };
-      }),
       qtyBtnStyle: 'width:34px;height:34px;border-radius:9px;border:1px solid rgba(22,35,47,0.16);background:#fff;color:#16232F;font:700 16px Inter,sans-serif;cursor:pointer;line-height:1;flex-shrink:0',
       qtyInputStyle: 'width:56px;text-align:center;border:1px solid rgba(22,35,47,0.16);border-radius:9px;padding:8px 6px;font:700 13px Inter,sans-serif;color:#16232F;min-height:34px;box-sizing:border-box',
       recommendedDesignBtnStyle: modeBtnLight(activeAltCfg.mode !== 'custom'),
       customizeComponentsBtnStyle: modeBtnLight(activeAltCfg.mode === 'custom'),
       showOnGridBatteryNote: !!activeAlt && activeAlt.systemType !== 'hybrid' && activeAltCfg.mode === 'custom',
       showAcknowledgeWarnings: !!activeAlt && activeAlt.validation.hasWarnings && (s.acknowledgedWarningKeys || []).indexOf(activeAlt.key) === -1,
-      // --- save / dirty state ---
+
+      // ---- Proposal Options overview ---------------------------------------------------------
+      optionEditorClosed: !optionEditorOpen,
+      hasProposalOptions: proposalOptions.length > 0,
+      showEmptyOptionsState: !optionEditorOpen && proposalOptions.length === 0,
+      proposalOptionCards,
+      proposalOptionsGridStyle: 'display:grid;grid-template-columns:1fr;gap:16px',
+      canAddOption, addOptionLimitMessage,
+      addOptionDisabled: !canAddOption,
+      showAddOptionLimit: !canAddOption,
+      onAddOption: this.openAddOption,
+      onAddRecommendedOption: this.openAddRecommendedOption,
+      recommendedBannerText: recommendedBannerCapacityText
+        ? ('Recommended: ' + (profileRecommendedSystemType === 'hybrid' ? 'Hybrid' : 'On-Grid') + ' — ' + recommendedBannerCapacityText)
+        : ('Recommended system type: ' + (profileRecommendedSystemType === 'hybrid' ? 'Hybrid' : 'On-Grid')),
+      // --- save / dirty state (Save Proposal Selection freezes every option in one shot) ---
       saveSelectionLabel: hasSavedSelection ? 'Update Saved Selection' : 'Save Proposal Selection',
-      saveSelectionDisabled: draftCapacities.length === 0 || draftCapacities.length > this.MAX_PROPOSAL_ALTERNATIVES || anyBlocking || unacknowledgedWarnings.length > 0,
-      saveSelectionStyle: (draftCapacities.length === 0 || anyBlocking || unacknowledgedWarnings.length > 0)
+      saveSelectionDisabled: proposalOptions.length === 0 || proposalOptions.length > this.MAX_PROPOSAL_ALTERNATIVES || anyOptionBlocking || anyOptionUnacknowledgedWarnings,
+      saveSelectionStyle: (proposalOptions.length === 0 || anyOptionBlocking || anyOptionUnacknowledgedWarnings)
         ? 'background:#E7E2D8;color:#98A3AD;font:700 14px \'Plus Jakarta Sans\',sans-serif;border:none;border-radius:12px;padding:14px 28px;cursor:not-allowed;width:100%;max-width:340px'
         : 'background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 14px \'Plus Jakarta Sans\',sans-serif;border:none;border-radius:12px;padding:14px 28px;cursor:pointer;width:100%;max-width:340px',
       onSaveProposalSelection: this.saveProposalSelection,
       showSavedConfirmation: hasSavedSelection && !selectionDirty,
-      savedConfirmationText: hasSavedSelection ? ('Saved — ' + (s.savedAlternatives || []).length + ' proposal option' + ((s.savedAlternatives || []).length === 1 ? '' : 's') + ' (' + (s.savedAlternatives || []).map(a => (a.capacity === 'custom' ? 'Custom ' + this.num(a.capacityKw, 1) : a.capacity) + ' kW').join(' + ') + ', ' + (s.savedSystemType === 'hybrid' ? 'Hybrid' : 'On-Grid') + ').') : '',
+      savedConfirmationText: hasSavedSelection ? ('Saved — ' + (s.savedAlternatives || []).length + ' proposal option' + ((s.savedAlternatives || []).length === 1 ? '' : 's') + ' (' + (s.savedAlternatives || []).map(a => (a.capacity === 'custom' ? 'Custom ' + this.num(a.capacityKw, 1) + ' kW' : (a.capacity === 'zero_billing' ? '0 Billing Target' : a.capacity + ' kW')) + ' ' + (a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid')).join(' + ') + ').') : '',
       showSelectionDirty: selectionDirty,
-      // --- alternative switcher + active alternative ---
-      hasAlternatives: draftAlternatives.length > 0,
-      alternativeTabs: draftAlternatives.map((a, i) => {
-        const cfg = this.getAltConfig(a.key, s);
-        const savedMatch = (s.savedAlternatives || []).find(sa => this.altKey(sa.systemType, sa.capacity) === a.key);
-        const isSaved = !!savedMatch && !selectionDirty;
-        return {
-          key: a.key,
-          label: 'Option ' + (i + 1) + ' — ' + (a.capacity === 'custom' ? this.num(a.capacityKw, a.capacityKw % 1 === 0 ? 0 : 1) + ' kW Custom' : a.capacity + ' kW'),
-          // Each tab states capacity, system type, design mode and save state at a glance.
-          statusLine: (a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid') + ' · ' + (cfg.mode === 'custom' ? 'Customized' : 'Recommended') + ' · ' + (isSaved ? 'Saved' : 'Unsaved'),
-          isActive: a.key === activeAltKey,
-          onClick: () => this.setActiveAlt(a.key),
-          style: 'cursor:pointer;border-radius:11px;padding:10px 16px;border:1.5px solid ' + (a.key === activeAltKey ? '#E3A73B' : 'rgba(22,35,47,0.12)') + ';background:' + (a.key === activeAltKey ? '#FBF1DC' : '#fff')
-        };
-      }),
+
+      // ---- Option editor (4-step wizard for the option currently being added/modified) -------
+      optionEditorOpen,
+      isOptionEditorStep1: optionEditorOpen && optionEditorStep === 1,
+      isOptionEditorStep2: optionEditorOpen && optionEditorStep === 2,
+      isOptionEditorStep3: optionEditorOpen && optionEditorStep === 3,
+      isOptionEditorStep4: optionEditorOpen && optionEditorStep === 4,
+      optionEditorStepLabel: 'STEP ' + optionEditorStep + ' OF 4',
+      optionEditorStepTitle: optionEditorStepTitles[optionEditorStep - 1],
+      optionEditorHeaderLabel: 'CONFIGURING OPTION ' + optionEditorOptionNumber,
+      optionEditorSystemTypeLabel: ed && ed.systemType ? (ed.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid') : 'Not selected',
+      optionEditorCapacityLabel: activeAlt ? (activeAlt.capacity === 'zero_billing' ? '0 Billing Target' : (activeAlt.capacity === 'custom' ? this.num(activeAlt.capacityKw, activeAlt.capacityKw % 1 === 0 ? 0 : 1) + ' kW Custom' : activeAlt.capacity + ' kW')) : 'Not selected',
+      onCloseOptionEditor: this.closeOptionEditor,
+      onOptionEditorBack: this.optionEditorBack,
+      onOptionEditorNext: this.optionEditorNext,
+      optionEditorNextDisabled,
+      showOptionEditorBackButton: optionEditorStep > 1,
+      showOptionEditorNextButton: optionEditorStep < 4,
+      optionEditorSaveLabel: optionEditorIsNew ? 'Save Option' : 'Update Option',
+      optionEditorSaveDisabled,
+      onOptionEditorSaveOption: this.optionEditorSaveOption,
+      optionEditorSystemTypeCards,
+      optionEditorCapacityCards,
+      showOptionEditorCustomKw: !!(ed && ed.capacity === 'custom'),
+      optionEditorCustomKw: (ed && ed.customKw) || 6,
+      optionEditorCustomKwOptions: Array.from({ length: 15 }, (_, i) => Math.round((3 + i * 0.5) * 10) / 10),
+      onOptionEditorCustomKwChange: this.onOptionEditorCustomKwChange,
+      optionEditorCalculatedRequirementDisplay: calcReqDisplay != null ? calcReqDisplay : this.num(recommendedDisplayKw, 0),
+      optionEditorRecommendedStandardDisplay: recExact.recommendedStandardKw != null ? this.num(recExact.recommendedStandardKw, 0) + ' kW' : 'Engineering Design Required',
+      showZeroBillingExplainer: !!(ed && ed.capacity === 'zero_billing'),
+      zeroBillingPreliminary: zeroBillingCalc.preliminary,
+      zeroBillingTargetKwDisplay: this.num(zeroBillingCalc.targetKw, zeroBillingCalc.targetKw % 1 === 0 ? 0 : 1),
+      // --- system-type switch confirm (scoped to the option currently open in the editor) ---
+      showSystemTypeSwitchConfirm: !!s.pendingSystemTypeSwitch,
+      systemTypeSwitchMessage: s.pendingSystemTypeSwitch ? ('Switching to ' + (s.pendingSystemTypeSwitch === 'hybrid' ? 'Hybrid' : 'On-Grid') + ' keeps this option\'s capacity but its current custom component selection does not carry across. Continue?') : '',
+      onConfirmSystemTypeSwitch: this.optionEditorConfirmSystemTypeSwitch,
+      onCancelSystemTypeSwitch: this.optionEditorCancelSystemTypeSwitch,
       activeAltRecommendedDesignTitle: activeAlt ? ('Solar Solutions Recommended Design — ' + (activeAlt.capacity === 'custom' ? this.num(activeAlt.capacityKw, activeAlt.capacityKw % 1 === 0 ? 0 : 1) : activeAlt.capacity) + ' kW') : 'Solar Solutions Recommended Design',
       activeAltDesignLabel: activeAltCfg.mode === 'custom' ? 'CLIENT CUSTOMIZED DESIGN' : 'SOLAR SOLUTIONS RECOMMENDED DESIGN',
       activeAltDesignBadgeStyle: 'font:700 9px Inter,sans-serif;padding:5px 10px;border-radius:999px;white-space:nowrap;' + (activeAltCfg.mode === 'custom' ? 'background:#E8F3EC;color:#215E45' : 'background:#E3A73B;color:#16232F'),
@@ -8759,6 +9102,11 @@ class Component extends DCLogic {
       cartComponentTotalDisplay: activeAlt ? this.num(activeAlt.boq.components.customComponentTotal, 0) : '0',
       activeAltEstimateDisplay: activeAlt ? this.num(activeAlt.pricing.finalProposalPrice, 0) : '0',
       activeAltPaybackDisplay: activeAlt ? this.num(activeAlt.pricing.paybackMonths / 12, 2) : '0',
+      activeAltMonthlySavingsDisplay: activeAlt ? this.num(activeAlt.pricing.monthlySavings, 0) : '0',
+      activeAltPvKwpDisplay: activeAlt ? this.num(activeAlt.boq.pkg.designKwp, 2) : '0',
+      activeAltNetMeteringNote: activeAlt ? (activeAlt.systemType === 'hybrid' ? 'May still be considered where system and utility rules allow export.' : 'Can be considered where applicable.') : '',
+      activeAltIsZeroBilling: !!activeAlt && activeAlt.isZeroBilling,
+      activeAltOffsetPercentDisplay: (activeAlt && activeAlt.offsetPercent != null) ? this.num(activeAlt.offsetPercent, 0) : '0',
       activeAltWarnings: activeAlt ? activeAlt.validation.warnings : [],
       activeAltHasWarnings: !!activeAlt && activeAlt.validation.hasWarnings,
       activeAltWarningsAcknowledged: !!activeAlt && (s.acknowledgedWarningKeys || []).indexOf(activeAlt.key) !== -1,
@@ -8766,10 +9114,6 @@ class Component extends DCLogic {
       activeAltBlocking: activeAlt ? activeAlt.validation.blocking : [],
       activeAltHasBlocking: !!activeAlt && activeAlt.validation.hasBlocking,
       // --- confirmation dialogs ---
-      showSystemTypeSwitchConfirm: !!s.pendingSystemTypeSwitch,
-      systemTypeSwitchMessage: s.pendingSystemTypeSwitch ? ('Switching to ' + (s.pendingSystemTypeSwitch === 'hybrid' ? 'Hybrid' : 'On-Grid') + ' keeps your capacity choices but your current custom component selection does not carry across. Continue?') : '',
-      onConfirmSystemTypeSwitch: this.confirmSystemTypeSwitch,
-      onCancelSystemTypeSwitch: this.cancelSystemTypeSwitch,
       showCartResetConfirm: !!s.showCartResetConfirmFor,
       onConfirmResetToRecommended: this.confirmResetToRecommended,
       onCancelResetToRecommended: this.cancelResetToRecommended,
@@ -8881,8 +9225,6 @@ class Component extends DCLogic {
       hasGenerateBlockedMessage: !!s.generateBlockedMessage,
       generateGateOk: savedGate.ok,
       generateGateMessage: savedGate.message,
-      setModeRecommended: this.useRecommendedSystem,
-      useRecommendedSystem: this.useRecommendedSystem,
       setModeCustom: this.setModeCustom,
       recommendedModeBtnStyle: modeBtn(mode === 'recommended'),
       customModeBtnStyle: modeBtn(mode === 'custom'),
@@ -8924,8 +9266,6 @@ class Component extends DCLogic {
         ? savedAltCards.map(c => c.capacityDisplay).join(' + ')
         : 'None saved yet',
       showFinanceNoSelectionWarning: (src.savedAlternatives || []).length === 0,
-      selectOnGrid: this.selectOnGrid,
-      selectHybrid: this.selectHybrid,
       onGridCardStyle: activeStyle(!isHybrid),
       hybridCardStyle: activeStyle(isHybrid),
       onGridButtonStyle: btnStyle(!isHybrid),
@@ -8960,8 +9300,8 @@ class Component extends DCLogic {
         : '',
       activeAltInverterQtyDecreaseDisabled: !activeAlt || activeAltPkgInverter.qty <= 1,
       activeAltInverterQtyIncreaseDisabled: !activeAlt || activeAltPkgInverter.qty >= this.MAX_SELECTABLE_INVERTER_QTY,
-      onActiveAltInverterQtyDecrease: () => activeAlt && this.stepAltInverterQty(activeAlt.key, -1),
-      onActiveAltInverterQtyIncrease: () => activeAlt && this.stepAltInverterQty(activeAlt.key, 1),
+      onActiveAltInverterQtyDecrease: () => activeAlt && this.stepAltInverterQty(activeAlt.key, -1, activeAlt.systemType, activeAlt.capacityKw),
+      onActiveAltInverterQtyIncrease: () => activeAlt && this.stepAltInverterQty(activeAlt.key, 1, activeAlt.systemType, activeAlt.capacityKw),
       onResetActiveAltInverterQty: () => activeAlt && this.resetAltInverterQty(activeAlt.key),
       onInverterQtyDecrease: this.decrementInverterQty,
       onInverterQtyIncrease: this.incrementInverterQty,

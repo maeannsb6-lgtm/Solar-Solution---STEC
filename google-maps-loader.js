@@ -43,3 +43,15 @@
     isConfigured: function () { return !!window.STEC_GOOGLE_MAPS_API_KEY; },
   };
 })();
+
+// Keep shared client-flow navigation styling in its own small asset while preserving the
+// existing single-file calculator template. This only loads presentation behavior; it does not
+// change Google Maps behavior, proposal logic, validation, pricing, or step handlers.
+(function loadNavigationStandard() {
+  if (document.querySelector('script[data-flow-navigation-standard]')) return;
+  var script = document.createElement('script');
+  script.src = './navigation-standard.js';
+  script.async = false;
+  script.setAttribute('data-flow-navigation-standard', 'true');
+  document.head.appendChild(script);
+})();

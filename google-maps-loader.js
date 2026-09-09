@@ -55,3 +55,14 @@
   script.setAttribute('data-flow-navigation-standard', 'true');
   document.head.appendChild(script);
 })();
+
+// Technical Site Inspection roof-age advisory. Kept as a separate presentation-only asset so
+// the existing inspection state, validation, calculations and saved-project behavior stay intact.
+(function loadRoofAgeAdvisory() {
+  if (document.querySelector('script[data-roof-age-advisory]')) return;
+  var script = document.createElement('script');
+  script.src = './roof-age-advisory.js';
+  script.async = false;
+  script.setAttribute('data-roof-age-advisory', 'true');
+  document.head.appendChild(script);
+})();

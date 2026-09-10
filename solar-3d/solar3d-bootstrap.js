@@ -118,4 +118,58 @@
     getCore: function () { return core; },
     getStateSnapshot: function () { return window.Solar3DStateAdapter ? window.Solar3DStateAdapter.getSnapshot() : null; }
   };
+
+  // ==========================================================================================
+  // Phase 1.6 Part C — local/dev-only auto-mount gate (production users are never affected)
+  // ==========================================================================================
+  // The only way this ever runs is a developer hand-typing ?solar3ddev=1 (or appending it to an
+  // existing query string) into the local dev URL. There is no UI control, no link, no button,
+  // and no other code path anywhere in this file or index.html that sets this flag — it is read
+  // once, here, from window.location.search only. It never reads or writes application/business
+  // state, never touches Supabase, never triggers proposal generation or email, and mounts
+  // nothing but the same inert dev placeholder mountDevPlaceholder() already builds for manual
+  // console use. Removing the flag (or simply never adding it, which is every real user's URL)
+  // restores byte-for-byte normal behavior, since nothing here runs without it.
+  try {
+    var devFlagOn = /[?&]solar3ddev=1(?:&|$)/.test(window.location.search || '');
+    if (devFlagOn) {
+      // Part F — tiny, optional, dev-only diagnostic readout, defined here so it can be wired up
+      // from the single mount call below. Same flag gate as the mount itself; never rendered for
+      // a normal user. Shows only internal 3D-layer plumbing state (renderer presence, render
+      // mode, live canvas/WebGL-context count, motion, stable-view) — no pricing, proposal,
+      // client, or Supabase data of any kind. Refreshed only from the existing
+      // Solar3DStateAdapter onChange subscription (already-verified rAF-deferred delivery, see
+      // solar3d-state-adapter.js) — no new polling/setInterval is introduced.
+      var diagEl = null;
+      function renderDiagnostic() {
+        if (!diagEl) return;
+        var canvasCount = document.querySelectorAll('#solar3d-dev-root canvas').length;
+        var motionState = core ? core.getMotionState() : null;
+        var lines = [
+          'Renderer: ' + (core ? 'active' : 'not mounted'),
+          'Mode: ' + (core && core.isSuspended() ? 'suspended' : (core ? 'on-demand' : '—')),
+          'Canvas/context count: ' + canvasCount + (canvasCount > 1 ? ' (!)' : ''),
+          'Motion: ' + (motionState ? (motionState.paused ? 'paused' : 'running') + (motionState.reducedMotion ? ' (reduced-motion)' : '') : '—'),
+          'Stable view: ' + (motionState ? (motionState.stableView ? 'on' : 'off') : '—')
+        ];
+        diagEl.textContent = lines.join(' · ');
+      }
+      mountDevPlaceholder().then(function (mounted) {
+        if (!mounted) return;
+        console.log('[solar-3d] ?solar3ddev=1 detected — dev placeholder mounted.');
+        diagEl = document.createElement('div');
+        diagEl.id = 'solar3d-dev-diagnostic';
+        diagEl.setAttribute('data-noprint', '');
+        diagEl.style.cssText = 'max-width:min(480px,92vw);margin:4px auto 16px;padding:6px 10px;' +
+          'font:500 10px/1.4 Inter,sans-serif;color:#667485;background:#FAF8F3;' +
+          'border:1px solid rgba(22,35,47,0.1);border-radius:8px;text-align:center';
+        var root = document.getElementById('solar3d-dev-root');
+        if (root && root.parentNode) root.parentNode.insertBefore(diagEl, root.nextSibling);
+        renderDiagnostic();
+        if (window.Solar3DStateAdapter) window.Solar3DStateAdapter.onChange(renderDiagnostic);
+      });
+    }
+  } catch (e) {
+    // Malformed location.search or an environment without window — never fatal, feature stays off.
+  }
 })();

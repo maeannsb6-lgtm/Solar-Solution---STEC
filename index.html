@@ -1204,7 +1204,7 @@
           </div>
         </sc-if>
         <sc-if value="{{ isReadyToGenerate }}" hint-placeholder-val="{{ false }}">
-          <div style="background:#E8F3EC;border:1px solid rgba(46,125,91,0.25);border-radius:14px;padding:14px 20px;font:700 13px Inter,sans-serif;color:#215E45">Ready to generate proposal.</div>
+          <div role="status" style="background:#E8F3EC;border:1px solid rgba(46,125,91,0.25);border-radius:14px;padding:14px 20px;font:700 13px Inter,sans-serif;color:#215E45">Ready to generate proposal.</div>
         </sc-if>
 
         <!-- Saved proposal options — this renders the SAVED selection, never the live form, so
@@ -1560,8 +1560,8 @@
             <button type="button" class="btn-primary" onClick="{{ onSaveProposalSelection }}" disabled="{{ saveSelectionDisabled }}" style="{{ saveSelectionStyle }}">{{ saveSelectionLabel }}</button>
             <button type="button" class="btn-primary" onClick="{{ goToFinance }}" disabled="{{ continueConfigDisabled }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:13px 22px;cursor:pointer">Continue →</button>
           </div>
-          <sc-if value="{{ showSavedConfirmation }}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px;background:#E8F3EC;border:1px solid rgba(46,125,91,.25);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#215E45">✓ {{ savedConfirmationText }}</div></sc-if>
-          <sc-if value="{{ showSelectionDirty }}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px;background:#FBF1DC;border:1px solid rgba(185,130,42,.3);border-radius:11px;padding:11px 14px;font:600 12px/1.5 Inter,sans-serif;color:#8A6A22">These options have changed. Save Proposal Selection before continuing so Review and proposal generation use the latest choices.</div></sc-if>
+          <sc-if value="{{ showSavedConfirmation }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top:12px;background:#E8F3EC;border:1px solid rgba(46,125,91,.25);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#215E45">✓ {{ savedConfirmationText }}</div></sc-if>
+          <sc-if value="{{ showSelectionDirty }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top:12px;background:#FBF1DC;border:1px solid rgba(185,130,42,.3);border-radius:11px;padding:11px 14px;font:600 12px/1.5 Inter,sans-serif;color:#8A6A22">These options have changed. Save Proposal Selection before continuing so Review and proposal generation use the latest choices.</div></sc-if>
         </section>
         </sc-if>
 
@@ -1951,10 +1951,10 @@
           </sc-if>
           <button onClick="{{ onSaveProposalSelection }}" disabled="{{ saveSelectionDisabled }}" style="{{ saveSelectionStyle }}">{{ saveSelectionLabel }}</button>
           <sc-if value="{{ showSavedConfirmation }}" hint-placeholder-val="{{ false }}">
-            <div style="margin-top:12px;background:#E8F3EC;border:1px solid rgba(46,125,91,0.25);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#215E45">✓ {{ savedConfirmationText }}</div>
+            <div role="status" style="margin-top:12px;background:#E8F3EC;border:1px solid rgba(46,125,91,0.25);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#215E45">✓ {{ savedConfirmationText }}</div>
           </sc-if>
           <sc-if value="{{ showSelectionDirty }}" hint-placeholder-val="{{ false }}">
-            <div style="margin-top:12px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.3);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#8A6A22">Unsaved changes — the generated proposal still uses your last saved configuration. Press Update Saved Selection to apply these changes.</div>
+            <div role="status" style="margin-top:12px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.3);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#8A6A22">Unsaved changes — the generated proposal still uses your last saved configuration. Press Update Saved Selection to apply these changes.</div>
           </sc-if>
           </sc-if>
           <div class="option-review-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:18px"><sc-for list="{{ currentOptionReviewRows }}" as="row" hint-placeholder-count="10"><div style="background:#FAF8F3;border:1px solid rgba(22,35,47,.08);border-radius:10px;padding:11px 13px"><div style="font:600 9px Inter,sans-serif;color:#7B8794;letter-spacing:.04em">{{ row.label }}</div><div style="font:700 11px/1.45 Inter,sans-serif;color:#16232F;margin-top:4px">{{ row.value }}</div></div></sc-for></div>

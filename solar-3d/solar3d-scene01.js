@@ -20,9 +20,10 @@
 
   var RESTING_ELEVATION_DEG = 28;
   var RESTING_AZIMUTH_DEG = -25;
-  var RESTING_DISTANCE = 6.2;
-  var ENTRY_DISTANCE = 8.5;
-  var ENTRY_ELEVATION_DEG = 40;
+  var RESTING_DISTANCE = 4.7; // tightened so the property fills ~65-75% of the viewport, not a
+  // distant object floating in dead space
+  var ENTRY_DISTANCE = 6.4;
+  var ENTRY_ELEVATION_DEG = 38;
   var ENTRY_DURATION_MS = 820;
   var SETTLE_DURATION_MS = 620;
   var SWEEP_PERIOD_MS = 16000; // one full slow oscillation cycle — calm, not dramatic
@@ -36,10 +37,13 @@
   var canvas = null;
   var scene = null;
   var propertyGroup = null;
-  var roofMesh = null;
+  var roofAnchor = null;
   var markerGroup = null;
+  var currentPropertyType = null;
   var controlBar = null;
   var statusLabelEl = null;
+  var statusDotEl = null;
+  var statusTextEl = null;
   var hotspotWrap = null;
   var hotspotEls = [];
   var resizeObserver = null;
@@ -81,67 +85,229 @@
   }
 
   // ==========================================================================================
-  // Property model (Sections 6/7) — lightweight, procedural, clearly REPRESENTATIVE architecture.
-  // Uses only the app's own palette. No shadow maps (perf rule); the "soft contact shadow" is a
-  // cheap flattened, semi-transparent dark disc under the building footprint.
+  // Property model (visual polish pass) — lightweight, procedural, clearly REPRESENTATIVE
+  // architectural massing. Two variants selected by state.customer.propertyType (Residential vs
+  // Commercial and Industrial — the only two values this app's own propertyTypes list has; any
+  // other/unknown value falls back to the Residential massing as the neutral default). Uses only
+  // the app's own palette. No shadow maps (perf rule, locked in solar3d-core.js, untouched) — the
+  // "contact shadow" is a cheap flattened, semi-transparent ellipse sized to each variant's
+  // footprint, and light/mid/shadow-side readability comes from a three-light rig, not from real
+  // shadows.
   // ==========================================================================================
-  function buildPropertyScene(THREE) {
+  function buildGridTexture(THREE) {
+    var size = 256;
+    var c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#F1EEE6';
+    ctx.fillRect(0, 0, size, size);
+    ctx.strokeStyle = 'rgba(22,35,47,0.05)';
+    ctx.lineWidth = 1;
+    var step = size / 8;
+    for (var i = 0; i <= size; i += step) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, size); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(size, i); ctx.stroke();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4, 4);
+    return tex;
+  }
+
+  function addWindows(THREE, group, mat, faceZ, count, spanX, y, width, height) {
+    var startX = -spanX / 2 + spanX / (count * 2);
+    for (var i = 0; i < count; i++) {
+      var pane = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
+      pane.position.set(startX + i * (spanX / count), y, faceZ);
+      group.add(pane);
+    }
+  }
+
+  function buildResidentialMassing(THREE, wallMat, plinthMat, roofMat, fasciaMat, glassMat, doorMat) {
+    var group = new THREE.Group();
+
+    var plinth = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.16, 2.15), plinthMat);
+    plinth.position.y = 0.08;
+    group.add(plinth);
+
+    var body = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.32, 1.7), wallMat);
+    body.position.y = 0.16 + 1.32 / 2;
+    group.add(body);
+
+    // Secondary volume — a lower attached wing (garage/entry), giving the massing a second read
+    // instead of one plain box.
+    var wing = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.98, 1.35), wallMat);
+    wing.position.set(-1.35, 0.16 + 0.98 / 2, -0.05);
+    group.add(wing);
+
+    var wallTop = 0.16 + 1.32;
+    var eave = new THREE.Mesh(new THREE.BoxGeometry(2.3 + 0.34, 0.07, 1.7 + 0.34), fasciaMat);
+    eave.position.y = wallTop + 0.035;
+    group.add(eave);
+
+    var roofHeight = 0.72;
+    var roof = new THREE.Mesh(new THREE.ConeGeometry(1.9, roofHeight, 4), roofMat);
+    roof.rotation.y = Math.PI / 4;
+    roof.position.y = wallTop + 0.07 + roofHeight / 2;
+    group.add(roof);
+
+    var wingTop = 0.16 + 0.98;
+    var wingEave = new THREE.Mesh(new THREE.BoxGeometry(1.05 + 0.26, 0.05, 1.35 + 0.26), fasciaMat);
+    wingEave.position.set(-1.35, wingTop + 0.025, -0.05);
+    group.add(wingEave);
+    var wingRoof = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.14, 1.45), roofMat);
+    wingRoof.position.set(-1.35, wingTop + 0.05 + 0.07, -0.05);
+    group.add(wingRoof);
+
+    addWindows(THREE, group, glassMat, 1.7 / 2 + 0.01, 2, 2.3, 0.16 + 0.82, 0.42, 0.48);
+
+    var door = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.78, 0.04), doorMat);
+    door.position.set(0.75, 0.16 + 0.39, 1.7 / 2 + 0.02);
+    group.add(door);
+
+    return { group: group, roofPeakY: wallTop + 0.07 + roofHeight, footprintX: 2.3, footprintZ: 1.7 };
+  }
+
+  function buildCommercialMassing(THREE, wallMat, plinthMat, roofMat, fasciaMat, glassMat, doorMat) {
+    var group = new THREE.Group();
+
+    var plinth = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.16, 2.05), plinthMat);
+    plinth.position.y = 0.08;
+    group.add(plinth);
+
+    // Wide, low-rise warehouse-style main volume.
+    var body = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.95, 1.85), wallMat);
+    body.position.y = 0.16 + 0.95 / 2;
+    group.add(body);
+
+    // Taller entry/office wing — a common low-rise commercial cue against a lower warehouse mass.
+    var wing = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.25, 0.95), wallMat);
+    wing.position.set(-1.55, 0.16 + 1.25 / 2, 0.35);
+    group.add(wing);
+
+    var wallTop = 0.16 + 0.95;
+    // Flat/low-slope roof with a subtle parapet rim (four thin frame pieces) rather than a peak.
+    var roofSlab = new THREE.Mesh(new THREE.BoxGeometry(3.2 + 0.2, 0.1, 1.85 + 0.2), roofMat);
+    roofSlab.position.y = wallTop + 0.05;
+    group.add(roofSlab);
+    var parapetH = 0.12, parapetT = 0.06;
+    var pW = 3.2 + 0.2, pD = 1.85 + 0.2;
+    var parapetMat = fasciaMat;
+    var pFront = new THREE.Mesh(new THREE.BoxGeometry(pW, parapetH, parapetT), parapetMat);
+    pFront.position.set(0, wallTop + 0.1 + parapetH / 2, pD / 2 - parapetT / 2);
+    group.add(pFront);
+    var pBack = pFront.clone(); pBack.position.z = -(pD / 2 - parapetT / 2); group.add(pBack);
+    var pLeft = new THREE.Mesh(new THREE.BoxGeometry(parapetT, parapetH, pD), parapetMat);
+    pLeft.position.set(pW / 2 - parapetT / 2, wallTop + 0.1 + parapetH / 2, 0);
+    group.add(pLeft);
+    var pRight = pLeft.clone(); pRight.position.x = -(pW / 2 - parapetT / 2); group.add(pRight);
+
+    var wingTop = 0.16 + 1.25;
+    var wingSlab = new THREE.Mesh(new THREE.BoxGeometry(0.95 + 0.16, 0.08, 0.95 + 0.16), roofMat);
+    wingSlab.position.set(-1.55, wingTop + 0.04, 0.35);
+    group.add(wingSlab);
+
+    // Horizontal ribbon glazing — a commercial cue, distinct from residential punched windows.
+    addWindows(THREE, group, glassMat, 1.85 / 2 + 0.01, 4, 3.0, 0.16 + 0.62, 0.55, 0.3);
+
+    var door = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.66, 0.04), doorMat);
+    door.position.set(0.9, 0.16 + 0.33, 1.85 / 2 + 0.02);
+    group.add(door);
+
+    return { group: group, roofPeakY: wallTop + 0.1 + parapetH, footprintX: 3.4, footprintZ: 2.05 };
+  }
+
+  function buildPropertyScene(THREE, propertyType) {
     var sc = new THREE.Scene();
     sc.background = new THREE.Color(0xFAF8F3);
 
-    sc.add(new THREE.AmbientLight(0xEDE8DD, 0.55));
-    var sun = new THREE.DirectionalLight(0xFFF1D6, 0.95);
+    // Three-light rig for readable light/mid/shadow sides without real shadow maps: a warm key
+    // sun, a soft sky/ground hemisphere fill, and a low-intensity cool-neutral fill from the
+    // opposite side so the shadow-facing wall reads as a midtone rather than going flat/black.
+    sc.add(new THREE.HemisphereLight(0xFFF7E8, 0xD9D2C2, 0.55));
+    var sun = new THREE.DirectionalLight(0xFFEFCE, 1.05);
     sun.position.set(4, 6, 3);
     sc.add(sun);
+    var fill = new THREE.DirectionalLight(0xC9D6E0, 0.22);
+    fill.position.set(-5, 3, -4);
+    sc.add(fill);
 
     var ground = new THREE.Mesh(
-      new THREE.CircleGeometry(6, 40),
-      new THREE.MeshStandardMaterial({ color: 0xF0EDE5, roughness: 1, metalness: 0 })
+      new THREE.PlaneGeometry(11, 8.5),
+      new THREE.MeshStandardMaterial({ color: 0xF0EDE5, roughness: 1, metalness: 0, map: buildGridTexture(THREE) })
     );
     ground.rotation.x = -Math.PI / 2;
     sc.add(ground);
 
+    var isCommercial = propertyType === 'Commercial and Industrial';
+
+    var wallMat = new THREE.MeshStandardMaterial({ color: 0xEFEAE0, roughness: 0.82, metalness: 0.02 });
+    var plinthMat = new THREE.MeshStandardMaterial({ color: 0xD9D2C2, roughness: 0.9, metalness: 0.02 });
+    var roofMat = new THREE.MeshStandardMaterial({ color: 0x16232F, roughness: 0.55, metalness: 0.08 });
+    var fasciaMat = new THREE.MeshStandardMaterial({ color: 0x3A4756, roughness: 0.5, metalness: 0.25 });
+    var glassMat = new THREE.MeshStandardMaterial({ color: 0xAEC2D1, roughness: 0.12, metalness: 0.35 });
+    var doorMat = new THREE.MeshStandardMaterial({ color: 0x2C3844, roughness: 0.6, metalness: 0.1 });
+
+    var built = isCommercial
+      ? buildCommercialMassing(THREE, wallMat, plinthMat, roofMat, fasciaMat, glassMat, doorMat)
+      : buildResidentialMassing(THREE, wallMat, plinthMat, roofMat, fasciaMat, glassMat, doorMat);
+    var propGroup = built.group;
+    sc.add(propGroup);
+
+    // Contact shadow — a soft, stretched ellipse matched to the footprint, not a generic circle.
     var contactShadow = new THREE.Mesh(
-      new THREE.CircleGeometry(2.5, 32),
-      new THREE.MeshBasicMaterial({ color: 0x0B1B2B, transparent: true, opacity: 0.10 })
+      new THREE.CircleGeometry(1, 32),
+      new THREE.MeshBasicMaterial({ color: 0x0B1B2B, transparent: true, opacity: 0.12 })
     );
     contactShadow.rotation.x = -Math.PI / 2;
-    contactShadow.position.y = 0.005;
+    contactShadow.scale.set(built.footprintX / 2 + 0.35, built.footprintZ / 2 + 0.35, 1);
+    contactShadow.position.y = 0.004;
     sc.add(contactShadow);
 
-    var propGroup = new THREE.Group();
-    var wallMat = new THREE.MeshStandardMaterial({ color: 0xEDE8DD, roughness: 0.85, metalness: 0.02 });
-    var body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.3, 1.9), wallMat);
-    body.position.y = 0.65;
-    propGroup.add(body);
+    // Faint property-boundary cue — a thin rectangular outline, well outside the footprint.
+    var boundaryPts = [];
+    var bw = built.footprintX / 2 + 1.4, bd = built.footprintZ / 2 + 1.1;
+    var corners = [[-bw, -bd], [bw, -bd], [bw, bd], [-bw, bd], [-bw, -bd]];
+    for (var ci = 0; ci < corners.length; ci++) boundaryPts.push(new THREE.Vector3(corners[ci][0], 0.006, corners[ci][1]));
+    var boundaryGeo = new THREE.BufferGeometry().setFromPoints(boundaryPts);
+    var boundary = new THREE.Line(boundaryGeo, new THREE.LineBasicMaterial({ color: 0x16232F, transparent: true, opacity: 0.10 }));
+    sc.add(boundary);
 
-    var roofMat = new THREE.MeshStandardMaterial({ color: 0x16232F, roughness: 0.6, metalness: 0.05 });
-    var roof = new THREE.Mesh(new THREE.ConeGeometry(1.78, 0.75, 4), roofMat);
-    roof.rotation.y = Math.PI / 4;
-    roof.position.y = 1.3 + 0.375;
-    propGroup.add(roof);
-    sc.add(propGroup);
+    // Two minimal abstract site elements — a low landscape/planting block and a short path —
+    // deliberately understated so the site reads as architectural, not a product turntable.
+    var landscapeMat = new THREE.MeshStandardMaterial({ color: 0xC9BFA8, roughness: 0.95, metalness: 0 });
+    var landscape = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.4), landscapeMat);
+    landscape.position.set(built.footprintX / 2 + 0.55, 0.06, built.footprintZ / 2 - 0.1);
+    sc.add(landscape);
+
+    var pathMat = new THREE.MeshStandardMaterial({ color: 0xDDD7C9, roughness: 0.95, metalness: 0 });
+    var path = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 1.3), pathMat);
+    path.rotation.x = -Math.PI / 2;
+    path.position.set(0.6, 0.005, built.footprintZ / 2 + 0.75);
+    sc.add(path);
 
     // Property marker — a fixed, representative point near the building. Its presence/animation
     // reacts to WHETHER a location is confirmed; its position never reflects real coordinates.
     var marker = new THREE.Group();
-    marker.position.set(1.7, 0, 1.1);
+    marker.position.set(built.footprintX / 2 + 0.55, 0, -(built.footprintZ / 2 - 0.15));
     var pin = new THREE.Mesh(
-      new THREE.ConeGeometry(0.11, 0.32, 12),
-      new THREE.MeshStandardMaterial({ color: 0xE3A73B, roughness: 0.35, metalness: 0.2 })
+      new THREE.ConeGeometry(0.1, 0.3, 14),
+      new THREE.MeshStandardMaterial({ color: 0xE3A73B, roughness: 0.3, metalness: 0.25 })
     );
     pin.rotation.x = Math.PI;
-    pin.position.y = 0.32;
+    pin.position.y = 0.3;
     marker.add(pin);
     var pinBase = new THREE.Mesh(
-      new THREE.SphereGeometry(0.05, 12, 12),
-      new THREE.MeshStandardMaterial({ color: 0xE3A73B, roughness: 0.35, metalness: 0.2 })
+      new THREE.SphereGeometry(0.045, 14, 14),
+      new THREE.MeshStandardMaterial({ color: 0xE3A73B, roughness: 0.3, metalness: 0.25 })
     );
-    pinBase.position.y = 0.16;
+    pinBase.position.y = 0.15;
     marker.add(pinBase);
     sc.add(marker);
 
-    return { scene: sc, propertyGroup: propGroup, roofMesh: roof, markerGroup: marker };
+    var roofAnchor = new THREE.Vector3(0, built.roofPeakY, 0);
+    return { scene: sc, propertyGroup: propGroup, markerGroup: marker, roofAnchor: roofAnchor, footprintX: built.footprintX, footprintZ: built.footprintZ };
   }
 
   // ==========================================================================================
@@ -154,8 +320,8 @@
     var azRad = azimuthDeg * Math.PI / 180;
     var horiz = distance * Math.cos(elevRad);
     var y = distance * Math.sin(elevRad);
-    camera.position.set(horiz * Math.sin(azRad), y + 0.15, horiz * Math.cos(azRad));
-    camera.lookAt(0, 0.55, 0);
+    camera.position.set(horiz * Math.sin(azRad), y + 0.2, horiz * Math.cos(azRad));
+    camera.lookAt(0, 0.85, 0);
   }
 
   function positionRestingCamera(camera) {
@@ -241,15 +407,34 @@
   // Hotspots (Section 13) — maximum two, HTML overlay buttons projected from 3D world positions.
   // Read-only tooltips only; no measured dimensions, suitability, or engineering data (Scene 03).
   // ==========================================================================================
+  function ensureHotspotStyles() {
+    if (document.getElementById('solar3d-hotspot-style')) return;
+    var style = document.createElement('style');
+    style.id = 'solar3d-hotspot-style';
+    style.textContent =
+      '@keyframes solar3dPulse{0%{transform:translate(-50%,-50%) scale(1);opacity:.45}70%{transform:translate(-50%,-50%) scale(2.1);opacity:0}100%{opacity:0}}' +
+      '.solar3d-hotspot-ring{position:absolute;top:50%;left:50%;width:9px;height:9px;border-radius:50%;background:#E3A73B;animation:solar3dPulse 2.6s ease-out infinite;pointer-events:none}';
+    document.head.appendChild(style);
+  }
+
   function addHotspot(wrap, worldPos, label, tooltip) {
+    ensureHotspotStyles();
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.setAttribute('aria-label', label + '. ' + tooltip);
     btn.title = tooltip;
-    btn.style.cssText = 'position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:rgba(227,167,59,0.92);border:2px solid #fff;box-shadow:0 2px 6px rgba(11,27,43,0.35);cursor:pointer;pointer-events:auto;padding:0';
+    // 8px visible dot on a 28px touch target (Section 9's 44px applies to real controls below;
+    // a scene hotspot is a small read-only marker, sized to stay proportionate to the building).
+    btn.style.cssText = 'position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:transparent;border:none;cursor:pointer;pointer-events:auto;padding:0;display:flex;align-items:center;justify-content:center';
+    var ring = document.createElement('span');
+    ring.className = 'solar3d-hotspot-ring';
+    btn.appendChild(ring);
+    var dot = document.createElement('span');
+    dot.style.cssText = 'position:relative;width:9px;height:9px;border-radius:50%;background:#E3A73B;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(11,27,43,0.4)';
+    btn.appendChild(dot);
     var tip = document.createElement('span');
     tip.textContent = tooltip;
-    tip.style.cssText = 'position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#16232F;color:#fff;font:600 10px Inter,sans-serif;padding:5px 9px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .12s ease';
+    tip.style.cssText = 'position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#16232F;color:#fff;font:600 10px Inter,sans-serif;padding:4px 8px;border-radius:5px;opacity:0;pointer-events:none;transition:opacity .12s ease';
     btn.appendChild(tip);
     var show = function () { tip.style.opacity = '1'; };
     var hide = function () { tip.style.opacity = '0'; };
@@ -268,10 +453,10 @@
     hotspotWrap = wrap;
     hotspotEls = [];
     if (markerGroup) {
-      addHotspot(wrap, markerGroup.position.clone().add(new THREE.Vector3(0, 0.42, 0)), 'PROPERTY', 'Representative property. Visual project context only.');
+      addHotspot(wrap, markerGroup.position.clone().add(new THREE.Vector3(0, 0.4, 0)), 'PROPERTY', 'Representative property. Visual project context only.');
     }
-    if (propertyGroup) {
-      addHotspot(wrap, new THREE.Vector3(propertyGroup.position.x, 1.3 + 0.75, propertyGroup.position.z), 'ROOF', 'Roof area. This is where the later solar design will be visualized.');
+    if (roofAnchor) {
+      addHotspot(wrap, roofAnchor.clone(), 'ROOF', 'Roof area. This is where the later solar design will be visualized.');
     }
   }
 
@@ -301,48 +486,65 @@
   // never reads the address text, never positions the marker at a real coordinate.
   // ==========================================================================================
   function updateLocationStatus(hasCoords) {
-    if (!statusLabelEl) return;
-    statusLabelEl.textContent = hasCoords ? 'PROPERTY LOCATION SET' : 'LOCATION NOT YET SET';
-    statusLabelEl.style.color = hasCoords ? '#16232F' : '#667485';
-    statusLabelEl.style.background = hasCoords ? 'rgba(227,167,59,0.85)' : 'rgba(255,255,255,0.82)';
+    if (!statusLabelEl || !statusDotEl || !statusTextEl) return;
+    statusTextEl.textContent = hasCoords ? 'Property location set' : 'Location not yet set';
+    statusDotEl.style.background = hasCoords ? '#E3A73B' : '#B7BEC7';
+    statusTextEl.style.color = hasCoords ? '#16232F' : '#8A94A0';
   }
 
   // ==========================================================================================
   // Controls (Section 19) — Pause/Resume Motion, Stable View, Reset View. Keyboard-accessible
   // native <button> elements; default focus outline left intact.
   // ==========================================================================================
-  function makeControlButton(label, onClick) {
+  // Compact, professional control bar — quiet by design (Continue remains the primary CTA on
+  // this step). 44px min touch target via padding/min-height even though the visible pill is
+  // small; a short glyph + label rather than a developer-style text-only button row.
+  function makeControlButton(glyph, label, ariaLabel) {
     var b = document.createElement('button');
     b.type = 'button';
-    b.textContent = label;
-    b.style.cssText = 'background:rgba(255,255,255,0.08);color:#B7C0C9;font:600 10px Inter,sans-serif;border:1px solid rgba(255,255,255,0.16);border-radius:8px;padding:5px 9px;cursor:pointer;white-space:nowrap';
-    b.addEventListener('click', onClick);
-    return b;
+    b.setAttribute('aria-label', ariaLabel || label);
+    b.style.cssText = 'display:inline-flex;align-items:center;gap:5px;min-height:44px;background:#fff;color:#3A4756;font:600 10px Inter,sans-serif;border:1px solid rgba(22,35,47,0.12);border-radius:999px;padding:0 12px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 2px rgba(22,35,47,0.05)';
+    var g = document.createElement('span');
+    g.textContent = glyph;
+    g.setAttribute('aria-hidden', 'true');
+    g.style.cssText = 'font-size:11px;color:#B9822A;line-height:1';
+    var t = document.createElement('span');
+    t.textContent = label;
+    b.appendChild(g);
+    b.appendChild(t);
+    return { el: b, textEl: t };
   }
 
   function buildControlBar() {
     var bar = document.createElement('div');
     bar.setAttribute('data-noprint', '');
-    bar.style.cssText = 'display:flex;gap:6px;margin-top:8px;flex-wrap:wrap';
+    bar.style.cssText = 'display:flex;gap:6px;margin-top:10px;flex-wrap:wrap';
 
-    var pauseBtn = makeControlButton(core.motionLabel(), function () {
+    var pause = makeControlButton('❚❚', core.motionLabel(), core.motionLabel() + ' — property view');
+    pause.el.addEventListener('click', function () {
       var motionState = core.getMotionState();
       if (motionState.paused) { core.resumeMotion(); startLoop(); } else { core.pauseMotion(); }
-      pauseBtn.textContent = core.motionLabel();
+      pause.textEl.textContent = core.motionLabel();
+      pause.el.setAttribute('aria-label', core.motionLabel() + ' — property view');
     });
 
-    var stableBtn = makeControlButton(core.getMotionState().stableView ? 'Stable View: On' : 'Stable View: Off', function () {
+    var stableOn = core.getMotionState().stableView;
+    var stable = makeControlButton('■', stableOn ? 'Stable View: On' : 'Stable View: Off', 'Toggle Stable View for the property visualization');
+    stable.el.setAttribute('aria-pressed', stableOn ? 'true' : 'false');
+    stable.el.addEventListener('click', function () {
       var next = !core.getMotionState().stableView;
       core.setStableView(next);
-      stableBtn.textContent = next ? 'Stable View: On' : 'Stable View: Off';
+      stable.textEl.textContent = next ? 'Stable View: On' : 'Stable View: Off';
+      stable.el.setAttribute('aria-pressed', next ? 'true' : 'false');
       if (!next) startLoop();
     });
 
-    var resetBtn = makeControlButton('Reset View', function () { resetToRestingCamera(); });
+    var reset = makeControlButton('↺', 'Reset View', 'Reset the property view to its default position');
+    reset.el.addEventListener('click', function () { resetToRestingCamera(); });
 
-    bar.appendChild(pauseBtn);
-    bar.appendChild(stableBtn);
-    bar.appendChild(resetBtn);
+    bar.appendChild(pause.el);
+    bar.appendChild(stable.el);
+    bar.appendChild(reset.el);
     return bar;
   }
 
@@ -379,29 +581,37 @@
     if (!el) return;
     if (!webglOk) { renderFallback(el); return; }
     mounted = true;
+    var initSnap = window.Solar3DStateAdapter.getSnapshot();
+    currentPropertyType = (initSnap && initSnap.propertyType) || 'Residential';
     window.Solar3DLoader.ensureThree().then(function (ok) {
       if (!mounted) return; // navigated away again before THREE finished loading
       if (!ok) { var c = getContainer(); if (c) renderFallback(c); mounted = false; return; }
       container = getContainer();
       if (!container) { mounted = false; return; } // step DOM vanished before THREE finished loading
 
-      // Status label overlay, added before the canvas so it can sit on top via z-index-free
-      // DOM order (appended after canvas below, so it still paints above it).
       var THREE = window.THREE;
       core = window.Solar3DCore.create();
       var initOk = core.initRenderer(container);
       if (!initOk) { renderFallback(container); mounted = false; return; }
       canvas = container.querySelector('canvas');
 
-      var built = buildPropertyScene(THREE);
-      scene = built.scene; propertyGroup = built.propertyGroup; roofMesh = built.roofMesh; markerGroup = built.markerGroup;
+      var built = buildPropertyScene(THREE, currentPropertyType);
+      scene = built.scene; propertyGroup = built.propertyGroup; roofAnchor = built.roofAnchor; markerGroup = built.markerGroup;
       core.activateScene('scene01-client', scene, 'PRESENT');
 
       var camera = core.getCamera();
       positionRestingCamera(camera);
 
+      // Status chip — small dot + short text, deliberately subordinate to the scene itself
+      // (Section 8): no large banner, no dominant color block.
       statusLabelEl = document.createElement('div');
-      statusLabelEl.style.cssText = 'position:absolute;top:10px;left:10px;font:700 9px Inter,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:999px;pointer-events:none';
+      statusLabelEl.style.cssText = 'position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.92);padding:5px 10px 5px 8px;border-radius:999px;pointer-events:none;box-shadow:0 1px 3px rgba(22,35,47,0.08)';
+      statusDotEl = document.createElement('span');
+      statusDotEl.style.cssText = 'width:7px;height:7px;border-radius:50%;flex-shrink:0;transition:background .2s ease';
+      statusTextEl = document.createElement('span');
+      statusTextEl.style.cssText = 'font:600 10px Inter,sans-serif;transition:color .2s ease';
+      statusLabelEl.appendChild(statusDotEl);
+      statusLabelEl.appendChild(statusTextEl);
       container.appendChild(statusLabelEl);
 
       setupHotspots(THREE);
@@ -459,8 +669,9 @@
     if (canvas && canvasClickHandler) canvas.removeEventListener('click', canvasClickHandler);
     if (controlBar && controlBar.parentNode) controlBar.parentNode.removeChild(controlBar);
     if (core) { try { core.dispose(); } catch (e) {} }
-    core = null; canvas = null; scene = null; propertyGroup = null; roofMesh = null; markerGroup = null;
-    controlBar = null; statusLabelEl = null; hotspotWrap = null; hotspotEls = [];
+    core = null; canvas = null; scene = null; propertyGroup = null; roofAnchor = null; markerGroup = null;
+    controlBar = null; statusLabelEl = null; statusDotEl = null; statusTextEl = null;
+    hotspotWrap = null; hotspotEls = [];
     formEl = null; focusinHandler = null; focusoutHandler = null; formFocused = false;
     canvasClickHandler = null; container = null; modalGuard = null;
     entryStart = null; settleStart = null; hadLocation = false; startTime = 0;
@@ -477,6 +688,12 @@
         if (mounted) disposeScene();
         return;
       }
+      // Property Type changed while mounted (Section 2) — rebuild with the matching massing
+      // variant. A full dispose+remount reuses the exact same, already-tested mount path rather
+      // than a separate partial-rebuild code path; everMounted stays true so this does not replay
+      // the one-time entry move.
+      var propertyType = snap.propertyType || 'Residential';
+      if (mounted && propertyType !== currentPropertyType) disposeScene();
       if (!mounted) mountScene();
 
       var hasCoords = typeof snap.locationLat === 'number' && typeof snap.locationLng === 'number';

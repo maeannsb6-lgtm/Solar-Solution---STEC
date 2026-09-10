@@ -143,7 +143,9 @@
   // itself. locationLat/locationLng live on state.customer (a nested object), so they're copied
   // out here as two flat, primitive top-level snapshot fields, exactly as the "STRUCTURED
   // SNAPSHOTS" note above always anticipated — never the customer object reference itself.
-  var WATCHED_CUSTOMER_KEYS = ['locationLat', 'locationLng'];
+  // propertyType (also on state.customer) lets Scene 01 pick a representative massing variant —
+  // still never an authoritative building shape, just which generic silhouette to show.
+  var WATCHED_CUSTOMER_KEYS = ['locationLat', 'locationLng', 'propertyType'];
   var ALL_SNAPSHOT_KEYS = WATCHED_KEYS.concat(WATCHED_CUSTOMER_KEYS);
 
   var listeners = [];

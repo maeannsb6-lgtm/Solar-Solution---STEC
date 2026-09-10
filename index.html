@@ -1574,7 +1574,11 @@
                     <sc-if value="{{ stc.selected }}" hint-placeholder-val="{{ false }}">
                       <span style="{{ stc.selectedBadgeStyle }}">✓ Selected</span>
                     </sc-if>
-                    <sc-if value="{{ stc.recommended }}" hint-placeholder-val="{{ false }}"><span style="background:#E8F3EC;color:#215E45;font:700 9px Inter,sans-serif;padding:5px 9px;border-radius:999px">RECOMMENDED FOR YOUR PROFILE</span></sc-if>
+                    <!-- Gold, not green — matches the "Recommended" badge everywhere else it
+                         appears in the app (catalog items, capacity cards); green is reserved for
+                         success/complete states elsewhere, and using it here for "recommended" was
+                         its own one-off. -->
+                    <sc-if value="{{ stc.recommended }}" hint-placeholder-val="{{ false }}"><span style="background:#FBF1DC;color:#B9822A;font:700 9px Inter,sans-serif;padding:5px 9px;border-radius:999px">RECOMMENDED FOR YOUR PROFILE</span></sc-if>
                   </div>
                 </div>
                 <div style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(22,35,47,0.08)">

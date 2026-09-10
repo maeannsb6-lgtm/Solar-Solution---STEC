@@ -941,7 +941,7 @@
               <label style="display:flex;flex-direction:column;gap:6px">
                 <span style="{{ techLabelStyle }}">Distance of AC Wire (m)</span>
                 <input name="acWireDistanceM" type="number" min="0" step="0.1" inputmode="decimal" value="{{ ti.acWireDistanceM }}" onChange="{{ onTechChange }}" placeholder="e.g. 15" style="{{ acWireFieldStyle }}"></input>
-                <span style="font:400 11px Inter,sans-serif;color:#B08276">One-way route length; the 3-conductor cost is already in the rate.</span>
+                <span style="font:400 11px Inter,sans-serif;color:#B08276">30 m included. Excess route length is charged at ₱80/m.</span>
                 <sc-if value="{{ hasAcWireError }}" hint-placeholder-val="{{ false }}">
                   <span style="font:600 11px Inter,sans-serif;color:#933333">{{ nonNegativeNumberError }}</span>
                 </sc-if>
@@ -949,7 +949,7 @@
               <label style="display:flex;flex-direction:column;gap:6px">
                 <span style="{{ techLabelStyle }}">Distance of DC Wire (m)</span>
                 <input name="dcWireDistanceM" type="number" min="0" step="0.1" inputmode="decimal" value="{{ ti.dcWireDistanceM }}" onChange="{{ onTechChange }}" placeholder="e.g. 20" style="{{ dcWireFieldStyle }}"></input>
-                <span style="font:400 11px Inter,sans-serif;color:#B08276">One-way route length for the dual-core (+/−) PV cable.</span>
+                <span style="font:400 11px Inter,sans-serif;color:#B08276">Included DC route: 3 kW = 60 m, 6 kW = 80 m, 10 kW = 120 m. Excess is charged at ₱42/m.</span>
                 <sc-if value="{{ hasDcWireError }}" hint-placeholder-val="{{ false }}">
                   <span style="font:600 11px Inter,sans-serif;color:#933333">{{ nonNegativeNumberError }}</span>
                 </sc-if>
@@ -4013,17 +4013,40 @@ class Component extends DCLogic {
     return (saved === '' || saved == null || !Number.isFinite(n) || n < 0) ? fallback : n;
   };
 
-  // AC/DC wire runs measured during the Technical Site Inspection, priced at their own separate
-  // per-meter rates. The BOQ ALREADY carries a cabling allowance for these very same conductors
-  // (pkg.acCables / pkg.dcCables, interpolated by kWp between ANCHOR_6 and ANCHOR_10), so a
-  // measured run REPLACES its own allowance instead of being added on top of it — adding would
-  // bill the same wire twice. The two conductors are reconciled independently, so changing the
-  // AC distance can never move the DC line and vice versa.
+  // Cable ROUTE surcharge (Technical Site Inspection → Electrical Runs & Critical Loads). This is
+  // the ONE authoritative calculation for AC/DC route-length pricing: each route gets a fixed free
+  // allowance and only the metres beyond it are charged, once, at a flat rate — ADDED ON TOP of
+  // the package's own cable allowance (pkg.acCables/pkg.dcCables), which this never touches or
+  // replaces. AC's allowance is the same for every capacity; DC's is capacity-specific because a
+  // bigger system's own BOQ anchor already assumes a longer DC run. Bucketed on the requested kW
+  // (not the interpolated designKwp) so it lines up with the 3/6/10kW tiers the business defined
+  // these numbers for; a custom capacity above 10kW keeps the 10kW allowance since no larger tier
+  // is defined.
+  CABLE_ROUTE_RULES = {
+    ac: { includedMeters: 30, excessRate: 80 },
+    dc: {
+      excessRate: 42,
+      tiers: [{ maxKw: 3, includedMeters: 60 }, { maxKw: 6, includedMeters: 80 }, { maxKw: 10, includedMeters: 120 }]
+    }
+  };
+  getDcIncludedMeters(kw) {
+    const tiers = this.CABLE_ROUTE_RULES.dc.tiers;
+    const hit = tiers.find(t => kw <= t.maxKw);
+    return hit ? hit.includedMeters : tiers[tiers.length - 1].includedMeters;
+  }
+
+  // AC/DC wire runs measured during the Technical Site Inspection. The BOQ's own cable allowance
+  // (pkg.acCables / pkg.dcCables, interpolated by kWp between ANCHOR_6 and ANCHOR_10) is always
+  // priced in full and is NEVER replaced — the only price impact of a measured route is the
+  // CABLE_ROUTE_RULES excess surcharge above, added on top once. The two conductors are
+  // reconciled independently, so changing the AC distance can never move the DC line and vice
+  // versa, and a route within its free allowance costs exactly ₱0 extra.
   //
-  // "Measured" requires BOTH a distance and a configured rate. With no rate set (the shipped
-  // default — see state.acWireRatePerMeter) the existing allowance is kept untouched, so this
-  // feature cannot quietly re-price anything before the business rates are confirmed.
-  computeWiringCost(srcState, pkg) {
+  // acWireCost/dcWireCost/totalWireCost/acBasis/dcBasis/hasMeasuredRun below are legacy figures
+  // kept only for the Advanced Settings "Wire Rate" display (state.acWireRatePerMeter/
+  // dcWireRatePerMeter) — that admin-configurable "measured route replaces the allowance" rate is
+  // superseded by the excess surcharge and no longer feeds pricing, so these are informational only.
+  computeWiringCost(srcState, pkg, kw) {
     const ti = (srcState && srcState.technicalInspection) || {};
     const acMeters = this.normalizeNonNegativeNumber(ti.acWireDistanceM);
     const dcMeters = this.normalizeNonNegativeNumber(ti.dcWireDistanceM);
@@ -4033,24 +4056,32 @@ class Component extends DCLogic {
     const dcWireCost = dcMeters * dcRate;
     const acMeasured = acMeters > 0 && acRate > 0;
     const dcMeasured = dcMeters > 0 && dcRate > 0;
-    // What the BOQ actually charges for each conductor: the measured run when there is one,
-    // otherwise the untouched kWp-interpolated allowance.
-    const acLineCost = acMeasured ? acWireCost : pkg.acCables;
-    const dcLineCost = dcMeasured ? dcWireCost : pkg.dcCables;
+    // The package's own cable line always prices at its full allowance.
+    const acLineCost = pkg.acCables;
+    const dcLineCost = pkg.dcCables;
+
+    const acIncludedMeters = this.CABLE_ROUTE_RULES.ac.includedMeters;
+    const dcIncludedMeters = this.getDcIncludedMeters(kw);
+    const acExcessMeters = Math.max(0, acMeters - acIncludedMeters);
+    const dcExcessMeters = Math.max(0, dcMeters - dcIncludedMeters);
+    const acSurcharge = acExcessMeters * this.CABLE_ROUTE_RULES.ac.excessRate;
+    const dcSurcharge = dcExcessMeters * this.CABLE_ROUTE_RULES.dc.excessRate;
+    const cableSurcharge = acSurcharge + dcSurcharge;
+
     return {
       acMeters, dcMeters, acRate, dcRate,
       acWireCost, dcWireCost, totalWireCost: acWireCost + dcWireCost,
       acLineCost, dcLineCost,
       acAllowance: pkg.acCables, dcAllowance: pkg.dcCables,
-      // Pure VAT-exclusive DIFFERENCE between what the wire now costs and the allowance it
-      // replaces. This is what a flat pre-approved package total is adjusted by, so the package
-      // keeps its own arithmetic and only its wire portion moves — panels, inverter, battery,
-      // mounting, labor and everything else stay exactly as priced. Zero when nothing is
-      // measured, which makes the whole feature a no-op on existing quotes.
-      allowanceDelta: (acLineCost - pkg.acCables) + (dcLineCost - pkg.dcCables),
+      acIncludedMeters, dcIncludedMeters, acExcessMeters, dcExcessMeters,
+      acSurcharge, dcSurcharge, cableSurcharge,
+      // The ONE number that feeds the proposal total: the package allowance never moves, so this
+      // excess surcharge is the entire price impact of a measured route, added on top once.
+      allowanceDelta: cableSurcharge,
       acBasis: acMeasured ? 'measured' : 'allowance',
       dcBasis: dcMeasured ? 'measured' : 'allowance',
-      hasMeasuredRun: acMeasured || dcMeasured
+      hasMeasuredRun: acMeasured || dcMeasured,
+      hasCableSurcharge: cableSurcharge > 0
     };
   }
 
@@ -4277,7 +4308,7 @@ class Component extends DCLogic {
   buildBoq(kw, systemType, tier, srcState, inverterQtyOverride, altConfig) {
     const s = srcState || this.state;
     const pkg = this.buildCustomPackage(kw, tier, inverterQtyOverride);
-    const wiring = this.computeWiringCost(s, pkg);
+    const wiring = this.computeWiringCost(s, pkg, kw);
     const cfg = altConfig || this.emptyAltConfig();
     const components = this.computeComponentReconciliation(cfg, pkg, systemType);
     const isHybrid = systemType === 'hybrid';
@@ -4304,11 +4335,11 @@ class Component extends DCLogic {
     // no new pricing math, just routing into the existing one, and pkg.hybridInverter.cost *
     // pkg.hybridInverter.qty below is what actually scales the subtotal with quantity.
     //
-    // A measured wire run is deliberately NOT routed this way: a verified tier keeps its flat
-    // pre-approved total and is adjusted only by wiring.allowanceDelta — the difference between
-    // the measured cable and the cable allowance already inside that total. The package's own
-    // arithmetic is preserved, the original allowance is reconciled rather than double-counted,
-    // and every other line (panels, inverter, battery, mounting, labor) is untouched.
+    // A measured cable route is deliberately NOT routed this way: a verified tier keeps its flat
+    // pre-approved total and is adjusted only by wiring.allowanceDelta — the excess-route
+    // surcharge (CABLE_ROUTE_RULES) added on top of it. The package's own cable allowance is
+    // never touched, so the surcharge can never double-count it, and every other line (panels,
+    // inverter, battery, mounting, labor) is untouched.
     const qtyMismatch = activeInverter.qty !== recommendedQty;
     if (isHybrid && pkg.verified && !qtyMismatch) {
       const p = this.getEffectivePackages()[tier];
@@ -4328,12 +4359,13 @@ class Component extends DCLogic {
     const generalReq = 4500 + 5000 + 10000 + 5000 + (s.laborRatePerKwp * pkg.designKwp) + (isHybrid ? s.batteryLaborCost : 0);
     const protective = isHybrid ? pkg.protectiveHybrid : pkg.protectiveGrid;
     const majorComponentsCost = (pkg.panelCount * this.getEffectivePanelUnitCost()) + (isHybrid ? pkg.hybridInverter.cost * pkg.hybridInverter.qty : pkg.gridInverter.cost * pkg.gridInverter.qty) + (isHybrid ? pkg.battery.unitCost * pkg.battery.qty : 0);
-    // wiring.dcLineCost/acLineCost stand in for pkg.dcCables/pkg.acCables — the measured run when
-    // the surveyor supplied one, otherwise the identical allowance this line always used. VAT,
+    // wiring.dcLineCost/acLineCost are always pkg.dcCables/pkg.acCables — the package's own cable
+    // allowance, untouched. wiring.cableSurcharge is the ONLY place a measured route can move this
+    // total: the excess-route surcharge (CABLE_ROUTE_RULES), added on top exactly once. VAT,
     // markup and labor still run afterwards, once, in their existing order.
     // components.componentDelta swaps each customized category's allowance out of
     // majorComponentsCost and the cart total in — panels and every unrelated line are untouched.
-    const vatExclusive = generalReq + pkg.mounting + wiring.dcLineCost + wiring.acLineCost + pkg.conduits + protective + pkg.grounding + majorComponentsCost + components.componentDelta;
+    const vatExclusive = generalReq + pkg.mounting + wiring.dcLineCost + wiring.acLineCost + wiring.cableSurcharge + pkg.conduits + protective + pkg.grounding + majorComponentsCost + components.componentDelta;
     const vatInclusive = vatExclusive * (1 + s.vatRatePct / 100);
     const finalProposalPrice = vatExclusive * (1 + s.markupRatePct / 100);
     return { pkg, wiring, components, isHybrid, vatExclusive, vatInclusive, finalProposalPrice, verified: false, qtyMismatch, generalReq, protective, majorComponentsCost, tier };
@@ -4360,19 +4392,23 @@ class Component extends DCLogic {
       }
       return lines;
     }
-    const acDetail = w.acBasis === 'measured'
-      ? this.num(w.acMeters, w.acMeters % 1 === 0 ? 0 : 1) + ' route-m × ₱' + this.num(w.acRate, 0) + '/route-m'
+    const acDetail = w.acMeters > 0
+      ? this.num(w.acMeters, w.acMeters % 1 === 0 ? 0 : 1) + ' m measured route (' + this.num(w.acIncludedMeters, 0) + ' m included in package)'
       : 'package allowance (no measured route)';
-    const dcDetail = w.dcBasis === 'measured'
-      ? this.num(w.dcMeters, w.dcMeters % 1 === 0 ? 0 : 1) + ' route-m × ₱' + this.num(w.dcRate, 0) + '/route-m'
+    const dcDetail = w.dcMeters > 0
+      ? this.num(w.dcMeters, w.dcMeters % 1 === 0 ? 0 : 1) + ' m measured route (' + this.num(w.dcIncludedMeters, 0) + ' m included for this capacity)'
       : 'package allowance (no measured route)';
+    // Excess-route surcharge line detail (CABLE_ROUTE_RULES) — only ever shown when there IS an
+    // excess, so a route within its free allowance never prints a ₱0 adjustment line.
+    const acSurchargeDetail = this.num(w.acExcessMeters, w.acExcessMeters % 1 === 0 ? 0 : 1) + ' m excess beyond ' + this.num(w.acIncludedMeters, 0) + ' m included × ₱' + this.num(this.CABLE_ROUTE_RULES.ac.excessRate, 0) + '/m';
+    const dcSurchargeDetail = this.num(w.dcExcessMeters, w.dcExcessMeters % 1 === 0 ? 0 : 1) + ' m excess beyond ' + this.num(w.dcIncludedMeters, 0) + ' m included × ₱' + this.num(this.CABLE_ROUTE_RULES.dc.excessRate, 0) + '/m';
 
     if (boq.verified) {
       add(this.num(boq.tier, 0) + ' kW Hybrid Package (pre-approved)',
         pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W panels, ' + pkg.hybridInverter.qty + ' × ' + pkg.hybridInverter.model + ', ' + pkg.battery.qty + ' × ' + pkg.battery.model + ', mounting, conduits, protection, grounding, labor',
         boq.packageBase);
-      if (w.acLineCost !== w.acAllowance) add('AC Cable Run adjustment', acDetail + ' replaces the ₱' + this.num(w.acAllowance, 0) + ' package allowance', w.acLineCost - w.acAllowance);
-      if (w.dcLineCost !== w.dcAllowance) add('DC PV Cable Run adjustment', dcDetail + ' replaces the ₱' + this.num(w.dcAllowance, 0) + ' package allowance', w.dcLineCost - w.dcAllowance);
+      if (w.acSurcharge > 0) add('AC Cable Route Surcharge', acSurchargeDetail, w.acSurcharge);
+      if (w.dcSurcharge > 0) add('DC Cable Route Surcharge', dcSurchargeDetail, w.dcSurcharge);
       if (c.panelCustomized) add('Solar panel customization adjustment', 'client-selected panels ₱' + this.num(c.customPanelTotal, 0) + ' replace the ₱' + this.num(c.panelAllowance, 0) + ' package panels', c.customPanelTotal - c.panelAllowance);
       if (c.inverterCustomized) add('Inverter customization adjustment', 'client-selected inverters ₱' + this.num(c.customInverterTotal, 0) + ' replace the ₱' + this.num(c.inverterAllowance, 0) + ' package inverter', c.customInverterTotal - c.inverterAllowance);
       if (c.batteryCustomized) add('Battery customization adjustment', 'client-selected batteries ₱' + this.num(c.customBatteryTotal, 0) + ' replace the ₱' + this.num(c.batteryAllowance, 0) + ' package battery', c.customBatteryTotal - c.batteryAllowance);
@@ -4400,6 +4436,8 @@ class Component extends DCLogic {
     add('Mounting System', 'rails, clamps and roof attachments for ' + this.num(pkg.designKwp, 2) + ' kWp', pkg.mounting);
     add('DC PV Cable Run', dcDetail, w.dcLineCost);
     add('AC Cable Run', acDetail, w.acLineCost);
+    if (w.acSurcharge > 0) add('AC Cable Route Surcharge', acSurchargeDetail, w.acSurcharge);
+    if (w.dcSurcharge > 0) add('DC Cable Route Surcharge', dcSurchargeDetail, w.dcSurcharge);
     add('Conduits & Fittings', 'raceways, boxes and fittings', pkg.conduits);
     add('Protective Devices', isHybrid ? 'breakers, SPDs and isolators (hybrid)' : 'breakers, SPDs and isolators (on-grid)', boq.protective);
     add('Grounding System', 'earthing conductors, rods and bonding', pkg.grounding);
@@ -5210,6 +5248,12 @@ class Component extends DCLogic {
           acWireCost: w.acWireCost, dcWireCost: w.dcWireCost, totalWireCost: w.totalWireCost,
           acLineCost: w.acLineCost, dcLineCost: w.dcLineCost,
           acAllowance: w.acAllowance, dcAllowance: w.dcAllowance,
+          // Excess-route surcharge (CABLE_ROUTE_RULES), frozen from THIS alternative's own
+          // buildBoq(capacityKw, ...) call — so a 3kW option's DC allowance can never leak into a
+          // 10kW option's saved snapshot, even though both may share the same site measurements.
+          acIncludedMeters: w.acIncludedMeters, dcIncludedMeters: w.dcIncludedMeters,
+          acExcessMeters: w.acExcessMeters, dcExcessMeters: w.dcExcessMeters,
+          acSurcharge: w.acSurcharge, dcSurcharge: w.dcSurcharge, cableSurcharge: w.cableSurcharge,
           acBasis: w.acBasis, dcBasis: w.dcBasis, hasMeasuredRun: w.hasMeasuredRun
         },
         lines: this.buildBoqLines(boq, alt.systemType, s),
@@ -6885,10 +6929,10 @@ class Component extends DCLogic {
         // Wire lines always state the specification, the route distance, the per-route-metre rate
         // and the line total, so the BOQ is auditable.
         acWireLine: w.acMeters > 0
-          ? 'AC cable · 3 × 5.5 mm² THHN/THWN · ' + this.num(w.acMeters, w.acMeters % 1 === 0 ? 0 : 1) + ' route-m × ₱' + this.num(w.acRate, 0) + '/route-m = ₱' + this.num(w.acWireCost, 0)
+          ? 'AC cable · 3 × 5.5 mm² THHN/THWN · ' + this.num(w.acMeters, w.acMeters % 1 === 0 ? 0 : 1) + ' m measured route (' + this.num(w.acIncludedMeters, 0) + ' m included) = ₱' + this.num(w.acAllowance, 0) + (w.acSurcharge > 0 ? ' + ₱' + this.num(w.acSurcharge, 0) + ' route surcharge (' + this.num(w.acExcessMeters, w.acExcessMeters % 1 === 0 ? 0 : 1) + ' m excess)' : '')
           : 'AC cable · package allowance (no measured route) = ₱' + this.num(w.acAllowance, 0),
         dcWireLine: w.dcMeters > 0
-          ? 'DC cable · 6 mm² dual-core PV · ' + this.num(w.dcMeters, w.dcMeters % 1 === 0 ? 0 : 1) + ' route-m × ₱' + this.num(w.dcRate, 0) + '/route-m = ₱' + this.num(w.dcWireCost, 0)
+          ? 'DC cable · 6 mm² dual-core PV · ' + this.num(w.dcMeters, w.dcMeters % 1 === 0 ? 0 : 1) + ' m measured route (' + this.num(w.dcIncludedMeters, 0) + ' m included) = ₱' + this.num(w.dcAllowance, 0) + (w.dcSurcharge > 0 ? ' + ₱' + this.num(w.dcSurcharge, 0) + ' route surcharge (' + this.num(w.dcExcessMeters, w.dcExcessMeters % 1 === 0 ? 0 : 1) + ' m excess)' : '')
           : 'DC cable · package allowance (no measured route) = ₱' + this.num(w.dcAllowance, 0),
         criticalLoadLine: criticalW > 0 ? 'Total critical loads · ' + this.num(criticalW, 0) + ' W' : 'Total critical loads · not recorded',
         needsEngineeringReview: !!a.needsEngineeringReview,

@@ -388,8 +388,14 @@
           </div>
         </div>
         <div style="background:#0B1B2B;border-radius:20px;padding:32px;color:#fff">
-          <div style="font:700 11px Inter,sans-serif;color:#8CA0B3;letter-spacing:.1em;margin-bottom:6px">CLIENT</div>
-          <div style="font:800 44px 'Plus Jakarta Sans',sans-serif;margin-bottom:14px">01</div>
+          <!-- The step number used to stand alone at 44px — the single heaviest element on the
+               whole page, competing with the form itself for attention, and now redundant with the
+               "STEP 01 OF 08" indicator already visible in the topbar. Demoted to a small badge
+               next to its existing "CLIENT" label; no text removed, only its visual weight. -->
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+            <div style="width:32px;height:32px;border-radius:9px;background:rgba(227,167,59,0.16);display:flex;align-items:center;justify-content:center;font:800 12px 'Plus Jakarta Sans',sans-serif;color:#E3A73B;flex-shrink:0">01</div>
+            <div style="font:700 11px Inter,sans-serif;color:#8CA0B3;letter-spacing:.1em">CLIENT</div>
+          </div>
           <p style="margin:0;font:400 13px Inter,sans-serif;color:#B7C0C9;line-height:1.6">Your project details personalize the proposal and help our engineers scope the right system for this property.</p>
           <div style="margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:10px;font:600 12px Inter,sans-serif;color:#8CA0B3">
             <span>{{ customer.name }}</span>

@@ -569,6 +569,11 @@
         </div>
 
         <div>
+          <!-- These are outputs, not fields to fill in — everything on the left is what the
+               client provides, everything on the right (starting here) is what the system
+               calculated from it. A short caption makes that boundary explicit instead of the KPI
+               grid reading as more input. -->
+          <div style="font:700 10px Inter,sans-serif;color:#98A3AD;letter-spacing:.08em;margin-bottom:10px">CALCULATED FROM YOUR ENTRIES</div>
           <div id="energy-kpi-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:20px">
             <sc-for list="{{ kpiCards }}" as="kpi" hint-placeholder-count="4">
               <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:16px;padding:20px">

@@ -20,12 +20,13 @@
 
   var RESTING_ELEVATION_DEG = 28;
   var RESTING_AZIMUTH_DEG = -25;
-  // core.js's shared camera has a fixed 45deg FOV (untouched, not this file's to change) — at the
-  // previous 4.7 resting distance that read as a wide-angle "GoPro" distortion up close (the
-  // realism-patch complaint). Pulling back to 5.9 keeps the property comfortably filling the
-  // frame while flattening that distortion to a natural, photographed-from-a-normal-distance feel.
-  var RESTING_DISTANCE = 5.9;
-  var ENTRY_DISTANCE = 7.8;
+  // This scene sets its own camera.fov = 38 at mount (see mountScene), narrower than core.js's
+  // shared 45deg default, inspired by the reference's 35deg — flattens wide-angle distortion
+  // further. A narrower FOV makes the same subject appear larger at a given distance, so distance
+  // is pulled back proportionally from the prior patch's 5.9/7.8 (tan(22.5deg)/tan(19deg) ~= 1.2x)
+  // to keep the same comfortable framing rather than cropping in tighter than intended.
+  var RESTING_DISTANCE = 7.1;
+  var ENTRY_DISTANCE = 9.4;
   var ENTRY_ELEVATION_DEG = 36;
   var ENTRY_DURATION_MS = 820;
   var SETTLE_DURATION_MS = 620;
@@ -196,7 +197,10 @@
 
   // Windows/doors as a recessed opening (a proud frame + a glass/door panel set slightly back),
   // not a flat decal on the wall surface — the depth is what reads as "real" rather than "drawn"
-  // once the camera sweeps past dead-on.
+  // once the camera sweeps past dead-on. Adds a thin mullion (cross-bar) and a sill ledge below
+  // each opening — a small, cheap addition (2 extra thin boxes per window) inspired by the
+  // reference's win() technique, without adopting anything time-of-day/emissive-lit (that's tied
+  // to state this app doesn't have).
   function addWindows(THREE, group, glassMat, frameMat, faceZ, count, spanX, y, width, height) {
     var startX = -spanX / 2 + spanX / (count * 2);
     for (var i = 0; i < count; i++) {
@@ -207,6 +211,14 @@
       var glass = new THREE.Mesh(new THREE.PlaneGeometry(width, height), glassMat);
       glass.position.set(cx, y, faceZ - 0.012);
       group.add(glass);
+      if (height > 0.3) {
+        var mullion = new THREE.Mesh(new THREE.BoxGeometry(0.022, height, 0.02), frameMat);
+        mullion.position.set(cx, y, faceZ + 0.004);
+        group.add(mullion);
+      }
+      var sill = new THREE.Mesh(new THREE.BoxGeometry(width + 0.12, 0.03, 0.06), frameMat);
+      sill.position.set(cx, y - height / 2 - 0.04, faceZ + 0.015);
+      group.add(sill);
     }
   }
 
@@ -328,19 +340,41 @@
     return { group: group, roofPeakY: wallTop + 0.1 + parapetH + 0.025, footprintX: 3.4, footprintZ: 2.05 };
   }
 
+  // Static gradient sky (Scene 01 realism patch, inspired by the reference's sky dome, deliberately
+  // simplified) — a small vertical-gradient canvas applied as the scene background, instead of a
+  // flat solid color, so there's atmospheric depth behind the building. No shader, no fog, no
+  // animated cloud sprites — those would need a per-frame update even when the scene is otherwise
+  // idle, which conflicts with this scene's self-stopping animation loop; a single static texture
+  // costs nothing extra per frame.
+  function buildSkyTexture(THREE) {
+    var w = 8, h = 128;
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var ctx = c.getContext('2d');
+    var grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#CFE0EE');
+    grad.addColorStop(0.55, '#E9EEF1');
+    grad.addColorStop(1, '#FAF8F3');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    return new THREE.CanvasTexture(c);
+  }
+
   function buildPropertyScene(THREE, propertyType) {
     var sc = new THREE.Scene();
-    sc.background = new THREE.Color(0xFAF8F3);
+    sc.background = buildSkyTexture(THREE);
 
     // Three-light rig for readable light/mid/shadow sides without real shadow maps: a warm key
-    // sun (lower angle + higher intensity than before, for a clearer highlight/shadow split), a
-    // soft sky/ground hemisphere fill, and a low-intensity cool-neutral fill from the opposite
-    // side so the shadow-facing wall reads as a midtone rather than going flat/black.
-    sc.add(new THREE.HemisphereLight(0xFFF7E8, 0xD3CBB8, 0.42));
-    var sun = new THREE.DirectionalLight(0xFFEACB, 1.35);
+    // sun, a soft sky/ground hemisphere fill, and a low-intensity cool-neutral fill from the
+    // opposite side so the shadow-facing wall reads as a midtone rather than going flat/black.
+    // Intensities raised slightly from the previous pass to compensate for ACES filmic tone
+    // mapping (added to solar3d-core.js this patch), which compresses midtones/highlights more
+    // than the untonemapped renderer this scene was originally tuned against.
+    sc.add(new THREE.HemisphereLight(0xFFF7E8, 0xD3CBB8, 0.5));
+    var sun = new THREE.DirectionalLight(0xFFEACB, 1.55);
     sun.position.set(5, 4.5, 2.5);
     sc.add(sun);
-    var fill = new THREE.DirectionalLight(0xC3D2DE, 0.18);
+    var fill = new THREE.DirectionalLight(0xC3D2DE, 0.22);
     fill.position.set(-5, 3, -4);
     sc.add(fill);
 
@@ -360,7 +394,12 @@
     var roofGrain = buildGrainTexture(THREE, '#16232F', '#0B1520', 200, 4, 3);
     var wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: wallGrain, roughness: 0.86, metalness: 0.015 });
     var plinthMat = new THREE.MeshStandardMaterial({ color: 0xD9D2C2, roughness: 0.92, metalness: 0.02 });
-    var roofMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: roofGrain, roughness: 0.5, metalness: 0.12 });
+    // Roof finish differs by variant, matching how real roofing differs: a matte residential
+    // shingle/tile surface (low metalness) vs. a more reflective commercial/light-industrial
+    // sheet-metal roof (higher metalness, lower roughness) — same grain texture, different finish.
+    var roofMat = isCommercial
+      ? new THREE.MeshStandardMaterial({ color: 0xffffff, map: roofGrain, roughness: 0.38, metalness: 0.45 })
+      : new THREE.MeshStandardMaterial({ color: 0xffffff, map: roofGrain, roughness: 0.62, metalness: 0.06 });
     var fasciaMat = new THREE.MeshStandardMaterial({ color: 0x3A4756, roughness: 0.45, metalness: 0.3 });
     var glassMat = new THREE.MeshStandardMaterial({ color: 0x9FB6C7, roughness: 0.08, metalness: 0.4 });
     var doorMat = new THREE.MeshStandardMaterial({ color: 0x2C3844, roughness: 0.55, metalness: 0.15 });
@@ -717,6 +756,13 @@
       core.activateScene('scene01-client', scene, 'PRESENT');
 
       var camera = core.getCamera();
+      // Narrower FOV than core.js's shared 45deg default (Scene 01 realism patch, inspired by the
+      // reference's 35deg) — set only on THIS scene's own camera instance, never touching the
+      // shared default other scenes/the dev placeholder still get. Meaningfully reduces the
+      // wide-angle "fisheye" character at close range, on top of the distance tuning from the
+      // previous patch.
+      camera.fov = 38;
+      camera.updateProjectionMatrix();
       positionRestingCamera(camera);
 
       // Status chip — small dot + short text, deliberately subordinate to the scene itself

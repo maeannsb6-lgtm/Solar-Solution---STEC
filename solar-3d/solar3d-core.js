@@ -102,6 +102,13 @@
       var dprCap = isSmallViewport ? 1.5 : 2;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
       renderer.shadowMap.enabled = false; // explicitly no shadow maps in the foundation (perf rule)
+      // Output quality only (Scene 01 realism patch) — sRGB encoding + filmic tone mapping is a
+      // renderer-level setting, not a lifecycle/state/motion concern, so it belongs here rather
+      // than duplicated per scene. Zero cost beyond what the renderer already does per frame;
+      // does not affect shadowMap (still off, above) or anything scene-specific.
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.02;
       container.appendChild(canvas);
 
       camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);

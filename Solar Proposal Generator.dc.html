@@ -150,6 +150,15 @@
     #sec-energy{grid-template-columns:1fr!important}
     #sec-energy>div{min-width:0!important}
     #energy-kpi-grid{grid-template-columns:1fr 1fr!important}
+    #sec-client{grid-template-columns:1fr!important}
+    #sec-client>div{min-width:0!important}
+  }
+  /* Scene 01 (Client Information) — STANDARD mobile 3D mode: ~160px compact preview, per the
+     locked cross-scene viewport spec. Matches solar3d-core.js's own isSmallViewport breakpoint
+     (window.innerWidth < 768) rather than the 900px grid-stack point above, so tablets in the
+     768–900px range keep the full desktop pane height even though the grid has already stacked. */
+  @media (max-width:767px){
+    #solar3d-scene01-root{height:160px!important}
   }
   .energy-choice:focus-visible,.energy-system-card:focus-visible{outline:3px solid #D9A441;outline-offset:3px}
   .energy-system-card{transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
@@ -407,8 +416,13 @@
             <div style="width:32px;height:32px;border-radius:9px;background:rgba(227,167,59,0.16);display:flex;align-items:center;justify-content:center;font:800 12px 'Plus Jakarta Sans',sans-serif;color:#E3A73B;flex-shrink:0">01</div>
             <div style="font:700 11px Inter,sans-serif;color:#8CA0B3;letter-spacing:.1em">CLIENT</div>
           </div>
-          <p style="margin:0;font:400 13px Inter,sans-serif;color:#B7C0C9;line-height:1.6">Your project details personalize the proposal and help our engineers scope the right system for this property.</p>
-          <div style="margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:10px;font:600 12px Inter,sans-serif;color:#8CA0B3">
+          <p style="margin:0 0 18px;font:400 13px Inter,sans-serif;color:#B7C0C9;line-height:1.6">Your project details personalize the proposal and help our engineers scope the right system for this property.</p>
+          <!-- Solar Digital Twin — Scene 01 (Client Information). Purely a visual introduction to
+               the property this proposal is for; see solar-3d/solar3d-scene01.js. Read-only —
+               never validates, saves, prices, or determines location. Google Maps (in the form
+               card to the left) remains the only address/pin-adjustment UI. -->
+          <div id="solar3d-scene01-root" data-noprint role="img" aria-label="Representative property visualization for the proposed solar project. Visual context only — not a survey of your actual building." style="position:relative;width:100%;height:min(320px,42vh);border-radius:14px;overflow:hidden;background:#FAF8F3;box-sizing:border-box"></div>
+          <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:10px;font:600 12px Inter,sans-serif;color:#8CA0B3">
             <span>{{ customer.name }}</span>
             <span>{{ customer.propertyType }} · {{ customer.location }}</span>
           </div>
@@ -2869,17 +2883,19 @@
 </script>
 <script src="./supabase-client.js"></script>
 <script src="./data-service.js"></script>
-<!-- Solar Digital Twin — Phase 1 foundation only (see solar-3d/*.js). Classic scripts, same
+<!-- Solar Digital Twin — Phase 1 foundation + Scene 01 (see solar-3d/*.js). Classic scripts, same
      loading pattern as data-service.js/google-maps-loader.js above: no bundler, no ES modules,
      nothing here executes or mounts anything until explicitly called. Order matters: loader/core/
-     state-adapter/accessibility/modal-priority are pure definitions; bootstrap (last) is the only
-     one that touches the DOM or network, and only when asked to. -->
+     state-adapter/accessibility/modal-priority are pure definitions; bootstrap touches the DOM or
+     network only when asked to; scene01 (last) is the only scene wired to real step activation
+     and depends on everything above already being defined. -->
 <script src="./solar-3d/solar3d-loader.js"></script>
 <script src="./solar-3d/solar3d-core.js"></script>
 <script src="./solar-3d/solar3d-state-adapter.js"></script>
 <script src="./solar-3d/solar3d-accessibility.js"></script>
 <script src="./solar-3d/solar3d-modal-priority.js"></script>
 <script src="./solar-3d/solar3d-bootstrap.js"></script>
+<script src="./solar-3d/solar3d-scene01.js"></script>
 <script src="./google-maps-loader.js"></script>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {

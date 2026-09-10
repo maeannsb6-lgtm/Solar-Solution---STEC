@@ -261,7 +261,13 @@
       effectiveSweepDeg: effectiveSweepDeg,
       dispose: dispose,
       isSuspended: function () { return suspended; },
-      getMotionState: function () { return { mode: motion.mode, paused: motion.paused, reducedMotion: motion.reducedMotion, stableView: motion.stableView }; }
+      getMotionState: function () { return { mode: motion.mode, paused: motion.paused, reducedMotion: motion.reducedMotion, stableView: motion.stableView }; },
+      // Added for Scene 01: core owns and constructs the single shared camera (see initRenderer
+      // above), so only core can hand it out. Phase 1 shipped no scene, so no scene needed to
+      // read camera state yet; a scene positioning/animating its own authored camera view is
+      // exactly the kind of scene-specific need Phase 1's own scope note anticipated. Read-only
+      // by convention — callers reposition via camera.position/lookAt, never replace the object.
+      getCamera: function () { return camera; }
     };
   }
 

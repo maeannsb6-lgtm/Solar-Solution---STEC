@@ -137,6 +137,15 @@
     'mobileCartOpen', 'previewFormat', 'view', 'showDeleteOptionConfirm'
   ];
 
+  // Scene 01 (Client Information) needs to know only WHETHER the application's own authoritative
+  // location state currently has coordinates — never where, and never computed independently —
+  // so it can react to "location confirmed" without geocoding, searching, or inferring anything
+  // itself. locationLat/locationLng live on state.customer (a nested object), so they're copied
+  // out here as two flat, primitive top-level snapshot fields, exactly as the "STRUCTURED
+  // SNAPSHOTS" note above always anticipated — never the customer object reference itself.
+  var WATCHED_CUSTOMER_KEYS = ['locationLat', 'locationLng'];
+  var ALL_SNAPSHOT_KEYS = WATCHED_KEYS.concat(WATCHED_CUSTOMER_KEYS);
+
   var listeners = [];
   var current = null;   // last snapshot actually DELIVERED to subscribers
   var pending = null;   // latest captured snapshot, awaiting the next animation frame
@@ -152,13 +161,18 @@
       var k = WATCHED_KEYS[i];
       out[k] = state && (state[k] === undefined ? null : state[k]);
     }
+    var customer = state && state.customer;
+    for (var j = 0; j < WATCHED_CUSTOMER_KEYS.length; j++) {
+      var ck = WATCHED_CUSTOMER_KEYS[j];
+      out[ck] = (customer && customer[ck] !== undefined) ? customer[ck] : null;
+    }
     return out;
   }
 
   function shallowEqual(a, b) {
     if (!a || !b) return a === b;
-    for (var i = 0; i < WATCHED_KEYS.length; i++) {
-      if (a[WATCHED_KEYS[i]] !== b[WATCHED_KEYS[i]]) return false;
+    for (var i = 0; i < ALL_SNAPSHOT_KEYS.length; i++) {
+      if (a[ALL_SNAPSHOT_KEYS[i]] !== b[ALL_SNAPSHOT_KEYS[i]]) return false;
     }
     return true;
   }
@@ -213,5 +227,8 @@
     return src ? Object.assign({}, src) : null;
   }
 
-  window.Solar3DStateAdapter = { notify: notify, onChange: onChange, getSnapshot: getSnapshot, WATCHED_KEYS: WATCHED_KEYS };
+  window.Solar3DStateAdapter = {
+    notify: notify, onChange: onChange, getSnapshot: getSnapshot,
+    WATCHED_KEYS: WATCHED_KEYS, WATCHED_CUSTOMER_KEYS: WATCHED_CUSTOMER_KEYS
+  };
 })();

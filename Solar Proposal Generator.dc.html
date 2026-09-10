@@ -87,7 +87,12 @@
   .fmt-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;margin-bottom:16px}
   .fmt-card-title{font:700 20px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px}
   .fmt-card-desc{margin:0 0 18px;font:400 13px/1.6 Inter,sans-serif;color:#667485;min-height:42px}
-  .fmt-preview{height:186px;border-radius:14px;overflow:hidden;margin-bottom:18px;box-sizing:border-box}
+  /* Each preview is already a live miniature of the real document (this project's own customer
+     name, system size, savings, investment) rather than decorative art — per the brief, "the
+     proposal preview itself is the visual", so it should carry more visual weight than the ~186px
+     it had. .fmt-card's own "stretch both cards to the tallest" layout (see comment above) absorbs
+     the extra height on both format cards automatically; nothing below was hand-adjusted. */
+  .fmt-preview{height:230px;border-radius:14px;overflow:hidden;margin-bottom:18px;box-sizing:border-box}
   .fmt-feats{display:flex;flex-direction:column;gap:9px}
   .fmt-feat{display:flex;align-items:flex-start;gap:8px;font:500 12px/1.5 Inter,sans-serif;color:#3A4756}
   .fmt-feat span:first-child{color:#B9822A;font:700 12px/1.5 Inter,sans-serif;flex-shrink:0;width:12px}

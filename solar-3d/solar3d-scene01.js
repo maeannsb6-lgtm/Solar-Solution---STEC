@@ -271,7 +271,9 @@
     plinth.position.y = 0.08;
     group.add(plinth);
 
-    // Wide, low-rise warehouse-style main volume.
+    // Wide, low-rise main volume. This ONE massing stands in for the app's single "Commercial
+    // and Industrial" property type — never split into separate commercial/industrial models or
+    // a third property-type value; see the state.customer.propertyType check above.
     var body = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.95, 1.85), wallMat);
     body.position.y = 0.16 + 0.95 / 2;
     group.add(body);
@@ -311,6 +313,17 @@
     // Horizontal ribbon glazing — a commercial cue, distinct from residential punched windows.
     addWindows(THREE, group, glassMat, fasciaMat, 1.85 / 2 + 0.01, 4, 3.0, 0.16 + 0.62, 0.52, 0.28);
     addDoor(THREE, group, doorMat, fasciaMat, 0.9, 1.85 / 2 + 0.01, 0.85, 0.64, 0.16);
+
+    // Subtle service/loading-side cue on the opposite side face from the wing — a single wide
+    // panel, not a full loading-dock assembly. Keeps this ONE combined massing neutral enough to
+    // read as either commercial or light-industrial, per the correction: still one property type,
+    // one model, no new state.
+    var serviceFrame = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.68, 1.3), fasciaMat);
+    serviceFrame.position.set(3.2 / 2 + 0.02, 0.16 + 0.36, -0.25);
+    group.add(serviceFrame);
+    var servicePanel = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.6, 1.2), doorMat);
+    servicePanel.position.set(3.2 / 2 + 0.01, 0.16 + 0.32, -0.25);
+    group.add(servicePanel);
 
     return { group: group, roofPeakY: wallTop + 0.1 + parapetH + 0.025, footprintX: 3.4, footprintZ: 2.05 };
   }

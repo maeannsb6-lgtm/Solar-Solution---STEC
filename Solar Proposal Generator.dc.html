@@ -3328,15 +3328,35 @@ class Component extends DCLogic {
   };
   useCurrentLocation = () => {
     if (!navigator.geolocation) { this.setState({ geoLocationError: "This browser can't share your location — you can still search or type the address above." }); return; }
+    const requestToken = (this._geoLocationRequestToken = (this._geoLocationRequestToken || 0) + 1);
     this.setState({ geoLocationBusy: true, geoLocationError: '' });
+    // Watchdog (Phase 1.6B): the { timeout: 10000 } option below is the Geolocation API's own
+    // contract to always invoke one of the two callbacks within 10s, but some real browser/OS
+    // combinations (observed: Windows with system-level Location Services turned off) leave
+    // BOTH callbacks unfired indefinitely instead of honoring it, permanently stuck on
+    // "Locating…". Guarded by requestToken so it never fires after a real callback already has,
+    // and never fires for a later, separate click. Pure UI-state safety net — no location,
+    // address, or proposal data is touched here.
+    if (this._geoLocationWatchdog) clearTimeout(this._geoLocationWatchdog);
+    this._geoLocationWatchdog = setTimeout(() => {
+      if (this._geoLocationRequestToken !== requestToken) return;
+      this.setState({
+        geoLocationBusy: false,
+        geoLocationError: "We couldn't get your current location — you can still search or type the address above.",
+      });
+    }, 12000);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        if (this._geoLocationRequestToken !== requestToken) return;
+        clearTimeout(this._geoLocationWatchdog);
         const lat = pos.coords.latitude, lng = pos.coords.longitude;
         this.setState({ geoLocationBusy: false });
         if (this._map && this._marker) { this._map.setCenter({ lat, lng }); this._map.setZoom(18); this._marker.setPosition({ lat, lng }); }
         this.handleMarkerMoved(lat, lng);
       },
       (err) => {
+        if (this._geoLocationRequestToken !== requestToken) return;
+        clearTimeout(this._geoLocationWatchdog);
         const denied = err && err.code === 1; // GeolocationPositionError.PERMISSION_DENIED
         this.setState({
           geoLocationBusy: false,

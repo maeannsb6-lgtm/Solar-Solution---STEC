@@ -928,13 +928,13 @@
              a client who saved 3 kW and 10 kW still sees the 6 kW recommendation, stated as a
              recommendation. -->
         <div style="{{ reviewGridStyle }}">
-          <div style="{{ reviewCardStyle }}">
+          <div style="{{ recommendationCardStyle }}">
             <div style="font:700 10px Inter,sans-serif;color:#8A6A22;letter-spacing:.06em;margin-bottom:8px">ENGINEERING RECOMMENDATION</div>
             <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:8px">{{ recommendedStandardDisplay }} · {{ recommendedSystemTypeLabel }}</div>
             <p style="margin:0;font:400 12px Inter,sans-serif;color:#667485;line-height:1.6">{{ engineeringReviewNote }}</p>
             <p style="margin:8px 0 0;font:500 11px/1.55 Inter,sans-serif;color:#3A4756">{{ powerReliabilityRecommendation }}</p>
           </div>
-          <div style="{{ reviewCardStyle }}">
+          <div style="{{ selectedOptionsCardStyle }}">
             <div style="font:700 10px Inter,sans-serif;color:#215E45;letter-spacing:.06em;margin-bottom:8px">CLIENT SAVED / SELECTED OPTIONS</div>
             <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:8px">{{ savedCapacitiesSummary }}</div>
             <p style="margin:0;font:400 12px Inter,sans-serif;color:#667485;line-height:1.6">These are the options saved in System Configuration, and they are what the proposal is generated from. The recommendation on the left is a separate engineering statement and does not replace your selection.</p>
@@ -1241,7 +1241,10 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
           <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:26px">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-              <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">Client &amp; Project</div>
+              <div style="display:flex;align-items:center;gap:9px">
+                <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">Client &amp; Project</div>
+                <span style="{{ clientReviewStatus.style }}">{{ clientReviewStatus.label }}</span>
+              </div>
               <button onClick="{{ editClient }}" data-noprint style="background:none;border:1px solid rgba(22,35,47,0.14);border-radius:8px;color:#B9822A;font:700 11px Inter,sans-serif;padding:5px 11px;cursor:pointer">✎ Edit</button>
             </div>
             <div style="display:flex;flex-direction:column;gap:10px;font:500 13px Inter,sans-serif;color:#3A4756">
@@ -1281,7 +1284,10 @@
 
           <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:26px">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-              <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">System Configuration &amp; Recommendation</div>
+              <div style="display:flex;align-items:center;gap:9px">
+                <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">System Configuration &amp; Recommendation</div>
+                <span style="{{ configReviewStatus.style }}">{{ configReviewStatus.label }}</span>
+              </div>
               <button onClick="{{ editConfiguration }}" data-noprint style="background:none;border:1px solid rgba(22,35,47,0.14);border-radius:8px;color:#B9822A;font:700 11px Inter,sans-serif;padding:5px 11px;cursor:pointer">✎ Edit</button>
             </div>
             <!-- READ-ONLY, and sourced from the SAVED options. It used to report the legacy
@@ -6447,6 +6453,18 @@ class Component extends DCLogic {
     if (reviewClientErrors.phone) reviewIssues.push({ section: 'Client Information', message: reviewClientErrors.phone, onClick: () => this.goToEdit('client', 'phone') });
     if (reviewClientErrors.email) reviewIssues.push({ section: 'Client Information', message: reviewClientErrors.email, onClick: () => this.goToEdit('client', 'email') });
     if (activeBoq.qtyMismatch) reviewIssues.push({ section: 'System Configuration', message: 'Inverter quantity needs confirmation — it differs from the recommended configuration.', onClick: () => this.goToEdit('configuration', 'inverter-quantity') });
+    // Per-card status pills for Proposal Review (Complete / Attention needed) — reusing this
+    // SAME reviewIssues list the "Needs attention" banner above already reads, never a new or
+    // guessed validation state. Only the two sections that actually have a tracked issue type get
+    // a pill; Energy/Technical already shows its own inline inspectionBadgeLabel, and Financial
+    // Analysis has no independent validation of its own (it only renders once hasEnoughData is
+    // already true), so neither would have a truthful status to show.
+    const reviewSectionStatus = (hasIssue) => ({
+      label: hasIssue ? 'Attention needed' : 'Complete',
+      style: 'font:700 10px Inter,sans-serif;padding:4px 10px;border-radius:999px;' + (hasIssue ? 'background:#FBF1DC;color:#8A6A22' : 'background:#E8F3EC;color:#215E45')
+    });
+    const clientReviewStatus = reviewSectionStatus(reviewIssues.some(i => i.section === 'Client Information'));
+    const configReviewStatus = reviewSectionStatus(reviewIssues.some(i => i.section === 'System Configuration'));
 
     const effectiveCapacity = selectedKw * (src.capacityFactor / 100);
     const dailyProduction = effectiveCapacity * src.peakSunHours;
@@ -7760,6 +7778,13 @@ class Component extends DCLogic {
       // the generated proposal and the PDF.
       reviewGridStyle: 'display:grid;grid-template-columns:' + (isMobile ? '1fr' : '1fr 1fr') + ';gap:20px;align-items:start',
       reviewCardStyle: 'background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:24px 26px',
+      // Both cards used to be visually identical (same reviewCardStyle) with only their small
+      // eyebrow text telling them apart. A subtle top rule — gold for the engineering
+      // recommendation, green for what the client actually saved/selected (the thing the
+      // proposal is generated from) — makes the distinction readable at a glance, matching the
+      // "subtle gold marker, never a painted block" comparison rule used for saved options too.
+      recommendationCardStyle: 'background:#fff;border:1px solid rgba(22,35,47,0.08);border-top:3px solid #E3A73B;border-radius:18px;padding:24px 26px',
+      selectedOptionsCardStyle: 'background:#fff;border:1px solid rgba(22,35,47,0.08);border-top:3px solid #2E7D5B;border-radius:18px;padding:24px 26px',
       reviewCardWideStyle: 'background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:24px 26px;margin-top:20px',
       reviewRowStyle: 'display:flex;flex-direction:column;gap:2px;padding-bottom:10px;border-bottom:1px solid rgba(22,35,47,0.06)',
       reviewEditBtnStyle: 'background:none;border:1px solid #C7D8CF;border-radius:8px;color:#176B4D;font:700 11px Inter,sans-serif;padding:6px 12px;cursor:pointer;min-height:36px',
@@ -8166,7 +8191,7 @@ class Component extends DCLogic {
       // Client step's own inline errors and generateProposal()'s final guard — never a second
       // copy) plus the SAME activeBoq.qtyMismatch Change 6 already computes, so nothing here can
       // disagree with what the Generate step or the Configuration step itself show.
-      reviewIssues,
+      reviewIssues, clientReviewStatus, configReviewStatus,
       hasReviewIssues: reviewIssues.length > 0,
       isReadyToGenerate: reviewIssues.length === 0,
       technicalSummaryText: ti.status === 'skipped' ? 'Skipped by user — proposal generated without on-site inspection data.' : (ti.status === 'completed' ? 'Completed.' : 'Not completed — treated as skipped for this proposal.'),

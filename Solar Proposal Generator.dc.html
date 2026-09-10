@@ -1632,13 +1632,6 @@
         </div>
         </sc-if>
 
-        <sc-if value="{{ false }}" hint-placeholder-val="{{ false }}">
-        <div style="margin-bottom:20px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.25);border-radius:16px;padding:18px 22px">
-          <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#8A6A22">Engineering Review Required</div>
-          <p style="margin:6px 0 0;font:400 12px Inter,sans-serif;color:#6B5019;line-height:1.5">{{ engineeringReviewNote }} Final configuration and pricing subject to engineering/site validation.</p>
-        </div>
-        </sc-if>
-
         <sc-if value="{{ showOptionEditorStep2 }}" hint-placeholder-val="{{ false }}">
         <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;margin-bottom:24px">
           <div style="font:600 10px Inter,sans-serif;color:#B9822A;letter-spacing:.08em;margin-bottom:4px">STEP 2 OF 4</div>
@@ -1932,31 +1925,6 @@
         <div data-noprint style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;margin-bottom:24px">
           <div style="font:600 10px Inter,sans-serif;color:#B9822A;letter-spacing:.08em;margin-bottom:4px">STEP 4 OF 4</div>
           <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:12px">Review Option</div>
-          <sc-if value="{{ false }}" hint-placeholder-val="{{ false }}">
-          <sc-if value="{{ hasAlternatives }}" hint-placeholder-val="{{ true }}">
-            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
-              <sc-for list="{{ selectionSummaryRows }}" as="row" hint-placeholder-count="2">
-                <div style="background:#FAF8F3;border:1px solid rgba(22,35,47,0.1);border-radius:11px;padding:11px 14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
-                  <div>
-                    <div style="font:700 12px Inter,sans-serif;color:#16232F">{{ row.title }}</div>
-                    <div style="font:400 11px Inter,sans-serif;color:#667485">{{ row.detail }}</div>
-                    <sc-if value="{{ row.hasIssues }}" hint-placeholder-val="{{ false }}">
-                      <div style="font:600 11px Inter,sans-serif;color:#933333;margin-top:3px">{{ row.issues }}</div>
-                    </sc-if>
-                  </div>
-                  <div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#16232F;white-space:nowrap">₱{{ row.priceDisplay }}</div>
-                </div>
-              </sc-for>
-            </div>
-          </sc-if>
-          <button onClick="{{ onSaveProposalSelection }}" disabled="{{ saveSelectionDisabled }}" style="{{ saveSelectionStyle }}">{{ saveSelectionLabel }}</button>
-          <sc-if value="{{ showSavedConfirmation }}" hint-placeholder-val="{{ false }}">
-            <div role="status" style="margin-top:12px;background:#E8F3EC;border:1px solid rgba(46,125,91,0.25);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#215E45">✓ {{ savedConfirmationText }}</div>
-          </sc-if>
-          <sc-if value="{{ showSelectionDirty }}" hint-placeholder-val="{{ false }}">
-            <div role="status" style="margin-top:12px;background:#FBF1DC;border:1px solid rgba(185,130,42,0.3);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#8A6A22">Unsaved changes — the generated proposal still uses your last saved configuration. Press Update Saved Selection to apply these changes.</div>
-          </sc-if>
-          </sc-if>
           <div class="option-review-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:18px"><sc-for list="{{ currentOptionReviewRows }}" as="row" hint-placeholder-count="10"><div style="background:#FAF8F3;border:1px solid rgba(22,35,47,.08);border-radius:10px;padding:11px 13px"><div style="font:600 9px Inter,sans-serif;color:#7B8794;letter-spacing:.04em">{{ row.label }}</div><div style="font:700 11px/1.45 Inter,sans-serif;color:#16232F;margin-top:4px">{{ row.value }}</div></div></sc-for></div>
           <sc-if value="{{ optionEditorIsZeroBilling }}" hint-placeholder-val="{{ false }}"><div style="background:#FBF1DC;border-radius:11px;padding:11px 14px;font:500 10px/1.5 Inter,sans-serif;color:#6B5019;margin-bottom:14px">0 Billing Target is a design objective, not a guarantee of a zero utility bill. Final offset depends on site feasibility, consumption timing, operating conditions and utility rules.</div></sc-if>
           <sc-if value="{{ hasCapacityNotice }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:14px;font:600 11px/1.5 Inter,sans-serif;color:#933333">{{ capacitySelectionNotice }}</div></sc-if>
@@ -1964,9 +1932,6 @@
         </div>
         </sc-if>
 
-        <sc-if value="{{ false }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:flex-end">
-          <button onClick="{{ goToFinance }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:13px 24px;cursor:pointer">Continue to Financial Analysis →</button>
-        </div></sc-if>
       </div>
       </sc-if>
 
@@ -2797,7 +2762,12 @@
         <sc-for list="{{ comparisonPackages }}" as="pkg" hint-placeholder-count="3">
           <div class="comparison-card" style="{{ pkg.boardCardStyle }}">
             <sc-if value="{{ pkg.isRecommended }}" hint-placeholder-val="{{ false }}">
-              <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#F47920;color:#fff;font:700 8px Inter,sans-serif;padding:4px 12px;border-radius:999px;letter-spacing:.08em;white-space:nowrap">RECOMMENDED</div>
+              <!-- Was #F47920 (orange) — a one-off that didn't match the gold used for
+                   "recommended" everywhere else in the app (sidebar current step, catalog items,
+                   System Type badge, the Recommendation page's own card accent). Same duplicate
+                   value appears in boardCardStyle/priceStyle just below (two near-identical
+                   comparisonPackages code paths) — normalized all three together. -->
+              <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#E3A73B;color:#16232F;font:700 8px Inter,sans-serif;padding:4px 12px;border-radius:999px;letter-spacing:.08em;white-space:nowrap">RECOMMENDED</div>
             </sc-if>
             <div style="text-align:center;margin-bottom:9px">
               <div style="font:600 8px Inter,sans-serif;color:#98A3AD;letter-spacing:.06em">{{ pkg.optionLabel }}</div>
@@ -7074,9 +7044,9 @@ class Component extends DCLogic {
               designLabel: c.designLabel,
               headerStyle: tint, cellBg: tint,
               boardCardStyle: recommended
-                ? 'background:#fff;border:2px solid #F47920;border-radius:14px;padding:16px 18px 14px;box-shadow:0 12px 28px -18px rgba(244,121,32,0.38);position:relative;display:flex;flex-direction:column'
+                ? 'background:#fff;border:2px solid #E3A73B;border-radius:14px;padding:16px 18px 14px;box-shadow:0 12px 28px -18px rgba(227,167,59,0.38);position:relative;display:flex;flex-direction:column'
                 : 'background:#fff;border:1.5px solid #E0E4E8;border-radius:14px;padding:16px 18px 14px;box-shadow:0 1px 2px rgba(22,35,47,0.04);position:relative;display:flex;flex-direction:column',
-              priceStyle: recommended ? 'font:800 21px \'Plus Jakarta Sans\',sans-serif;color:#F47920' : 'font:800 21px \'Plus Jakarta Sans\',sans-serif;color:#16232F',
+              priceStyle: recommended ? 'font:800 21px \'Plus Jakarta Sans\',sans-serif;color:#B9822A' : 'font:800 21px \'Plus Jakarta Sans\',sans-serif;color:#16232F',
               panelDots: Array.from({ length: Math.min(panelCount, 16) }, (_, n) => n),
               panelGridStyle: 'display:grid;grid-template-columns:repeat(' + (panelCount === 10 ? 5 : 4) + ',1fr);gap:3px',
               dcCapacityDisplay: this.num(designKwp, 2) + ' kWp',
@@ -7112,7 +7082,7 @@ class Component extends DCLogic {
           const recommended = !isCustomColumn && recommendedTier === kw;
           const tint = recommended ? 'background:#FBF1DC' : (isCustomColumn ? 'background:#F7F5EF' : '');
           const boardCardStyle = recommended
-            ? 'background:#fff;border:2px solid #F47920;border-radius:14px;padding:16px 18px 14px;box-shadow:0 12px 28px -18px rgba(244,121,32,0.38);position:relative;display:flex;flex-direction:column'
+            ? 'background:#fff;border:2px solid #E3A73B;border-radius:14px;padding:16px 18px 14px;box-shadow:0 12px 28px -18px rgba(227,167,59,0.38);position:relative;display:flex;flex-direction:column'
             : 'background:#fff;border:1.5px solid #E0E4E8;border-radius:14px;padding:16px 18px 14px;box-shadow:0 1px 2px rgba(22,35,47,0.04);position:relative;display:flex;flex-direction:column';
           return {
             kwLabel: isCustomColumn ? 'CUSTOM ' + this.num(kw, 1) + ' kW' : kw + ' kW',
@@ -7122,7 +7092,7 @@ class Component extends DCLogic {
             isRecommended: recommended,
             headerStyle: tint, cellBg: tint,
             boardCardStyle,
-            priceStyle: recommended ? 'font:800 21px \'Plus Jakarta Sans\',sans-serif;color:#F47920' : 'font:800 21px \'Plus Jakarta Sans\',sans-serif;color:#16232F',
+            priceStyle: recommended ? 'font:800 21px \'Plus Jakarta Sans\',sans-serif;color:#B9822A' : 'font:800 21px \'Plus Jakarta Sans\',sans-serif;color:#16232F',
             panelDots: Array.from({ length: Math.min(pd.panelCount, 16) }, (_, i) => i),
             panelGridStyle: 'display:grid;grid-template-columns:repeat(' + (pd.panelCount === 10 ? 5 : 4) + ',1fr);gap:3px',
             dcCapacityDisplay: (kw === 6 || kw === 10 ? this.num(kw, 0) : this.num(pd.designKwp, 2)) + ' kWp',
@@ -8240,12 +8210,20 @@ class Component extends DCLogic {
       engineeringAttention: engineeringAssessment.attention,
       engineeringAttentionHeading: engineeringAssessment.severity >= 2 ? 'ATTENTION REQUIRED' : 'ITEMS TO REVIEW',
       hasEngineeringAttention: engineeringAssessment.attention.length > 0,
-      engineeringStatusStyle: 'font:800 8px Inter,sans-serif;letter-spacing:.05em;padding:6px 8px;border-radius:999px;text-align:center;' + (engineeringAssessment.severity < 0 ? 'background:rgba(255,255,255,.1);color:#D5DDE4' : engineeringAssessment.severity === 0 ? 'background:#DDF1E7;color:#215E45' : engineeringAssessment.severity === 1 ? 'background:#FBF1DC;color:#8A6A22' : 'background:#F7DCD6;color:#8A3B29'),
+      // Severity>=2 ("ATTENTION REQUIRED") used to pair #F7DCD6/#8A3B29 — the same orphaned
+      // terracotta family already normalized elsewhere on this page. Its wording matches the
+      // Review page's own "Needs attention" banner almost exactly, which already uses the app's
+      // one established danger/attention red (#FBEAEA/#933333) — used here for the same reason.
+      engineeringStatusStyle: 'font:800 8px Inter,sans-serif;letter-spacing:.05em;padding:6px 8px;border-radius:999px;text-align:center;' + (engineeringAssessment.severity < 0 ? 'background:rgba(255,255,255,.1);color:#D5DDE4' : engineeringAssessment.severity === 0 ? 'background:#DDF1E7;color:#215E45' : engineeringAssessment.severity === 1 ? 'background:#FBF1DC;color:#8A6A22' : 'background:#FBEAEA;color:#933333'),
       skipTechnical: this.skipTechnical,
       completeTechnicalAndContinue: this.completeTechnicalAndContinue,
       goToNextMissingField: this.goToNextMissingField,
       inspectionBadgeLabel: ti.status === 'completed' ? 'COMPLETED' : (ti.status === 'skipped' ? 'SKIPPED' : 'OPTIONAL'),
-      inspectionBadgeStyle: 'font:700 10px Inter,sans-serif;letter-spacing:.05em;padding:5px 11px;border-radius:999px;' + (ti.status === 'completed' ? 'background:#E8F3EC;color:#2E7D5B' : ti.status === 'skipped' ? 'background:#F0EDE5;color:#98A3AD' : 'background:#FBEEEA;color:#B85C48'),
+      // "OPTIONAL" (not-yet-started, still terracotta #FBEEEA/#B85C48) is a neutral/informational
+      // state, not a problem — pairing it with a red-adjacent color risked reading as an error.
+      // The sidebar's OWN "OPTIONAL" tag for this exact same status (builderSteps tagStyle, just
+      // above) already uses gold; matched here instead of inventing a second "optional" color.
+      inspectionBadgeStyle: 'font:700 10px Inter,sans-serif;letter-spacing:.05em;padding:5px 11px;border-radius:999px;' + (ti.status === 'completed' ? 'background:#E8F3EC;color:#2E7D5B' : ti.status === 'skipped' ? 'background:#F0EDE5;color:#98A3AD' : 'background:#FBF1DC;color:#8A6A22'),
       // Same white-card chrome as the rest of the client journey (e.g. .fmt-card, energy-card-pad
       // — border:1px solid rgba(22,35,47,0.1), shadow rgba(22,35,47,...)) instead of the page's
       // former one-off warm terracotta gradient/border/shadow.

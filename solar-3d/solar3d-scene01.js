@@ -20,10 +20,13 @@
 
   var RESTING_ELEVATION_DEG = 28;
   var RESTING_AZIMUTH_DEG = -25;
-  var RESTING_DISTANCE = 4.7; // tightened so the property fills ~65-75% of the viewport, not a
-  // distant object floating in dead space
-  var ENTRY_DISTANCE = 6.4;
-  var ENTRY_ELEVATION_DEG = 38;
+  // core.js's shared camera has a fixed 45deg FOV (untouched, not this file's to change) — at the
+  // previous 4.7 resting distance that read as a wide-angle "GoPro" distortion up close (the
+  // realism-patch complaint). Pulling back to 5.9 keeps the property comfortably filling the
+  // frame while flattening that distortion to a natural, photographed-from-a-normal-distance feel.
+  var RESTING_DISTANCE = 5.9;
+  var ENTRY_DISTANCE = 7.8;
+  var ENTRY_ELEVATION_DEG = 36;
   var ENTRY_DURATION_MS = 820;
   var SETTLE_DURATION_MS = 620;
   var SWEEP_PERIOD_MS = 16000; // one full slow oscillation cycle — calm, not dramatic
@@ -85,15 +88,40 @@
   }
 
   // ==========================================================================================
-  // Property model (visual polish pass) — lightweight, procedural, clearly REPRESENTATIVE
-  // architectural massing. Two variants selected by state.customer.propertyType (Residential vs
-  // Commercial and Industrial — the only two values this app's own propertyTypes list has; any
-  // other/unknown value falls back to the Residential massing as the neutral default). Uses only
-  // the app's own palette. No shadow maps (perf rule, locked in solar3d-core.js, untouched) — the
-  // "contact shadow" is a cheap flattened, semi-transparent ellipse sized to each variant's
-  // footprint, and light/mid/shadow-side readability comes from a three-light rig, not from real
-  // shadows.
+  // Property model (realism pass) — lightweight, procedural, clearly REPRESENTATIVE architectural
+  // massing. Two variants selected by state.customer.propertyType (Residential vs Commercial and
+  // Industrial — the only two values this app's own propertyTypes list has; any other/unknown
+  // value falls back to the Residential massing as the neutral default). Uses only the app's own
+  // palette, plus small canvas-generated grain/gradient textures (no external file loading) for
+  // tonal variation and a soft contact shadow. No shadow maps (perf rule, locked in
+  // solar3d-core.js, untouched) — light/mid/shadow-side readability comes from a three-light rig.
   // ==========================================================================================
+  // Subtle canvas-noise "grain" texture — the single biggest lever against a flat/illustrative
+  // look: real plaster, membrane roofing, and concrete all carry faint tonal variation that a
+  // single flat MeshStandardMaterial color never will, no matter how the lighting is tuned. Cheap
+  // (one small canvas, reused via one shared texture per material) — no external file loading.
+  function buildGrainTexture(THREE, baseColor, grainColor, grainCount, repeatX, repeatY) {
+    var size = 128;
+    var c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = baseColor;
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = grainColor;
+    for (var i = 0; i < grainCount; i++) {
+      var x = Math.random() * size, y = Math.random() * size;
+      var r = 0.4 + Math.random() * 0.9;
+      ctx.globalAlpha = 0.05 + Math.random() * 0.12;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repeatX, repeatY);
+    return tex;
+  }
+
   function buildGridTexture(THREE) {
     var size = 256;
     var c = document.createElement('canvas');
@@ -115,13 +143,80 @@
     return tex;
   }
 
-  function addWindows(THREE, group, mat, faceZ, count, spanX, y, width, height) {
+  // Soft radial-gradient contact shadow — a hard-edged flat circle is one of the clearest
+  // "illustration" tells; a falloff-edged one reads as an actual soft shadow.
+  function buildSoftShadowTexture(THREE) {
+    var size = 256;
+    var c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    var ctx = c.getContext('2d');
+    var grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, 'rgba(11,27,43,0.32)');
+    grad.addColorStop(0.6, 'rgba(11,27,43,0.16)');
+    grad.addColorStop(1, 'rgba(11,27,43,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+    return new THREE.CanvasTexture(c);
+  }
+
+  // A simple, geometrically correct gable roof: a 2D house-gable profile (two sloped planes
+  // meeting at a ridge) extruded along the depth axis. This replaces a 4-sided cone, which
+  // converges to a single POINT — geometrically wrong for a rectangular footprint (real hip/gable
+  // roofs on a rectangular building meet at a RIDGE LINE, not a point) and one of the clearest
+  // "toy/illustration" tells in the previous version.
+  function buildGableRoof(THREE, mat, width, depth, overhang, pitchHeight, thickness) {
+    var hw = width / 2 + overhang;
+    var shape = new THREE.Shape();
+    shape.moveTo(-hw, 0);
+    shape.lineTo(hw, 0);
+    shape.lineTo(hw - thickness * 1.4, thickness);
+    shape.lineTo(0, pitchHeight - thickness * 0.4);
+    shape.lineTo(-hw + thickness * 1.4, thickness);
+    shape.lineTo(-hw, 0);
+    var geo = new THREE.ExtrudeGeometry(shape, { depth: depth + overhang * 2, bevelEnabled: false, curveSegments: 1 });
+    geo.translate(0, 0, -(depth + overhang * 2) / 2);
+    return new THREE.Mesh(geo, mat);
+  }
+
+  // A mono-pitch (lean-to) roof for the secondary wing — one low edge, one high edge, with visible
+  // thickness — reads as a real, slightly different roof than the main gable rather than a
+  // repeated identical shape.
+  function buildMonoRoof(THREE, mat, width, depth, overhang, lowH, highH, thickness) {
+    var hw = width / 2 + overhang;
+    var shape = new THREE.Shape();
+    shape.moveTo(-hw, lowH);
+    shape.lineTo(hw, highH);
+    shape.lineTo(hw, highH + thickness);
+    shape.lineTo(-hw, lowH + thickness);
+    shape.lineTo(-hw, lowH);
+    var geo = new THREE.ExtrudeGeometry(shape, { depth: depth + overhang * 2, bevelEnabled: false, curveSegments: 1 });
+    geo.translate(0, 0, -(depth + overhang * 2) / 2);
+    return new THREE.Mesh(geo, mat);
+  }
+
+  // Windows/doors as a recessed opening (a proud frame + a glass/door panel set slightly back),
+  // not a flat decal on the wall surface — the depth is what reads as "real" rather than "drawn"
+  // once the camera sweeps past dead-on.
+  function addWindows(THREE, group, glassMat, frameMat, faceZ, count, spanX, y, width, height) {
     var startX = -spanX / 2 + spanX / (count * 2);
     for (var i = 0; i < count; i++) {
-      var pane = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
-      pane.position.set(startX + i * (spanX / count), y, faceZ);
-      group.add(pane);
+      var cx = startX + i * (spanX / count);
+      var frame = new THREE.Mesh(new THREE.BoxGeometry(width + 0.07, height + 0.07, 0.035), frameMat);
+      frame.position.set(cx, y, faceZ + 0.006);
+      group.add(frame);
+      var glass = new THREE.Mesh(new THREE.PlaneGeometry(width, height), glassMat);
+      glass.position.set(cx, y, faceZ - 0.012);
+      group.add(glass);
     }
+  }
+
+  function addDoor(THREE, group, doorMat, frameMat, x, faceZ, width, height, baseY) {
+    var frame = new THREE.Mesh(new THREE.BoxGeometry(width + 0.08, height + 0.06, 0.05), frameMat);
+    frame.position.set(x, baseY + height / 2, faceZ + 0.01);
+    group.add(frame);
+    var door = new THREE.Mesh(new THREE.BoxGeometry(width, height - 0.03, 0.035), doorMat);
+    door.position.set(x, baseY + (height - 0.03) / 2, faceZ - 0.006);
+    group.add(door);
   }
 
   function buildResidentialMassing(THREE, wallMat, plinthMat, roofMat, fasciaMat, glassMat, doorMat) {
@@ -141,32 +236,32 @@
     wing.position.set(-1.35, 0.16 + 0.98 / 2, -0.05);
     group.add(wing);
 
+    // Gable-front main roof — ridge runs along depth (Z), so the front facade (where the windows
+    // and door are) shows the triangular gable end above the flat wall line, a common and
+    // instantly-readable residential silhouette.
     var wallTop = 0.16 + 1.32;
-    var eave = new THREE.Mesh(new THREE.BoxGeometry(2.3 + 0.34, 0.07, 1.7 + 0.34), fasciaMat);
-    eave.position.y = wallTop + 0.035;
-    group.add(eave);
-
-    var roofHeight = 0.72;
-    var roof = new THREE.Mesh(new THREE.ConeGeometry(1.9, roofHeight, 4), roofMat);
-    roof.rotation.y = Math.PI / 4;
-    roof.position.y = wallTop + 0.07 + roofHeight / 2;
+    var roofPitch = 0.68, roofThickness = 0.08;
+    var roof = buildGableRoof(THREE, roofMat, 2.3, 1.7, 0.24, roofPitch, roofThickness);
+    roof.position.y = wallTop;
     group.add(roof);
+    var fasciaLen = 1.7 + 0.48;
+    var fasciaL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, fasciaLen), fasciaMat);
+    fasciaL.position.set(-(2.3 / 2 + 0.24), wallTop + 0.035, 0);
+    group.add(fasciaL);
+    var fasciaR = fasciaL.clone(); fasciaR.position.x = 2.3 / 2 + 0.24; group.add(fasciaR);
 
+    // Mono-pitch wing roof — deliberately a different, simpler roof form than the main gable.
+    // Slopes across the wing's 1.05-wide face, ridge-run along its 1.35 depth, matching the
+    // wing's own box footprint 1:1 (no extra rotation, which would mismatch the overhang).
     var wingTop = 0.16 + 0.98;
-    var wingEave = new THREE.Mesh(new THREE.BoxGeometry(1.05 + 0.26, 0.05, 1.35 + 0.26), fasciaMat);
-    wingEave.position.set(-1.35, wingTop + 0.025, -0.05);
-    group.add(wingEave);
-    var wingRoof = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.14, 1.45), roofMat);
-    wingRoof.position.set(-1.35, wingTop + 0.05 + 0.07, -0.05);
+    var wingRoof = buildMonoRoof(THREE, roofMat, 1.05, 1.35, 0.16, 0, 0.34, 0.055);
+    wingRoof.position.set(-1.35, wingTop, -0.05);
     group.add(wingRoof);
 
-    addWindows(THREE, group, glassMat, 1.7 / 2 + 0.01, 2, 2.3, 0.16 + 0.82, 0.42, 0.48);
+    addWindows(THREE, group, glassMat, fasciaMat, 1.7 / 2 + 0.01, 2, 2.3, 0.16 + 0.82, 0.4, 0.46);
+    addDoor(THREE, group, doorMat, fasciaMat, 0.75, 1.7 / 2 + 0.01, 0.4, 0.78, 0.16);
 
-    var door = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.78, 0.04), doorMat);
-    door.position.set(0.75, 0.16 + 0.39, 1.7 / 2 + 0.02);
-    group.add(door);
-
-    return { group: group, roofPeakY: wallTop + 0.07 + roofHeight, footprintX: 2.3, footprintZ: 1.7 };
+    return { group: group, roofPeakY: wallTop + roofPitch, footprintX: 2.3, footprintZ: 1.7 };
   }
 
   function buildCommercialMassing(THREE, wallMat, plinthMat, roofMat, fasciaMat, glassMat, doorMat) {
@@ -187,21 +282,26 @@
     group.add(wing);
 
     var wallTop = 0.16 + 0.95;
-    // Flat/low-slope roof with a subtle parapet rim (four thin frame pieces) rather than a peak.
+    // Flat/low-slope roof with a parapet rim and a lighter coping cap — a real, common detail on
+    // low-rise commercial roofs, and a cheap way to avoid a single flat dark slab reading as toy.
     var roofSlab = new THREE.Mesh(new THREE.BoxGeometry(3.2 + 0.2, 0.1, 1.85 + 0.2), roofMat);
     roofSlab.position.y = wallTop + 0.05;
     group.add(roofSlab);
-    var parapetH = 0.12, parapetT = 0.06;
+    var parapetH = 0.14, parapetT = 0.06;
     var pW = 3.2 + 0.2, pD = 1.85 + 0.2;
-    var parapetMat = fasciaMat;
-    var pFront = new THREE.Mesh(new THREE.BoxGeometry(pW, parapetH, parapetT), parapetMat);
-    pFront.position.set(0, wallTop + 0.1 + parapetH / 2, pD / 2 - parapetT / 2);
-    group.add(pFront);
-    var pBack = pFront.clone(); pBack.position.z = -(pD / 2 - parapetT / 2); group.add(pBack);
-    var pLeft = new THREE.Mesh(new THREE.BoxGeometry(parapetT, parapetH, pD), parapetMat);
-    pLeft.position.set(pW / 2 - parapetT / 2, wallTop + 0.1 + parapetH / 2, 0);
-    group.add(pLeft);
-    var pRight = pLeft.clone(); pRight.position.x = -(pW / 2 - parapetT / 2); group.add(pRight);
+    var copingMat = new THREE.MeshStandardMaterial({ color: 0x6B7784, roughness: 0.45, metalness: 0.3 });
+    function addParapetSide(sx, sz, w, d) {
+      var wall = new THREE.Mesh(new THREE.BoxGeometry(w, parapetH, d), fasciaMat);
+      wall.position.set(sx, wallTop + 0.1 + parapetH / 2, sz);
+      group.add(wall);
+      var cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, 0.025, d + 0.02), copingMat);
+      cap.position.set(sx, wallTop + 0.1 + parapetH + 0.0125, sz);
+      group.add(cap);
+    }
+    addParapetSide(0, pD / 2 - parapetT / 2, pW, parapetT);
+    addParapetSide(0, -(pD / 2 - parapetT / 2), pW, parapetT);
+    addParapetSide(pW / 2 - parapetT / 2, 0, parapetT, pD);
+    addParapetSide(-(pW / 2 - parapetT / 2), 0, parapetT, pD);
 
     var wingTop = 0.16 + 1.25;
     var wingSlab = new THREE.Mesh(new THREE.BoxGeometry(0.95 + 0.16, 0.08, 0.95 + 0.16), roofMat);
@@ -209,13 +309,10 @@
     group.add(wingSlab);
 
     // Horizontal ribbon glazing — a commercial cue, distinct from residential punched windows.
-    addWindows(THREE, group, glassMat, 1.85 / 2 + 0.01, 4, 3.0, 0.16 + 0.62, 0.55, 0.3);
+    addWindows(THREE, group, glassMat, fasciaMat, 1.85 / 2 + 0.01, 4, 3.0, 0.16 + 0.62, 0.52, 0.28);
+    addDoor(THREE, group, doorMat, fasciaMat, 0.9, 1.85 / 2 + 0.01, 0.85, 0.64, 0.16);
 
-    var door = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.66, 0.04), doorMat);
-    door.position.set(0.9, 0.16 + 0.33, 1.85 / 2 + 0.02);
-    group.add(door);
-
-    return { group: group, roofPeakY: wallTop + 0.1 + parapetH, footprintX: 3.4, footprintZ: 2.05 };
+    return { group: group, roofPeakY: wallTop + 0.1 + parapetH + 0.025, footprintX: 3.4, footprintZ: 2.05 };
   }
 
   function buildPropertyScene(THREE, propertyType) {
@@ -223,13 +320,14 @@
     sc.background = new THREE.Color(0xFAF8F3);
 
     // Three-light rig for readable light/mid/shadow sides without real shadow maps: a warm key
-    // sun, a soft sky/ground hemisphere fill, and a low-intensity cool-neutral fill from the
-    // opposite side so the shadow-facing wall reads as a midtone rather than going flat/black.
-    sc.add(new THREE.HemisphereLight(0xFFF7E8, 0xD9D2C2, 0.55));
-    var sun = new THREE.DirectionalLight(0xFFEFCE, 1.05);
-    sun.position.set(4, 6, 3);
+    // sun (lower angle + higher intensity than before, for a clearer highlight/shadow split), a
+    // soft sky/ground hemisphere fill, and a low-intensity cool-neutral fill from the opposite
+    // side so the shadow-facing wall reads as a midtone rather than going flat/black.
+    sc.add(new THREE.HemisphereLight(0xFFF7E8, 0xD3CBB8, 0.42));
+    var sun = new THREE.DirectionalLight(0xFFEACB, 1.35);
+    sun.position.set(5, 4.5, 2.5);
     sc.add(sun);
-    var fill = new THREE.DirectionalLight(0xC9D6E0, 0.22);
+    var fill = new THREE.DirectionalLight(0xC3D2DE, 0.18);
     fill.position.set(-5, 3, -4);
     sc.add(fill);
 
@@ -242,12 +340,17 @@
 
     var isCommercial = propertyType === 'Commercial and Industrial';
 
-    var wallMat = new THREE.MeshStandardMaterial({ color: 0xEFEAE0, roughness: 0.82, metalness: 0.02 });
-    var plinthMat = new THREE.MeshStandardMaterial({ color: 0xD9D2C2, roughness: 0.9, metalness: 0.02 });
-    var roofMat = new THREE.MeshStandardMaterial({ color: 0x16232F, roughness: 0.55, metalness: 0.08 });
-    var fasciaMat = new THREE.MeshStandardMaterial({ color: 0x3A4756, roughness: 0.5, metalness: 0.25 });
-    var glassMat = new THREE.MeshStandardMaterial({ color: 0xAEC2D1, roughness: 0.12, metalness: 0.35 });
-    var doorMat = new THREE.MeshStandardMaterial({ color: 0x2C3844, roughness: 0.6, metalness: 0.1 });
+    // Subtle grain on the two largest, flattest surfaces (walls, roof) — the single biggest
+    // "stops looking hand-drawn" lever; everything else (frame/door/glass) stays a small enough
+    // surface that a flat color already reads fine and doesn't need its own texture.
+    var wallGrain = buildGrainTexture(THREE, '#EFEAE0', '#C9C2B0', 260, 3, 2);
+    var roofGrain = buildGrainTexture(THREE, '#16232F', '#0B1520', 200, 4, 3);
+    var wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: wallGrain, roughness: 0.86, metalness: 0.015 });
+    var plinthMat = new THREE.MeshStandardMaterial({ color: 0xD9D2C2, roughness: 0.92, metalness: 0.02 });
+    var roofMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: roofGrain, roughness: 0.5, metalness: 0.12 });
+    var fasciaMat = new THREE.MeshStandardMaterial({ color: 0x3A4756, roughness: 0.45, metalness: 0.3 });
+    var glassMat = new THREE.MeshStandardMaterial({ color: 0x9FB6C7, roughness: 0.08, metalness: 0.4 });
+    var doorMat = new THREE.MeshStandardMaterial({ color: 0x2C3844, roughness: 0.55, metalness: 0.15 });
 
     var built = isCommercial
       ? buildCommercialMassing(THREE, wallMat, plinthMat, roofMat, fasciaMat, glassMat, doorMat)
@@ -255,13 +358,14 @@
     var propGroup = built.group;
     sc.add(propGroup);
 
-    // Contact shadow — a soft, stretched ellipse matched to the footprint, not a generic circle.
+    // Contact shadow — a soft radial-gradient falloff matched to the footprint, not a hard-edged
+    // flat circle (one of the clearest "illustration" tells at close range).
     var contactShadow = new THREE.Mesh(
-      new THREE.CircleGeometry(1, 32),
-      new THREE.MeshBasicMaterial({ color: 0x0B1B2B, transparent: true, opacity: 0.12 })
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.MeshBasicMaterial({ map: buildSoftShadowTexture(THREE), transparent: true, depthWrite: false })
     );
     contactShadow.rotation.x = -Math.PI / 2;
-    contactShadow.scale.set(built.footprintX / 2 + 0.35, built.footprintZ / 2 + 0.35, 1);
+    contactShadow.scale.set(built.footprintX / 2 + 0.5, built.footprintZ / 2 + 0.5, 1);
     contactShadow.position.y = 0.004;
     sc.add(contactShadow);
 

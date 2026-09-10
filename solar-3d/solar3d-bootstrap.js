@@ -18,6 +18,7 @@
   var webglOk = window.Solar3DAccessibility ? window.Solar3DAccessibility.detectWebGL() : false;
   var core = null;
   var modalGuard = null;
+  var modalGuardUnsubscribe = null;
   var devMounted = false;
   var reducedMotionUnwatch = null;
 
@@ -59,9 +60,16 @@
     return el;
   }
 
+  // Phase 1.5 hardening: this function does ONLY a synchronous, side-effect-free snapshot
+  // capture (Solar3DStateAdapter.notify — builds a plain object, compares it, schedules a
+  // deferred flush; never touches Three.js/canvas/camera/DOM). It used to also call
+  // `modalGuard.apply(...)` synchronously right here, which reached into core.suspend()/resume()
+  // and could trigger an immediate renderer.render() call WHILE still inside renderVals()'s own
+  // call stack. modalGuard.apply is now registered as an onChange SUBSCRIBER instead (see
+  // mountDevPlaceholder below), so it only ever runs from the state adapter's own deferred
+  // requestAnimationFrame flush — never synchronously from the app's render path.
   function notifyRender(state) {
     if (window.Solar3DStateAdapter) window.Solar3DStateAdapter.notify(state);
-    if (modalGuard) modalGuard.apply(window.Solar3DStateAdapter.getSnapshot());
   }
 
   function mountDevPlaceholder(targetEl) {
@@ -78,7 +86,11 @@
       core.activateScene('dev-placeholder', scene, 'OFF'); // OFF: no motion for an unapproved placeholder
       core.setRenderMode('on-demand');
       modalGuard = window.Solar3DModalPriority.create(core, container.querySelector('canvas'));
-      if (window.Solar3DStateAdapter.getSnapshot()) modalGuard.apply(window.Solar3DStateAdapter.getSnapshot());
+      // Subscribed, not called directly: onChange() delivers only from the state adapter's
+      // deferred rAF flush (see solar3d-state-adapter.js), so modalGuard.apply — which can call
+      // core.suspend()/resume() and trigger a render — never runs synchronously inside the app's
+      // own render path, including this first "catch up to current state" delivery.
+      modalGuardUnsubscribe = window.Solar3DStateAdapter.onChange(function (snap) { modalGuard.apply(snap); });
       reducedMotionUnwatch = window.Solar3DAccessibility.watchReducedMotion(function (reduced) {
         if (reduced) core.setStableView(true); // reduced-motion overrides scene defaults, per spec
       });
@@ -89,6 +101,7 @@
 
   function unmountDevPlaceholder() {
     if (!devMounted) return;
+    if (modalGuardUnsubscribe) { modalGuardUnsubscribe(); modalGuardUnsubscribe = null; }
     if (reducedMotionUnwatch) { reducedMotionUnwatch(); reducedMotionUnwatch = null; }
     if (core) { core.dispose(); core = null; }
     modalGuard = null;

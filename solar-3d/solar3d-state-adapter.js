@@ -22,14 +22,46 @@
 // adapter hands to listeners cannot be used to mutate anything back into `this.state`, even by
 // accident: primitives are copied by value, not aliased.
 //
-// This is:
-//   - an EXPLICIT call from the UI's own render path (not a patch, not a wrapper, not an
-//     override of setState/goToX/any business-logic function — renderVals() already ran this
-//     code today; a call was added into it, in source, in the open, once);
-//   - a no-op with zero cost when window.SolarDigitalTwin doesn't exist (3D not loaded / failed
-//     to load / this file not present) — renderVals() behaves exactly as before;
-//   - deduplicated here (see notify() below) so listeners fire only on an ACTUAL change to one
-//     of the watched fields, not on every keystroke re-render.
+// ==========================================================================================
+// SYNC vs. ASYNC BOUNDARY (Phase 1.5 hardening — read this before adding a subscriber)
+// ==========================================================================================
+// notify(state) itself is 100% synchronous and stays that way: it builds a plain snapshot object
+// and compares it against the last one. That part MUST be synchronous — it's cheap, has no
+// visual/DOM/WebGL side effects, and doing it inline during renderVals() is exactly what makes
+// this adapter correct (it sees the real value, not a stale one from a later tick).
+//
+// Delivering that snapshot to SUBSCRIBERS is a different matter. Phase 1 originally called
+// `listeners[i](current)` synchronously, in the same call stack as notify() — meaning any
+// subscriber that touches Three.js/canvas/camera/DOM (e.g. solar3d-modal-priority.js calling
+// core.suspend()/resume(), which calls renderer.render()) would run WHILE the app's own
+// renderVals()/React render was still on the stack. That's a real risk: a slow or misbehaving
+// subscriber could delay the app's own render, and a subscriber that itself triggers a DOM
+// mutation during React's render phase is the kind of thing that causes hard-to-diagnose bugs.
+//
+// Fixed by moving listener delivery behind requestAnimationFrame:
+//
+//   renderVals() (app render, synchronous)
+//     -> notify(state): build snapshot, compare, store as `pending` (synchronous, cheap)
+//     -> scheduleFlush(): requestAnimationFrame(flush) IF NOT ALREADY SCHEDULED (coalesces any
+//        number of notify() calls between two frames into exactly one flush)
+//   -- next animation frame, after the browser is done with the current render/paint cycle --
+//     -> flush(): if `pending` differs from the last DELIVERED snapshot, deliver it to every
+//        subscriber; otherwise skip (no duplicate notifications for an unchanged value)
+//
+// requestAnimationFrame was chosen over queueMicrotask because a microtask runs before the
+// browser paints — effectively still "during" the same render/paint cycle from the browser's
+// point of view — whereas rAF explicitly runs on the next frame, after layout/paint, which is
+// the lowest-risk point for a subscriber to safely touch a live WebGL canvas. Falls back to a
+// ~1-frame setTimeout only in an environment with no requestAnimationFrame (e.g. this file being
+// loaded in a non-browser smoke test) — never falls back to setInterval.
+//
+// Guarantees this gives every subscriber, by construction:
+//   - never invoked synchronously from renderVals()/notify() — always at least one frame later;
+//   - never invoked more than once per animation frame, regardless of how many app renders
+//     happened in that frame (coalesced);
+//   - never invoked with a snapshot equal to the last one it (and every other subscriber) already
+//     received (deduplicated at flush time, not just at capture time — a value that changed and
+//     changed back before the next frame correctly produces zero deliveries).
 //
 // REJECTED ALTERNATIVES (documented per the Phase 1 instruction to justify the mechanism):
 //   - setInterval polling of app state — explicitly disallowed by the brief; also wasteful,
@@ -42,8 +74,11 @@
 //     base class in support.js, a generated/do-not-edit file), so patching it would mean patching
 //     inherited framework behavior rather than adding a line to a method this app defines.
 //   - A duplicate state store built by watching every individual field — explicitly disallowed
-//     ("duplicate state stores"); this adapter holds no state beyond the last notified snapshot,
+//     ("duplicate state stores"); this adapter holds no state beyond the last delivered snapshot,
 //     purely so a late subscriber can ask "what's the state right now" between events.
+//   - queueMicrotask for delivery — considered and rejected: runs before paint, so a subscriber
+//     doing WebGL work there is still effectively coupled to the current render cycle's timing;
+//     rAF is the more clearly "after the app is done" boundary for this runtime.
 //
 // FUTURE SCENES: only the fields above are wired for Phase 1 — enough for step-awareness and
 // modal-priority suspension (see solar3d-modal-priority.js), nothing scene-specific. The full
@@ -52,6 +87,48 @@
 // commit; wiring those fields through the adapter is Scene-implementation work, out of scope
 // until Scene 01 is explicitly approved — building that pipe now, unused, would be exactly the
 // kind of premature work this phase's brief says not to do.
+//
+// ==========================================================================================
+// LOCKED APPLICATION CONSTRAINTS (Phase 0/1.5 audit — binding on every future scene mapping)
+// ==========================================================================================
+// CONSTRAINT A — no authoritative feasibility state exists.
+//   Searched exhaustively: `totalMeasuredRoofArea` (the one real measured-area value in the app)
+//   is used only for a completion checklist and a display string — it is never compared against
+//   panel count, panel footprint area, or system capacity anywhere in index.html. There is no
+//   "panels fit the roof" / "array exceeds measured area" / roof-feasibility boolean or number
+//   anywhere in the codebase.
+//   -> A future Scene 04 (or any scene) consuming this adapter MUST NOT independently compute or
+//      imply a feasibility/overflow judgment (visually or otherwise) from roof-plane and panel-
+//      count data. Three.js may only visualize the SUPPLIED panel quantity representatively — it
+//      is a renderer of already-decided numbers, never a source of a fit/no-fit decision. If a
+//      real feasibility state is ever added to the application, it must be added as actual
+//      business logic in index.html first, then exposed through this adapter like any other
+//      field — never computed independently inside the 3D layer.
+//
+// CONSTRAINT B — "warning exists" and "warning acknowledged" are the only two real states.
+//   alt.validation.hasWarnings (live-recomputed every render from current config) is the sole
+//   authority for whether a warning EXISTS. state.acknowledgedWarningKeys (an array of option
+//   keys) is the sole authority for whether it has been ACKNOWLEDGED. There is no third
+//   "resolved" state: if hasWarnings recomputes to false because the underlying config changed,
+//   the warning simply stops being reported — acknowledgedWarningKeys is never automatically
+//   cleared when that happens, so a stale acknowledgement can persist for an option whose warning
+//   has since changed to a different one.
+//   -> A future scene's visual warning indicator must read ONLY hasWarnings as the trigger for
+//      "show a warning affordance at all". acknowledgedWarningKeys may inform a quieter/
+//      acknowledged visual treatment of that SAME indicator, but must never be used to hide it —
+//      an acknowledged-but-still-hasWarnings=true option is still an ACTIVE warning, not a
+//      resolved one, and the 3D layer must never infer resolution on its own from silence,
+//      elapsed time, or any other heuristic. This is a business-logic property of the app to
+//      observe faithfully, not a gap to "fix" from inside the 3D task.
+//
+// STRUCTURED SNAPSHOTS (arrays/objects), for future phases: when a future scene needs e.g. roof
+// plane data or saved-alternative quantities, extend snapshotFrom() to copy ONLY the specific
+// primitive fields Three.js needs out of each array item into new plain objects/arrays — never
+// store or forward the app's own array/object references. The same notify -> coalesce -> rAF
+// flush -> deliver pipeline below already works unchanged for object/array-shaped snapshots, since
+// shallowEqual would need to become a slightly deeper (but still bounded, still non-recursive-into-
+// arbitrary-depth) comparison at that point. Not implemented now — Phase 1.5 proves the mechanism
+// is sound with primitives; wiring real structured data is Scene-implementation work.
 (function () {
   'use strict';
 
@@ -61,7 +138,13 @@
   ];
 
   var listeners = [];
-  var current = null; // null until the first render notifies us
+  var current = null;   // last snapshot actually DELIVERED to subscribers
+  var pending = null;   // latest captured snapshot, awaiting the next animation frame
+  var flushScheduled = false;
+
+  var raf = (typeof window.requestAnimationFrame === 'function')
+    ? function (fn) { return window.requestAnimationFrame(fn); }
+    : function (fn) { return setTimeout(fn, 16); }; // non-browser fallback only; never setInterval
 
   function snapshotFrom(state) {
     var out = {};
@@ -80,29 +163,55 @@
     return true;
   }
 
-  // Called with the app's live `this.state` — reads it synchronously and immediately discards
-  // the reference; only ever stores/forwards the derived primitive snapshot.
-  function notify(state) {
-    var next = snapshotFrom(state);
-    if (shallowEqual(current, next)) return;
+  function scheduleFlush() {
+    if (flushScheduled) return; // coalesce: one flush per frame no matter how many notify() calls
+    flushScheduled = true;
+    raf(flush);
+  }
+
+  function flush() {
+    flushScheduled = false;
+    var next = pending;
+    pending = null;
+    if (!next || shallowEqual(current, next)) return; // dedupe: no change since last delivery
     current = next;
     for (var i = 0; i < listeners.length; i++) {
       try { listeners[i](current); } catch (err) { console.warn('[solar-3d] state-adapter listener threw', err); }
     }
   }
 
-  // Subscribe to snapshot changes. Returns an unsubscribe function.
+  // Called synchronously from renderVals() with the app's live `this.state`. Reads it, builds a
+  // plain snapshot, and returns immediately — no listener runs on this call stack. Safe to call
+  // as often as every keystroke; delivery is coalesced to at most once per animation frame.
+  function notify(state) {
+    pending = snapshotFrom(state);
+    scheduleFlush();
+  }
+
+  // Subscribe to snapshot changes. Returns an unsubscribe function. The callback is ALWAYS
+  // invoked asynchronously (next animation frame at the earliest), including the initial
+  // "catch up to current state" call below — a new subscriber never runs synchronously inside
+  // whatever call stack it subscribed from either.
   function onChange(fn) {
     if (typeof fn !== 'function') return function () {};
     listeners.push(fn);
-    if (current) { try { fn(current); } catch (err) { console.warn('[solar-3d] state-adapter listener threw', err); } }
+    if (current) {
+      pending = pending || current;
+      scheduleFlush();
+    }
     return function unsubscribe() {
       var idx = listeners.indexOf(fn);
       if (idx !== -1) listeners.splice(idx, 1);
     };
   }
 
-  function getSnapshot() { return current ? snapshotFrom(current) : null; }
+  // Pure read, no side effects either way: the freshest known value (a not-yet-flushed pending
+  // snapshot if one exists, else the last delivered one), as a fresh shallow copy so a caller
+  // mutating the returned object can never affect this module's internal state.
+  function getSnapshot() {
+    var src = pending || current;
+    return src ? Object.assign({}, src) : null;
+  }
 
   window.Solar3DStateAdapter = { notify: notify, onChange: onChange, getSnapshot: getSnapshot, WATCHED_KEYS: WATCHED_KEYS };
 })();

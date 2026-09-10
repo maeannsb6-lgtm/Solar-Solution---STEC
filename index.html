@@ -107,6 +107,12 @@
      already-proven disabled treatment; !important is required to win over the inline background
      the button itself sets, same as the other legitimate inline-overriding rules in this file. */
   .app-shell button[disabled]{background:#E7E2D7!important;color:#98A3AD!important;cursor:not-allowed!important;box-shadow:none!important}
+  /* Scanability for the BOQ / comparison tables inside the visual proposal document
+     (#proposal-page — NOT #comparison-page, which uses cards, not tables). Background-only, so it
+     cannot shift row height/column width or otherwise change what html2canvas/jsPDF capture; not
+     scoped under @media print at all, so it also renders in a printed copy exactly as it does on
+     screen (Bill of Quantities and Comparison rows are meant to print, unlike [data-noprint] UI). */
+  #proposal-page table tbody tr:nth-child(even){background:#FAF9F6}
   /* Proposal document shell. data-preview-mode="page" is the unchanged full-page document;
      data-preview-mode="modal" frames the SAME markup as a read-only preview dialog. */
   .pv-shell[data-preview-mode="page"]{max-width:1200px;margin:0 auto;padding-bottom:60px}

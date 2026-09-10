@@ -112,7 +112,7 @@
   .technical-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   .roof-plane-grid{display:grid;grid-template-columns:minmax(120px,1fr) minmax(120px,1fr) minmax(110px,.8fr) auto;gap:12px;align-items:end}
   .engineering-panel{position:sticky;top:92px}
-  .technical-section{padding-top:22px;margin-top:22px;border-top:1px solid rgba(184,92,72,.14)}
+  .technical-section{padding-top:22px;margin-top:22px;border-top:1px solid rgba(22,35,47,.10)}
   .technical-section:first-of-type{padding-top:0;margin-top:20px;border-top:none}
   .technical-input-wrap{position:relative}
   .technical-unit{position:absolute;right:13px;top:50%;transform:translateY(-50%);font:600 11px Inter,sans-serif;color:#98A3AD;pointer-events:none}
@@ -823,7 +823,7 @@
               <label style="display:flex;flex-direction:column;gap:6px">
                 <span style="{{ techLabelStyle }}">ROOF AGE</span>
                 <div class="technical-input-wrap"><input name="roofAge" type="number" min="0" max="100" step="1" inputmode="numeric" value="{{ ti.roofAge }}" onChange="{{ onTechChange }}" placeholder="e.g. 8" style="{{ roofAgeFieldStyle }}" aria-invalid="{{ roofAgeAriaInvalid }}"></input><span class="technical-unit">years</span></div>
-                <span style="font:400 11px Inter,sans-serif;color:#B08276">Enter the approximate age of the existing roof.</span>
+                <span style="font:400 11px Inter,sans-serif;color:#98A3AD">Enter the approximate age of the existing roof.</span>
                 <sc-if value="{{ hasRoofAgeError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ roofAgeError }}</span></sc-if>
               </label>
               <label style="display:flex;flex-direction:column;gap:6px">
@@ -835,10 +835,10 @@
 
           <section class="technical-section" aria-labelledby="roof-dimensions-heading">
             <div id="roof-dimensions-heading" style="{{ techCardTitleStyle }};margin-bottom:4px">Roof Dimensions</div>
-            <p style="margin:0 0 14px;font:400 12px/1.55 Inter,sans-serif;color:#9C5A4B">Measure each roof side or plane in meters. This is measured roof area, not usable solar area; setbacks, obstructions, orientation, shading, and access still require layout review.</p>
+            <p style="margin:0 0 14px;font:400 12px/1.55 Inter,sans-serif;color:#667485">Measure each roof side or plane in meters. This is measured roof area, not usable solar area; setbacks, obstructions, orientation, shading, and access still require layout review.</p>
             <div style="display:flex;flex-direction:column;gap:12px">
               <sc-for list="{{ roofPlaneRows }}" as="plane" hint-placeholder-count="1">
-                <div style="background:#fff;border:1px solid rgba(184,92,72,.16);border-radius:14px;padding:14px">
+                <div style="background:#fff;border:1px solid rgba(22,35,47,.10);border-radius:14px;padding:14px">
                   <div style="font:700 12px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:10px">{{ plane.label }}</div>
                   <div class="roof-plane-grid">
                     <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">LENGTH</span><div class="technical-input-wrap"><input type="number" min="0" step="0.1" inputmode="decimal" value="{{ plane.lengthM }}" onChange="{{ plane.onLengthChange }}" aria-label="{{ plane.lengthAriaLabel }}" aria-invalid="{{ plane.ariaInvalid }}" style="{{ plane.inputStyle }}"></input><span class="technical-unit">m</span></div></label>
@@ -858,8 +858,8 @@
           <section class="technical-section" aria-labelledby="structural-heading">
             <div id="structural-heading" style="{{ techCardTitleStyle }}">Structural Information</div>
             <div class="technical-form-grid">
-              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">RAFTER / PURLIN SIZE</span><input name="rafterSize" value="{{ ti.rafterSize }}" onChange="{{ onTechChange }}" placeholder="e.g. 2 × 4 in" style="{{ techInputStyle }}"></input><span style="font:400 11px Inter,sans-serif;color:#B08276">Measured structural member size supporting the roof.</span></label>
-              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">RAFTER / PURLIN SPACING</span><input name="rafterSpacing" value="{{ ti.rafterSpacing }}" onChange="{{ onTechChange }}" placeholder="e.g. 24 in. o.c." style="{{ techInputStyle }}"></input><span style="font:400 11px Inter,sans-serif;color:#B08276">Center-to-center spacing using the existing inspection unit.</span></label>
+              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">RAFTER / PURLIN SIZE</span><input name="rafterSize" value="{{ ti.rafterSize }}" onChange="{{ onTechChange }}" placeholder="e.g. 2 × 4 in" style="{{ techInputStyle }}"></input><span style="font:400 11px Inter,sans-serif;color:#98A3AD">Measured structural member size supporting the roof.</span></label>
+              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">RAFTER / PURLIN SPACING</span><input name="rafterSpacing" value="{{ ti.rafterSpacing }}" onChange="{{ onTechChange }}" placeholder="e.g. 24 in. o.c." style="{{ techInputStyle }}"></input><span style="font:400 11px Inter,sans-serif;color:#98A3AD">Center-to-center spacing using the existing inspection unit.</span></label>
             </div>
           </section>
 
@@ -867,136 +867,34 @@
             <div id="electrical-heading" style="{{ techCardTitleStyle }}">Electrical Information</div>
             <div class="technical-form-grid">
               <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">MAIN BREAKER RATING</span><div class="technical-input-wrap"><input name="breakerAT" type="number" min="0" step="1" inputmode="numeric" value="{{ ti.breakerAT }}" onChange="{{ onTechChange }}" placeholder="e.g. 100" style="{{ breakerFieldStyle }}" aria-invalid="{{ breakerAriaInvalid }}"></input><span class="technical-unit">A</span></div><sc-if value="{{ hasBreakerError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ breakerError }}</span></sc-if></label>
-              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">VOLTAGE</span><input name="voltage" value="{{ ti.voltage }}" onChange="{{ onTechChange }}" placeholder="e.g. 220/230 V" style="{{ techInputStyle }}"></input><span style="font:400 11px Inter,sans-serif;color:#B08276">Record the measured or confirmed service voltage.</span></label>
+              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">VOLTAGE</span><input name="voltage" value="{{ ti.voltage }}" onChange="{{ onTechChange }}" placeholder="e.g. 220/230 V" style="{{ techInputStyle }}"></input><span style="font:400 11px Inter,sans-serif;color:#98A3AD">Record the measured or confirmed service voltage.</span></label>
               <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">PHASE</span><select name="phase" value="{{ ti.phase }}" onChange="{{ onTechChange }}" style="{{ phaseFieldStyle }}" aria-invalid="{{ phaseAriaInvalid }}"><option value="">Select Phase</option><sc-for list="{{ phaseOptions }}" as="ph" hint-placeholder-count="2"><option value="{{ ph }}">{{ ph }}</option></sc-for></select><sc-if value="{{ hasPhaseError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ phaseError }}</span></sc-if></label>
-              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">AVAILABLE BREAKER SLOTS</span><input name="breakerSpace" type="number" min="0" step="1" inputmode="numeric" value="{{ ti.breakerSpace }}" onChange="{{ onTechChange }}" placeholder="e.g. 2" style="{{ breakerSpaceFieldStyle }}" aria-invalid="{{ breakerSpaceAriaInvalid }}"></input><span style="font:400 11px Inter,sans-serif;color:#B08276">Number of available breaker positions in the existing panel board.</span><sc-if value="{{ hasBreakerSpaceError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ breakerSpaceError }}</span></sc-if></label>
+              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">AVAILABLE BREAKER SLOTS</span><input name="breakerSpace" type="number" min="0" step="1" inputmode="numeric" value="{{ ti.breakerSpace }}" onChange="{{ onTechChange }}" placeholder="e.g. 2" style="{{ breakerSpaceFieldStyle }}" aria-invalid="{{ breakerSpaceAriaInvalid }}"></input><span style="font:400 11px Inter,sans-serif;color:#98A3AD">Number of available breaker positions in the existing panel board.</span><sc-if value="{{ hasBreakerSpaceError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ breakerSpaceError }}</span></sc-if></label>
             </div>
           </section>
 
-          <sc-if value="{{ false }}" hint-placeholder-val="{{ false }}">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-            <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="{{ techLabelStyle }}">Number of Floors</span>
-              <input name="floors" value="{{ ti.floors }}" onChange="{{ onTechChange }}" placeholder="e.g. 2" style="{{ techInputStyle }}"></input>
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="{{ techLabelStyle }}">Estimated Roof Area</span>
-              <input name="roofArea" value="{{ ti.roofArea }}" onChange="{{ onTechChange }}" placeholder="e.g. 120 sqm" style="{{ techInputStyle }}"></input>
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="{{ techLabelStyle }}">Roof Type</span>
-              <input name="roofType" value="{{ ti.roofType }}" onChange="{{ onTechChange }}" placeholder="e.g. Long-span metal" style="{{ techInputStyle }}"></input>
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="{{ techLabelStyle }}">Roof Age</span>
-              <input name="roofAge" value="{{ ti.roofAge }}" onChange="{{ onTechChange }}" placeholder="e.g. 5 years" style="{{ techInputStyle }}"></input>
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="{{ techLabelStyle }}">Roof Condition</span>
-              <select name="roofCondition" value="{{ ti.roofCondition }}" onChange="{{ onTechChange }}" style="{{ techInputStyle }}">
-                <option value="">Select…</option>
-                <sc-for list="{{ roofConditionOptions }}" as="rc" hint-placeholder-count="5">
-                  <option value="{{ rc }}">{{ rc }}</option>
-                </sc-for>
-              </select>
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="{{ techLabelStyle }}">Rafter Size</span>
-              <input name="rafterSize" value="{{ ti.rafterSize }}" onChange="{{ onTechChange }}" placeholder="e.g. 2x4 in" style="{{ techInputStyle }}"></input>
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="{{ techLabelStyle }}">Rafter Spacing</span>
-              <input name="rafterSpacing" value="{{ ti.rafterSpacing }}" onChange="{{ onTechChange }}" placeholder="e.g. 24 in o.c." style="{{ techInputStyle }}"></input>
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="{{ techLabelStyle }}">Main Breaker AT</span>
-              <input name="breakerAT" value="{{ ti.breakerAT }}" onChange="{{ onTechChange }}" placeholder="e.g. 100A" style="{{ techInputStyle }}"></input>
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="{{ techLabelStyle }}">Voltage</span>
-              <input name="voltage" value="{{ ti.voltage }}" onChange="{{ onTechChange }}" placeholder="e.g. 230V" style="{{ techInputStyle }}"></input>
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="{{ techLabelStyle }}">Phase</span>
-              <select name="phase" value="{{ ti.phase }}" onChange="{{ onTechChange }}" style="{{ techInputStyle }}">
-                <option value="">Select…</option>
-                <sc-for list="{{ phaseOptions }}" as="ph" hint-placeholder-count="3">
-                  <option value="{{ ph }}">{{ ph }}</option>
-                </sc-for>
-              </select>
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px">
-              <span style="{{ techLabelStyle }}">Available Breaker Space</span>
-              <input name="breakerSpace" value="{{ ti.breakerSpace }}" onChange="{{ onTechChange }}" placeholder="e.g. 2 slots" style="{{ techInputStyle }}"></input>
-            </label>
-          </div>
+          <!-- The pre-redesign Site/Roof/Structural/Electrical/Electrical-Runs/Photos markup that
+               used to live here (permanently disabled behind sc-if value="{{ false }}", fully
+               superseded by the technical-section blocks above and below) was removed — it could
+               never render and was drifting out of sync with the live copy (e.g. the AC/DC cable
+               route helper text below was corrected here but not there). -->
 
-          <!-- Electrical Runs & Critical Loads — sits directly under the Voltage/Phase/Breaker/
-               Load Usage electrical fields it belongs with. Same label, input, spacing and
-               border tokens as the grid above; only the column count is responsive. -->
-          <div style="margin-top:22px">
-            <div style="{{ techCardTitleStyle }};margin-bottom:4px">Electrical Runs &amp; Critical Loads</div>
-            <p style="margin:0 0 14px;font:400 12px Inter,sans-serif;color:#9C5A4B;line-height:1.5">Measure the physical route distance for each run — not the combined length of the individual conductors. Cable pricing already accounts for the conductors in each route.</p>
-            <div style="{{ techSubGridStyle }}">
-              <label style="display:flex;flex-direction:column;gap:6px">
-                <span style="{{ techLabelStyle }}">Distance of AC Wire (m)</span>
-                <input name="acWireDistanceM" type="number" min="0" step="0.1" inputmode="decimal" value="{{ ti.acWireDistanceM }}" onChange="{{ onTechChange }}" placeholder="e.g. 15" style="{{ acWireFieldStyle }}"></input>
-                <span style="font:400 11px Inter,sans-serif;color:#B08276">30 m included. Excess route length is charged at ₱80/m.</span>
-                <sc-if value="{{ hasAcWireError }}" hint-placeholder-val="{{ false }}">
-                  <span style="font:600 11px Inter,sans-serif;color:#933333">{{ nonNegativeNumberError }}</span>
-                </sc-if>
-              </label>
-              <label style="display:flex;flex-direction:column;gap:6px">
-                <span style="{{ techLabelStyle }}">Distance of DC Wire (m)</span>
-                <input name="dcWireDistanceM" type="number" min="0" step="0.1" inputmode="decimal" value="{{ ti.dcWireDistanceM }}" onChange="{{ onTechChange }}" placeholder="e.g. 20" style="{{ dcWireFieldStyle }}"></input>
-                <span style="font:400 11px Inter,sans-serif;color:#B08276">Included DC route: 3 kW = 60 m, 6 kW = 80 m, 10 kW = 120 m. Excess is charged at ₱42/m.</span>
-                <sc-if value="{{ hasDcWireError }}" hint-placeholder-val="{{ false }}">
-                  <span style="font:600 11px Inter,sans-serif;color:#933333">{{ nonNegativeNumberError }}</span>
-                </sc-if>
-              </label>
-              <label style="display:flex;flex-direction:column;gap:6px">
-                <span style="{{ techLabelStyle }}">Total Critical Loads (W)</span>
-                <input name="totalCriticalLoadsW" type="number" min="0" step="1" inputmode="numeric" value="{{ ti.totalCriticalLoadsW }}" onChange="{{ onTechChange }}" placeholder="e.g. 2500" style="{{ criticalLoadsFieldStyle }}"></input>
-                <span style="font:400 11px Inter,sans-serif;color:#B08276">Load that must stay powered during an outage.</span>
-                <sc-if value="{{ hasCriticalLoadsError }}" hint-placeholder-val="{{ false }}">
-                  <span style="font:600 11px Inter,sans-serif;color:#933333">{{ nonNegativeNumberError }}</span>
-                </sc-if>
-              </label>
-            </div>
-          </div>
-
-          <label style="display:flex;flex-direction:column;gap:6px;margin-top:16px">
-            <span style="{{ techLabelStyle }}">Remarks</span>
-            <textarea name="remarks" value="{{ ti.remarks }}" onChange="{{ onTechChange }}" placeholder="Any other site observations…" rows="3" style="border:1px solid rgba(184,92,72,0.22);border-radius:12px;padding:12px 14px;font:500 14px Inter,sans-serif;color:#16232F;box-sizing:border-box;resize:vertical;width:100%;font-family:Inter,sans-serif"></textarea>
-          </label>
-
-          <div style="margin-top:20px">
-            <div style="{{ techLabelStyle }};margin-bottom:10px">Site Photos (optional)</div>
-            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">
-              <sc-for list="{{ sitePhotoCategories }}" as="cat" hint-placeholder-count="5">
-                <div style="aspect-ratio:1;border:1.5px dashed rgba(184,92,72,0.3);border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;background:#fff">
-                  <span style="font:600 10px Inter,sans-serif;color:#9C5A4B">{{ cat.label }}</span>
-                </div>
-              </sc-for>
-            </div>
-          </div>
-          </sc-if>
 
           <section class="technical-section" aria-labelledby="electrical-runs-heading">
             <div id="electrical-runs-heading" style="{{ techCardTitleStyle }};margin-bottom:4px">Electrical Runs &amp; Critical Loads</div>
-            <p style="margin:0 0 14px;font:400 12px/1.55 Inter,sans-serif;color:#9C5A4B">Enter one-way physical route lengths. Existing cable rates already account for the conductors in each route.</p>
+            <p style="margin:0 0 14px;font:400 12px/1.55 Inter,sans-serif;color:#667485">Enter one-way physical route lengths. Excess route length beyond the included allowance is charged separately from the base package.</p>
             <sc-if value="{{ hasEnergyBackupReference }}" hint-placeholder-val="{{ false }}"><div style="margin-bottom:14px;background:#F0F4F2;border:1px solid rgba(46,125,91,.16);border-radius:11px;padding:11px 13px;font:600 11px/1.5 Inter,sans-serif;color:#215E45">ENERGY PROFILE BACKUP LOAD: {{ energyBackupLoadDisplay }}. Enter the technically verified critical load below; this does not overwrite the client estimate.</div></sc-if>
             <div style="{{ techSubGridStyle }}">
-              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">AC CABLE ROUTE LENGTH</span><div class="technical-input-wrap"><input name="acWireDistanceM" type="number" min="0" step="0.1" inputmode="decimal" value="{{ ti.acWireDistanceM }}" onChange="{{ onTechChange }}" placeholder="e.g. 15" style="{{ acWireFieldStyle }}" aria-invalid="{{ acWireAriaInvalid }}"></input><span class="technical-unit">m</span></div><span style="font:400 11px Inter,sans-serif;color:#B08276">One-way route; the 3-conductor cost is already in the rate.</span><sc-if value="{{ hasAcWireError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ nonNegativeNumberError }}</span></sc-if></label>
-              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">DC CABLE ROUTE LENGTH</span><div class="technical-input-wrap"><input name="dcWireDistanceM" type="number" min="0" step="0.1" inputmode="decimal" value="{{ ti.dcWireDistanceM }}" onChange="{{ onTechChange }}" placeholder="e.g. 20" style="{{ dcWireFieldStyle }}" aria-invalid="{{ dcWireAriaInvalid }}"></input><span class="technical-unit">m</span></div><span style="font:400 11px Inter,sans-serif;color:#B08276">One-way route for the dual-core (+/−) PV cable.</span><sc-if value="{{ hasDcWireError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ nonNegativeNumberError }}</span></sc-if></label>
-              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">TECHNICALLY VERIFIED CRITICAL LOAD</span><div class="technical-input-wrap"><input name="totalCriticalLoadsW" type="number" min="0" step="1" inputmode="numeric" value="{{ ti.totalCriticalLoadsW }}" onChange="{{ onTechChange }}" placeholder="e.g. 2500" style="{{ criticalLoadsFieldStyle }}" aria-invalid="{{ criticalLoadsAriaInvalid }}"></input><span class="technical-unit">W</span></div><span style="font:400 11px Inter,sans-serif;color:#B08276">Verified load that must remain powered during an outage.</span><sc-if value="{{ hasCriticalLoadsError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ nonNegativeNumberError }}</span></sc-if></label>
+              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">AC CABLE ROUTE LENGTH</span><div class="technical-input-wrap"><input name="acWireDistanceM" type="number" min="0" step="0.1" inputmode="decimal" value="{{ ti.acWireDistanceM }}" onChange="{{ onTechChange }}" placeholder="e.g. 15" style="{{ acWireFieldStyle }}" aria-invalid="{{ acWireAriaInvalid }}"></input><span class="technical-unit">m</span></div><span style="font:400 11px Inter,sans-serif;color:#98A3AD">30 m included. Excess route length is charged at ₱80/m.</span><sc-if value="{{ hasAcWireError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ nonNegativeNumberError }}</span></sc-if></label>
+              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">DC CABLE ROUTE LENGTH</span><div class="technical-input-wrap"><input name="dcWireDistanceM" type="number" min="0" step="0.1" inputmode="decimal" value="{{ ti.dcWireDistanceM }}" onChange="{{ onTechChange }}" placeholder="e.g. 20" style="{{ dcWireFieldStyle }}" aria-invalid="{{ dcWireAriaInvalid }}"></input><span class="technical-unit">m</span></div><span style="font:400 11px Inter,sans-serif;color:#98A3AD">Included DC route: 3 kW = 60 m, 6 kW = 80 m, 10 kW = 120 m. Excess is charged at ₱42/m.</span><sc-if value="{{ hasDcWireError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ nonNegativeNumberError }}</span></sc-if></label>
+              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">TECHNICALLY VERIFIED CRITICAL LOAD</span><div class="technical-input-wrap"><input name="totalCriticalLoadsW" type="number" min="0" step="1" inputmode="numeric" value="{{ ti.totalCriticalLoadsW }}" onChange="{{ onTechChange }}" placeholder="e.g. 2500" style="{{ criticalLoadsFieldStyle }}" aria-invalid="{{ criticalLoadsAriaInvalid }}"></input><span class="technical-unit">W</span></div><span style="font:400 11px Inter,sans-serif;color:#98A3AD">Verified load that must remain powered during an outage.</span><sc-if value="{{ hasCriticalLoadsError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ nonNegativeNumberError }}</span></sc-if></label>
             </div>
           </section>
 
           <section class="technical-section technical-remarks-section" aria-labelledby="technical-remarks-heading">
             <div id="technical-remarks-heading" style="{{ techCardTitleStyle }};margin-bottom:4px">Technical Remarks</div>
-            <p style="margin:0 0 10px;font:400 12px/1.55 Inter,sans-serif;color:#9C5A4B">Record important site observations, constraints, repair recommendations, electrical concerns, or installation notes.</p>
-            <textarea name="remarks" aria-label="Technical Remarks" value="{{ ti.remarks }}" onChange="{{ onTechChange }}" placeholder="Record corrosion, reinforcement, breaker-space, cable-route, shading, access, or inverter-location observations…" rows="5" style="border:1px solid rgba(184,92,72,0.22);border-radius:12px;padding:12px 14px;font:500 14px/1.55 Inter,sans-serif;color:#16232F;box-sizing:border-box;resize:vertical;width:100%;font-family:Inter,sans-serif"></textarea>
+            <p style="margin:0 0 10px;font:400 12px/1.55 Inter,sans-serif;color:#667485">Record important site observations, constraints, repair recommendations, electrical concerns, or installation notes.</p>
+            <textarea name="remarks" aria-label="Technical Remarks" value="{{ ti.remarks }}" onChange="{{ onTechChange }}" placeholder="Record corrosion, reinforcement, breaker-space, cable-route, shading, access, or inverter-location observations…" rows="5" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:12px 14px;font:500 14px/1.55 Inter,sans-serif;color:#16232F;box-sizing:border-box;resize:vertical;width:100%;font-family:Inter,sans-serif"></textarea>
           </section>
 
           <div class="technical-actions-section" style="margin-top:26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
@@ -6574,10 +6472,14 @@ class Component extends DCLogic {
     const acWireInvalid = this.isInvalidOptionalNumber(ti.acWireDistanceM);
     const dcWireInvalid = this.isInvalidOptionalNumber(ti.dcWireDistanceM);
     const criticalLoadsInvalid = this.isInvalidOptionalNumber(ti.totalCriticalLoadsW);
-    const techInputStyle = 'border:1px solid rgba(184,92,72,0.22);border-radius:12px;padding:12px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box;background:#fff;width:100%';
+    // Same neutral border the Client Information / Energy Profile fields already use
+    // (rgba(22,35,47,0.14)) — the Technical Inspection form previously had its own one-off warm
+    // terracotta border/label palette (rgba(184,92,72,...), #9C5A4B, #8A3B29) that didn't match
+    // the rest of the client journey; this brings it onto the shared navy/gold/neutral system.
+    const techInputStyle = 'border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:12px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box;background:#fff;width:100%';
     // Same red-border-on-error treatment the Client Information fields already use.
     const techFieldStyle = (invalid) => invalid
-      ? techInputStyle.replace('border:1px solid rgba(184,92,72,0.22)', 'border:1px solid #C0504D')
+      ? techInputStyle.replace('border:1px solid rgba(22,35,47,0.14)', 'border:1px solid #C0504D')
       : techInputStyle;
     const validBills = src.bills.filter(b => b > 0).length;
     const hasEnoughData = validBills >= 3 && src.rate > 0;
@@ -8352,7 +8254,7 @@ class Component extends DCLogic {
           onWidthChange: (e) => this.updateRoofPlane(plane.id, 'widthM', e.target.value),
           onRemove: () => this.removeRoofPlane(plane.id),
           removeAriaLabel: 'Remove Roof Side or Plane ' + (index + 1),
-          removeStyle: (ti.roofPlanes || []).length <= 1 ? 'display:none' : 'height:44px;background:none;border:1px solid rgba(184,92,72,.25);border-radius:10px;color:#8A3B29;font:700 11px Inter,sans-serif;padding:0 12px;cursor:pointer'
+          removeStyle: (ti.roofPlanes || []).length <= 1 ? 'display:none' : 'height:44px;background:none;border:1px solid rgba(22,35,47,0.14);border-radius:10px;color:#16232F;font:700 11px Inter,sans-serif;padding:0 12px;cursor:pointer'
         };
       }),
       totalMeasuredRoofAreaDisplay: totalMeasuredRoofArea > 0 ? this.num(totalMeasuredRoofArea, 2) + ' m²' : 'Complete roof dimensions',
@@ -8370,9 +8272,12 @@ class Component extends DCLogic {
       goToNextMissingField: this.goToNextMissingField,
       inspectionBadgeLabel: ti.status === 'completed' ? 'COMPLETED' : (ti.status === 'skipped' ? 'SKIPPED' : 'OPTIONAL'),
       inspectionBadgeStyle: 'font:700 10px Inter,sans-serif;letter-spacing:.05em;padding:5px 11px;border-radius:999px;' + (ti.status === 'completed' ? 'background:#E8F3EC;color:#2E7D5B' : ti.status === 'skipped' ? 'background:#F0EDE5;color:#98A3AD' : 'background:#FBEEEA;color:#B85C48'),
-      techCardStyle: 'background:linear-gradient(180deg,#FFFFFF,#FDF6F4);border:1px solid rgba(184,92,72,0.18);border-radius:18px;padding:26px;box-shadow:0 1px 2px rgba(184,92,72,0.05), 0 14px 28px -24px rgba(184,92,72,0.3)',
-      techCardTitleStyle: 'font:700 13px \'Plus Jakarta Sans\',sans-serif;color:#8A3B29;margin-bottom:14px',
-      techLabelStyle: 'font:600 12px Inter,sans-serif;color:#9C5A4B',
+      // Same white-card chrome as the rest of the client journey (e.g. .fmt-card, energy-card-pad
+      // — border:1px solid rgba(22,35,47,0.1), shadow rgba(22,35,47,...)) instead of the page's
+      // former one-off warm terracotta gradient/border/shadow.
+      techCardStyle: 'background:#fff;border:1px solid rgba(22,35,47,0.10);border-radius:18px;padding:26px;box-shadow:0 1px 2px rgba(22,35,47,0.04), 0 14px 28px -24px rgba(22,35,47,0.28)',
+      techCardTitleStyle: 'font:700 13px \'Plus Jakarta Sans\',sans-serif;color:#16232F;margin-bottom:14px',
+      techLabelStyle: 'font:600 12px Inter,sans-serif;color:#667485',
       techInputStyle: techInputStyle,
       floorsFieldStyle: techFieldStyle(!!(surfacedTechnicalErrors.floors || technicalValidation.floors)),
       floorsAriaInvalid: (surfacedTechnicalErrors.floors || technicalValidation.floors) ? 'true' : 'false',

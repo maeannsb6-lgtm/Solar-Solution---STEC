@@ -2869,6 +2869,17 @@
 </script>
 <script src="./supabase-client.js"></script>
 <script src="./data-service.js"></script>
+<!-- Solar Digital Twin — Phase 1 foundation only (see solar-3d/*.js). Classic scripts, same
+     loading pattern as data-service.js/google-maps-loader.js above: no bundler, no ES modules,
+     nothing here executes or mounts anything until explicitly called. Order matters: loader/core/
+     state-adapter/accessibility/modal-priority are pure definitions; bootstrap (last) is the only
+     one that touches the DOM or network, and only when asked to. -->
+<script src="./solar-3d/solar3d-loader.js"></script>
+<script src="./solar-3d/solar3d-core.js"></script>
+<script src="./solar-3d/solar3d-state-adapter.js"></script>
+<script src="./solar-3d/solar3d-accessibility.js"></script>
+<script src="./solar-3d/solar3d-modal-priority.js"></script>
+<script src="./solar-3d/solar3d-bootstrap.js"></script>
 <script src="./google-maps-loader.js"></script>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
@@ -6354,6 +6365,11 @@ class Component extends DCLogic {
 
   renderVals() {
     const s = this.state;
+    // Read-only notification for the optional Solar Digital Twin 3D layer (solar-3d/*.js) — see
+    // solar3d-state-adapter.js for the full contract. Passes the live state reference for this
+    // one synchronous call only; the adapter copies out a handful of primitive fields and never
+    // stores or forwards this reference. No-op (and zero cost) if the 3D layer isn't loaded.
+    if (window.SolarDigitalTwin) window.SolarDigitalTwin.notifyRender(s);
     // previewFormat is included so the preview modal reads the SAME frozen snapshot the final
     // document and the PDF read. Without it the preview would render from live state and could
     // show figures the generated document does not contain.

@@ -1539,7 +1539,7 @@
                 <div style="min-width:0">
                   <div style="font:700 9px Inter,sans-serif;color:#B9822A;letter-spacing:.07em">{{ option.optionLabel }}</div>
                   <div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:4px">{{ option.title }}</div>
-                  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px"><span style="background:#F0EDE5;color:#3A4756;border-radius:999px;padding:4px 8px;font:700 9px Inter,sans-serif">{{ option.designLabel }}</span><sc-if value="{{ option.isZeroBilling }}" hint-placeholder-val="{{ false }}"><span style="background:#FBF1DC;color:#8A6A22;border-radius:999px;padding:4px 8px;font:700 9px Inter,sans-serif">0 BILLING TARGET</span></sc-if></div>
+                  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px"><span style="background:#EEF3F7;color:#253544;border-radius:999px;padding:4px 8px;font:700 9px Inter,sans-serif">{{ option.equipmentPackageLabel }}</span><span style="background:#F0EDE5;color:#3A4756;border-radius:999px;padding:4px 8px;font:700 9px Inter,sans-serif">{{ option.designLabel }}</span><sc-if value="{{ option.isZeroBilling }}" hint-placeholder-val="{{ false }}"><span style="background:#FBF1DC;color:#8A6A22;border-radius:999px;padding:4px 8px;font:700 9px Inter,sans-serif">0 BILLING TARGET</span></sc-if></div>
                   <div style="font:500 11px/1.5 Inter,sans-serif;color:#667485;margin-top:8px">{{ option.componentSummary }}</div>
                 </div>
                 <div class="option-overview-price" style="text-align:right;min-width:170px">
@@ -1560,6 +1560,7 @@
             <button type="button" class="btn-primary" onClick="{{ onSaveProposalSelection }}" disabled="{{ saveSelectionDisabled }}" style="{{ saveSelectionStyle }}">{{ saveSelectionLabel }}</button>
             <button type="button" class="btn-primary" onClick="{{ goToFinance }}" disabled="{{ continueConfigDisabled }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:13px 22px;cursor:pointer">Continue →</button>
           </div>
+          <sc-if value="{{ showContinueConfigBlocked }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:12px;background:#FBF1DC;border:1px solid rgba(185,130,42,.3);border-radius:11px;padding:11px 14px;font:600 12px/1.5 Inter,sans-serif;color:#8A6A22">{{ continueConfigBlockedMessage }}</div></sc-if>
           <sc-if value="{{ showSavedConfirmation }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top:12px;background:#E8F3EC;border:1px solid rgba(46,125,91,.25);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#215E45">✓ {{ savedConfirmationText }}</div></sc-if>
           <sc-if value="{{ showSelectionDirty }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top:12px;background:#FBF1DC;border:1px solid rgba(185,130,42,.3);border-radius:11px;padding:11px 14px;font:600 12px/1.5 Inter,sans-serif;color:#8A6A22">These options have changed. Save Proposal Selection before continuing so Review and proposal generation use the latest choices.</div></sc-if>
         </section>
@@ -1567,7 +1568,7 @@
 
         <sc-if value="{{ optionEditorOpen }}" hint-placeholder-val="{{ false }}">
         <div style="position:sticky;top:72px;z-index:4;background:#16232F;color:#fff;border-radius:14px;padding:13px 16px;margin-bottom:18px;box-shadow:0 8px 22px rgba(22,35,47,.14);display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap">
-          <div><div style="font:700 9px Inter,sans-serif;color:#E3A73B;letter-spacing:.08em">{{ optionEditorModeLabel }}</div><div style="font:700 13px 'Plus Jakarta Sans',sans-serif;margin-top:3px">{{ optionEditorSystemTypeLabel }} · {{ optionEditorCapacityLabel }}</div></div>
+          <div><div style="font:700 9px Inter,sans-serif;color:#E3A73B;letter-spacing:.08em">{{ optionEditorModeLabel }}</div><div style="font:700 13px 'Plus Jakarta Sans',sans-serif;margin-top:3px">{{ optionEditorSystemTypeLabel }} · {{ optionEditorCapacityLabel }}</div><div style="display:inline-block;margin-top:5px;background:rgba(227,167,59,.18);border:1px solid rgba(227,167,59,.35);border-radius:999px;padding:3px 7px;font:700 9px Inter,sans-serif;color:#F3C76D">{{ optionEditorEquipmentPackageLabel }}</div></div>
           <div style="font:700 11px Inter,sans-serif;color:#D5DDE4">Step {{ optionEditorStep }} of 4</div>
         </div>
         </sc-if>
@@ -1712,6 +1713,7 @@
             </sc-for>
           </div>
 
+          <sc-if value="{{ activeAltIsClassic }}" hint-placeholder-val="{{ true }}">
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
             <button onClick="{{ onUseRecommendedDesign }}" style="{{ recommendedDesignBtnStyle }}">Use Recommended Design</button>
             <button onClick="{{ onCustomizeComponents }}" style="{{ customizeComponentsBtnStyle }}">Customize Components</button>
@@ -1740,6 +1742,7 @@
               <div>Estimated price · ₱{{ activeAltRecommendedPriceDisplay }}</div>
             </div>
           </div>
+          </sc-if>
 
           <sc-if value="{{ activeAltIsHuawei }}" hint-placeholder-val="{{ false }}">
             <div style="background:#F7F8F8;border:1px solid rgba(22,35,47,0.08);border-radius:14px;padding:18px 20px;margin-bottom:18px">
@@ -4843,11 +4846,16 @@ class Component extends DCLogic {
     const capacityKw = this.capacityKwOf(capacity, s);
     const isRecommendedCapacity = capacity !== 'custom' && capacity !== 'zero_billing' && capacity === recommendedDisplayKw;
     const tier = (capacityKw === 3 || capacityKw === 6 || capacityKw === 10) ? capacityKw : null;
-    const needsCustomAssessment = capacity === 'custom' || tier === null || (isRecommendedCapacity && isInvalidRange);
+    // A Huawei profile is keyed to the selected nominal package (3/6/10 kW), not to the
+    // panel-array engineering value (for example, 10 × 630 W = 6.3 kWp for a 6 kW package).
+    // Classic tier and pricing resolution intentionally remain exactly as they were.
+    const huaweiTier = cfg.equipmentPackage === 'huawei' ? this.huaweiProfileTier(capacity, capacityKw) : null;
+    const profileTier = cfg.equipmentPackage === 'huawei' ? huaweiTier : tier;
+    const needsCustomAssessment = capacity === 'custom' || profileTier === null || (isRecommendedCapacity && isInvalidRange);
     const zeroBillingAssessment = capacity === 'zero_billing' ? this.getZeroBillingTarget(s) : null;
     // The inverter quantity comes from THIS alternative's own config, never from a shared
     // top-level value — see emptyAltConfig().
-    const boq = this.buildBoq(capacityKw, systemType, needsCustomAssessment ? null : tier, s, cfg.inverterQty, cfg);
+    const boq = this.buildBoq(capacityKw, systemType, needsCustomAssessment ? null : profileTier, s, cfg.inverterQty, cfg);
 
     // Savings/payback use the EXISTING energy model unchanged. Only the investment differs
     // between alternatives, so payback moves with price while monthly savings does not — the
@@ -4885,7 +4893,9 @@ class Component extends DCLogic {
     if (cfg.equipmentPackage === 'huawei' && boq.unavailable) blocking.push('Huawei package is not yet configured for this system size. Please use Solar Solutions Standard or select a supported Huawei configuration.');
 
     if (!(capacityKw > 0)) blocking.push('Enter a valid positive system size in kW for this alternative.');
-    if (!boq.excelAligned) blocking.push('The supplied BOQ workbook has exact pricing tables only for 3 kW, 6 kW, and 10 kW. Select one of those capacities so no unsupported pricing formula is used.');
+    // The Standard path alone uses the legacy workbook-alignment flag. Huawei has its own
+    // validated profile BOQ, so a valid Huawei 3/6/10 kW option must not inherit this gate.
+    if (cfg.equipmentPackage !== 'huawei' && !boq.excelAligned) blocking.push('The supplied BOQ workbook has exact pricing tables only for 3 kW, 6 kW, and 10 kW. Select one of those capacities so no unsupported pricing formula is used.');
     if (c.hasUnpricedItem) blocking.push('One or more selected products have no confirmed price. An administrator must set a price in Admin / Engineering before this alternative can be proposed.');
     if (systemType !== 'hybrid' && (cfg.batteries || []).length) blocking.push('Batteries are not supported on an On-Grid system. Remove them or switch this proposal to Hybrid.');
 
@@ -4924,6 +4934,7 @@ class Component extends DCLogic {
         systemType: a.systemType,
         capacity: a.capacity,
         capacityKw: a.capacityKw,
+        equipmentPackage: a.equipmentPackage || 'classic',
         configurationMode: a.configurationMode,
         price: a.pricing && a.pricing.finalProposalPrice,
         panels: ((a.cart && a.cart.panels) || []).map(l => [l.id, l.qty, l.unitPrice]),
@@ -5228,6 +5239,19 @@ class Component extends DCLogic {
   setAltEquipmentPackage = (key, equipmentPackage) => key === '__draft__'
     ? this.selectDraftEquipmentPackage(equipmentPackage)
     : this.updateAltConfig(key, cfg => ({ ...cfg, equipmentPackage: equipmentPackage === 'huawei' ? 'huawei' : 'classic' }));
+
+  huaweiProfileTier(capacity, capacityKw) {
+    const nominal = Number(capacity);
+    if (nominal === 3 || nominal === 6 || nominal === 10) return nominal;
+    // A saved engineering capacity can carry the PV array size (e.g. 6.3 kWp) instead of
+    // the nominal selected package. Resolve only these known array equivalents to the same
+    // validated Huawei profiles; all other values remain unsupported.
+    const arrayKw = Number(capacityKw);
+    if (Math.abs(arrayKw - 3.15) < 0.01) return 3;
+    if (Math.abs(arrayKw - 6.3) < 0.01) return 6;
+    if (Math.abs(arrayKw - 10.08) < 0.01) return 10;
+    return null;
+  }
 
   HUAWEI_BOQ_PROFILES = {
     3: { version: 'huawei-v1', panelCount: 5, inverter: { model: 'HUAWEI SUN2000-3K-LB0', qty: 1, cost: 35477.32 }, battery: { controller: 'Huawei LUNA2000-5KW-C0', controllerQty: 1, controllerCost: 35783.38, model: 'Huawei LUNA2000-5-E0', qty: 1, cost: 91524.37 }, backup: { model: 'Huawei Backup Box B0 5000 VA', qty: 1, cost: 6447.10 }, target: 401388.51 },
@@ -7568,6 +7592,7 @@ class Component extends DCLogic {
         return {
           optionLabel: 'OPTION ' + (index + 1),
           title: capLabel + ' · ' + (a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid'),
+          equipmentPackageLabel: (a.equipmentPackage || 'classic') === 'huawei' ? 'Huawei Integrated' : 'Solar Solutions Standard',
           designLabel: a.configurationMode === 'custom' ? 'CUSTOMIZED' : 'RECOMMENDED DESIGN',
           componentSummary: panelQty + ' panels · ' + inverterQty + ' inverter' + (inverterQty === 1 ? '' : 's') + (a.systemType === 'hybrid' ? ' · ' + batteryQty + ' battery' + (batteryQty === 1 ? '' : 'ies') : ' · No battery'),
           priceDisplay: this.num(a.pricing && a.pricing.finalProposalPrice, 0),
@@ -7589,6 +7614,7 @@ class Component extends DCLogic {
       onCancelDeleteOption: this.cancelDeleteConfiguredOption,
       currentOptionReviewRows: activeAlt ? [
         { label: 'System Type', value: activeAlt.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid' },
+        { label: 'Equipment Package', value: activeAlt.equipmentPackage === 'huawei' ? 'Huawei Integrated' : 'Solar Solutions Standard' },
         { label: activeAlt.capacity === 'zero_billing' ? 'Capacity Goal' : 'Capacity', value: activeAlt.capacity === 'zero_billing' ? '0 Billing Target · ' + this.num(activeAlt.capacityKw, activeAlt.capacityKw % 1 === 0 ? 0 : 1) + ' kW design' : (activeAlt.capacity === 'custom' ? this.num(activeAlt.capacityKw, 1) + ' kW Custom' : activeAlt.capacity + ' kW') },
         { label: 'PV Capacity', value: this.num(activeAlt.boq.components.panelCustomized ? activeAlt.boq.components.totalPanelKwp : activeAlt.boq.pkg.designKwp, 2) + ' kWp' },
         { label: 'Panels', value: activeAlt.boq.components.panelCustomized ? (activeAltCfg.panels || []).map(l => this.normalizeCartQty(l.qty) + ' × ' + l.model).join(' · ') : activeAlt.boq.pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W' },
@@ -7706,6 +7732,8 @@ class Component extends DCLogic {
       // --- save / dirty state ---
       saveSelectionLabel: hasSavedSelection ? 'Update Saved Selection' : 'Save Proposal Selection',
       continueConfigDisabled: !savedGate.ok,
+      showContinueConfigBlocked: !savedGate.ok && !!savedGate.message,
+      continueConfigBlockedMessage: savedGate.message || '',
       saveSelectionDisabled: configuredOptions.length === 0 || configuredOptions.length > this.MAX_PROPOSAL_ALTERNATIVES || anyBlocking || s.optionEditorOpen,
       saveSelectionStyle: (configuredOptions.length === 0 || anyBlocking || s.optionEditorOpen)
         ? 'background:#E7E2D8;color:#98A3AD;font:700 14px \'Plus Jakarta Sans\',sans-serif;border:none;border-radius:12px;padding:14px 28px;cursor:not-allowed;width:100%;max-width:340px'
@@ -7724,12 +7752,13 @@ class Component extends DCLogic {
           key: a.key,
           label: 'Current Option — ' + (a.capacity === 'zero_billing' ? '0 Billing Target · ' + this.num(a.capacityKw, 1) + ' kW design' : (a.capacity === 'custom' ? this.num(a.capacityKw, a.capacityKw % 1 === 0 ? 0 : 1) + ' kW Custom' : a.capacity + ' kW')),
           // Each tab states capacity, system type, design mode and save state at a glance.
-          statusLine: (a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid') + ' · ' + (cfg.mode === 'custom' ? 'Customized' : 'Recommended') + ' · ' + (isSaved ? 'Saved' : 'Unsaved'),
+          statusLine: (a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid') + ' · ' + ((a.equipmentPackage || 'classic') === 'huawei' ? 'Huawei Integrated' : 'Solar Solutions Standard') + ' · ' + (cfg.mode === 'custom' ? 'Customized' : 'Recommended') + ' · ' + (isSaved ? 'Saved' : 'Unsaved'),
           isActive: a.key === activeAltKey,
           onClick: () => this.setActiveAlt(a.key),
           style: 'cursor:pointer;border-radius:11px;padding:10px 16px;border:1.5px solid ' + (a.key === activeAltKey ? '#E3A73B' : 'rgba(22,35,47,0.12)') + ';background:' + (a.key === activeAltKey ? '#FBF1DC' : '#fff')
         };
       }),
+      optionEditorEquipmentPackageLabel: (optionDraft.equipmentPackage || 'classic') === 'huawei' ? 'Huawei Integrated' : 'Solar Solutions Standard',
       activeAltRecommendedDesignTitle: activeAlt ? ('Solar Solutions Recommended Design — ' + (activeAlt.capacity === 'zero_billing' ? '0 Billing Target · ' + this.num(activeAlt.capacityKw, 1) + ' kW' : (activeAlt.capacity === 'custom' ? this.num(activeAlt.capacityKw, activeAlt.capacityKw % 1 === 0 ? 0 : 1) : activeAlt.capacity) + ' kW')) : 'Solar Solutions Recommended Design',
       activeAltDesignLabel: activeAltCfg.mode === 'custom' ? 'CLIENT CUSTOMIZED DESIGN' : 'SOLAR SOLUTIONS RECOMMENDED DESIGN',
       activeAltDesignBadgeStyle: 'font:700 9px Inter,sans-serif;padding:5px 10px;border-radius:999px;white-space:nowrap;' + (activeAltCfg.mode === 'custom' ? 'background:#E8F3EC;color:#215E45' : 'background:#E3A73B;color:#16232F'),
@@ -8025,6 +8054,7 @@ class Component extends DCLogic {
       // global stepper repriced every option at once, which is why it was also a second,
       // competing place to set a quantity the per-option cart already owns.
       activeAltInverterQty: activeAltPkgInverter ? activeAltPkgInverter.qty : 0,
+      activeAltIsClassic: !!activeAlt && activeAlt.equipmentPackage !== 'huawei',
       activeAltIsHuawei: !!activeAlt && activeAlt.equipmentPackage === 'huawei',
       activeAltIsCustomClassic: !!activeAlt && activeAlt.equipmentPackage !== 'huawei' && activeAlt.configurationMode === 'custom',
       activeAltIsHuaweiUnavailable: !!activeAlt && activeAlt.equipmentPackage === 'huawei' && !!activeAlt.boq.unavailable,

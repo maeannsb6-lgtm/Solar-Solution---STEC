@@ -70,6 +70,7 @@
     #comparison-page{width:100%!important;margin:0!important;padding:24px 18px!important;border-radius:0!important}
     #comparison-page .comparison-grid{grid-template-columns:1fr!important;max-width:520px!important;gap:28px!important}
     #comparison-page .comparison-facts{flex-direction:column!important;gap:6px!important}
+    .admin-drawer{width:100vw!important;min-width:0!important}
   }
 
   /* ============ GENERATE PROPOSAL — format cards + proposal preview modal ============
@@ -2173,12 +2174,13 @@
   </sc-if>
 
   <sc-if value="{{ showAdminAndAllowed }}" hint-placeholder-val="{{ false }}">
-  <div class="admin-drawer" data-noprint style="position:fixed;top:0;right:0;height:100vh;width:640px;max-width:96vw;background:#fff;z-index:50;box-shadow:-12px 0 40px rgba(0,0,0,0.2);padding:28px 26px;overflow-y:auto;box-sizing:border-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-      <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F">Admin / Engineering</div>
+  <div class="admin-drawer" data-noprint style="position:fixed;top:0;right:0;height:100vh;width:calc(100vw - 250px);min-width:720px;max-width:none;background:#F7F7F4;z-index:50;box-shadow:-12px 0 40px rgba(11,31,46,.18);overflow-y:auto;box-sizing:border-box">
+    <div style="position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #E5E7EB;padding:26px 34px 20px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px">
+      <div><div style="font:700 10px Inter,sans-serif;color:#B9822A;letter-spacing:.1em">SOLAR SOLUTIONS · ADMINISTRATION</div><div style="font:700 25px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:5px">Engineering Control Center</div><div style="font:400 13px Inter,sans-serif;color:#667485;margin-top:5px">Manage recommendation rules, verified pricing, products, imports, and system records.</div></div>
       <button class="drawer-close" onClick="{{ closeAdminPanel }}" aria-label="Close Admin / Engineering" style="background:none;border:none;color:#98A3AD;font:600 22px Inter,sans-serif;cursor:pointer;line-height:1">×</button>
     </div>
 
+    <div style="padding:28px 34px 42px;max-width:1400px;margin:0 auto">
     <!-- Not signed in as an active admin: show the login form, nothing else. -->
     <sc-if value="{{ isAdminNotAuthenticated }}" hint-placeholder-val="{{ true }}">
     <div>
@@ -2200,20 +2202,39 @@
     <!-- Signed in as an active admin -->
     <sc-if value="{{ isAdminAuthenticated }}" hint-placeholder-val="{{ false }}">
     <div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 18px">
-        <span style="font:500 12px Inter,sans-serif;color:#667485">Signed in as {{ adminEmailDisplay }}</span>
-        <button onClick="{{ adminLogout }}" style="background:#F0EDE5;color:#3A4756;font:700 11px Inter,sans-serif;border:none;border-radius:8px;padding:7px 12px;cursor:pointer">Log Out</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:2px 0 22px;padding:14px 16px;background:#fff;border:1px solid rgba(22,35,47,.09);border-radius:12px">
+        <div><div style="font:700 11px Inter,sans-serif;color:#16232F">Admin access</div><div style="font:500 12px Inter,sans-serif;color:#667485;margin-top:3px">{{ adminEmailDisplay }}</div></div>
+        <button onClick="{{ adminLogout }}" style="background:#F0EDE5;color:#3A4756;font:700 11px Inter,sans-serif;border:none;border-radius:8px;padding:8px 13px;cursor:pointer">Log out</button>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
+      <div role="tablist" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px;padding:6px;background:#ECEDEB;border-radius:12px">
+        <button onClick="{{ setAdminTabOverview }}" style="{{ adminTabBtnStyle(isAdminTabOverview) }}">Overview</button>
         <button onClick="{{ setAdminTabRules }}" style="{{ adminTabBtnStyle(isAdminTabRules) }}">Recommendation Rules</button>
-        <button onClick="{{ setAdminTabPricing }}" style="{{ adminTabBtnStyle(isAdminTabPricing) }}">Pricing</button>
+        <button onClick="{{ setAdminTabPricing }}" style="{{ adminTabBtnStyle(isAdminTabPricing) }}">Pricing Packages</button>
         <button onClick="{{ setAdminTabProducts }}" style="{{ adminTabBtnStyle(isAdminTabProducts) }}">Products</button>
-        <button onClick="{{ setAdminTabAudit }}" style="{{ adminTabBtnStyle(isAdminTabAudit) }}">Audit Log</button>
         <button onClick="{{ setAdminTabExcel }}" style="{{ adminTabBtnStyle(isAdminTabExcel) }}">Excel Import</button>
+        <button onClick="{{ setAdminTabAudit }}" style="{{ adminTabBtnStyle(isAdminTabAudit) }}">Audit Log</button>
       </div>
 
       <sc-if value="{{ hasAdminMessage }}" hint-placeholder-val="{{ false }}">
         <p style="margin:0 0 14px;font:600 12px Inter,sans-serif;color:#933333;background:#FBEAEA;border:1px solid #E8B4B4;border-radius:10px;padding:10px 14px">{{ adminMessage }}</p>
+      </sc-if>
+
+      <!-- Overview: a visual summary of the existing backend data only. -->
+      <sc-if value="{{ isAdminTabOverview }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:18px;flex-wrap:wrap">
+          <div><div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F">Engineering Overview</div><p style="margin:5px 0 0;font:500 13px/1.5 Inter,sans-serif;color:#667485">Live controls for verified packages, equipment data, and recommendation rules.</p></div>
+          <button onClick="{{ setAdminTabPricing }}" style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 14px;cursor:pointer">Manage pricing packages</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;margin-bottom:22px">
+          <div style="background:#16232F;border-radius:14px;padding:17px;color:#fff"><div style="font:600 10px Inter,sans-serif;letter-spacing:.08em;color:#BFC8D1">PACKAGE PRICING</div><div style="font:800 25px 'Plus Jakarta Sans',sans-serif;margin-top:8px">{{ adminOverviewPackageCount }}</div><div style="font:500 11px Inter,sans-serif;color:#C6D0D9;margin-top:4px">verified package records</div></div>
+          <div style="background:#fff;border:1px solid rgba(22,35,47,.09);border-radius:14px;padding:17px"><div style="font:600 10px Inter,sans-serif;letter-spacing:.08em;color:#8793A0">PRODUCT CATALOG</div><div style="font:800 25px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:8px">{{ adminOverviewProductCount }}</div><div style="font:500 11px Inter,sans-serif;color:#667485;margin-top:4px">equipment records</div></div>
+          <div style="background:#fff;border:1px solid rgba(22,35,47,.09);border-radius:14px;padding:17px"><div style="font:600 10px Inter,sans-serif;letter-spacing:.08em;color:#8793A0">RECOMMENDATION RULES</div><div style="font:800 25px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:8px">{{ adminOverviewRuleCount }}</div><div style="font:500 11px Inter,sans-serif;color:#667485;margin-top:4px">configured ranges</div></div>
+          <div style="background:#FBF6EA;border:1px solid rgba(185,130,42,.22);border-radius:14px;padding:17px"><div style="font:600 10px Inter,sans-serif;letter-spacing:.08em;color:#A56E19">SYSTEM STATUS</div><div style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:11px">{{ adminOverviewStatus }}</div><div style="font:500 11px Inter,sans-serif;color:#667485;margin-top:7px">based on loaded pricing data</div></div>
+        </div>
+        <div style="background:#fff;border:1px solid rgba(22,35,47,.09);border-radius:16px;overflow:hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 20px;border-bottom:1px solid rgba(22,35,47,.08);flex-wrap:wrap"><div><div style="font:800 15px 'Plus Jakarta Sans',sans-serif;color:#16232F">Verified Package Pricing</div><div style="font:500 12px Inter,sans-serif;color:#667485;margin-top:4px">The same records used by the proposal builder. Edit controls remain in Pricing Packages.</div></div><button onClick="{{ newPricingDraft }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 14px;cursor:pointer">+ Add package</button></div>
+          <sc-for list="{{ adminPricingRows }}" as="p" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:minmax(130px,1fr) minmax(150px,1fr) 110px;gap:14px;align-items:center;padding:14px 20px;border-bottom:1px solid rgba(22,35,47,.06)"><div><div style="font:800 14px Inter,sans-serif;color:#16232F">{{ p.systemLabel }}</div><div style="font:500 11px Inter,sans-serif;color:#8793A0;margin-top:4px">{{ p.detail }}</div></div><div style="font:800 15px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ p.totalDisplay }}</div><div><span style="{{ p.activeStyle }}">{{ p.activeLabel }}</span></div></div></sc-for>
+        </div>
       </sc-if>
 
       <!-- Recommendation Rules -->
@@ -2254,7 +2275,7 @@
       <!-- Pricing -->
       <sc-if value="{{ isAdminTabPricing }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <div style="font:700 13px Inter,sans-serif;color:#16232F">Verified Package Pricing</div>
+          <div><div style="font:800 20px 'Plus Jakarta Sans',sans-serif;color:#16232F">Verified Package Pricing</div><div style="font:500 12px Inter,sans-serif;color:#667485;margin-top:4px">Approved pricing records used in the proposal builder.</div></div>
           <button onClick="{{ newPricingDraft }}" style="background:#16232F;color:#fff;font:700 11px Inter,sans-serif;border:none;border-radius:8px;padding:7px 12px;cursor:pointer">+ Add Package</button>
         </div>
         <sc-for list="{{ adminPricingRows }}" as="p" hint-placeholder-count="3">
@@ -2364,6 +2385,7 @@
       </sc-if>
     </div>
     </sc-if>
+    </div>
   </div>
   </sc-if>
 
@@ -3091,7 +3113,7 @@ class Component extends DCLogic {
     adminLoginPassword: '',
     adminLoginError: '',
     adminLoginBusy: false,
-    adminTab: 'rules',
+    adminTab: 'overview',
     adminBusy: false,
     adminMessage: '',
     adminRulesList: [],
@@ -7431,20 +7453,26 @@ class Component extends DCLogic {
 
       // --- Admin tabs ---
       adminTab: s.adminTab,
+      isAdminTabOverview: s.adminTab === 'overview',
       isAdminTabRules: s.adminTab === 'rules',
       isAdminTabPricing: s.adminTab === 'pricing',
       isAdminTabProducts: s.adminTab === 'products',
       isAdminTabAudit: s.adminTab === 'audit',
       isAdminTabExcel: s.adminTab === 'excel',
+      setAdminTabOverview: this.setAdminTab('overview'),
       setAdminTabRules: this.setAdminTab('rules'),
       setAdminTabPricing: this.setAdminTab('pricing'),
       setAdminTabProducts: this.setAdminTab('products'),
       setAdminTabAudit: this.setAdminTab('audit'),
       setAdminTabExcel: this.setAdminTab('excel'),
-      adminTabBtnStyle: (active) => 'font:700 11px Inter,sans-serif;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;' + (active ? 'background:#16232F;color:#fff' : 'background:#F0EDE5;color:#3A4756'),
+      adminTabBtnStyle: (active) => 'font:700 11px Inter,sans-serif;border:none;border-radius:8px;padding:9px 12px;cursor:pointer;transition:background .15s ease;' + (active ? 'background:#16232F;color:#fff;box-shadow:0 2px 5px rgba(22,35,47,.16)' : 'background:transparent;color:#526170'),
       adminMessage: s.adminMessage,
       hasAdminMessage: !!s.adminMessage,
       adminBusy: s.adminBusy,
+      adminOverviewPackageCount: (s.adminPricingList || []).length,
+      adminOverviewProductCount: (s.adminProductsList || []).length,
+      adminOverviewRuleCount: (s.adminRulesList || []).length,
+      adminOverviewStatus: (s.adminPricingList || []).length ? 'Operational' : 'Needs pricing data',
 
       // --- Recommendation Rules ---
       adminRulesRows: (s.adminRulesList || []).map(r => ({
@@ -7463,6 +7491,11 @@ class Component extends DCLogic {
       adminPricingRows: (s.adminPricingList || []).map(p => ({
         id: p.id, summary: this.num(p.system_kw, 0) + ' kW — ₱' + this.num(p.total_price, 0),
         detail: 'base ₱' + this.num(p.base_price, 0) + ' + install ₱' + this.num(p.installation_price, 0) + ' + other ₱' + this.num(p.additional_costs, 0),
+        systemLabel: this.num(p.system_kw, 0) + ' kW system',
+        baseDisplay: this.num(p.base_price, 0),
+        installDisplay: this.num(p.installation_price, 0),
+        additionalDisplay: this.num(p.additional_costs, 0),
+        totalDisplay: this.num(p.total_price, 0),
         activeLabel: p.active ? 'Active' : 'Disabled',
         activeStyle: 'font:700 10px Inter,sans-serif;padding:3px 8px;border-radius:999px;' + (p.active ? 'background:#E8F3EC;color:#2E7D5B' : 'background:#F0EDE5;color:#98A3AD'),
         onEdit: this.editPricingDraft(p), onDelete: this.deletePricing(p.id),

@@ -3557,7 +3557,7 @@ class Component extends DCLogic {
     { rating: 10, model: 'SKYWORTH On Grid Inverter 10 kW Single Phase', cost: 45000 }
   ];
   // Exact data model transcribed from the BOQ and SIZING sheets in STEC -BOQ (3).xlsx.
-  // q is [3 kW, 6 kW, 10 kW]. qh/qg preserve the workbook's separate Hybrid/Grid-Tied columns.
+  // q is [3 kW, 6 kW, 10 kW]. qh/qg preserve the workbook's separate Hybrid/On-Grid columns.
   // Every normal line uses BOQ I/J = unit cost × quantity × (1 + U2), where U2 is 35%.
   BOQ_EXCEL_PROFIT_RATE = 0.35;
   BOQ_EXCEL_SECTIONS = [
@@ -3640,8 +3640,8 @@ class Component extends DCLogic {
     { id: 'inv-sofar-8k', brand: 'Sofar', model: 'Sofar Hybrid Inverter HYD-8K-LS1-PRO', ratingKw: 8, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 56000 },
     { id: 'inv-sofar-10k', brand: 'Sofar', model: 'Sofar Hybrid Inverter HYD-10K-LS1-PRO', ratingKw: 10, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 68000 },
     { id: 'inv-sofar-12k', brand: 'Sofar', model: 'Sofar Hybrid Inverter HYD-12K-LS1-PRO', ratingKw: 12, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 79000 },
-    { id: 'inv-fox-grid-6k', brand: 'FOX ESS', model: 'FOX ESS 6KW GRID-TIED Inverter', ratingKw: 6, phase: null, systems: ['ongrid'], unitPrice: 31000 },
-    { id: 'inv-fox-grid-8k', brand: 'FOX ESS', model: 'FOX ESS 8KW GRID-TIED Inverter', ratingKw: 8, phase: null, systems: ['ongrid'], unitPrice: 46000 },
+    { id: 'inv-fox-grid-6k', brand: 'FOX ESS', model: 'FOX ESS 6KW On-Grid Inverter', ratingKw: 6, phase: null, systems: ['ongrid'], unitPrice: 31000 },
+    { id: 'inv-fox-grid-8k', brand: 'FOX ESS', model: 'FOX ESS 8KW On-Grid Inverter', ratingKw: 8, phase: null, systems: ['ongrid'], unitPrice: 46000 },
     { id: 'inv-fox-hybrid-6k', brand: 'FOX ESS', model: 'FOX ESS 6KW Hybrid Inverter', ratingKw: 6, phase: null, systems: ['hybrid'], unitPrice: 56500 },
     { id: 'inv-fox-hybrid-8k', brand: 'FOX ESS', model: 'FOX ESS 8KW Hybrid Inverter', ratingKw: 8, phase: null, systems: ['hybrid'], unitPrice: 78500 },
     { id: 'inv-fox-hybrid-10k', brand: 'FOX ESS', model: 'FOX ESS 10KW Hybrid Inverter', ratingKw: 10, phase: null, systems: ['hybrid'], unitPrice: 82000 },
@@ -5276,11 +5276,11 @@ class Component extends DCLogic {
   }
 
   // Validated Huawei profiles transcribed from the supplied BOQ workbook.
-  // Hybrid includes LUNA/backup. Grid-Tied is a separate no-battery package.
+  // Hybrid includes LUNA/backup. On-Grid is a separate no-battery package.
   HUAWEI_GRID_TIED_BOQ_PROFILES = {
-    3: { version: 'huawei-grid-v1', panelCount: 5, inverter: { model: 'HUAWEI SUN2000-3KTL-L1 Inverter', qty: 2, cost: 24500 }, battery: { controller: 'Not included (Grid-Tied)', controllerQty: 0, controllerCost: 0, model: 'Not included', qty: 0, cost: 0 }, backup: { model: 'Not included (Grid-Tied)', qty: 0, cost: 0 }, target: 233539.27 },
-    6: { version: 'huawei-grid-v1', panelCount: 10, inverter: { model: 'HUAWEI SUN2000-3KTL-L1 Inverter', qty: 2, cost: 24500 }, battery: { controller: 'Not included (Grid-Tied)', controllerQty: 0, controllerCost: 0, model: 'Not included', qty: 0, cost: 0 }, backup: { model: 'Not included (Grid-Tied)', qty: 0, cost: 0 }, target: 302600.26 },
-    10: { version: 'huawei-grid-v1', panelCount: 16, inverter: { model: 'HUAWEI SUN2000-5KTL-L1 Inverter', qty: 2, cost: 39800 }, battery: { controller: 'Not included (Grid-Tied)', controllerQty: 0, controllerCost: 0, model: 'Not included', qty: 0, cost: 0 }, backup: { model: 'Not included (Grid-Tied)', qty: 0, cost: 0 }, target: 438797.98 }
+    3: { version: 'huawei-on-grid-v1', panelCount: 5, inverter: { model: 'HUAWEI SUN2000-3KTL-L1 Inverter', qty: 2, cost: 24500 }, battery: { controller: 'Not included (On-Grid)', controllerQty: 0, controllerCost: 0, model: 'Not included', qty: 0, cost: 0 }, backup: { model: 'Not included (On-Grid)', qty: 0, cost: 0 }, target: 233539.27 },
+    6: { version: 'huawei-on-grid-v1', panelCount: 10, inverter: { model: 'HUAWEI SUN2000-3KTL-L1 Inverter', qty: 2, cost: 24500 }, battery: { controller: 'Not included (On-Grid)', controllerQty: 0, controllerCost: 0, model: 'Not included', qty: 0, cost: 0 }, backup: { model: 'Not included (On-Grid)', qty: 0, cost: 0 }, target: 302600.26 },
+    10: { version: 'huawei-on-grid-v1', panelCount: 16, inverter: { model: 'HUAWEI SUN2000-5KTL-L1 Inverter', qty: 2, cost: 39800 }, battery: { controller: 'Not included (On-Grid)', controllerQty: 0, controllerCost: 0, model: 'Not included', qty: 0, cost: 0 }, backup: { model: 'Not included (On-Grid)', qty: 0, cost: 0 }, target: 438797.98 }
   };
   HUAWEI_BOQ_PROFILES = {
     3: { version: 'huawei-v1', panelCount: 5, inverter: { model: 'HUAWEI SUN2000-3K-LB0', qty: 1, cost: 35477.32 }, battery: { controller: 'Huawei LUNA2000-5KW-C0', controllerQty: 1, controllerCost: 35783.38, model: 'Huawei LUNA2000-5-E0', qty: 1, cost: 91524.37 }, backup: { model: 'Huawei Backup Box B0 5000 VA', qty: 1, cost: 6447.10 }, target: 401388.51 },
@@ -5294,13 +5294,13 @@ class Component extends DCLogic {
     if (!isHybrid) {
       const rawLines = [
         { label: 'Solar panels', detail: p.panelCount + ' x ' + this.PANEL.title, amount: p.panelCount * this.PANEL.unitCost },
-        { label: 'Huawei Grid-Tied inverter', detail: p.inverter.qty + ' x ' + p.inverter.model, amount: p.inverter.qty * p.inverter.cost },
-        { label: 'Grid-Tied mounting, protection, wiring, labor and commissioning', detail: 'Validated Grid-Tied Huawei BOQ allowances', amount: 0 }
+        { label: 'Huawei On-Grid inverter', detail: p.inverter.qty + ' x ' + p.inverter.model, amount: p.inverter.qty * p.inverter.cost },
+        { label: 'On-Grid mounting, protection, wiring, labor and commissioning', detail: 'Validated On-Grid Huawei BOQ allowances', amount: 0 }
       ];
       const targetVatEx = p.target / (1 + s.vatRatePct / 100);
       rawLines[2].amount = Math.max(0, targetVatEx - rawLines[0].amount - rawLines[1].amount);
       const inverter = { rating: tier, brand: 'HUAWEI', model: p.inverter.model, qty: p.inverter.qty, cost: p.inverter.cost };
-      const pkg = { verified: true, panelCount: p.panelCount, designKwp: p.panelCount * this.PANEL.wattage / 1000, hybridInverter: inverter, gridInverter: inverter, battery: { qty: 0, model: 'No battery (Grid-Tied)', spec: 'Grid-Tied Huawei configuration', unitCost: 0 }, huaweiProfile: p };
+      const pkg = { verified: true, panelCount: p.panelCount, designKwp: p.panelCount * this.PANEL.wattage / 1000, hybridInverter: inverter, gridInverter: inverter, battery: { qty: 0, model: 'No battery (On-Grid)', spec: 'On-Grid Huawei configuration', unitCost: 0 }, huaweiProfile: p };
       return { huawei: true, unavailable: false, verified: true, tier, huaweiProfile: p, huaweiSystemType: 'ongrid', pkg, wiring: { acMeters: 0, dcMeters: 0, acRate: 0, dcRate: 0, acLineCost: 0, dcLineCost: 0, acAllowance: 0, dcAllowance: 0, acBasis: 'profile', dcBasis: 'profile', hasMeasuredRun: false }, components: { panelCustomized: false, inverterCustomized: false, batteryCustomized: false, hasUnpricedItem: false, componentDelta: 0 }, vatExclusive: targetVatEx, vatInclusive: p.target, finalProposalPrice: p.target, lines: rawLines };
     }
     const rawLines = [
@@ -6611,7 +6611,7 @@ class Component extends DCLogic {
     const panel = { brand: this.PANEL.brand, model: this.PANEL.model, wattage: this.getEffectivePanelWattage(), efficiency: 21.5, count: pkgData.panelCount };
     const inverter = isHybrid
       ? { brand: pkgData.hybridInverter.brand, model: pkgData.hybridInverter.model, qty: pkgData.hybridInverter.qty, ratedPower: selectedKw * 1000, maxPvInput: selectedKw * 1500 }
-      : { brand: 'Approved Grid-Tied', model: pkgData.gridInverter.model, qty: pkgData.gridInverter.qty, ratedPower: selectedKw * 1000, maxPvInput: selectedKw * 1500 };
+      : { brand: 'Approved On-Grid', model: pkgData.gridInverter.model, qty: pkgData.gridInverter.qty, ratedPower: selectedKw * 1000, maxPvInput: selectedKw * 1500 };
     const modeBtn = (active) => active
       ? 'background:#E3A73B;color:#16232F;font:700 12px Inter,sans-serif;border:none;border-radius:10px;padding:9px 16px;cursor:pointer'
       : 'background:rgba(255,255,255,0.08);color:#B7C0C9;font:600 12px Inter,sans-serif;border:1px solid rgba(255,255,255,0.14);border-radius:10px;padding:9px 16px;cursor:pointer';
@@ -6930,7 +6930,7 @@ class Component extends DCLogic {
         boqSections,
         showExcelBoq: boqSections.length > 0,
         boqProjectDisplay: src.customer.project || '—',
-        boqSystemTypeDisplay: a.systemType === 'hybrid' ? 'Hybrid' : 'Grid-Tied',
+        boqSystemTypeDisplay: a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid',
         boqBatteryCapacityDisplay: batterySpecDisplay,
         boqClientDisplay: src.customer.name || '—',
         boqLocationDisplay: src.customer.location || '—',
@@ -6998,7 +6998,7 @@ class Component extends DCLogic {
           ratedPower: docKw * 1000, maxPvInput: docKw * 1500
         }
       : (hsBoq
-        ? { brand: hsBoq.inverter.brand || (headlineSavedAlt.systemType === 'hybrid' ? 'Solis' : 'Approved Grid-Tied'), model: hsBoq.inverter.model, qty: hsBoq.inverter.qty, ratedPower: docKw * 1000, maxPvInput: docKw * 1500 }
+        ? { brand: hsBoq.inverter.brand || (headlineSavedAlt.systemType === 'hybrid' ? 'Solis' : 'Approved On-Grid'), model: hsBoq.inverter.model, qty: hsBoq.inverter.qty, ratedPower: docKw * 1000, maxPvInput: docKw * 1500 }
         : inverter);
     const docBatteryDisplay = hsBatteryLines.length
       ? hsBatteryLines.map(l => this.normalizeCartQty(l.qty) + ' × ' + l.model).join(' · ')
@@ -8112,7 +8112,7 @@ class Component extends DCLogic {
       activeAltIsCustomClassic: !!activeAlt && activeAlt.equipmentPackage !== 'huawei' && activeAlt.configurationMode === 'custom',
       activeAltIsHuaweiUnavailable: !!activeAlt && activeAlt.equipmentPackage === 'huawei' && !!activeAlt.boq.unavailable,
       activeAltHuaweiCapacityLabel: activeAlt ? this.num(activeAlt.capacityKw, activeAlt.capacityKw % 1 === 0 ? 0 : 1) + ' kW' : '',
-      activeAltHuaweiSystemTypeLabel: activeAlt && activeAlt.systemType === 'ongrid' ? 'Grid-Tied' : 'Hybrid',
+      activeAltHuaweiSystemTypeLabel: activeAlt && activeAlt.systemType === 'ongrid' ? 'On-Grid' : 'Hybrid',
       activeAltHuaweiTotalDisplay: activeAlt && activeAlt.boq && activeAlt.boq.huawei ? this.num(activeAlt.boq.finalProposalPrice, 2) : '',
       activeAltHuaweiComponents: activeAlt && activeAlt.boq && activeAlt.boq.huaweiProfile ? [
         { label: 'Solar panels', value: activeAlt.boq.pkg.panelCount + ' × ' + this.PANEL.title },
@@ -8151,7 +8151,7 @@ class Component extends DCLogic {
           { category: 'panel', isPanel: true, isInverter: false, isBattery: false, title: this.PANEL.title, model: this.PANEL.model, spec: this.PANEL.spec + ' · Qty: ' + p.panelCount, image: this.PANEL.image },
           hybridCard
             ? { category: 'inverter', isPanel: false, isInverter: true, isBattery: false, title: inv.model, model: inv.brand, spec: (inv.qty > 1 ? inv.qty + ' × ' : '') + inv.rating + 'kW Hybrid Inverter', image: this.INVERTER_IMAGE }
-            : { category: 'inverter', isPanel: false, isInverter: true, isBattery: false, title: 'Grid-Tied Inverter', model: inv.model, spec: (inv.qty > 1 ? inv.qty + ' × ' : '') + inv.rating + 'kW Grid-Tied Inverter', image: this.INVERTER_IMAGE }
+            : { category: 'inverter', isPanel: false, isInverter: true, isBattery: false, title: 'On-Grid Inverter', model: inv.model, spec: (inv.qty > 1 ? inv.qty + ' × ' : '') + inv.rating + 'kW On-Grid Inverter', image: this.INVERTER_IMAGE }
         ].concat(hybridCard ? [{ category: 'battery', isPanel: false, isInverter: false, isBattery: true, title: p.battery.model, model: '', spec: p.battery.spec + (p.battery.qty > 1 ? ' · Qty: ' + p.battery.qty : ''), image: this.BATTERY.image }] : []);
       })(),
       configValid: !isHybrid || configCheck.ok,

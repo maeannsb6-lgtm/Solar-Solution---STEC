@@ -6747,6 +6747,12 @@ class Component extends DCLogic {
       const pricing = legacy ? built.pricing : a.pricing;
       const capacityKw = a.capacityKw != null ? a.capacityKw : built.capacityKw;
       const isRecDesign = a.configurationMode !== 'custom';
+      const isHuaweiPackage = (a.equipmentPackage || 'classic') === 'huawei';
+      const systemTypeLabel = a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid';
+      // Description-only labels. They never feed prices, savings, payback, or formulas.
+      const packageDesignLabel = isHuaweiPackage
+        ? 'Huawei Integrated ' + systemTypeLabel + ' Design'
+        : (isRecDesign ? 'Solar Solutions Standard Design' : 'Client Customised Design');
       const panelCustom = legacy ? built.boq.components.panelCustomized : !!boq.panelCustomized;
       const invCustom = legacy ? built.boq.components.inverterCustomized : boq.inverterCustomized;
       const batCustom = legacy ? built.boq.components.batteryCustomized : boq.batteryCustomized;
@@ -6848,15 +6854,15 @@ class Component extends DCLogic {
         optionNumberLabel: 'OPTION ' + (i + 1),
         label: a.label || built.label,
         equipmentPackage: a.equipmentPackage || 'classic',
-        equipmentPackageLabel: (a.equipmentPackage || 'classic') === 'huawei' ? 'Huawei Integrated' : 'Solar Solutions Standard',
-        systemTypeLabel: a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid',
+        equipmentPackageLabel: isHuaweiPackage ? 'Huawei Integrated' : 'Solar Solutions Standard',
+        systemTypeLabel,
         capacityDisplay,
         // This badge describes the DESIGN MODE (standard package vs client-customised cart), not
         // the capacity recommendation. It used to read "Recommended by Solar Solutions", which on
         // a client document sat next to "3 kW" and "10 kW" and read as the company endorsing both
         // capacities — directly contradicting the single, separate 6 kW recommendation. The
         // capacity recommendation has its own badge below and only ever appears on one option.
-        designLabel: a.capacity === 'zero_billing' ? '0 Billing Target · ' + (isRecDesign ? 'Solar Solutions Standard Design' : 'Client Customised Design') : (isRecDesign ? 'Solar Solutions Standard Design' : 'Client Customised Design'),
+        designLabel: a.capacity === 'zero_billing' ? '0 Billing Target · ' + packageDesignLabel : packageDesignLabel,
         designBadgeStyle: 'font:700 9px Inter,sans-serif;padding:5px 10px;border-radius:999px;white-space:nowrap;' + (isRecDesign ? 'background:#F0EDE5;color:#5B6B7A' : 'background:#E8F3EC;color:#215E45'),
         recommendedCapacityBadge: a.isRecommendedCapacity ? 'RECOMMENDED CAPACITY FOR YOUR USAGE' : '',
         showRecommendedCapacityBadge: !!a.isRecommendedCapacity,
@@ -6907,7 +6913,7 @@ class Component extends DCLogic {
         optionTitle: 'Option ' + (i + 1) + ' — ' + capacityDisplay,
         configRows: [
           { label: 'System Capacity', value: capacityDisplay },
-          { label: 'System Type', value: a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid' },
+          { label: 'System Type', value: systemTypeLabel },
           { label: 'Panels', value: panelLineStr },
           { label: 'Inverter', value: invLinesArr.join(' · ') },
           { label: 'Battery', value: batLinesArr.join(' · ') },
@@ -6915,7 +6921,7 @@ class Component extends DCLogic {
           { label: 'AC Wire Distance', value: acMetersDisplay },
           { label: 'DC Wire Distance', value: dcMetersDisplay },
           { label: 'Total Critical Loads', value: criticalLoadsDisplay },
-          { label: 'Configuration', value: isRecDesign ? 'Solar Solutions Standard Design' : 'Customized by Client' },
+          { label: 'Configuration', value: packageDesignLabel },
           { label: 'Final Price', value: '₱' + this.num(pricing.finalProposalPrice, 0) }
         ],
         financialRows: [

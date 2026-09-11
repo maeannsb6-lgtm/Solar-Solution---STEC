@@ -153,12 +153,18 @@
     #sec-client{grid-template-columns:1fr!important}
     #sec-client>div{min-width:0!important}
   }
-  /* Scene 01 (Client Information) — STANDARD mobile 3D mode: ~160px compact preview, per the
-     locked cross-scene viewport spec. Matches solar3d-core.js's own isSmallViewport breakpoint
-     (window.innerWidth < 768) rather than the 900px grid-stack point above, so tablets in the
-     768–900px range keep the full desktop pane height even though the grid has already stacked. */
+  /* Scene 01 (Client Information) / Scene 02 (Energy Profile Context Card) — STANDARD mobile 3D
+     mode: ~160px compact preview, per the locked cross-scene viewport spec. Matches
+     solar3d-core.js's own isSmallViewport breakpoint (window.innerWidth < 768) rather than the
+     900px grid-stack point above, so tablets in the 768–900px range keep the full desktop pane
+     height even though the grid has already stacked. Scene 02's card needs no separate stacking
+     rule of its own — it was never a grid column, just a normal card riding along with the
+     existing #sec-energy stack above. */
   @media (max-width:767px){
-    #solar3d-scene01-root{height:160px!important}
+    #solar3d-scene01-root,#solar3d-scene02-root{height:160px!important}
+    /* On mobile the property stays visible at the compact height above, but the longer
+       descriptive copy is dropped so the card stays small — Section "RESPONSIVE". */
+    .solar3d-scene02-desc{display:none}
   }
   .energy-choice:focus-visible,.energy-system-card:focus-visible{outline:3px solid #D9A441;outline-offset:3px}
   .energy-system-card{transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
@@ -621,6 +627,24 @@
                   <span style="font:600 11px Inter,sans-serif;color:#98A3AD">{{ bill.label }}</span>
                 </div>
               </sc-for>
+            </div>
+          </div>
+
+          <!-- Solar Digital Twin — Scene 02 (Energy Profile Context Card). A normal sibling card
+               in this output column — same light surface, border and radius as the KPI grid and
+               bill-history chart above it, deliberately NOT Scene 01's dark aside treatment (see
+               solar-3d/solar3d-scene02.js's own header comment). Purely a visual introduction to
+               the utility-to-property energy relationship; read-only — never calculates
+               consumption, rate, savings, or a recommendation. Placed here (after the calculated
+               KPIs/chart, before the reliability recommendation) so it reads as "here is the
+               property this data describes" ahead of the interpretive content below it. -->
+          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:18px;margin-bottom:20px">
+            <div style="font:700 9px Inter,sans-serif;color:#98A3AD;letter-spacing:.08em;margin-bottom:3px">ENERGY CONTEXT</div>
+            <div style="font:800 13px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px">Property Energy Connection</div>
+            <p class="solar3d-scene02-desc" style="margin:0 0 10px;font:400 11px/1.45 Inter,sans-serif;color:#667485">See how utility power connects to this property's energy use.</p>
+            <div id="solar3d-scene02-root" data-noprint role="img" aria-label="Representative property visualization showing the conceptual relationship between utility supply and property energy use." style="position:relative;width:100%;height:min(185px,30vh);border-radius:12px;overflow:hidden;background:#FAF8F3;border:1px solid rgba(22,35,47,0.06);box-sizing:border-box"></div>
+            <div data-solar3d-scene02-footer style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(22,35,47,0.07);display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 10px Inter,sans-serif;color:#98A3AD">
+              <span>{{ customer.propertyType }} · Representative energy view</span>
             </div>
           </div>
 
@@ -2895,7 +2919,9 @@
 <script src="./solar-3d/solar3d-accessibility.js"></script>
 <script src="./solar-3d/solar3d-modal-priority.js"></script>
 <script src="./solar-3d/solar3d-bootstrap.js"></script>
+<script src="./solar-3d/solar3d-property-model.js"></script>
 <script src="./solar-3d/solar3d-scene01.js"></script>
+<script src="./solar-3d/solar3d-scene02.js"></script>
 <script src="./google-maps-loader.js"></script>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {

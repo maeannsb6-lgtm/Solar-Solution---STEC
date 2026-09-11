@@ -146,7 +146,20 @@
   // propertyType (also on state.customer) lets Scene 01 pick a representative massing variant —
   // still never an authoritative building shape, just which generic silhouette to show.
   var WATCHED_CUSTOMER_KEYS = ['locationLat', 'locationLng', 'propertyType'];
-  var ALL_SNAPSHOT_KEYS = WATCHED_KEYS.concat(WATCHED_CUSTOMER_KEYS);
+
+  // Scene 02 (Energy Profile Context Card) additions. Every one of these is read directly off the
+  // app's own top-level `state` — never computed/derived (that would mean Three.js consuming, or
+  // worse re-deriving, business-logic output like dailyKwh/avgBill/recommendation, which the
+  // Scene 02 brief explicitly forbids). `bills` is the one array among them; per this file's own
+  // "STRUCTURED SNAPSHOTS" note above, it is copied element-by-element into a NEW array of
+  // primitive numbers in snapshotFrom() below — never the app's own array reference — and compared
+  // by value (see billsEqual) rather than by reference so an unrelated re-render doesn't cause a
+  // spurious delivery.
+  var WATCHED_ENERGY_KEYS = [
+    'rate', 'manualDailyKwh', 'brownoutFrequency', 'netMeteringStatus',
+    'utilityProvider', 'otherUtilityProvider'
+  ];
+  var ALL_SNAPSHOT_KEYS = WATCHED_KEYS.concat(WATCHED_CUSTOMER_KEYS).concat(WATCHED_ENERGY_KEYS);
 
   var listeners = [];
   var current = null;   // last snapshot actually DELIVERED to subscribers
@@ -168,7 +181,20 @@
       var ck = WATCHED_CUSTOMER_KEYS[j];
       out[ck] = (customer && customer[ck] !== undefined) ? customer[ck] : null;
     }
+    for (var e = 0; e < WATCHED_ENERGY_KEYS.length; e++) {
+      var ek = WATCHED_ENERGY_KEYS[e];
+      out[ek] = state && (state[ek] === undefined ? null : state[ek]);
+    }
+    // Fresh array of primitive numbers only — see the WATCHED_ENERGY_KEYS comment above.
+    out.bills = (state && Array.isArray(state.bills)) ? state.bills.slice() : [];
     return out;
+  }
+
+  function billsEqual(a, b) {
+    if (a === b) return true;
+    if (!a || !b || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) { if (a[i] !== b[i]) return false; }
+    return true;
   }
 
   function shallowEqual(a, b) {
@@ -176,7 +202,7 @@
     for (var i = 0; i < ALL_SNAPSHOT_KEYS.length; i++) {
       if (a[ALL_SNAPSHOT_KEYS[i]] !== b[ALL_SNAPSHOT_KEYS[i]]) return false;
     }
-    return true;
+    return billsEqual(a.bills, b.bills);
   }
 
   function scheduleFlush() {
@@ -231,6 +257,7 @@
 
   window.Solar3DStateAdapter = {
     notify: notify, onChange: onChange, getSnapshot: getSnapshot,
-    WATCHED_KEYS: WATCHED_KEYS, WATCHED_CUSTOMER_KEYS: WATCHED_CUSTOMER_KEYS
+    WATCHED_KEYS: WATCHED_KEYS, WATCHED_CUSTOMER_KEYS: WATCHED_CUSTOMER_KEYS,
+    WATCHED_ENERGY_KEYS: WATCHED_ENERGY_KEYS
   };
 })();

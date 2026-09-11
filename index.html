@@ -856,6 +856,18 @@
       <!-- ============ STEP 03 — SYSTEM RECOMMENDATION ============ -->
       <sc-if value="{{ isStepRecommendationReady }}" hint-placeholder-val="{{ false }}">
       <div id="sec-recommendation" data-screen-label="Recommendation & Final Review" style="display:flex;flex-direction:column;gap:24px;animation:fadeUp .3s ease">
+        <!-- Client-facing recommendation summary. This uses frozen saved options but deliberately
+             exposes no workbook costs, unit prices, supplier data, or internal BOQ details. -->
+        <div style="background:#fff;border:1px solid rgba(22,35,47,.09);border-radius:20px;padding:24px">
+          <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px"><div><div style="font:800 20px 'Plus Jakarta Sans',sans-serif;color:#16232F">System Overview</div><p style="margin:5px 0 0;font:500 12px/1.55 Inter,sans-serif;color:#667485">Estimates based on the information and assumptions currently recorded for this project.</p></div><span style="background:#FBF1DC;color:#8A6A22;border-radius:999px;padding:6px 10px;font:700 10px Inter,sans-serif">ESTIMATES</span></div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:10px"><div style="border:1px solid rgba(22,35,47,.08);border-radius:12px;padding:13px"><div style="font:600 10px Inter,sans-serif;color:#667485">EST. MONTHLY GENERATION</div><div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:5px">{{ monthlyProductionDisplay }} kWh</div></div><div style="border:1px solid rgba(22,35,47,.08);border-radius:12px;padding:13px"><div style="font:600 10px Inter,sans-serif;color:#667485">EST. MONTHLY SAVINGS</div><div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:5px">₱{{ monthlySavingsDisplay }}</div></div><div style="border:1px solid rgba(22,35,47,.08);border-radius:12px;padding:13px"><div style="font:600 10px Inter,sans-serif;color:#667485">SOLAR OFFSET</div><div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:5px">{{ offsetPercentDisplay }}%</div></div><div style="border:1px solid rgba(22,35,47,.08);border-radius:12px;padding:13px"><div style="font:600 10px Inter,sans-serif;color:#667485">PAYBACK PERIOD</div><div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:5px">{{ selectedPaybackYearsDisplay }} yrs</div></div></div>
+          <div style="background:#16232F;border-radius:14px;padding:17px 19px;margin-top:12px"><div style="font:700 10px Inter,sans-serif;color:#B7C0C9;letter-spacing:.06em">ESTIMATED SOLAR INVESTMENT</div><div style="font:800 27px 'Plus Jakarta Sans',sans-serif;color:#fff;margin-top:5px">₱{{ selectedCostDisplay }}</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div style="background:#FFFCF5;border:1px solid rgba(185,130,42,.35);border-radius:16px;padding:20px"><div style="font:700 10px Inter,sans-serif;color:#B9822A;letter-spacing:.07em">ENGINEERING RECOMMENDED</div><div style="font:800 20px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:7px">{{ recommendedStandardDisplay }} · {{ recommendedSystemTypeLabel }}</div><p style="margin:9px 0 0;font:500 12px/1.55 Inter,sans-serif;color:#667485">Based on your consumption, load usage, backup requirements, and verified site information, {{ engineeringReviewNote }}</p><p style="margin:8px 0 0;font:600 11px/1.5 Inter,sans-serif;color:#3A4756">{{ powerReliabilityRecommendation }}</p></div><div style="background:#fff;border:1px solid rgba(46,125,91,.24);border-radius:16px;padding:20px"><div style="font:700 10px Inter,sans-serif;color:#2E7D5B;letter-spacing:.07em">YOUR CURRENT SELECTION</div><div style="font:800 20px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:7px">{{ recommendationCurrentSelectionTitle }}</div><p style="margin:9px 0 0;font:500 12px/1.55 Inter,sans-serif;color:#667485">{{ recommendationOptionAvailabilityText }}</p><div style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:14px">₱{{ selectedCostDisplay }}</div></div></div>
+        <div style="background:#fff;border:1px solid rgba(22,35,47,.09);border-radius:20px;padding:22px"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px"><div><div style="font:800 19px 'Plus Jakarta Sans',sans-serif;color:#16232F">Proposal Options</div><p style="margin:5px 0 0;font:500 12px Inter,sans-serif;color:#667485">Compare independent proposal options. Each card shows the final VAT-inclusive price and estimated performance.</p></div><button onClick="{{ reviewEditConfiguration }}" data-noprint style="background:#F0EDE5;color:#3A4756;font:700 11px Inter,sans-serif;border:none;border-radius:9px;padding:10px 13px;cursor:pointer">Manage options</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px"><sc-for list="{{ recommendationOptionCards }}" as="opt" hint-placeholder-count="3"><div style="border:1.5px solid {{ opt.cardBorderColor }};border-radius:14px;padding:16px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div style="font:700 10px Inter,sans-serif;color:#B9822A;letter-spacing:.06em">{{ opt.optionNumberLabel }}</div><div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:4px">{{ opt.capacityDisplay }} · {{ opt.systemTypeLabel }}</div><div style="font:600 10px Inter,sans-serif;color:#667485;margin-top:4px">{{ opt.equipmentPackageLabel }}</div></div><sc-if value="{{ opt.isCurrentSelection }}" hint-placeholder-val="{{ false }}"><span style="background:#E8F3EC;color:#215E45;border-radius:999px;padding:5px 8px;font:700 9px Inter,sans-serif">CURRENTLY SELECTED</span></sc-if><sc-if value="{{ opt.showRecommendedCapacityBadge }}" hint-placeholder-val="{{ false }}"><span style="background:#FBF1DC;color:#8A6A22;border-radius:999px;padding:5px 8px;font:700 9px Inter,sans-serif">ENGINEERING RECOMMENDED</span></sc-if></div><div style="font:500 11px/1.55 Inter,sans-serif;color:#526170;margin-top:12px">Panels · {{ opt.panelLine }}<br>Inverter · {{ opt.inverterSummary }}<br>Battery · {{ opt.batterySummary }}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;font:600 11px Inter,sans-serif;color:#667485"><span>Generation<br><b style="color:#16232F">{{ opt.monthlyGenerationDisplay }} kWh/mo</b></span><span>Savings<br><b style="color:#16232F">₱{{ opt.monthlySavingsDisplay }}/mo</b></span><span>Offset<br><b style="color:#16232F">{{ opt.offsetDisplay }}%</b></span><span>Payback<br><b style="color:#16232F">{{ opt.paybackDisplay }} yrs</b></span></div><div style="border-top:1px solid rgba(22,35,47,.08);margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><div style="font:600 10px Inter,sans-serif;color:#667485">FINAL VAT-INCLUSIVE PRICE</div><div style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ opt.investmentDisplay }}</div></div><button onClick="{{ opt.onManage }}" data-noprint style="background:#16232F;color:#fff;font:700 11px Inter,sans-serif;border:none;border-radius:8px;padding:10px 11px;cursor:pointer">View Option Details</button></div><div style="margin-top:12px;border-top:1px solid rgba(22,35,47,.08);padding-top:12px"><button onClick="{{ opt.onToggleInclusions }}" aria-expanded="{{ opt.inclusionsExpanded }}" style="width:100%;background:#F7F8F8;color:#3A4756;font:700 11px Inter,sans-serif;border:1px solid rgba(22,35,47,.1);border-radius:8px;padding:10px;cursor:pointer">{{ opt.inclusionsToggleLabel }}</button><sc-if value="{{ opt.inclusionsExpanded }}" hint-placeholder-val="{{ false }}"><p style="font:500 10px/1.5 Inter,sans-serif;color:#667485;margin:10px 0">Detailed quantities and internal costing are maintained by Solar Solutions for engineering, procurement, and project delivery. This summary shows the major work and equipment included in the proposal.</p><sc-for list="{{ opt.clientInclusions }}" as="inc" hint-placeholder-count="8"><div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(22,35,47,.06);font:500 10px Inter,sans-serif;color:#526170"><span>{{ inc }}</span><span style="font-weight:700;color:#2E7D5B">Included</span></div></sc-for></sc-if></div></div></sc-for></div><p style="margin:16px 0 0;font:500 11px/1.55 Inter,sans-serif;color:#667485">Production and savings estimates are based on the electricity rate, consumption history, proposed capacity, solar conditions, and usage profile currently recorded for this project. Actual results may vary because of weather, shading, electricity-rate changes, equipment performance, and changes in consumption.</p></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div style="background:#fff;border:1px solid rgba(22,35,47,.09);border-radius:16px;padding:20px"><div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F">Why We Recommend This System</div><div style="display:flex;flex-direction:column;gap:8px;margin-top:13px"><sc-for list="{{ recommendationReasons }}" as="reason" hint-placeholder-count="5"><div style="font:500 12px/1.5 Inter,sans-serif;color:#3A4756">✓ {{ reason }}</div></sc-for></div></div><div style="background:#fff;border:1px solid rgba(22,35,47,.09);border-radius:16px;padding:20px"><div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F">Project Assumptions</div><p style="margin:12px 0 0;font:500 12px/1.55 Inter,sans-serif;color:#526170">Average monthly bill: ₱{{ avgBillDisplay }} <span style="color:#8793A0">(Provided by you)</span><br>Load usage: {{ disclaimerLoadUsage }} <span style="color:#8793A0">(Provided by you)</span><br>System recommendation: {{ recommendedStandardDisplay }} {{ recommendedSystemTypeLabel }} <span style="color:#8793A0">(Engineering recommendation)</span><br>Site conditions remain subject to final validation.</p></div></div>
+        <div style="background:#16232F;border-radius:18px;padding:24px;color:#fff;text-align:center"><div style="font:800 20px 'Plus Jakarta Sans',sans-serif">Ready to Generate Your Proposal?</div><p style="margin:8px auto 16px;max-width:660px;font:500 12px/1.55 Inter,sans-serif;color:#C5D0D9">Please confirm that your selected system, final price, major inclusions, and project assumptions are correct. Production and savings are estimates.</p><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"><button onClick="{{ reviewEditConfiguration }}" data-noprint style="background:rgba(255,255,255,.1);color:#fff;font:700 12px Inter,sans-serif;border:1px solid rgba(255,255,255,.24);border-radius:10px;padding:12px 16px;cursor:pointer">Return to System Configuration</button><button onClick="{{ goToReview }}" disabled="{{ reviewIsBlocked }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:800 12px Inter,sans-serif;border:none;border-radius:10px;padding:12px 18px;cursor:pointer">Continue to Generate Proposal →</button></div></div>
+        <sc-if value="{{ false }}" hint-placeholder-val="{{ false }}">
         <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:24px;align-items:start">
         <div>
           <div style="background:{{ systemVisualBg }};border-radius:22px;padding:40px;position:relative;overflow:hidden;min-height:400px;display:flex;flex-direction:column;justify-content:space-between">
@@ -6826,6 +6838,22 @@ class Component extends DCLogic {
       const optMarkupRate = optInputs.markupRatePct != null ? optInputs.markupRatePct : src.markupRatePct;
       const optMarkupAmount = legacy ? (built.boq.finalProposalPrice - built.boq.vatExclusive) : boq.markupAmount;
       const showBoqDetail = (s.expandedBoqKeys || []).indexOf(optKey) !== -1;
+      // Client-facing inclusions are intentionally category-level only. They are derived from
+      // this option's frozen BOQ lines, never from any supplier price or internal cost field.
+      const hasBoqCategory = (...terms) => optBoqLines.some(line => {
+        const label = ((line.label || '') + ' ' + (line.detail || '')).toLowerCase();
+        return terms.some(term => label.indexOf(term) !== -1);
+      });
+      const clientInclusions = [
+        'Solar panels',
+        'Inverter',
+        a.systemType === 'hybrid' ? 'Battery storage' : null,
+        hasBoqCategory('mounting', 'rail', 'clamp') ? 'Mounting structure' : null,
+        hasBoqCategory('cable', 'wire', 'conduit') ? 'Electrical cables and accessories' : null,
+        hasBoqCategory('breaker', 'spd', 'distribution', 'protective', 'smartguard') ? 'Protection devices and panelboards' : null,
+        hasBoqCategory('ground') ? 'Grounding system' : null,
+        hasBoqCategory('installation', 'labor') ? 'Installation labor' : null
+      ].filter(Boolean);
       const boqSections = optExcelSections.map(section => {
         const sectionKey = optKey + '::' + section.code;
         const expanded = (s.expandedBoqKeys || []).indexOf(sectionKey) !== -1;
@@ -6879,6 +6907,8 @@ class Component extends DCLogic {
         isRecommendedCapacity: !!a.isRecommendedCapacity,
         investmentDisplay: this.num(pricing.finalProposalPrice, 0),
         monthlySavingsDisplay: this.num(pricing.monthlySavings, 0),
+        monthlyGenerationDisplay: this.num(optMonthlyProduction, 0),
+        offsetDisplay: this.num(optOffsetPercent, 0),
         // Annual savings for this option only — its own frozen monthly figure × 12, never the
         // document-level headline (which describes Option 1).
         annualSavingsDisplay: this.num(pricing.monthlySavings * 12, 0),
@@ -6894,6 +6924,12 @@ class Component extends DCLogic {
         panelLine: panelLineStr,
         inverterLines: invLinesArr,
         batteryLines: batLinesArr,
+        inverterSummary: invLinesArr.join(' · '),
+        batterySummary: batLinesArr.join(' · '),
+        clientInclusions,
+        inclusionsExpanded: showBoqDetail,
+        inclusionsToggleLabel: showBoqDetail ? 'Hide Included Work Categories' : 'View Included Work Categories',
+        onToggleInclusions: () => this.toggleBoqDetail(optKey),
         // Wire lines always state the specification, the route distance, the per-route-metre rate
         // and the line total, so the BOQ is auditable.
         acWireLine: w.acMeters > 0
@@ -6957,6 +6993,34 @@ class Component extends DCLogic {
         warningLines: (a.validationWarnings || []).map(t => '⚠ ' + t)
       };
     });
+
+    // Step 06 is a client-facing comparison of the same frozen records used by Financial
+    // Analysis and proposal generation. The first saved record is the existing active selection;
+    // recommendation status is deliberately limited to the first matching option.
+    const recommendedOptionIndex = savedAltCards.findIndex(card => card.isRecommendedCapacity);
+    const recommendationOptionCards = savedAltCards.map((card, index) => ({
+      ...card,
+      isCurrentSelection: index === 0,
+      isEngineeringRecommended: index === recommendedOptionIndex,
+      showRecommendedCapacityBadge: index === recommendedOptionIndex,
+      cardBorderColor: index === 0 ? '#2E7D5B' : (index === recommendedOptionIndex ? '#B9822A' : 'rgba(22,35,47,.12)'),
+      onManage: this.reviewEditConfiguration
+    }));
+    const recommendationCurrentSelection = recommendationOptionCards[0] || null;
+    const recommendationCurrentSelectionTitle = recommendationCurrentSelection
+      ? recommendationCurrentSelection.capacityDisplay + ' · ' + recommendationCurrentSelection.systemTypeLabel + ' · ' + recommendationCurrentSelection.equipmentPackageLabel
+      : 'No proposal option selected';
+    const recommendationOptionAvailabilityText = recommendationOptionCards.length === 0
+      ? 'Save a proposal option in System Configuration to continue.'
+      : (() => {
+          const sameCapacity = recommendationOptionCards.every(card => card.capacityDisplay === recommendationOptionCards[0].capacityDisplay);
+          if (sameCapacity) return recommendationOptionCards.length === 1
+            ? 'One ' + recommendationOptionCards[0].capacityDisplay + ' proposal option is available.'
+            : recommendationOptionCards.length === 2
+              ? 'Two ' + recommendationOptionCards[0].capacityDisplay + ' proposal options are available.'
+              : 'Three ' + recommendationOptionCards[0].capacityDisplay + ' proposal options are available.';
+          return recommendationOptionCards.length + ' independent proposal options are available.';
+        })();
 
     // ---- Document / Financial Analysis figures -------------------------------------------
     // Once options are saved, the proposal document and Financial Analysis report the FIRST SAVED
@@ -7914,6 +7978,9 @@ class Component extends DCLogic {
       onCancelResetToRecommended: this.cancelResetToRecommended,
       // --- saved alternatives for Review / proposal ---
       savedAlternativeCards: savedAltCards,
+      recommendationOptionCards,
+      recommendationCurrentSelectionTitle,
+      recommendationOptionAvailabilityText,
       hasSavedAlternatives: (src.savedAlternatives || []).length > 0,
       savedAlternativeCount: (src.savedAlternatives || []).length,
       // Sized by the number of saved options (1, 2 or 3), not by a fixed two-column assumption —

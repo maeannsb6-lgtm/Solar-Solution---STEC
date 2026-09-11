@@ -69,6 +69,35 @@ or use the CLI — see 1.5):
 17. `supabase/seed/0001_seed_current_values.sql` — seeds calculation_rules/pricing_packages/
    products with the exact values currently hardcoded in `index.html`, so switching the
    frontend over to Supabase changes nothing until you actually edit something in Admin.
+18. `supabase/migrations/0014_admin_table_privileges.sql` — grants the write privileges the
+    existing admin RLS policies already assumed (insert/update/delete on
+    calculation_rules/pricing_packages/products/app_settings, select on
+    admin_profiles/audit_logs). Required before 0015+ below will work from the Admin panel.
+19. `supabase/migrations/0015_engineering_config_settings.sql` — seeds `app_settings` with the
+    commercial/engineering rate block (VAT, markup, labor rates, wire rates) and the BOQ
+    interpolation anchors (`boq_anchor_6`/`boq_anchor_10`), transcribed verbatim from
+    `index.html`'s constants so this migration changes nothing until an admin (or the Sheets
+    sync) actually edits a value.
+20. `supabase/migrations/0016_cable_rules.sql` — new `cable_rules` table (AC/DC included-length
+    and excess-rate allowances, per `system_family`/capacity tier), replacing the hardcoded
+    `CABLE_ROUTE_RULES` constant, seeded with its exact current STANDARD values.
+21. `supabase/migrations/0017_calculation_rule_integrity.sql` — adds CHECK constraints and an
+    overlap/priority trigger to `calculation_rules` so a corrupt recommendation rule can't be
+    written from any source (Admin form, Excel import, or Sheets sync).
+22. `supabase/migrations/0018_proposal_config_versioning.sql` — adds
+    `engineering_config_version()` and `proposals.config_version`/`generated_at`/
+    `input_fingerprint`, so every generated proposal records which configuration state produced
+    it. Replaces `finalize_proposal()` with a 13-argument version (two new arguments both
+    default to `null`, so existing callers keep working).
+23. `supabase/migrations/0019_audit_provenance.sql` — adds `updated_by`/`updated_source` to the
+    config tables (including `cable_rules`) and `audit_logs.source`, and **fixes a real bug**:
+    `updated_at` previously had a default but nothing ever advanced it on edit.
+24. `supabase/migrations/0020_google_sheets_sync.sql` — `sheet_sync_state`/`sheet_sync_changes`
+    tables and the `sync_apply_sheet_update`/`sync_create_sheet_row`/`sync_apply_config_update`
+    RPCs the sync Edge Functions write through (see 1.9 below).
+25. `supabase/migrations/0021_sheets_auto_sync.sql` — foundation for automatic (webhook-driven)
+    sync; `auto_apply` defaults to `false`, so out of the box the webhook only flags that the
+    Sheet changed without writing anything.
 
 ### 1.4 Create your first admin user
 1. Dashboard → **Authentication → Users → Add user** (or have them sign up once the app
@@ -180,6 +209,58 @@ If the widget shows a generic unavailable/error message, check (in order):
    was unreachable). A `knowledge source used: ...` line on every successful answer shows whether
    `graphify` or the `curated fallback` actually answered that question.
 
+### 1.9 Deploy the Google Sheets sync Edge Functions
+
+Lets engineers edit pricing/cable-rate/VAT/markup/BOQ-anchor values in a Google Sheet instead
+of `index.html`. Supabase stays the runtime source of truth — the Sheet is a secondary editing
+surface, and nothing it contains reaches the live site until an admin reviews and approves each
+change in Admin / Engineering → **Google Sheets**. See `supabase/functions/sheets-sync/index.ts`
+and `supabase/functions/sheets-webhook/index.ts` for the full preview/apply contract.
+
+1. **Create (or reuse) a Google Cloud service account:**
+   - Google Cloud Console → **IAM & Admin → Service Accounts → Create Service Account**.
+   - **Keys → Add Key → Create new key → JSON** — download it. This file's contents are the
+     value for `GOOGLE_SERVICE_ACCOUNT_JSON` below. Treat it like any other server secret —
+     never commit it, never paste it into `index.html`.
+   - Enable the **Google Sheets API** on that Cloud project (APIs & Services → Library).
+2. **Create the Engineering Master Sheet** (see the workbook structure your engineering team
+   uses — tabs `CONFIG`, `Cable Rules`, `Products`, `Pricing`, `Recommendation Rules`) and share
+   it with the service account's `client_email` (from the JSON key) as **Viewer**. Viewer is
+   correct and sufficient — this integration only ever reads the Sheet; it never writes back to
+   Google.
+3. **Set the Edge Function secrets** (server-side only — never in frontend code):
+   ```
+   supabase secrets set GOOGLE_SHEET_ID=the_spreadsheet_id_from_its_url
+   supabase secrets set GOOGLE_SERVICE_ACCOUNT_JSON='paste the full downloaded JSON key here'
+   supabase secrets set GOOGLE_SYNC_SECRET=$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
+   ```
+   `GOOGLE_SYNC_SECRET` is only needed if you'll use the automatic webhook trigger (step 5) —
+   the manual "Sync Now" button in Admin works with just the first two.
+4. **Deploy both functions:**
+   ```
+   supabase functions deploy sheets-sync
+   supabase functions deploy sheets-webhook --no-verify-jwt
+   ```
+   `sheets-webhook` MUST be deployed with `--no-verify-jwt` — it's called by Google Apps Script,
+   which has no Supabase session to present a JWT with. Its own authentication is the
+   `GOOGLE_SYNC_SECRET` shared secret, checked in constant time before anything else runs.
+5. **Optional — automatic sync on every Sheet edit:** open the Sheet's **Extensions → Apps
+   Script**, paste in `supabase/functions/sheets-webhook/apps-script-template.gs`, set its
+   `Script Properties` (`WEBHOOK_URL` = your deployed `sheets-webhook` function URL,
+   `SYNC_SECRET` = the same `GOOGLE_SYNC_SECRET` from step 3), and install the `onEdit` trigger
+   the template sets up. Out of the box this only flags "Needs Review" in Admin — it does not
+   write anything automatically. To let validated Sheet edits apply themselves without an admin
+   click (only do this once you trust the Sheet as a controlled document):
+   ```sql
+   update sheet_sync_state set auto_apply = true where id;
+   ```
+6. In the app: **Admin / Engineering → Google Sheets** shows connection status, a **Sync Now**
+   button (previews every difference between the Sheet and Supabase — read-only until you
+   approve), per-row **Use Sheet / Keep Database / Skip** choices, **Apply Selected Changes**,
+   and a recent-changes history. If Google Sheets is ever unreachable, the site keeps
+   calculating off the last successfully synced Supabase values — proposal generation never
+   depends on Google's availability.
+
 ---
 
 ## 2. Resend (email provider)
@@ -274,3 +355,11 @@ Either:
    localStorage) → confirm the new value is reflected in System Recommendation immediately,
    while a proposal generated *before* the edit still shows its original price if you reopen
    it (this is the historical-snapshot behavior — see `proposals.snapshot`).
+5. **Google Sheets sync** (only if you completed 1.9): note the current AC cable excess rate
+   (Advanced Settings, or a BOQ line with a measured route beyond 30 m — default ₱80/m). In the
+   Sheet's `Cable Rules` tab, change the `STANDARD`/`AC` row's `Extra Rate` from `80` to `85` —
+   do not touch any source file, do not commit, do not redeploy. In Admin / Engineering →
+   Google Sheets, click **Sync Now**, review the one difference shown, choose **Use Sheet**,
+   **Apply Selected Changes**. Start a **new** proposal with a measured cable run over 30 m and
+   confirm the excess now prices at ₱85/m. Reopen a proposal generated *before* the sync and
+   confirm it still shows ₱80/m — its frozen snapshot and `config_version` are untouched.

@@ -1628,12 +1628,8 @@
             </div>
           </sc-if>
           <sc-if value="{{ hasCapacityNotice }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:14px;font:600 11px Inter,sans-serif;color:#933333">{{ capacitySelectionNotice }}</div></sc-if>
-          <div data-noprint style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px"><button type="button" class="btn-secondary" onClick="{{ onCancelOptionEditor }}" style="background:#fff;color:#667485;border:1px solid rgba(22,35,47,.15);border-radius:9px;padding:10px 15px;font:700 11px Inter,sans-serif;cursor:pointer">Cancel</button><button type="button" class="btn-primary" onClick="{{ onOptionEditorNext }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;border:none;border-radius:9px;padding:10px 18px;font:700 11px Inter,sans-serif;cursor:pointer">Next: Choose Capacity →</button></div>
-        </div>
-
-        <sc-if value="{{ showOptionEditorStep1 }}" hint-placeholder-val="{{ false }}">
-        <div data-noprint style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:24px;margin-bottom:20px">
-          <div style="font:600 10px Inter,sans-serif;color:#B9822A;letter-spacing:.08em;margin-bottom:4px">PACKAGE FOR THIS OPTION</div>
+          <div data-noprint style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(22,35,47,0.08)">
+          <div style="font:600 10px Inter,sans-serif;color:#B9822A;letter-spacing:.08em;margin-bottom:4px">EQUIPMENT PACKAGE</div>
           <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:4px">Choose Equipment Package</div>
           <p style="margin:0 0 14px;font:400 12px Inter,sans-serif;color:#667485">Choose how this system option will be configured. Each package uses its own compatible equipment and BOQ calculation.</p>
           <div role="radiogroup" aria-label="Equipment package" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
@@ -1645,9 +1641,11 @@
               </div>
             </sc-for>
           </div>
-          <div style="margin-top:12px;background:#FBF9F4;border:1px solid rgba(185,130,42,0.18);border-radius:10px;padding:10px 12px;font:500 11px/1.45 Inter,sans-serif;color:#667485">Each package has its own equipment, quantities, and pricing. Selecting Huawei will not change the Standard BOQ.</div>
+          <div style="margin-top:12px;background:#FBF9F4;border:1px solid rgba(185,130,42,0.18);border-radius:10px;padding:10px 12px;font:500 11px/1.45 Inter,sans-serif;color:#667485">Each package uses its own compatible equipment and BOQ. Your Standard configuration remains unchanged.</div>
           <sc-if value="{{ activeAltIsHuaweiUnavailable }}" hint-placeholder-val="{{ false }}"><div style="margin-top:10px;background:#FBEAEA;border:1px solid #E8B4B4;border-radius:10px;padding:10px 12px;font:600 11px/1.45 Inter,sans-serif;color:#933333">Huawei package is not yet configured for this system size. Please use Solar Solutions Standard or select a supported Huawei configuration.</div></sc-if>
-          <div data-noprint style="display:flex;justify-content:flex-end;margin-top:16px"><button type="button" onClick="{{ onOptionEditorNext }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;border:none;border-radius:10px;padding:11px 18px;font:700 12px Inter,sans-serif;cursor:pointer">Save &amp; Continue to Capacity â†’</button></div>
+          </div>
+          <sc-if value="{{ hasCapacityNotice }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:14px;font:600 11px Inter,sans-serif;color:#933333">{{ capacitySelectionNotice }}</div></sc-if>
+          <div data-noprint style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px"><button type="button" class="btn-secondary" onClick="{{ onCancelOptionEditor }}" style="background:#fff;color:#667485;border:1px solid rgba(22,35,47,.15);border-radius:9px;padding:10px 15px;font:700 11px Inter,sans-serif;cursor:pointer">Cancel</button><button type="button" class="btn-primary" onClick="{{ onOptionEditorNext }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;border:none;border-radius:9px;padding:10px 18px;font:700 11px Inter,sans-serif;cursor:pointer">Next: Choose Capacity →</button></div>
         </div>
         </sc-if>
 
@@ -3009,7 +3007,7 @@ class Component extends DCLogic {
     optionEditorOpen: false,
     optionEditorStep: 1,
     editingOptionIndex: null,
-    optionDraft: { systemType: '', capacity: null },
+    optionDraft: { systemType: '', capacity: null, equipmentPackage: 'classic' },
     deleteOptionIndex: null,
     // Per-alternative configuration, keyed by altKey(systemType, capacity) so a 6 kW cart and a
     // 10 kW cart are physically different objects and can never leak into one another — and so
@@ -3448,8 +3446,8 @@ class Component extends DCLogic {
       optionEditorStep: Math.min(4, Math.max(1, Number(source.optionEditorStep) || 1)),
       editingOptionIndex: Number.isInteger(source.editingOptionIndex) ? source.editingOptionIndex : null,
       optionDraft: source.optionDraft && typeof source.optionDraft === 'object'
-        ? { systemType: source.optionDraft.systemType || '', capacity: source.optionDraft.capacity == null ? null : source.optionDraft.capacity }
-        : { systemType: '', capacity: null },
+        ? { systemType: source.optionDraft.systemType || '', capacity: source.optionDraft.capacity == null ? null : source.optionDraft.capacity, equipmentPackage: source.optionDraft.equipmentPackage === 'huawei' ? 'huawei' : 'classic' }
+        : { systemType: '', capacity: null, equipmentPackage: 'classic' },
       deleteOptionIndex: null
     };
   }
@@ -5229,7 +5227,7 @@ class Component extends DCLogic {
   getAltEquipmentPackage = (key, srcState) => this.getAltConfig(key, srcState).equipmentPackage || 'classic';
   setAltEquipmentPackage = (key, equipmentPackage) => key === '__draft__'
     ? this.selectDraftEquipmentPackage(equipmentPackage)
-    : this.updateAltConfig(key, cfg => ({ ...cfg, equipmentPackage: equipmentPackage === 'huawei' ? 'huawei' : 'classic', mode: equipmentPackage === 'huawei' ? 'recommended' : cfg.mode, panels: equipmentPackage === 'huawei' ? [] : cfg.panels, inverters: equipmentPackage === 'huawei' ? [] : cfg.inverters, batteries: equipmentPackage === 'huawei' ? [] : cfg.batteries }));
+    : this.updateAltConfig(key, cfg => ({ ...cfg, equipmentPackage: equipmentPackage === 'huawei' ? 'huawei' : 'classic' }));
 
   HUAWEI_BOQ_PROFILES = {
     3: { version: 'huawei-v1', panelCount: 5, inverter: { model: 'HUAWEI SUN2000-3K-LB0', qty: 1, cost: 35477.32 }, battery: { controller: 'Huawei LUNA2000-5KW-C0', controllerQty: 1, controllerCost: 35783.38, model: 'Huawei LUNA2000-5-E0', qty: 1, cost: 91524.37 }, backup: { model: 'Huawei Backup Box B0 5000 VA', qty: 1, cost: 6447.10 }, target: 401388.51 },
@@ -5914,18 +5912,18 @@ class Component extends DCLogic {
     const key = this.altKey(systemType, capacity);
     return {
       selectedFinance: systemType,
-      optionDraft: { systemType, capacity },
+      optionDraft: { systemType, capacity, equipmentPackage: (s.optionDraft && s.optionDraft.equipmentPackage) === 'huawei' ? 'huawei' : 'classic' },
       selectedCapacities: [capacity],
       activeAltKey: key,
       customKw: capacity === 'custom' && rec.calculatedRequirementKw > 0 ? rec.calculatedRequirementKw : s.customKw,
-      altConfigs: { ...s.altConfigs, [key]: this.emptyAltConfig() },
+      altConfigs: { ...s.altConfigs, [key]: { ...this.emptyAltConfig(), equipmentPackage: (s.optionDraft && s.optionDraft.equipmentPackage) === 'huawei' ? 'huawei' : 'classic' } },
       acknowledgedWarningKeys: [],
       capacitySelectionNotice: ''
     };
   });
   cancelOptionEditor = () => this.setState({
     optionEditorOpen: false, optionEditorStep: 1, editingOptionIndex: null,
-    optionDraft: { systemType: '', capacity: null }, selectedCapacities: [],
+    optionDraft: { systemType: '', capacity: null, equipmentPackage: 'classic' }, selectedCapacities: [],
     activeAltKey: '', capacitySelectionNotice: '', catalogSearch: '', mobileCartOpen: false
   });
   selectDraftSystemType = (systemType) => {
@@ -5984,11 +5982,12 @@ class Component extends DCLogic {
         panels: JSON.parse(JSON.stringify((option.cart && option.cart.panels) || [])),
         inverters: JSON.parse(JSON.stringify((option.cart && option.cart.inverters) || [])),
         batteries: option.systemType === 'hybrid' ? JSON.parse(JSON.stringify((option.cart && option.cart.batteries) || [])) : [],
-        inverterQty: option.inputs ? option.inputs.inverterQty : null
+        inverterQty: option.inputs ? option.inputs.inverterQty : null,
+        equipmentPackage: option.equipmentPackage === 'huawei' ? 'huawei' : 'classic'
       };
       return {
         optionEditorOpen: true, optionEditorStep: 1, editingOptionIndex: index,
-        optionDraft: { systemType: option.systemType, capacity: option.capacity },
+        optionDraft: { systemType: option.systemType, capacity: option.capacity, equipmentPackage: option.equipmentPackage === 'huawei' ? 'huawei' : 'classic' },
         selectedFinance: option.systemType, selectedCapacities: [option.capacity],
         customKw: option.capacity === 'custom' ? option.capacityKw : s.customKw,
         zeroBillingCapacityKw: option.capacity === 'zero_billing' ? option.capacityKw : s.zeroBillingCapacityKw,
@@ -6033,7 +6032,7 @@ class Component extends DCLogic {
       return {
         configuredOptions,
         optionEditorOpen: false, optionEditorStep: 1, editingOptionIndex: null,
-        optionDraft: { systemType: '', capacity: null }, selectedCapacities: [],
+        optionDraft: { systemType: '', capacity: null, equipmentPackage: 'classic' }, selectedCapacities: [],
         activeAltKey: '', capacitySelectionNotice: '', catalogSearch: '', mobileCartOpen: false
       };
     });

@@ -5260,7 +5260,7 @@ class Component extends DCLogic {
   getAltEquipmentPackage = (key, srcState) => this.getAltConfig(key, srcState).equipmentPackage || 'classic';
   setAltEquipmentPackage = (key, equipmentPackage) => key === '__draft__'
     ? this.selectDraftEquipmentPackage(equipmentPackage)
-    : this.updateAltConfig(key, cfg => ({ ...cfg, equipmentPackage: equipmentPackage === 'huawei' ? 'huawei' : 'classic' }));
+    : this.updateAltConfig(key, cfg => ({ ...cfg, equipmentPackage: String(key).indexOf('ongrid:') === 0 ? 'classic' : (equipmentPackage === 'huawei' ? 'huawei' : 'classic') }));
 
   huaweiProfileTier(capacity, capacityKw) {
     const nominal = Number(capacity);
@@ -5949,7 +5949,18 @@ class Component extends DCLogic {
   };
   addBlankOption = () => this.startOptionEditor(false);
   addRecommendedOption = () => this.startOptionEditor(true);
-  selectDraftEquipmentPackage = (equipmentPackage) => this.setState(s => ({ optionDraft: { ...(s.optionDraft || {}), equipmentPackage: equipmentPackage === 'huawei' ? 'huawei' : 'classic' }, acknowledgedWarningKeys: [], capacitySelectionNotice: '' }));
+  selectDraftEquipmentPackage = (equipmentPackage) => this.setState(s => {
+    const draft = s.optionDraft || {};
+    // The supplied workbook has separate Hybrid and Grid-Tied quantities. Huawei LUNA,
+    // backup, and LB0 profiles are populated only for Hybrid; Grid-Tied uses Standard BOQ.
+    // Keep On-Grid on the workbook-backed path rather than leaving it on an empty profile.
+    const isOnGrid = draft.systemType === 'ongrid';
+    return {
+      optionDraft: { ...draft, equipmentPackage: !isOnGrid && equipmentPackage === 'huawei' ? 'huawei' : 'classic' },
+      acknowledgedWarningKeys: [],
+      capacitySelectionNotice: isOnGrid && equipmentPackage === 'huawei' ? 'Huawei Integrated is available for Hybrid options. On-Grid uses the workbook-aligned Solar Solutions Standard BOQ.' : ''
+    };
+  });
   useRecommendedForDraft = () => this.setState(s => {
     const solar = this.getSolarRecommendation(s);
     const rec = this.getRecommendedKw(s);
@@ -5958,11 +5969,11 @@ class Component extends DCLogic {
     const key = this.altKey(systemType, capacity);
     return {
       selectedFinance: systemType,
-      optionDraft: { systemType, capacity, equipmentPackage: (s.optionDraft && s.optionDraft.equipmentPackage) === 'huawei' ? 'huawei' : 'classic' },
+      optionDraft: { systemType, capacity, equipmentPackage: systemType === 'ongrid' ? 'classic' : ((s.optionDraft && s.optionDraft.equipmentPackage) === 'huawei' ? 'huawei' : 'classic') },
       selectedCapacities: [capacity],
       activeAltKey: key,
       customKw: capacity === 'custom' && rec.calculatedRequirementKw > 0 ? rec.calculatedRequirementKw : s.customKw,
-      altConfigs: { ...s.altConfigs, [key]: { ...this.emptyAltConfig(), equipmentPackage: (s.optionDraft && s.optionDraft.equipmentPackage) === 'huawei' ? 'huawei' : 'classic' } },
+      altConfigs: { ...s.altConfigs, [key]: { ...this.emptyAltConfig(), equipmentPackage: systemType === 'ongrid' ? 'classic' : ((s.optionDraft && s.optionDraft.equipmentPackage) === 'huawei' ? 'huawei' : 'classic') } },
       acknowledgedWarningKeys: [],
       capacitySelectionNotice: ''
     };
@@ -5979,10 +5990,10 @@ class Component extends DCLogic {
       const key = capacity == null ? '' : this.altKey(systemType, capacity);
       return {
         selectedFinance: systemType,
-        optionDraft: { ...(s.optionDraft || {}), systemType },
+        optionDraft: { ...(s.optionDraft || {}), systemType, equipmentPackage: systemType === 'ongrid' ? 'classic' : ((s.optionDraft && s.optionDraft.equipmentPackage) || 'classic') },
         selectedCapacities: capacity == null ? [] : [capacity],
         activeAltKey: key,
-        altConfigs: key ? { ...s.altConfigs, [key]: this.emptyAltConfig() } : s.altConfigs,
+        altConfigs: key ? { ...s.altConfigs, [key]: { ...this.emptyAltConfig(), equipmentPackage: systemType === 'ongrid' ? 'classic' : ((s.optionDraft && s.optionDraft.equipmentPackage) || 'classic') } } : s.altConfigs,
         acknowledgedWarningKeys: [],
         catalogTab: 'panel',
         capacitySelectionNotice: ''
@@ -5997,12 +6008,12 @@ class Component extends DCLogic {
       const rec = this.getRecommendedKw(s);
       const zero = this.getZeroBillingTarget(s);
       return {
-        optionDraft: { ...(s.optionDraft || {}), systemType, capacity },
+        optionDraft: { ...(s.optionDraft || {}), systemType, capacity, equipmentPackage: systemType === 'ongrid' ? 'classic' : ((s.optionDraft && s.optionDraft.equipmentPackage) || 'classic') },
         selectedCapacities: [capacity],
         activeAltKey: key,
         customKw: capacity === 'custom' ? (rec.calculatedRequirementKw > 0 ? rec.calculatedRequirementKw : s.customKw) : s.customKw,
         zeroBillingCapacityKw: capacity === 'zero_billing' ? zero.packageCapacityKw : s.zeroBillingCapacityKw,
-        altConfigs: { ...s.altConfigs, [key]: { ...this.emptyAltConfig(), equipmentPackage: (s.optionDraft && s.optionDraft.equipmentPackage) || 'classic' } },
+        altConfigs: { ...s.altConfigs, [key]: { ...this.emptyAltConfig(), equipmentPackage: systemType === 'ongrid' ? 'classic' : ((s.optionDraft && s.optionDraft.equipmentPackage) || 'classic') } },
         acknowledgedWarningKeys: [],
         capacitySelectionNotice: ''
       };
@@ -6029,11 +6040,11 @@ class Component extends DCLogic {
         inverters: JSON.parse(JSON.stringify((option.cart && option.cart.inverters) || [])),
         batteries: option.systemType === 'hybrid' ? JSON.parse(JSON.stringify((option.cart && option.cart.batteries) || [])) : [],
         inverterQty: option.inputs ? option.inputs.inverterQty : null,
-        equipmentPackage: option.equipmentPackage === 'huawei' ? 'huawei' : 'classic'
+        equipmentPackage: option.systemType === 'ongrid' ? 'classic' : (option.equipmentPackage === 'huawei' ? 'huawei' : 'classic')
       };
       return {
         optionEditorOpen: true, optionEditorStep: 1, editingOptionIndex: index,
-        optionDraft: { systemType: option.systemType, capacity: option.capacity, equipmentPackage: option.equipmentPackage === 'huawei' ? 'huawei' : 'classic' },
+        optionDraft: { systemType: option.systemType, capacity: option.capacity, equipmentPackage: option.systemType === 'ongrid' ? 'classic' : (option.equipmentPackage === 'huawei' ? 'huawei' : 'classic') },
         selectedFinance: option.systemType, selectedCapacities: [option.capacity],
         customKw: option.capacity === 'custom' ? option.capacityKw : s.customKw,
         zeroBillingCapacityKw: option.capacity === 'zero_billing' ? option.capacityKw : s.zeroBillingCapacityKw,
@@ -8102,10 +8113,15 @@ class Component extends DCLogic {
       ] : [],
       equipmentPackageCards: (() => {
         const key = activeAlt ? activeAlt.key : '__draft__';
+        const systemType = activeAlt ? activeAlt.systemType : optionDraft.systemType;
         const selected = activeAlt ? (activeAlt.equipmentPackage || 'classic') : (optionDraft.equipmentPackage || 'classic');
         const choose = (pkg) => key ? this.setAltEquipmentPackage(key, pkg) : this.selectDraftEquipmentPackage(pkg);
         const card = (pkg, title, badge, description) => ({ selected: selected === pkg, title, badge, description, selectedLabel: selected === pkg ? '✓ Selected' : 'Select package', badgeStyle: 'font:700 9px Inter,sans-serif;color:#B9822A;background:#FBF1DC;border-radius:999px;padding:4px 8px', style: selected === pkg ? 'border:2px solid #B9822A;background:#FFFCF5;border-radius:13px;padding:14px;cursor:pointer' : 'border:1px solid rgba(22,35,47,0.12);background:#fff;border-radius:13px;padding:14px;cursor:pointer', onClick: () => key && this.setAltEquipmentPackage(key, pkg), onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); if (key) this.setAltEquipmentPackage(key, pkg); } } });
-        return [card('classic', 'Solar Solutions Standard', 'Flexible Brands', 'Uses the existing Solar Solutions BOQ with flexible inverter and battery options.'), card('huawei', 'Huawei Integrated', 'Huawei Ecosystem', 'Uses a dedicated Huawei system configuration with compatible inverter, LUNA battery and backup equipment.')];
+        const standard = card('classic', 'Solar Solutions Standard', 'Flexible Brands', 'Uses the existing Solar Solutions BOQ with flexible inverter and battery options.');
+        // The workbook's Grid-Tied columns do not include Huawei LUNA/backup package rows.
+        // Do not expose a selection that cannot produce a priced, populated BOQ.
+        if (systemType === 'ongrid') return [standard];
+        return [standard, card('huawei', 'Huawei Integrated', 'Huawei Ecosystem', 'Uses a dedicated Huawei system configuration with compatible inverter, LUNA battery and backup equipment.')];
       })(),
       activeAltInverterRecommendedQty: activeAltRecommendedQty,
       activeAltInverterQtyMismatch: !!activeAlt && activeAltPkgInverter.qty !== activeAltRecommendedQty,

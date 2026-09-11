@@ -5315,18 +5315,13 @@ class Component extends DCLogic {
     const s = srcState || this.state;
     const key = this.altKey(a.systemType, a.capacity);
     const inp = a.inputs || null;
-<<<<<<< HEAD
-    const cfg = { mode: a.configurationMode, panels: a.cart.panels || [], inverters: a.cart.inverters || [], batteries: a.cart.batteries || [], inverterQty: inp ? inp.inverterQty : null };
+    const cfg = { mode: a.configurationMode, panels: a.cart.panels || [], inverters: a.cart.inverters || [], batteries: a.cart.batteries || [], inverterQty: inp ? inp.inverterQty : null, equipmentPackage: a.equipmentPackage || 'classic' };
     const base = {
       ...s,
       altConfigs: { ...s.altConfigs, [key]: cfg },
       ...(a.capacity === 'custom' ? { customKw: a.capacityKw } : {}),
       ...(a.capacity === 'zero_billing' ? { zeroBillingCapacityKw: a.capacityKw } : {})
     };
-=======
-    const cfg = { mode: a.configurationMode, panels: a.cart.panels || [], inverters: a.cart.inverters || [], batteries: a.cart.batteries || [], inverterQty: inp ? inp.inverterQty : null, equipmentPackage: a.equipmentPackage || 'classic' };
-    const base = { ...s, altConfigs: { ...s.altConfigs, [key]: cfg } };
->>>>>>> bf8d661 (Add isolated Huawei integrated BOQ package)
     if (!inp) return base; // saved before inputs were frozen — fall back to current values
     return {
       ...base,

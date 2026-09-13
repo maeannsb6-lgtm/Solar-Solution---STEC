@@ -1,0 +1,394 @@
+/* STEC marketing landing page — standalone stylesheet.
+   All selectors are prefixed lp- so nothing collides with the generator's own CSS/JS. */
+
+:root {
+  --lp-color-ink: #16232F;
+  --lp-color-muted: #556270;
+  --lp-color-border: #E0E4E8;
+  --lp-color-bg: #FFFFFF;
+  --lp-color-bg-alt: #F7F5EF;
+  --lp-scrim-panel: rgba(247, 245, 239, 0.94);
+  --lp-color-accent: #E3A73B;
+  --lp-color-accent-dark: #B9822A;
+  --lp-color-accent-ink: #16232F;
+  --lp-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --lp-radius: 14px;
+  --lp-radius-sm: 10px;
+  --lp-container-w: 1120px;
+  --lp-space-1: 8px;
+  --lp-space-2: 16px;
+  --lp-space-3: 24px;
+  --lp-space-4: 40px;
+  --lp-space-5: 64px;
+}
+
+.lp-body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--lp-font-body);
+  color: var(--lp-color-ink);
+  background: var(--lp-color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.lp-page * {
+  box-sizing: border-box;
+}
+
+/* Single tall day-to-night image behind the whole scrolling page. Sections no longer paint
+   their own flat background — each one's content sits on a translucent panel instead (see
+   "Section content panel (scrim)" below) so this image shows through around and between them. */
+.lp-page {
+  background-image: url('images/bg-daynight.jpg');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+.lp-container {
+  width: 100%;
+  max-width: var(--lp-container-w);
+  margin: 0 auto;
+  padding: 0 var(--lp-space-3);
+}
+
+.lp-page section {
+  padding: var(--lp-space-5) 0;
+}
+
+/* ---------- Section content panel (scrim) ---------- */
+
+/* Every section except the hero (which has its own full-bleed photo + gradient scrim) now sits
+   directly over the page-wide background image. Each one's .lp-container becomes a translucent
+   card behind just the text/content block, leaving the image visible in the margins around it
+   and in the padding gaps between sections — never a full-section wash. */
+.lp-about .lp-container,
+.lp-energy .lp-container,
+.lp-packages .lp-container,
+.lp-products .lp-container,
+.lp-contact .lp-container {
+  background: var(--lp-scrim-panel);
+  border-radius: var(--lp-radius);
+  padding: var(--lp-space-4) var(--lp-space-3);
+}
+
+/* ---------- Section headings (shared) ---------- */
+
+.lp-section-title {
+  margin: 0 0 var(--lp-space-1);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.lp-section-blurb {
+  margin: 0 0 var(--lp-space-3);
+  max-width: 640px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--lp-color-muted);
+}
+
+/* ---------- Hero ---------- */
+
+.lp-hero {
+  position: relative;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: var(--lp-space-5) 0;
+}
+
+.lp-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.lp-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(22,35,47,0.72) 0%, rgba(22,35,47,0.60) 45%, rgba(22,35,47,0.82) 100%);
+}
+
+.lp-hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 640px;
+}
+
+.lp-hero-headline {
+  margin: 0 0 var(--lp-space-2);
+  font-size: clamp(28px, 5vw, 46px);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #FFFFFF;
+}
+
+.lp-hero-subhead {
+  margin: 0 0 var(--lp-space-3);
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.6;
+  color: rgba(255,255,255,0.88);
+}
+
+/* ---------- Buttons ---------- */
+
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 26px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lp-btn-primary {
+  background: linear-gradient(135deg, var(--lp-color-accent), var(--lp-color-accent-dark));
+  color: var(--lp-color-accent-ink);
+}
+
+/* ---------- About ---------- */
+
+.lp-about-intro {
+  max-width: 760px;
+  margin: 0 0 var(--lp-space-4);
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--lp-color-muted);
+}
+
+.lp-stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: stretch;
+  gap: var(--lp-space-3);
+}
+
+.lp-stat {
+  height: 100%;
+  padding: var(--lp-space-3);
+  border: 1px solid var(--lp-color-border);
+  border-radius: var(--lp-radius);
+  text-align: center;
+}
+
+.lp-stat-value {
+  display: block;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--lp-color-ink);
+}
+
+.lp-stat-label {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lp-color-muted);
+}
+
+/* ---------- Energy handoff ---------- */
+
+.lp-energy-prepare {
+  margin: 0 0 var(--lp-space-3);
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--lp-color-ink);
+}
+
+.lp-energy-prepare li {
+  margin-bottom: 6px;
+}
+
+.lp-energy-reassurance {
+  margin: var(--lp-space-2) 0 0;
+  font-size: 13px;
+  color: var(--lp-color-muted);
+}
+
+/* ---------- Forms (contact) ---------- */
+
+.lp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--lp-space-3);
+  margin-bottom: var(--lp-space-3);
+}
+
+.lp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lp-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lp-color-ink);
+}
+
+.lp-input,
+.lp-select,
+.lp-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--lp-color-border);
+  border-radius: var(--lp-radius-sm);
+  font: inherit;
+  font-size: 14px;
+  color: var(--lp-color-ink);
+  background: #FFFFFF;
+}
+
+.lp-textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.lp-form-submit {
+  width: 100%;
+}
+
+@media (min-width: 560px) {
+  .lp-form-submit {
+    width: auto;
+  }
+}
+
+/* ---------- Packages ---------- */
+
+.lp-package-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--lp-space-3);
+}
+
+.lp-package-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--lp-space-3);
+  border: 1.5px solid var(--lp-color-border);
+  border-radius: var(--lp-radius);
+  background: #FFFFFF;
+}
+
+.lp-package-name {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.lp-package-capacity {
+  margin: 0 0 var(--lp-space-2);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lp-color-accent-dark);
+}
+
+.lp-package-desc {
+  margin: 0 0 var(--lp-space-2);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--lp-color-muted);
+}
+
+.lp-package-bullets {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--lp-color-ink);
+}
+
+.lp-package-bullets li {
+  margin-bottom: 4px;
+}
+
+/* ---------- Products ---------- */
+
+.lp-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--lp-space-3);
+}
+
+.lp-product-card {
+  padding: var(--lp-space-3);
+  border: 1.5px solid var(--lp-color-border);
+  border-radius: var(--lp-radius);
+  background: #FFFFFF;
+}
+
+.lp-product-name {
+  margin: 0 0 var(--lp-space-2);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.lp-product-specs {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--lp-color-muted);
+}
+
+.lp-product-specs li {
+  margin-bottom: 4px;
+}
+
+/* ---------- Contact ---------- */
+
+.lp-contact-heading {
+  margin: 0 0 var(--lp-space-1);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.lp-contact-blurb {
+  margin: 0 0 var(--lp-space-3);
+  max-width: 640px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--lp-color-muted);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 860px) {
+  .lp-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .lp-page section {
+    padding: var(--lp-space-4) 0;
+  }
+
+  .lp-hero {
+    min-height: 460px;
+  }
+
+  .lp-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .lp-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

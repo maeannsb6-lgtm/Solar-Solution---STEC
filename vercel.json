@@ -4,8 +4,11 @@
   "outputDirectory": ".",
   "cleanUrls": false,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/", "destination": "/generator", "permanent": false }
+  ],
   "rewrites": [
-    { "source": "/", "destination": "/index.html" }
+    { "source": "/generator", "destination": "/index.html" }
   ],
   "headers": [
     {

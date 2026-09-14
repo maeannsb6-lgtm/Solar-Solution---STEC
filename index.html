@@ -2043,6 +2043,14 @@
           </div>
         </div>
 
+        <button type="button" onClick="{{ toggleFinanceDetails }}" aria-expanded="{{ financeDetailsOpen }}" aria-controls="financial-analysis-details" style="width:100%;min-height:48px;background:#16232F;color:#fff;border:none;border-radius:13px;padding:13px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer">
+          <span>Financial Analysis — Savings Diagram &amp; Computations</span>
+          <span style="color:#E3A73B">{{ financeDetailsToggleLabel }}</span>
+        </button>
+
+        <sc-if value="{{ financeDetailsOpen }}" hint-placeholder-val="{{ false }}">
+        <div id="financial-analysis-details">
+
         <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-bottom:24px">
           <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px">
             <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:18px">Before vs. After Solar</div>
@@ -2067,6 +2075,17 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:22px 26px;margin-bottom:20px">
+          <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:12px">How the Savings Estimate Is Computed</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
+            <div style="background:#F7F8F8;border-radius:10px;padding:12px"><div style="font:600 10px Inter,sans-serif;color:#667485">MONTHLY ENERGY VALUE</div><div style="font:700 12px/1.5 Inter,sans-serif;color:#16232F;margin-top:5px">{{ monthlyProductionDisplay }} kWh × ₱{{ disclaimerRateDisplay }}/kWh</div></div>
+            <div style="background:#E8F3EC;border-radius:10px;padding:12px"><div style="font:600 10px Inter,sans-serif;color:#2E7D5B">ESTIMATED MONTHLY SAVINGS</div><div style="font:800 17px 'Plus Jakarta Sans',sans-serif;color:#215E45;margin-top:5px">₱{{ monthlySavingsDisplay }}</div></div>
+            <div style="background:#F7F8F8;border-radius:10px;padding:12px"><div style="font:600 10px Inter,sans-serif;color:#667485">ESTIMATED ANNUAL SAVINGS</div><div style="font:700 12px/1.5 Inter,sans-serif;color:#16232F;margin-top:5px">₱{{ monthlySavingsDisplay }} × 12 = ₱{{ annualSavingsDisplay }}</div></div>
+            <div style="background:#F7F8F8;border-radius:10px;padding:12px"><div style="font:600 10px Inter,sans-serif;color:#667485">ESTIMATED 10-YEAR SAVINGS</div><div style="font:700 12px/1.5 Inter,sans-serif;color:#16232F;margin-top:5px">₱{{ annualSavingsDisplay }} × 10 = ₱{{ tenYearSavingsDisplay }}</div></div>
+          </div>
+          <p style="margin:10px 0 0;font:500 10px/1.5 Inter,sans-serif;color:#8793A0">Estimates use the saved system option and current project assumptions. Actual savings may vary.</p>
         </div>
 
         <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;margin-bottom:24px">
@@ -2126,6 +2145,8 @@
             </div>
           </sc-if>
         </div>
+        </div>
+        </sc-if>
         <div style="display:flex;justify-content:flex-end">
           <button class="btn-primary" onClick="{{ goToRecommendation }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:13px 24px;cursor:pointer">Continue to Recommendation & Final Review →</button>
         </div>
@@ -3024,7 +3045,9 @@ class Component extends DCLogic {
     //                          single source of truth for which document the final Generate action
     //                          opens, and it is separate from which format is *recommended*.
     previewFormat: null,
+    previewSnapshot: null,
     selectedProposalFormat: null,
+    financeDetailsOpen: false,
     billLabels: ['January', 'February', 'March', 'April', 'May'],
     bills: [3500, 2600, 3000, 4500, 5000],
     rate: 10,
@@ -4850,14 +4873,26 @@ class Component extends DCLogic {
   // renders the SAME document markup the final page renders (see isProposalDocumentVisible).
   openProposalPreview = (format, triggerId) => {
     this._previewTriggerId = triggerId;
-    this.setState({ previewFormat: format });
+    this.setState(s => ({
+      previewFormat: format,
+      // Capture the exact data source shown inside this preview. The confirmed document will
+      // reuse this same frozen object instead of resolving live state or an older snapshot again.
+      previewSnapshot: JSON.parse(JSON.stringify(s.snapshot || s))
+    }));
   };
   previewVisualProposal = () => this.openProposalPreview('visual', 'preview-visual-btn');
   previewComparisonProposal = () => this.openProposalPreview('comparison', 'preview-comparison-btn');
-  closeProposalPreview = () => this.setState({ previewFormat: null });
+  closeProposalPreview = () => this.setState({ previewFormat: null, previewSnapshot: null });
   // Confirms the format the client just inspected. Selection only — the final document is still
   // opened by a separate action on the format screen.
-  useThisProposal = () => this.setState(s => ({ selectedProposalFormat: s.previewFormat || s.selectedProposalFormat, previewFormat: null }));
+  useThisProposal = () => this.setState(s => ({
+    selectedProposalFormat: s.previewFormat || s.selectedProposalFormat,
+    // Promote the exact preview source to the authoritative final-document snapshot. This is
+    // the preview-to-generation handoff and prevents selected options from changing afterward.
+    snapshot: JSON.parse(JSON.stringify(s.previewSnapshot || s.snapshot || s)),
+    previewFormat: null,
+    previewSnapshot: null
+  }));
   // The one control that opens the final document (and therefore the existing auto-email /
   // Download PDF / Email My Proposal behaviour), using the format the client selected.
   openSelectedProposal = () => {
@@ -4905,6 +4940,7 @@ class Component extends DCLogic {
   toggleComparison10 = () => this.toggleComparisonPackage(10);
   backToFormats = () => this.setState({ view: 'calculator' });
   backToCalculator = () => this.setState({ view: 'calculator' });
+  toggleFinanceDetails = () => this.setState(s => ({ financeDetailsOpen: !s.financeDetailsOpen }));
   // ==========================================================================
   // ALTERNATIVE ASSEMBLY + VALIDATION
   // ==========================================================================
@@ -6551,7 +6587,9 @@ class Component extends DCLogic {
     // previewFormat is included so the preview modal reads the SAME frozen snapshot the final
     // document and the PDF read. Without it the preview would render from live state and could
     // show figures the generated document does not contain.
-    const src = (s.snapshot && (s.view !== 'calculator' || s.previewFormat)) ? s.snapshot : s;
+    const src = s.previewFormat
+      ? (s.previewSnapshot || s.snapshot || s)
+      : ((s.snapshot && s.view !== 'calculator') ? s.snapshot : s);
     // Read from `src`, not live state: once a proposal has been generated the preview, print and
     // PDF must keep showing the FROZEN site-survey figures. Reading s.technicalInspection here
     // let a post-generation edit to a wire distance or the critical load silently rewrite the
@@ -8214,6 +8252,9 @@ class Component extends DCLogic {
         ? savedAltCards.map(c => c.capacityDisplay).join(' + ')
         : 'None saved yet',
       showFinanceNoSelectionWarning: (src.savedAlternatives || []).length === 0,
+      financeDetailsOpen: !!s.financeDetailsOpen,
+      financeDetailsToggleLabel: s.financeDetailsOpen ? 'Hide details ↑' : 'View details ↓',
+      toggleFinanceDetails: this.toggleFinanceDetails,
       selectOnGrid: this.selectOnGrid,
       selectHybrid: this.selectHybrid,
       onGridCardStyle: activeStyle(!isHybrid),

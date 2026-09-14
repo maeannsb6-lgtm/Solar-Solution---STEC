@@ -1,7 +1,19 @@
 -- Security hardening: pin search_path on every SECURITY DEFINER function.
 --
--- WHY A NEW MIGRATION
--- 0003, 0004, 0006, 0008, 0009 and 0011 are (or may be) already applied. An applied migration is
+-- RENUMBERED FROM 0012 TO 0025
+-- This file originally shipped as 0012_function_search_path_hardening.sql. It was renumbered
+-- (content otherwise unchanged, aside from the fn_audit_log() removal noted further below) because
+-- version 0012 collided with an out-of-band migration ("grant_admin_profiles_select") that had
+-- already been applied directly to the remote database outside of this repository's migration
+-- history — the version number was taken, but the content it recorded does not exist in git.
+-- Comments below that cite bare migration numbers (0022/0023/0024) refer to this file's siblings
+-- at their current, post-renumbering names: 0022_electrical_runs_critical_loads.sql,
+-- 0023_wire_rate_defaults_backfill.sql, 0024_proposal_alternatives.sql.
+--
+-- WHY A NEW MIGRATION (in its original sense — additive rather than editing an applied one)
+-- 0003, 0004, 0006, 0008 (the real, remote-applied migrations of those numbers), plus
+-- 0022_electrical_runs_critical_loads.sql and 0024_proposal_alternatives.sql, are (or may be)
+-- already applied by the time this runs. An applied migration is
 -- never edited — that would create migration-history drift between this repository and the remote
 -- database. Everything below is therefore additive and idempotent: it only re-declares function
 -- bodies with CREATE OR REPLACE and re-asserts grants. No table is created, altered or dropped, no
@@ -76,28 +88,16 @@
 
 -- ---------------------------------------------------------------------------
 -- 0003 — audit trigger
--- ---------------------------------------------------------------------------
-create or replace function public.fn_audit_log() returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_entity_id text;
-  v_new jsonb := case when TG_OP in ('UPDATE', 'INSERT') then to_jsonb(NEW) else null end;
-  v_old jsonb := case when TG_OP in ('UPDATE', 'DELETE') then to_jsonb(OLD) else null end;
-begin
-  v_entity_id := coalesce(v_new ->> 'id', v_old ->> 'id', v_new ->> 'key', v_old ->> 'key');
-  insert into public.audit_logs (admin_user, entity_type, entity_id, action, old_value, new_value)
-  values (auth.uid(), TG_TABLE_NAME, v_entity_id, lower(TG_OP), v_old, v_new);
-  return coalesce(NEW, OLD);
-end;
-$$;
--- Trigger functions are invoked by the trigger machinery, never called directly over the Data API,
--- so no client role needs EXECUTE. The anon/authenticated revoke undoes Supabase's default grant.
-revoke all on function public.fn_audit_log() from public;
-revoke all on function public.fn_audit_log() from anon, authenticated;
-
+--
+-- fn_audit_log() is intentionally NOT redeclared here. This migration was renumbered from its
+-- original slot (0012) to 0025 to resolve a version collision with an out-of-band remote
+-- migration (see the renumbering note at the top of this file). In its new position it runs
+-- AFTER 0019_audit_provenance.sql, which already redeclares fn_audit_log() with this exact same
+-- hardening (SECURITY DEFINER, search_path = '', identical revoke/grant pair) PLUS the
+-- audit_logs.source column write. If this migration still redeclared fn_audit_log() with its
+-- original (pre-0019) body, it would silently clobber 0019's version and revert the source
+-- column back to unset on every future audit row. The hardening goal for this one function is
+-- therefore already fully satisfied by 0019 and is deliberately left to it alone.
 -- ---------------------------------------------------------------------------
 -- 0004 — admin predicate
 -- ---------------------------------------------------------------------------
@@ -163,8 +163,9 @@ $$;
 revoke all on function public.save_project_progress(text, jsonb) from public;
 grant execute on function public.save_project_progress(text, jsonb) to anon, authenticated;
 
--- Body is 0009's current form verbatim (client location columns from 0006 + the electrical-run
--- and wire-rate columns from 0009), only schema-qualified. No column list changes here.
+-- Body is 0022_electrical_runs_critical_loads.sql's current form verbatim (client location
+-- columns from 0006 + the electrical-run and wire-rate columns from 0022), only schema-qualified.
+-- No column list changes here.
 create or replace function public.finalize_project(
   p_access_token text, p_client jsonb, p_energy jsonb, p_technical jsonb, p_config jsonb, p_recommendation jsonb
 ) returns boolean
@@ -194,14 +195,16 @@ begin
   values (v_id, coalesce(p_technical ->> 'status', 'pending'), p_technical ->> 'floors', p_technical ->> 'roofArea', p_technical ->> 'roofType', p_technical ->> 'roofAge', p_technical ->> 'roofCondition', p_technical ->> 'rafterSize', p_technical ->> 'rafterSpacing', p_technical ->> 'breakerAT', p_technical ->> 'voltage', p_technical ->> 'phase', p_technical ->> 'breakerSpace', nullif(p_technical ->> 'acWireDistanceM', '')::numeric, nullif(p_technical ->> 'dcWireDistanceM', '')::numeric, nullif(p_technical ->> 'totalCriticalLoadsW', '')::numeric, p_technical ->> 'remarks');
 
   -- The two wire rates are COALESCEd to the shipped material rates rather than passed through as
-  -- a bare NULL. 0009 gave these columns `default 180` / `default 150` precisely so a row written
-  -- without them still records a sane rate basis, but an INSERT that supplies the column
-  -- explicitly — which this one always does — overrides the DEFAULT with the NULL it supplies, so
-  -- the default could never actually fire here. An older cached client build that omits the keys
-  -- therefore stored a null rate basis against a real quoted proposal. Verified locally: before
-  -- this coalesce, finalize_project() with no rate keys wrote ac_wire_rate_per_meter = null.
-  -- A deliberate 0 is NOT affected: '0' is not '', so nullif() passes it through and coalesce()
-  -- keeps it, preserving 0010's rule that a stored 0 is an admin override and is never reset.
+  -- a bare NULL. 0022_electrical_runs_critical_loads.sql gave these columns `default 180` /
+  -- `default 150` precisely so a row written without them still records a sane rate basis, but an
+  -- INSERT that supplies the column explicitly — which this one always does — overrides the
+  -- DEFAULT with the NULL it supplies, so the default could never actually fire here. An older
+  -- cached client build that omits the keys therefore stored a null rate basis against a real
+  -- quoted proposal. Verified locally: before this coalesce, finalize_project() with no rate keys
+  -- wrote ac_wire_rate_per_meter = null. A deliberate 0 is NOT affected: '0' is not '', so
+  -- nullif() passes it through and coalesce() keeps it, preserving
+  -- 0023_wire_rate_defaults_backfill.sql's rule that a stored 0 is an admin override and is never
+  -- reset.
   insert into public.system_configurations (project_id, mode, custom_kw, selected_finance, vat_rate_pct, markup_rate_pct, labor_rate_per_kwp, battery_labor_cost, ac_wire_rate_per_meter, dc_wire_rate_per_meter, capacity_factor, peak_sun_hours)
   values (v_id, p_config ->> 'mode', nullif(p_config ->> 'customKw', '')::numeric, p_config ->> 'selectedFinance', nullif(p_config ->> 'vatRatePct', '')::numeric, nullif(p_config ->> 'markupRatePct', '')::numeric, nullif(p_config ->> 'laborRatePerKwp', '')::numeric, nullif(p_config ->> 'batteryLaborCost', '')::numeric, coalesce(nullif(p_config ->> 'acWireRatePerMeter', '')::numeric, 180), coalesce(nullif(p_config ->> 'dcWireRatePerMeter', '')::numeric, 150), nullif(p_config ->> 'capacityFactor', '')::numeric, nullif(p_config ->> 'peakSunHours', '')::numeric);
 
@@ -316,9 +319,9 @@ revoke all on function public.assistant_cleanup_expired() from anon, authenticat
 grant execute on function public.assistant_cleanup_expired() to service_role;
 
 -- ---------------------------------------------------------------------------
--- 0011 — proposal alternatives writer
+-- 0024_proposal_alternatives.sql — proposal alternatives writer
 --
--- Same body and same validation as 0011, with search_path tightened from the writable
+-- Same body and same validation as 0024_proposal_alternatives.sql, with search_path tightened from the writable
 -- `public, pg_temp` to `''` and every object schema-qualified. `public, pg_temp` still let a
 -- caller who can create objects in public (or in their temp schema, which precedes nothing here
 -- but is user-writable) influence name resolution inside a definer function; an empty search_path
@@ -414,7 +417,7 @@ grant execute on function public.save_proposal_alternatives(text, jsonb) to anon
 -- ---------------------------------------------------------------------------
 -- RLS is deliberately NOT changed here.
 --
--- The read model stays exactly as 0004/0011 defined it: admins read via is_active_admin(), and no
+-- The read model stays exactly as 0004_rls_policies.sql / 0024_proposal_alternatives.sql defined it: admins read via is_active_admin(), and no
 -- anon/authenticated INSERT/UPDATE/DELETE policy exists on any project-scoped table, so a signed-in
 -- user cannot reach another user's project or proposal alternatives by any direct route — the only
 -- writer is the token-gated SECURITY DEFINER RPC above. There are consequently no UPDATE policies

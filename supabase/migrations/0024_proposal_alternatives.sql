@@ -7,7 +7,7 @@
 -- system_recommendations are all real tables) and so a line item can be queried and priced
 -- server-side without unpacking a blob.
 --
--- Migrations 0009 and 0010 are untouched by this file.
+-- Migrations 0022_electrical_runs_critical_loads.sql and 0023_wire_rate_defaults_backfill.sql are untouched by this file.
 
 create table if not exists proposal_alternatives (
   id uuid primary key default gen_random_uuid(),

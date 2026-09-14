@@ -1,0 +1,21 @@
+-- Fixes a gap left by 0009_fix_role_privileges.sql: that migration restored the base
+-- table-level SELECT grant for authenticated/anon on calculation_rules/pricing_packages/
+-- products (the three RLS-protected tables that were surfacing the project-wide missing-grant
+-- issue at the time), but did not include admin_profiles, which is read directly by the
+-- frontend (DataService.getAdminSession(), data-service.js) via PostgREST -- not through a
+-- SECURITY DEFINER RPC, so it actually needs its own base grant to be reachable at all.
+--
+-- Symptom without this: an authenticated user with a correct, active admin_profiles row still
+-- gets `GET .../admin_profiles ... 403 (Forbidden)` on login. This is Postgres denying the
+-- query at the privilege level (missing GRANT) before RLS is ever evaluated -- not an RLS
+-- policy problem. The existing policy from 0004_rls_policies.sql ("user can read own admin
+-- profile", for select to authenticated using (user_id = auth.uid())) is unchanged by this
+-- migration and remains the only thing restricting *which* rows a query can see: this grant
+-- only gets a user past Postgres's initial "is this role allowed to SELECT this table at all"
+-- check, exactly as it already does for calculation_rules/pricing_packages/products.
+--
+-- Deliberately authenticated-only, matching the existing policy's own scope -- anon has no
+-- policy on this table and gets none here either; granting anon SELECT would be inert (RLS
+-- still blocks every row, since the only policy is `for select to authenticated`) but is
+-- avoided anyway to keep base grants and policy scope in visible agreement.
+grant select on public.admin_profiles to authenticated;

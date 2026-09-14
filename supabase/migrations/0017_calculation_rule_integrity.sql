@@ -104,8 +104,9 @@ begin
 end;
 $$;
 
--- Not callable over the Data API — it is trigger machinery only. Mirrors 0012's treatment of
--- fn_audit_log(), including undoing Supabase's default EXECUTE grant to the client roles.
+-- Not callable over the Data API — it is trigger machinery only. Mirrors
+-- 0025_function_search_path_hardening.sql's treatment of fn_audit_log(), including undoing
+-- Supabase's default EXECUTE grant to the client roles.
 revoke all on function fn_validate_calculation_rule() from public;
 revoke all on function fn_validate_calculation_rule() from anon, authenticated;
 

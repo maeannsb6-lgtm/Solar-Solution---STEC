@@ -109,7 +109,10 @@ create trigger trg_touch_cable_rules before insert or update on cable_rules
 -- ============================================================================
 alter table audit_logs add column if not exists source text;
 
--- fn_audit_log() gains the source; everything else is byte-for-byte 0012's hardened version.
+-- fn_audit_log() gains the source; everything else is byte-for-byte
+-- 0025_function_search_path_hardening.sql's hardened version (this migration deliberately runs
+-- before 0025 in version order, and 0025 does not redeclare fn_audit_log() for exactly that
+-- reason — see the note in 0025_function_search_path_hardening.sql).
 -- Still SECURITY DEFINER with an empty search_path, still writing rows no client role may
 -- INSERT/UPDATE/DELETE (0014 grants SELECT only), so the trail stays append-only and unforgeable
 -- from the browser: a client cannot choose what its own audit row says beyond the data it wrote.

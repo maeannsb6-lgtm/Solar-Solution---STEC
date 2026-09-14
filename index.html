@@ -2747,35 +2747,26 @@
               <div>{{ palt.dcWireLine }}</div>
               <div>{{ palt.criticalLoadLine }}</div>
             </div>
-            <!-- Frozen bill of quantities for THIS option. Each line states its own quantity and
-                 unit exactly once, and the lines sum to the VAT-exclusive subtotal below. -->
-            <div style="overflow-x:auto;margin-bottom:8px">
-              <table style="width:100%;border-collapse:collapse;font:500 9px Inter,sans-serif">
-                <thead><tr>
-                  <th style="text-align:left;padding:4px 6px;border-bottom:1px solid rgba(22,35,47,0.12);color:#98A3AD;font:600 8px Inter,sans-serif">Bill of Quantities</th>
-                  <th style="text-align:right;padding:4px 6px;border-bottom:1px solid rgba(22,35,47,0.12);color:#98A3AD;font:600 8px Inter,sans-serif;white-space:nowrap">Amount (₱)</th>
-                </tr></thead>
-                <tbody>
-                  <sc-for list="{{ palt.boqLines }}" as="bl" hint-placeholder-count="6">
-                    <tr>
-                      <td style="padding:4px 6px;border-bottom:1px solid rgba(22,35,47,0.05);color:#3A4756"><b style="color:#16232F">{{ bl.label }}</b><div style="color:#8A94A0;font:400 8px Inter,sans-serif">{{ bl.detail }}</div></td>
-                      <td style="padding:4px 6px;border-bottom:1px solid rgba(22,35,47,0.05);color:#16232F;text-align:right;white-space:nowrap">{{ bl.amountDisplay }}</td>
-                    </tr>
-                  </sc-for>
-                  <tr>
-                    <td style="padding:4px 6px;color:#667485">Subtotal (VAT exclusive)</td>
-                    <td style="padding:4px 6px;color:#16232F;text-align:right;white-space:nowrap"><b>{{ palt.vatExclusiveDisplay }}</b></td>
-                  </tr>
-                  <tr>
-                    <td style="padding:4px 6px;color:#667485">VAT</td>
-                    <td style="padding:4px 6px;color:#16232F;text-align:right;white-space:nowrap">{{ palt.vatAmountDisplay }}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding:4px 6px;color:#667485">Total (VAT inclusive)</td>
-                    <td style="padding:4px 6px;color:#16232F;text-align:right;white-space:nowrap">{{ palt.vatInclusiveDisplay }}</td>
-                  </tr>
-                </tbody>
-              </table>
+            <!-- Client-facing BOQ summary. The complete frozen line-item BOQ remains in state for
+                 calculations and audit use, but generated proposals show category totals only. -->
+            <div style="font:500 8px/1.45 Inter,sans-serif;color:#667485;margin:2px 0 7px">Read-only category summary. Internal unit costs and detailed line items are not displayed.</div>
+            <div style="border:1px solid #DCE4EA;border-radius:10px;overflow:hidden;margin-bottom:8px">
+              <div style="display:grid;grid-template-columns:44px minmax(0,1fr) 104px;align-items:center;background:#102637;color:#fff;font:700 7px Inter,sans-serif;letter-spacing:.03em">
+                <span style="padding:7px 6px;text-align:center">ITEM</span>
+                <span style="padding:7px 6px">DESCRIPTION</span>
+                <span style="padding:7px 6px;text-align:right;color:#F3C86A">AMOUNT (PHP)</span>
+              </div>
+              <sc-for list="{{ palt.boqSections }}" as="psec" hint-placeholder-count="8">
+                <div style="display:grid;grid-template-columns:44px minmax(0,1fr) 104px;align-items:center;background:#fff;border-bottom:1px solid #E7ECF0">
+                  <span style="padding:8px 6px;text-align:center;font:800 8px Inter,sans-serif;color:#8A6119">{{ psec.code }}</span>
+                  <span style="padding:7px 6px;min-width:0"><b style="display:block;font:800 8px 'Plus Jakarta Sans',sans-serif;color:#102637">{{ psec.title }}</b><small style="display:block;margin-top:2px;font:500 7px/1.35 Inter,sans-serif;color:#71808D">{{ psec.summary }}</small></span>
+                  <span style="padding:8px 6px;text-align:right;font:800 9px Inter,sans-serif;color:#102637">{{ psec.subtotalDisplay }}</span>
+                </div>
+              </sc-for>
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) 116px;align-items:center;background:#102637;color:#fff">
+                <span style="padding:9px 8px;font:800 8px 'Plus Jakarta Sans',sans-serif">TOTAL PROJECT INVESTMENT</span>
+                <span style="padding:9px 8px;text-align:right;font:800 10px 'Plus Jakarta Sans',sans-serif;color:#F3C86A">₱{{ palt.finalPriceDisplay }}</span>
+              </div>
             </div>
             <div style="border-top:1px solid rgba(22,35,47,0.08);padding-top:8px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
               <div><div style="font:600 8px Inter,sans-serif;color:#667485">INVESTMENT</div><div style="font:800 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ palt.investmentDisplay }}</div></div>

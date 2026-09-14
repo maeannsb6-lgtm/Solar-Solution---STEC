@@ -5365,6 +5365,43 @@ class Component extends DCLogic {
     6: { version: 'huawei-v1', panelCount: 10, inverter: { model: 'HUAWEI SUN2000-6K-LB0', qty: 1, cost: 43416.86 }, battery: { controller: 'Huawei LUNA2000-5KW-C0', controllerQty: 1, controllerCost: 35783.38, model: 'Huawei LUNA2000-5-E0', qty: 3, cost: 91524.37 }, backup: { model: 'Huawei SmartGuard-63A-S0', qty: 1, cost: 33199.69 }, target: 764154.81 },
     10: { version: 'huawei-v1', panelCount: 16, inverter: { model: 'HUAWEI SUN2000-10K-LB0', qty: 1, cost: 49285.92 }, battery: { controller: 'Huawei LUNA2000-5KW-C0', controllerQty: 1, controllerCost: 35783.38, model: 'Huawei LUNA2000-5-E0', qty: 3, cost: 91524.37 }, backup: { model: 'Huawei SmartGuard-63A-S0', qty: 1, cost: 33199.69 }, target: 868424.82 }
   };
+  // Huawei uses the same client-facing A1-H summary contract as Standard. The supplied Huawei
+  // workbook has dedicated F/H totals, while the common project sections use the shared BOQ
+  // structure. This adapter exposes category totals only; unit costs and line items remain in
+  // the internal frozen BOQ. A one-cent/workbook residual is reconciled into General
+  // Requirements so the eight displayed categories always equal the verified profile target.
+  buildHuaweiBoqSections(tier, systemType, profile, pkg) {
+    const isHybrid = systemType === 'hybrid';
+    const cfg = { mode: 'recommended', panels: [], inverters: [], batteries: [] };
+    const sections = this.buildExcelBoqSections(tier, systemType, cfg, pkg).map(section => ({ ...section }));
+    if (!sections.length) return [];
+    const byCode = code => sections.find(section => section.code === code);
+    const f = byCode('F'), h = byCode('H');
+    if (isHybrid) {
+      const protectiveTotals = { 3: 22799.61, 6: 59023.61, 10: 65800.61 };
+      f.subtotal = protectiveTotals[tier];
+      h.subtotal = this.roundExcelCurrency((
+        profile.panelCount * this.PANEL.unitCost +
+        profile.inverter.qty * profile.inverter.cost +
+        profile.battery.controllerQty * profile.battery.controllerCost +
+        profile.battery.qty * profile.battery.cost
+      ) * (1 + this.BOQ_EXCEL_PROFIT_RATE));
+    } else {
+      // On-Grid H is fully represented by panels + Huawei inverter in the shared builder.
+      // F receives the workbook's remaining protection/installation allowance.
+      const withoutF = sections.reduce((sum, section) => sum + (section.code === 'F' ? 0 : section.subtotal), 0);
+      f.subtotal = this.roundExcelCurrency(profile.target - withoutF);
+    }
+    const currentTotal = sections.reduce((sum, section) => sum + this.roundExcelCurrency(section.subtotal), 0);
+    const residual = this.roundExcelCurrency(profile.target - currentTotal);
+    const general = byCode('A1');
+    general.subtotal = this.roundExcelCurrency(general.subtotal + residual);
+    return sections.map(section => ({
+      ...section,
+      subtotal: this.roundExcelCurrency(section.subtotal),
+      subtotalDisplay: this.num(this.roundExcelCurrency(section.subtotal), 2)
+    }));
+  }
   buildHuaweiBoq(kw, systemType, tier, srcState) {
     const s = srcState || this.state, isHybrid = systemType === 'hybrid';
     const p = tier && (isHybrid ? this.HUAWEI_BOQ_PROFILES[tier] : this.HUAWEI_GRID_TIED_BOQ_PROFILES[tier]);
@@ -5379,7 +5416,8 @@ class Component extends DCLogic {
       rawLines[2].amount = Math.max(0, targetVatEx - rawLines[0].amount - rawLines[1].amount);
       const inverter = { rating: tier, brand: 'HUAWEI', model: p.inverter.model, qty: p.inverter.qty, cost: p.inverter.cost };
       const pkg = { verified: true, panelCount: p.panelCount, designKwp: p.panelCount * this.PANEL.wattage / 1000, hybridInverter: inverter, gridInverter: inverter, battery: { qty: 0, model: 'No battery (On-Grid)', spec: 'On-Grid Huawei configuration', unitCost: 0 }, huaweiProfile: p };
-      return { huawei: true, unavailable: false, verified: true, tier, huaweiProfile: p, huaweiSystemType: 'ongrid', pkg, wiring: { acMeters: 0, dcMeters: 0, acRate: 0, dcRate: 0, acLineCost: 0, dcLineCost: 0, acAllowance: 0, dcAllowance: 0, acBasis: 'profile', dcBasis: 'profile', hasMeasuredRun: false }, components: { panelCustomized: false, inverterCustomized: false, batteryCustomized: false, hasUnpricedItem: false, componentDelta: 0 }, vatExclusive: targetVatEx, vatInclusive: p.target, finalProposalPrice: p.target, lines: rawLines };
+      const excelSections = this.buildHuaweiBoqSections(tier, systemType, p, pkg);
+      return { huawei: true, unavailable: false, verified: true, tier, huaweiProfile: p, huaweiSystemType: 'ongrid', pkg, excelSections, wiring: { acMeters: 0, dcMeters: 0, acRate: 0, dcRate: 0, acLineCost: 0, dcLineCost: 0, acAllowance: 0, dcAllowance: 0, acBasis: 'profile', dcBasis: 'profile', hasMeasuredRun: false }, components: { panelCustomized: false, inverterCustomized: false, batteryCustomized: false, hasUnpricedItem: false, componentDelta: 0 }, vatExclusive: targetVatEx, vatInclusive: p.target, finalProposalPrice: p.target, lines: rawLines };
     }
     const rawLines = [
       { label: 'Solar panels', detail: p.panelCount + ' × ' + this.PANEL.title, amount: p.panelCount * this.PANEL.unitCost },
@@ -5395,7 +5433,8 @@ class Component extends DCLogic {
     const targetVatEx = p.target / (1 + s.vatRatePct / 100), current = rawLines.slice(0, -1).reduce((a, l) => a + l.amount, 0);
     rawLines[rawLines.length - 1].amount = Math.max(0, targetVatEx - current);
     const pkg = { verified: true, panelCount: p.panelCount, designKwp: p.panelCount * this.PANEL.wattage / 1000, hybridInverter: { rating: tier, brand: 'HUAWEI', model: p.inverter.model, qty: p.inverter.qty, cost: p.inverter.cost }, battery: { qty: p.battery.qty, model: p.battery.model, spec: 'Huawei LUNA2000 integrated battery', unitCost: p.battery.cost }, huaweiProfile: p };
-    return { huawei: true, unavailable: false, verified: true, tier, huaweiProfile: p, pkg, wiring: { acMeters: 0, dcMeters: 0, acRate: 0, dcRate: 0, acLineCost: 0, dcLineCost: 0, acAllowance: 0, dcAllowance: 0, acBasis: 'profile', dcBasis: 'profile', hasMeasuredRun: false }, components: { panelCustomized: false, inverterCustomized: false, batteryCustomized: false, hasUnpricedItem: false, componentDelta: 0 }, vatExclusive: targetVatEx, vatInclusive: p.target, finalProposalPrice: p.target, lines: rawLines };
+    const excelSections = this.buildHuaweiBoqSections(tier, systemType, p, pkg);
+    return { huawei: true, unavailable: false, verified: true, tier, huaweiProfile: p, pkg, excelSections, wiring: { acMeters: 0, dcMeters: 0, acRate: 0, dcRate: 0, acLineCost: 0, dcLineCost: 0, acAllowance: 0, dcAllowance: 0, acBasis: 'profile', dcBasis: 'profile', hasMeasuredRun: false }, components: { panelCustomized: false, inverterCustomized: false, batteryCustomized: false, hasUnpricedItem: false, componentDelta: 0 }, vatExclusive: targetVatEx, vatInclusive: p.target, finalProposalPrice: p.target, lines: rawLines };
   }
   addCatalogItem = (key, category, entry) => {
     this.updateAltConfig(key, cfg => {

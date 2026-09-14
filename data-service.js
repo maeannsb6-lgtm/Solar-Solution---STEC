@@ -27,6 +27,34 @@
     if (error) { console.warn('[DataService] loadProducts failed', error.message); return null; }
     return data;
   }
+  // Every app_settings row, keyed as { [key]: value } for easy lookup by
+  // getEffectiveEngineeringConfig()/getEffectiveAnchors() in index.html — those keys
+  // ('engineering_config', 'boq_anchor_6', 'boq_anchor_10') are seeded by migration 0015.
+  async function loadAppSettings() {
+    if (!configured()) return null;
+    const { data, error } = await client().from('app_settings').select('key, value');
+    if (error) { console.warn('[DataService] loadAppSettings failed', error.message); return null; }
+    const out = {};
+    for (const row of data || []) out[row.key] = row.value;
+    return out;
+  }
+  // Cable route allowance/surcharge rules (migration 0016) — the Sheet/Supabase-backed
+  // replacement for the hardcoded CABLE_ROUTE_RULES constant in index.html.
+  async function loadCableRules() {
+    if (!configured()) return null;
+    const { data, error } = await client().from('cable_rules').select('*').eq('active', true);
+    if (error) { console.warn('[DataService] loadCableRules failed', error.message); return null; }
+    return data;
+  }
+  // Aggregate fingerprint of the live engineering configuration (migration 0018), stamped into
+  // a proposal at generation time so an old proposal's frozen snapshot can be explained later —
+  // never read back to recompute a price.
+  async function getEngineeringConfigVersion() {
+    if (!configured()) return null;
+    const { data, error } = await client().rpc('engineering_config_version');
+    if (error) { console.warn('[DataService] getEngineeringConfigVersion failed', error.message); return null; }
+    return data || null;
+  }
 
   // ---------------------------------------------------------------------
   // Public project persistence (token-gated RPCs — see 0004_rls_policies.sql)
@@ -143,6 +171,10 @@
       p_rule_id: proposal.ruleId || null,
       p_pricing_package_id: proposal.pricingPackageId || null,
       p_snapshot: proposal.snapshot,
+      // Provenance only (migration 0018) — first-write-wins server-side, so a later re-finalize
+      // at email time (which does not resend these) never blanks out the original stamp.
+      p_config_version: proposal.configVersion || null,
+      p_input_fingerprint: proposal.inputFingerprint || null,
     });
     if (error) { console.warn('[DataService] finalizeProposal failed', error.message); return { ok: false, error: error.message }; }
     const row = data && data[0];
@@ -257,6 +289,30 @@
   const adminRules = () => crud('calculation_rules', 'priority');
   const adminPricing = () => crud('pricing_packages', 'system_kw');
   const adminProducts = () => crud('products', 'category');
+  const adminCableRules = () => crud('cable_rules', 'cable_type');
+
+  // ---------------------------------------------------------------------
+  // Google Sheets sync (Engineering Control Center -> Sheets Sync tab). Calls the sheets-sync
+  // Edge Function with the admin's own session — supabase-js attaches the JWT automatically, so
+  // no Google credential and no service-role key ever reaches the browser. See
+  // supabase/functions/sheets-sync/index.ts for the preview/apply contract.
+  // ---------------------------------------------------------------------
+  async function sheetsSyncInvoke(body) {
+    if (!configured()) return { ok: false, message: 'Supabase is not configured.' };
+    const { data, error } = await client().functions.invoke('sheets-sync', { body });
+    if (error) return { ok: false, message: (data && data.message) || error.message || 'The Google Sheets sync is unavailable.' };
+    return data || { ok: false, message: 'No response from the sync service.' };
+  }
+  const sheetsSyncStatus  = () => sheetsSyncInvoke({ mode: 'status' });
+  const sheetsSyncPreview = () => sheetsSyncInvoke({ mode: 'preview' });   // read-only, writes nothing
+  const sheetsSyncApply   = (decisions) => sheetsSyncInvoke({ mode: 'apply', decisions: decisions || [] });
+
+  async function adminListSheetSyncChanges(limit) {
+    if (!configured()) return { ok: false, data: [] };
+    const { data, error } = await client().from('sheet_sync_changes').select('*').order('synced_at', { ascending: false }).limit(limit || 50);
+    if (error) return { ok: false, error: error.message, data: [] };
+    return { ok: true, data };
+  }
 
   async function adminListAuditLogs(limit) {
     if (!configured()) return { ok: false, data: [] };
@@ -285,11 +341,13 @@
 
   window.DataService = {
     isConfigured: configured,
-    loadCalculationRules, loadPricingPackages, loadProducts,
+    loadCalculationRules, loadPricingPackages, loadProducts, loadAppSettings, loadCableRules,
+    getEngineeringConfigVersion,
     ensureProject, saveProgress, finalizeProject, saveProposalAlternatives,
     uploadProjectFile, uploadProposalPdf, uploadExcelImportFile,
     finalizeProposal, recordProposalPdf, sendProposalEmail, askAssistant, fetchAssistantHistory,
     adminSignIn, adminSignOut, getAdminSession, onAdminAuthStateChange,
-    adminRules, adminPricing, adminProducts, adminListAuditLogs, adminImportRows,
+    adminRules, adminPricing, adminProducts, adminCableRules, adminListAuditLogs, adminImportRows,
+    sheetsSyncStatus, sheetsSyncPreview, sheetsSyncApply, adminListSheetSyncChanges,
   };
 })();

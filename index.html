@@ -2284,6 +2284,7 @@
         <button onClick="{{ setAdminTabPricing }}" style="{{ adminTabBtnStyle(isAdminTabPricing) }}">Pricing Packages</button>
         <button onClick="{{ setAdminTabProducts }}" style="{{ adminTabBtnStyle(isAdminTabProducts) }}">Products</button>
         <button onClick="{{ setAdminTabExcel }}" style="{{ adminTabBtnStyle(isAdminTabExcel) }}">Excel Import</button>
+        <button onClick="{{ setAdminTabSheets }}" style="{{ adminTabBtnStyle(isAdminTabSheets) }}">Google Sheets</button>
         <button onClick="{{ setAdminTabAudit }}" style="{{ adminTabBtnStyle(isAdminTabAudit) }}">Audit Log</button>
       </div>
 
@@ -2453,6 +2454,63 @@
         <sc-if value="{{ hasExcelImportMessage }}" hint-placeholder-val="{{ false }}">
           <p style="margin-top:12px;font:600 12px Inter,sans-serif;color:#16232F">{{ excelImportMessage }}</p>
           <button onClick="{{ resetExcelImport }}" style="margin-top:8px;background:#F0EDE5;color:#3A4756;font:700 11px Inter,sans-serif;border:none;border-radius:8px;padding:7px 12px;cursor:pointer">Import Another File</button>
+        </sc-if>
+      </sc-if>
+
+      <!-- Google Sheets: a SECONDARY editing surface. Supabase stays canonical — nothing here
+           changes the site until an admin approves each row below (sheetsApplyDecisions). Never
+           shown to clients: only reachable inside showAdminAndAllowed, same as every other tab. -->
+      <sc-if value="{{ isAdminTabSheets }}" hint-placeholder-val="{{ false }}">
+        <div style="font:700 22px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:4px">Engineering Data Source</div>
+        <p style="margin:0 0 16px;font:400 13px Inter,sans-serif;color:#667485;line-height:1.5">Engineers edit pricing, cable rates, VAT/markup and BOQ anchors in the Engineering Master Sheet. Nothing here writes to the live site until you review the differences below and press Apply.</p>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <div style="font:700 13px Inter,sans-serif;color:#16232F">Google Sheets</div>
+          <span style="font:700 11px Inter,sans-serif;color:{{ sheetsStatusColor }};background:{{ sheetsStatusBg }};padding:4px 10px;border-radius:999px">{{ sheetsStatusLabel }}</span>
+        </div>
+        <p style="margin:0 0 12px;font:400 12px Inter,sans-serif;color:#667485;line-height:1.5">Last sync: {{ sheetsLastSyncDisplay }} · {{ sheetsLastSummary }}</p>
+        <sc-if value="{{ sheetsHasSetupMessage }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:12px;padding:12px 14px;margin-bottom:12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">{{ sheetsSetupMessage }}</div>
+        </sc-if>
+        <sc-if value="{{ sheetsHasError }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:12px 14px;margin-bottom:12px;font:500 12px Inter,sans-serif;color:#933333;line-height:1.5">{{ sheetsErrorMessage }}</div>
+        </sc-if>
+        <div style="display:flex;gap:10px;margin-bottom:16px">
+          <button onClick="{{ sheetsSyncNow }}" style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">{{ sheetsSyncNowLabel }}</button>
+          <sc-if value="{{ sheetsHasChanges }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ sheetsApplyDecisions }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Apply Selected Changes</button>
+            <button onClick="{{ sheetsDiscardChanges }}" style="background:#F0EDE5;color:#3A4756;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Discard</button>
+          </sc-if>
+        </div>
+        <sc-if value="{{ sheetsHasWarnings }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:12px 14px;margin-bottom:14px">
+            <div style="font:700 12px Inter,sans-serif;color:#933333;margin-bottom:6px">{{ sheetsWarningRows.length }} value(s) were rejected during validation:</div>
+            <sc-for list="{{ sheetsWarningRows }}" as="w" hint-placeholder-count="3">
+              <div style="font:500 12px Inter,sans-serif;color:#933333;margin-bottom:3px">— {{ w.text }}</div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ sheetsHasChanges }}" hint-placeholder-val="{{ false }}">
+          <div style="font:700 12px Inter,sans-serif;color:#16232F;margin-bottom:8px">{{ sheetsChangeCountLabel }}</div>
+          <sc-for list="{{ sheetsChangeRows }}" as="ch" hint-placeholder-count="5">
+            <div style="border:1px solid rgba(22,35,47,0.1);border-radius:10px;padding:10px 12px;margin-bottom:8px">
+              <div style="font:600 12px Inter,sans-serif;color:#16232F;margin-bottom:4px">{{ ch.title }}</div>
+              <div style="font:500 12px Inter,sans-serif;color:#3A4756;margin-bottom:6px">Database: {{ ch.dbDisplay }} · Sheet: {{ ch.sheetDisplay }}</div>
+              <div style="font:400 11px Inter,sans-serif;color:#98A3AD;margin-bottom:8px">{{ ch.provenance }}</div>
+              <div style="display:flex;gap:6px">
+                <button data-key="{{ ch.key }}" data-resolution="use_sheet" onClick="{{ onSheetsResolution }}" style="{{ ch.useSheetStyle }}">Use Sheet</button>
+                <button data-key="{{ ch.key }}" data-resolution="keep_database" onClick="{{ onSheetsResolution }}" style="{{ ch.keepDbStyle }}">Keep Database</button>
+                <button data-key="{{ ch.key }}" data-resolution="skip" onClick="{{ onSheetsResolution }}" style="{{ ch.skipStyle }}">Skip</button>
+              </div>
+            </div>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{ sheetsHasHistory }}" hint-placeholder-val="{{ false }}">
+          <div style="font:700 12px Inter,sans-serif;color:#16232F;margin:18px 0 8px">Recent sync changes</div>
+          <div style="border:1px solid rgba(22,35,47,0.1);border-radius:10px;padding:4px 0;max-height:260px;overflow-y:auto">
+            <sc-for list="{{ sheetsHistoryRows }}" as="h" hint-placeholder-count="8">
+              <div style="padding:8px 12px;border-bottom:1px solid rgba(22,35,47,0.06);font:500 11px Inter,sans-serif;color:#3A4756">{{ h.line }}</div>
+            </sc-for>
+          </div>
         </sc-if>
       </sc-if>
     </div>
@@ -3166,6 +3224,12 @@ class Component extends DCLogic {
     dbRules: null,
     dbPricing: null,
     dbProducts: null,
+    // Engineering rate block (app_settings.engineering_config), BOQ anchors
+    // (app_settings.boq_anchor_6/10) and cable route rules (cable_rules table) — migrations
+    // 0015/0016. null until loaded (or Supabase unconfigured), same "hardcoded fallback stays
+    // authoritative" contract as dbRules/dbPricing/dbProducts above.
+    dbSettings: null,
+    dbCableRules: null,
     supabaseAccessToken: '',
     supabaseProjectCode: '',
     supabaseProjectId: '',
@@ -3188,6 +3252,14 @@ class Component extends DCLogic {
     adminRuleDraft: null,
     adminPricingDraft: null,
     adminProductDraft: null,
+
+    // --- Google Sheets sync (Engineering Control Center -> Google Sheets tab) ---
+    sheetsStatus: null,          // null = not yet checked; see loadSheetsStatus()
+    sheetsChanges: null,         // null = no preview run yet; [] = previewed, Sheet matches DB
+    sheetsDecisions: {},         // { 'entityType::key::field': 'use_sheet'|'keep_database'|'skip' }
+    sheetsWarnings: [],
+    sheetsBusy: false,
+    sheetsHistory: [],           // recent sheet_sync_changes rows
 
     // --- Admin Excel import (section 20)
     excelImportStep: 'idle',
@@ -3266,12 +3338,30 @@ class Component extends DCLogic {
   // dependency (section 8: "Preserve current engineering behavior first").
   loadDbConfig = async () => {
     if (!window.DataService || !window.DataService.isConfigured()) return;
-    const [rules, pricing, products] = await Promise.all([
+    const [rules, pricing, products, settings, cableRules] = await Promise.all([
       window.DataService.loadCalculationRules(),
       window.DataService.loadPricingPackages(),
       window.DataService.loadProducts(),
+      window.DataService.loadAppSettings(),
+      window.DataService.loadCableRules(),
     ]);
-    this.setState({ dbRules: rules, dbPricing: pricing, dbProducts: products });
+    this.setState(s => {
+      const next = { dbRules: rules, dbPricing: pricing, dbProducts: products, dbSettings: settings, dbCableRules: cableRules };
+      // Seed the commercial/engineering rate defaults (VAT, markup, labor, capacity/peak-sun,
+      // wire rates) from Supabase, but ONLY for a brand-new project (_hasSavedSession false) —
+      // an already-restored session (in-progress proposal, or an Advanced Settings value the
+      // engineer already typed) keeps exactly what it had. This is the same "seed the default,
+      // never clobber a deliberate value" contract seedWireRate() already applies to the two wire
+      // rate fields, extended to the rest of the engineering_config block (migration 0015).
+      if (!this._hasSavedSession && settings && settings.engineering_config) {
+        const cfg = settings.engineering_config;
+        for (const key of this.ENGINEERING_CONFIG_KEYS) {
+          const v = Number(cfg[key]);
+          if (isFinite(v)) next[key] = v;
+        }
+      }
+      return next;
+    });
   };
 
   // Public project persistence (section 12): mints or resumes a Supabase `projects` row via
@@ -3351,6 +3441,7 @@ class Component extends DCLogic {
     adminSession: { isAdmin: false }, showAdmin: false,
     adminRulesList: [], adminPricingList: [], adminProductsList: [], adminAuditLogs: [],
     adminRuleDraft: null, adminPricingDraft: null, adminProductDraft: null,
+    sheetsStatus: null, sheetsChanges: null, sheetsDecisions: {}, sheetsWarnings: [], sheetsHistory: [],
   });
   // ---------------------------------------------------------------------
   // Property / installation location (Client Information)
@@ -3541,10 +3632,15 @@ class Component extends DCLogic {
       deleteOptionIndex: null
     };
   }
+  // Set once, synchronously, before loadDbConfig()'s async engineering-config seed runs — see
+  // that method for why a restored (in-progress) session must never be touched by a later
+  // Supabase default, only a genuinely brand-new project.
+  _hasSavedSession = false;
   restoreSession = () => {
     try {
       const raw = localStorage.getItem('stec_session_' + this.projectId);
       if (!raw) return;
+      this._hasSavedSession = true;
       const saved = JSON.parse(raw);
       this.setState(s => ({
         ...s, ...saved,
@@ -3802,6 +3898,67 @@ class Component extends DCLogic {
   getEffectiveGridInverters() {
     return this.GRID_INVERTERS;
   }
+  // Commercial/engineering rate block (migration 0015, app_settings.engineering_config) — the
+  // per-project EDITABLE fields (Advanced Settings sliders). loadDbConfig() seeds these into
+  // state once, for a brand-new project only; this getter is the read-side fallback for the same
+  // block (e.g. before Supabase has loaded, or when unconfigured) plus the one field that is NOT
+  // per-project state, generalRequirementsBase (see buildBoq()).
+  ENGINEERING_CONFIG_KEYS = ['capacityFactor', 'peakSunHours', 'vatRatePct', 'markupRatePct', 'laborRatePerKwp', 'batteryLaborCost', 'acWireRatePerMeter', 'dcWireRatePerMeter'];
+  ENGINEERING_CONFIG_FALLBACK = { capacityFactor: 80, peakSunHours: 4, vatRatePct: 12, markupRatePct: 35, laborRatePerKwp: 5000, batteryLaborCost: 5000, acWireRatePerMeter: 180, dcWireRatePerMeter: 150, generalRequirementsBase: 24500 };
+  getEffectiveEngineeringConfig() {
+    const cfg = this.state.dbSettings && this.state.dbSettings.engineering_config;
+    const out = {};
+    for (const key of [...this.ENGINEERING_CONFIG_KEYS, 'generalRequirementsBase']) {
+      const v = cfg ? Number(cfg[key]) : NaN;
+      out[key] = isFinite(v) ? v : this.ENGINEERING_CONFIG_FALLBACK[key];
+    }
+    return out;
+  }
+  // BOQ interpolation anchors (migration 0015, app_settings.boq_anchor_6/boq_anchor_10) —
+  // ANCHOR_6/ANCHOR_10 below are the offline fallback, unchanged behavior until Supabase is
+  // seeded+configured. All-or-nothing per anchor: a partially-invalid DB row falls back to the
+  // WHOLE hardcoded anchor rather than mixing sourced and hardcoded fields, so the interpolation
+  // geometry (designKwp alongside the costs it was measured at) can never drift out of sync.
+  getEffectiveAnchors() {
+    const s = this.state.dbSettings;
+    const pick = (key, fallback) => {
+      const row = s && s[key];
+      if (!row || typeof row !== 'object') return fallback;
+      const out = {};
+      for (const f of Object.keys(fallback)) {
+        const v = Number(row[f]);
+        if (!isFinite(v)) return fallback;
+        out[f] = v;
+      }
+      return out;
+    };
+    return { a6: pick('boq_anchor_6', this.ANCHOR_6), a10: pick('boq_anchor_10', this.ANCHOR_10) };
+  }
+  // Cable route allowance/surcharge rules (migration 0016, cable_rules table) — CABLE_ROUTE_RULES
+  // below is the offline fallback. `family` is always 'STANDARD' today: buildHuaweiBoq() prices
+  // wiring as part of its own flat per-tier profile and never calls computeWiringCost().
+  getEffectiveAcCableRule(family) {
+    const rows = (this.state.dbCableRules || []).filter(r => r.system_family === family && r.cable_type === 'AC' && r.active !== false);
+    const row = rows[0];
+    const includedMeters = row ? Number(row.included_length) : NaN;
+    const excessRate = row ? Number(row.extra_rate) : NaN;
+    if (!isFinite(includedMeters) || !isFinite(excessRate)) return this.CABLE_ROUTE_RULES.ac;
+    return { includedMeters, excessRate };
+  }
+  getEffectiveDcCableRule(family, kw) {
+    const tiers = (this.state.dbCableRules || [])
+      .filter(r => r.system_family === family && r.cable_type === 'DC' && r.active !== false && r.system_size != null)
+      .map(r => ({ maxKw: Number(r.system_size), includedMeters: Number(r.included_length), excessRate: Number(r.extra_rate) }))
+      .filter(t => isFinite(t.maxKw) && isFinite(t.includedMeters) && isFinite(t.excessRate))
+      .sort((a, b) => a.maxKw - b.maxKw);
+    if (!tiers.length) {
+      const fallbackTiers = this.CABLE_ROUTE_RULES.dc.tiers;
+      const hit = fallbackTiers.find(t => kw <= t.maxKw) || fallbackTiers[fallbackTiers.length - 1];
+      return { includedMeters: hit.includedMeters, excessRate: this.CABLE_ROUTE_RULES.dc.excessRate };
+    }
+    const hit = tiers.find(t => kw <= t.maxKw) || tiers[tiers.length - 1];
+    return { includedMeters: hit.includedMeters, excessRate: hit.excessRate };
+  }
   getMatchedCalculationRule(avgBill) {
     const rules = this.state.dbRules;
     if (!rules || !rules.length) return null;
@@ -3838,7 +3995,8 @@ class Component extends DCLogic {
   buildCustomPackage(kw, tier, inverterQtyOverride) {
     const PACKAGES = this.getEffectivePackages();
     const panelWattage = this.getEffectivePanelWattage();
-    const a6 = this.ANCHOR_6, a10 = this.ANCHOR_10;
+    const anchors = this.getEffectiveAnchors();
+    const a6 = anchors.a6, a10 = anchors.a10;
     const verified = tier === 3 || tier === 6 || tier === 10;
     // Custom/C&I arrays must represent the full calculated requirement. The previous 16 kW
     // clamp silently showed a residential-sized array for 20–100+ kW projects.
@@ -3954,11 +4112,6 @@ class Component extends DCLogic {
       tiers: [{ maxKw: 3, includedMeters: 60 }, { maxKw: 6, includedMeters: 80 }, { maxKw: 10, includedMeters: 120 }]
     }
   };
-  getDcIncludedMeters(kw) {
-    const tiers = this.CABLE_ROUTE_RULES.dc.tiers;
-    const hit = tiers.find(t => kw <= t.maxKw);
-    return hit ? hit.includedMeters : tiers[tiers.length - 1].includedMeters;
-  }
 
   // AC/DC wire runs measured during the Technical Site Inspection. The BOQ's own cable allowance
   // (pkg.acCables / pkg.dcCables, interpolated by kWp between ANCHOR_6 and ANCHOR_10) is always
@@ -3985,12 +4138,17 @@ class Component extends DCLogic {
     const acLineCost = pkg.acCables;
     const dcLineCost = pkg.dcCables;
 
-    const acIncludedMeters = this.CABLE_ROUTE_RULES.ac.includedMeters;
-    const dcIncludedMeters = this.getDcIncludedMeters(kw);
+    // Sourced from cable_rules (migration 0016) when Supabase has a valid row, else the
+    // CABLE_ROUTE_RULES/getDcIncludedMeters() hardcoded fallback — see getEffectiveAcCableRule()/
+    // getEffectiveDcCableRule() above. family is 'STANDARD': buildHuaweiBoq() never reaches here.
+    const acRule = this.getEffectiveAcCableRule('STANDARD');
+    const dcRule = this.getEffectiveDcCableRule('STANDARD', kw);
+    const acIncludedMeters = acRule.includedMeters;
+    const dcIncludedMeters = dcRule.includedMeters;
     const acExcessMeters = Math.max(0, acMeters - acIncludedMeters);
     const dcExcessMeters = Math.max(0, dcMeters - dcIncludedMeters);
-    const acSurcharge = acExcessMeters * this.CABLE_ROUTE_RULES.ac.excessRate;
-    const dcSurcharge = dcExcessMeters * this.CABLE_ROUTE_RULES.dc.excessRate;
+    const acSurcharge = acExcessMeters * acRule.excessRate;
+    const dcSurcharge = dcExcessMeters * dcRule.excessRate;
     const cableSurcharge = acSurcharge + dcSurcharge;
 
     return {
@@ -3999,6 +4157,9 @@ class Component extends DCLogic {
       acLineCost, dcLineCost,
       acAllowance: pkg.acCables, dcAllowance: pkg.dcCables,
       acIncludedMeters, dcIncludedMeters, acExcessMeters, dcExcessMeters,
+      // Carried on the wiring object so line-item detail text (buildBoqLines) reads the rate that
+      // actually priced this route instead of re-deriving it from the hardcoded constant.
+      acExcessRate: acRule.excessRate, dcExcessRate: dcRule.excessRate,
       acSurcharge, dcSurcharge, cableSurcharge,
       // The ONE number that feeds the proposal total: the package allowance never moves, so this
       // excess surcharge is the entire price impact of a measured route, added on top once.
@@ -4282,7 +4443,10 @@ class Component extends DCLogic {
       // and its adjustments as separate, adding-up lines instead of a single opaque figure.
       return { pkg, wiring, components, isHybrid, vatExclusive, vatInclusive, finalProposalPrice, verified: true, qtyMismatch: false, packageBase: p.hybridVatEx, tier };
     }
-    const generalReq = 4500 + 5000 + 10000 + 5000 + (s.laborRatePerKwp * pkg.designKwp) + (isHybrid ? s.batteryLaborCost : 0);
+    // generalRequirementsBase (mobilisation, permits, testing and commissioning) sourced from
+    // app_settings.engineering_config (migration 0015) when Supabase has a valid value, else the
+    // same 4500+5000+10000+5000=24500 this expression always was — see getEffectiveEngineeringConfig().
+    const generalReq = this.getEffectiveEngineeringConfig().generalRequirementsBase + (s.laborRatePerKwp * pkg.designKwp) + (isHybrid ? s.batteryLaborCost : 0);
     const protective = isHybrid ? pkg.protectiveHybrid : pkg.protectiveGrid;
     const majorComponentsCost = (pkg.panelCount * this.getEffectivePanelUnitCost()) + (isHybrid ? pkg.hybridInverter.cost * pkg.hybridInverter.qty : pkg.gridInverter.cost * pkg.gridInverter.qty) + (isHybrid ? pkg.battery.unitCost * pkg.battery.qty : 0);
     // wiring.dcLineCost/acLineCost are always pkg.dcCables/pkg.acCables — the package's own cable
@@ -4327,8 +4491,8 @@ class Component extends DCLogic {
       : 'package allowance (no measured route)';
     // Excess-route surcharge line detail (CABLE_ROUTE_RULES) — only ever shown when there IS an
     // excess, so a route within its free allowance never prints a ₱0 adjustment line.
-    const acSurchargeDetail = this.num(w.acExcessMeters, w.acExcessMeters % 1 === 0 ? 0 : 1) + ' m excess beyond ' + this.num(w.acIncludedMeters, 0) + ' m included × ₱' + this.num(this.CABLE_ROUTE_RULES.ac.excessRate, 0) + '/m';
-    const dcSurchargeDetail = this.num(w.dcExcessMeters, w.dcExcessMeters % 1 === 0 ? 0 : 1) + ' m excess beyond ' + this.num(w.dcIncludedMeters, 0) + ' m included × ₱' + this.num(this.CABLE_ROUTE_RULES.dc.excessRate, 0) + '/m';
+    const acSurchargeDetail = this.num(w.acExcessMeters, w.acExcessMeters % 1 === 0 ? 0 : 1) + ' m excess beyond ' + this.num(w.acIncludedMeters, 0) + ' m included × ₱' + this.num(w.acExcessRate, 0) + '/m';
+    const dcSurchargeDetail = this.num(w.dcExcessMeters, w.dcExcessMeters % 1 === 0 ? 0 : 1) + ' m excess beyond ' + this.num(w.dcIncludedMeters, 0) + ' m included × ₱' + this.num(w.dcExcessRate, 0) + '/m';
 
     if (boq.verified) {
       add(this.num(boq.tier, 0) + ' kW Hybrid Package (pre-approved)',
@@ -4573,8 +4737,74 @@ class Component extends DCLogic {
       adminProductsList: products.data || [], adminAuditLogs: audit.data || [],
     });
     this.loadDbConfig();
+    this.loadSheetsStatus();
+    this.loadSheetsHistory();
   };
   setAdminTab = (tab) => () => this.setState({ adminTab: tab, adminMessage: '', adminRuleDraft: null, adminPricingDraft: null, adminProductDraft: null });
+
+  // --- Google Sheets sync (Engineering Control Center -> Google Sheets tab) ---------------
+  // Supabase stays canonical: nothing here changes a live table until sheetsApplyDecisions()
+  // runs, and even then only for the rows an admin explicitly marked "Use Sheet". See
+  // supabase/functions/sheets-sync/index.ts for the preview/apply contract this calls into.
+  loadSheetsStatus = async () => {
+    if (!window.DataService || !window.DataService.isConfigured()) return;
+    const res = await window.DataService.sheetsSyncStatus();
+    this.setState({ sheetsStatus: res });
+  };
+  loadSheetsHistory = async () => {
+    if (!window.DataService || !window.DataService.isConfigured()) return;
+    const res = await window.DataService.adminListSheetSyncChanges(20);
+    this.setState({ sheetsHistory: res.data || [] });
+  };
+  // Identity of one proposed change, shared with the Edge Function's own key format so a
+  // decision can be matched back to the change it was made about.
+  sheetsChangeKey = (c) => c.entityType + '::' + c.key + '::' + c.field;
+  sheetsSyncNow = async () => {
+    this.setState({ sheetsBusy: true, adminMessage: '', sheetsChanges: null, sheetsDecisions: {} });
+    const res = await window.DataService.sheetsSyncPreview();
+    this.setState({ sheetsBusy: false });
+    if (!res.ok) { this.setState({ adminMessage: res.message || 'Could not read the Google Sheet.' }); return; }
+    const decisions = {};
+    // Default resolution is 'skip' for every row — an admin must explicitly opt each change in,
+    // never the sync itself.
+    for (const c of res.changes || []) decisions[this.sheetsChangeKey(c)] = 'skip';
+    this.setState({
+      sheetsChanges: res.changes || [], sheetsDecisions: decisions, sheetsWarnings: res.errors || [],
+      adminMessage: (res.changes || []).length ? '' : 'The Google Sheet matches the database — nothing to apply.',
+    });
+  };
+  onSheetsResolution = (e) => {
+    const key = e.target.getAttribute('data-key');
+    const resolution = e.target.getAttribute('data-resolution');
+    this.setState(s => ({ sheetsDecisions: { ...s.sheetsDecisions, [key]: resolution } }));
+  };
+  sheetsDiscardChanges = () => this.setState({ sheetsChanges: null, sheetsDecisions: {}, sheetsWarnings: [], adminMessage: '' });
+  sheetsApplyDecisions = async () => {
+    const changes = this.state.sheetsChanges || [];
+    const decisions = this.state.sheetsDecisions || {};
+    const payload = changes.map(c => ({
+      entityType: c.entityType, key: c.key, field: c.field,
+      resolution: decisions[this.sheetsChangeKey(c)] || 'skip',
+      // The value the admin was actually shown. The function compares this against the current
+      // database value and refuses the row if it moved since the preview, rather than
+      // overwriting a change nobody reviewed.
+      dbValue: c.dbValue,
+    }));
+    const useCount = payload.filter(p => p.resolution === 'use_sheet').length;
+    if (!useCount && !payload.some(p => p.resolution === 'keep_database')) {
+      this.setState({ adminMessage: 'Nothing selected. Mark at least one change as "Use Sheet" or "Keep Database" before applying.' });
+      return;
+    }
+    if (!window.confirm('Apply ' + useCount + ' change(s) from the Google Sheet to the database? Proposals already generated are unaffected.')) return;
+    this.setState({ sheetsBusy: true, adminMessage: '' });
+    const res = await window.DataService.sheetsSyncApply(payload);
+    this.setState({ sheetsBusy: false });
+    if (!res.ok) { this.setState({ adminMessage: res.message || 'The sync could not be applied.' }); return; }
+    this.setState({ sheetsChanges: null, sheetsDecisions: {}, sheetsWarnings: res.errors || [], adminMessage: 'Sync applied — ' + (res.summary || '') });
+    // Refresh both the admin lists and the live calculation config, so an applied price change
+    // is visible immediately without a reload.
+    this.loadAdminData();
+  };
 
   // --- Recommendation Rules (calculation_rules) ---
   newRuleDraft = () => this.setState({ adminRuleDraft: { id: null, min_value: '', max_value: '', recommended_kw: '', priority: (this.state.adminRulesList.length + 1) * 10, active: true }, adminMessage: '' });
@@ -4847,12 +5077,21 @@ class Component extends DCLogic {
         recommendation: { kw: selectedKwNow, tier: selectedTierNow || 'custom', isHybrid: isHybridNow, ruleId: matchedRule ? matchedRule.id : null, pricingPackageId: matchedPricingId, finalPrice: genPkg.pricing.finalProposalPrice },
       }).catch(() => {});
 
-      window.DataService.finalizeProposal(this.state.supabaseAccessToken, {
-        id: proposalId, clientName: genPkg.client_name, clientEmail: genPkg.client_email,
-        projectName: genPkg.project_name, recommendedSystem: genPkg.recommended_system,
-        pricing: genPkg.pricing, financialAnalysis: genPkg.financial_analysis,
-        ruleId: genPkg.rule_id, pricingPackageId: genPkg.pricing_package_id, snapshot: genPkg.full_snapshot,
-      }).catch(() => {});
+      // configVersion is fetched fresh (never cached) so it reflects the engineering config at
+      // the ACTUAL moment of generation, not whenever the page happened to load. inputFingerprint
+      // reuses the same value already computed above for the proposalId reuse decision — this IS
+      // "the client inputs the quotation depends on", so there is no second serialization to
+      // invent (migration 0018's stated contract). Best-effort: a failure to fetch the version
+      // stamp must never block Generate Proposal itself, which already ran synchronously above.
+      window.DataService.getEngineeringConfigVersion().catch(() => null).then((configVersion) => {
+        window.DataService.finalizeProposal(this.state.supabaseAccessToken, {
+          id: proposalId, clientName: genPkg.client_name, clientEmail: genPkg.client_email,
+          projectName: genPkg.project_name, recommendedSystem: genPkg.recommended_system,
+          pricing: genPkg.pricing, financialAnalysis: genPkg.financial_analysis,
+          ruleId: genPkg.rule_id, pricingPackageId: genPkg.pricing_package_id, snapshot: genPkg.full_snapshot,
+          configVersion: configVersion || null, inputFingerprint,
+        }).catch(() => {});
+      });
     }
   };
   chooseVisual = () => this.setState({ view: 'proposal' });
@@ -7656,12 +7895,70 @@ class Component extends DCLogic {
       isAdminTabProducts: s.adminTab === 'products',
       isAdminTabAudit: s.adminTab === 'audit',
       isAdminTabExcel: s.adminTab === 'excel',
+      isAdminTabSheets: s.adminTab === 'sheets',
       setAdminTabOverview: this.setAdminTab('overview'),
       setAdminTabRules: this.setAdminTab('rules'),
       setAdminTabPricing: this.setAdminTab('pricing'),
       setAdminTabProducts: this.setAdminTab('products'),
       setAdminTabAudit: this.setAdminTab('audit'),
       setAdminTabExcel: this.setAdminTab('excel'),
+      setAdminTabSheets: this.setAdminTab('sheets'),
+
+      // --- Google Sheets sync panel (Engineering Control Center -> Google Sheets tab) ---
+      // Client-facing UI never renders this — only reachable inside showAdminAndAllowed, same as
+      // every other admin tab.
+      sheetsSyncNow: this.sheetsSyncNow,
+      sheetsApplyDecisions: this.sheetsApplyDecisions,
+      sheetsDiscardChanges: this.sheetsDiscardChanges,
+      onSheetsResolution: this.onSheetsResolution,
+      sheetsSyncNowLabel: s.sheetsBusy ? 'Working…' : 'Sync Now',
+      sheetsStatusLabel: !s.sheetsStatus ? 'Checking…' : (s.sheetsStatus.connected ? 'Connected' : 'Not Connected'),
+      sheetsStatusColor: (s.sheetsStatus && s.sheetsStatus.connected) ? '#215E45' : '#8A6A22',
+      sheetsStatusBg: (s.sheetsStatus && s.sheetsStatus.connected) ? '#E8F3EC' : '#FBF1DC',
+      sheetsLastSyncDisplay: (s.sheetsStatus && s.sheetsStatus.lastSyncAt)
+        ? new Date(s.sheetsStatus.lastSyncAt).toLocaleString('en-PH') : 'never',
+      sheetsLastSummary: (s.sheetsStatus && s.sheetsStatus.lastSyncSummary) || 'no changes recorded yet',
+      sheetsHasSetupMessage: !!(s.sheetsStatus && s.sheetsStatus.setupMessage),
+      sheetsSetupMessage: (s.sheetsStatus && s.sheetsStatus.setupMessage) || '',
+      sheetsHasError: !!(s.sheetsStatus && s.sheetsStatus.lastError),
+      sheetsErrorMessage: (s.sheetsStatus && s.sheetsStatus.lastError) || '',
+      // null (never previewed) and [] (previewed, identical) must not look the same — the empty
+      // state below only shows once a preview has actually run.
+      sheetsHasChanges: !!(s.sheetsChanges && s.sheetsChanges.length),
+      sheetsHasPreviewed: s.sheetsChanges !== null,
+      sheetsChangeCountLabel: (s.sheetsChanges || []).length + ' difference(s) found — choose what to do with each, then Apply.',
+      sheetsChangeRows: (s.sheetsChanges || []).map(c => {
+        const key = this.sheetsChangeKey(c);
+        const chosen = (s.sheetsDecisions || {})[key] || 'skip';
+        const btn = (active, activeBg) => 'font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 10px;cursor:pointer;'
+          + (active ? ('background:' + activeBg + ';color:#fff') : 'background:#F0EDE5;color:#3A4756');
+        const entityLabel = { products: 'Product', pricing_packages: 'Pricing', calculation_rules: 'Rule', cable_rules: 'Cable Rule', config: 'Config' }[c.entityType] || c.entityType;
+        return {
+          key,
+          title: entityLabel + ' ' + c.key + (c.kind === 'create' ? ' — NEW record from the Sheet' : ' · ' + c.field),
+          dbDisplay: c.kind === 'create' ? '(does not exist)' : JSON.stringify(c.dbValue),
+          sheetDisplay: JSON.stringify(c.sheetValue),
+          // The conflict signal: when and by which path the database value was last set. A row
+          // last written by the Admin UI more recently than the Sheet edit is very likely a
+          // deliberate change the Sheet would clobber — shown, never auto-resolved.
+          provenance: c.dbUpdatedAt
+            ? ('Database last changed ' + new Date(c.dbUpdatedAt).toLocaleString('en-PH') + ' via ' + (c.dbUpdatedSource || 'unknown'))
+            : 'No recorded change history for this database row.',
+          useSheetStyle: btn(chosen === 'use_sheet', '#B9822A'),
+          keepDbStyle: btn(chosen === 'keep_database', '#16232F'),
+          skipStyle: btn(chosen === 'skip', '#667485'),
+        };
+      }),
+      sheetsHasWarnings: !!(s.sheetsWarnings && s.sheetsWarnings.length),
+      sheetsWarningRows: (s.sheetsWarnings || []).map((text, i) => ({ id: i, text })),
+      // Recent decision history (sheet_sync_changes, migration 0020) — what happened even on the
+      // rows an admin chose Keep Database/Skip for, which audit_logs by itself cannot show.
+      sheetsHasHistory: !!(s.sheetsHistory && s.sheetsHistory.length),
+      sheetsHistoryRows: (s.sheetsHistory || []).slice(0, 20).map(h => ({
+        id: h.id,
+        line: new Date(h.synced_at).toLocaleString('en-PH') + ' — ' + h.entity_type + ' ' + h.entity_key + (h.field ? ('.' + h.field) : '') + ': ' + h.resolution
+          + (h.resolution === 'use_sheet' || h.resolution === 'created' || h.resolution === 'auto_applied' ? (' (' + JSON.stringify(h.db_value) + ' → ' + JSON.stringify(h.sheet_value) + ')') : ''),
+      })),
       adminTabBtnStyle: (active) => 'font:700 11px Inter,sans-serif;border:none;border-radius:8px;padding:9px 12px;cursor:pointer;transition:background .15s ease;' + (active ? 'background:#16232F;color:#fff;box-shadow:0 2px 5px rgba(22,35,47,.16)' : 'background:transparent;color:#526170'),
       adminMessage: s.adminMessage,
       hasAdminMessage: !!s.adminMessage,

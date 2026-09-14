@@ -7,7 +7,7 @@
 -- silently dropped by the database:
 --
 --   1. proposal_alternatives.option_index  CHECK (option_index in (1, 2))
---                                          — 0011 wrote this inline. option_index 3 violates it,
+--                                          — 0024_proposal_alternatives.sql wrote this inline. option_index 3 violates it,
 --                                            which aborts save_proposal_alternatives() AFTER its
 --                                            `delete`, so a re-save could lose the two options the
 --                                            project already had.
@@ -18,7 +18,7 @@
 -- payload still cannot create a fourth row.
 --
 -- SAFETY / SCOPE
--- Additive and data-preserving. 0011 and 0012 are NOT edited; this file only widens one CHECK
+-- Additive and data-preserving. 0024_proposal_alternatives.sql and 0025_function_search_path_hardening.sql are NOT edited; this file only widens one CHECK
 -- constraint and re-declares one function body with CREATE OR REPLACE. No table is created or
 -- dropped, no column is added or removed, no row is written, read or deleted, and no policy is
 -- touched. Widening a CHECK can never invalidate an existing row: every row that satisfied
@@ -29,10 +29,11 @@
 -- ---------------------------------------------------------------------------
 -- 1. Widen the option_index domain to three slots.
 --
--- 0011 created the constraint inline, so PostgreSQL named it with its usual
--- `<table>_<column>_check` convention. Both that generated name and the explicit name used below
--- are dropped IF EXISTS, so this runs cleanly whether the database is at 0011/0012 or has already
--- had this migration applied once.
+-- 0024_proposal_alternatives.sql created the constraint inline, so PostgreSQL named it with its
+-- usual `<table>_<column>_check` convention. Both that generated name and the explicit name used
+-- below are dropped IF EXISTS, so this runs cleanly whether the database is at
+-- 0024_proposal_alternatives.sql/0025_function_search_path_hardening.sql or has already had this
+-- migration applied once.
 --
 -- The constraint is re-added under an explicit name and is deliberately NOT created as NOT VALID:
 -- the table is small, the check is widening, and every existing row already passes, so a full
@@ -56,9 +57,9 @@ comment on table public.proposal_alternatives is
 -- ---------------------------------------------------------------------------
 -- 2. Re-declare the writer with the cap raised to 3.
 --
--- This is 0012's hardened body verbatim — same authorization, same validation, same replacement
--- semantics — with ONE line changed (`> 2` becomes `> 3`). Every security property of 0012 is
--- carried over deliberately and none is relaxed:
+-- This is 0025_function_search_path_hardening.sql's hardened body verbatim — same authorization,
+-- same validation, same replacement semantics — with ONE line changed (`> 2` becomes `> 3`).
+-- Every security property of 0025 is carried over deliberately and none is relaxed:
 --
 --   * SECURITY DEFINER is retained. The public no-login wizard runs as `anon`, which by design
 --     holds no INSERT/UPDATE/DELETE policy on either table; the opaque projects.access_token IS
@@ -166,7 +167,8 @@ begin
 end;
 $$;
 
--- Re-asserted after CREATE OR REPLACE, matching 0011 and 0012. service_role is deliberately not
+-- Re-asserted after CREATE OR REPLACE, matching 0024_proposal_alternatives.sql and
+-- 0025_function_search_path_hardening.sql. service_role is deliberately not
 -- granted — nothing server-side calls this, and the service-role key never reaches the browser.
 revoke all on function public.save_proposal_alternatives(text, jsonb) from public;
 grant execute on function public.save_proposal_alternatives(text, jsonb) to anon, authenticated;
@@ -174,7 +176,8 @@ grant execute on function public.save_proposal_alternatives(text, jsonb) to anon
 -- ---------------------------------------------------------------------------
 -- RLS is deliberately NOT changed here.
 --
--- The read model stays exactly as 0004/0011 defined it: admins read via is_active_admin(), and no
+-- The read model stays exactly as 0004_rls_policies.sql / 0024_proposal_alternatives.sql defined
+-- it: admins read via is_active_admin(), and no
 -- anon/authenticated INSERT/UPDATE/DELETE policy exists on either table, so the browser still
 -- cannot write proposal_alternatives directly even with a valid session. Allowing a third option
 -- required widening a value domain, not widening who may write.

@@ -2467,7 +2467,8 @@
           <div style="font:700 13px Inter,sans-serif;color:#16232F">Google Sheets</div>
           <span style="font:700 11px Inter,sans-serif;color:{{ sheetsStatusColor }};background:{{ sheetsStatusBg }};padding:4px 10px;border-radius:999px">{{ sheetsStatusLabel }}</span>
         </div>
-        <p style="margin:0 0 12px;font:400 12px Inter,sans-serif;color:#667485;line-height:1.5">Last sync: {{ sheetsLastSyncDisplay }} · {{ sheetsLastSummary }}</p>
+        <p style="margin:0 0 4px;font:400 12px Inter,sans-serif;color:#667485;line-height:1.5">Last checked: {{ sheetsLastCheckedDisplay }} · {{ sheetsLastCheckedSummary }}</p>
+        <p style="margin:0 0 12px;font:400 12px Inter,sans-serif;color:#667485;line-height:1.5">Last applied: {{ sheetsLastAppliedDisplay }} · {{ sheetsLastSummary }}</p>
         <sc-if value="{{ sheetsHasSetupMessage }}" hint-placeholder-val="{{ false }}">
           <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:12px;padding:12px 14px;margin-bottom:12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">{{ sheetsSetupMessage }}</div>
         </sc-if>
@@ -3260,6 +3261,13 @@ class Component extends DCLogic {
     sheetsWarnings: [],
     sheetsBusy: false,
     sheetsHistory: [],           // recent sheet_sync_changes rows
+    // Client-only "last checked" bookkeeping for a preview that found 0 differences. Deliberately
+    // NOT persisted server-side: sheet_sync_state.last_sync_at/last_sync_status remain APPLY-history
+    // fields (set only by mode:'apply' in sheets-sync/index.ts) so that field keeps meaning "the
+    // last time an admin approved and applied something." This resets on page reload — acceptable,
+    // since it only needs to hold for the session in which Sync Now was clicked.
+    sheetsLastCheckedAt: null,
+    sheetsLastCheckedSummary: '',
 
     // --- Admin Excel import (section 20)
     excelImportStep: 'idle',
@@ -3442,6 +3450,7 @@ class Component extends DCLogic {
     adminRulesList: [], adminPricingList: [], adminProductsList: [], adminAuditLogs: [],
     adminRuleDraft: null, adminPricingDraft: null, adminProductDraft: null,
     sheetsStatus: null, sheetsChanges: null, sheetsDecisions: {}, sheetsWarnings: [], sheetsHistory: [],
+    sheetsLastCheckedAt: null, sheetsLastCheckedSummary: '',
   });
   // ---------------------------------------------------------------------
   // Property / installation location (Client Information)
@@ -4768,9 +4777,16 @@ class Component extends DCLogic {
     // Default resolution is 'skip' for every row — an admin must explicitly opt each change in,
     // never the sync itself.
     for (const c of res.changes || []) decisions[this.sheetsChangeKey(c)] = 'skip';
+    // "Last checked" is separate from "Last applied" (sheetsStatus.lastSyncAt/lastSyncStatus,
+    // written only by mode:'apply'). A zero-diff preview is a successful check, not a no-op —
+    // it should say so without looking like an error (no adminMessage / red box here).
+    const changeCount = (res.changes || []).length;
     this.setState({
       sheetsChanges: res.changes || [], sheetsDecisions: decisions, sheetsWarnings: res.errors || [],
-      adminMessage: (res.changes || []).length ? '' : 'The Google Sheet matches the database — nothing to apply.',
+      sheetsLastCheckedAt: new Date().toISOString(),
+      sheetsLastCheckedSummary: changeCount
+        ? changeCount + ' change' + (changeCount === 1 ? '' : 's') + ' need review'
+        : 'no differences found — Google Sheet matches the database',
     });
   };
   onSheetsResolution = (e) => {
@@ -7915,9 +7931,17 @@ class Component extends DCLogic {
       sheetsStatusLabel: !s.sheetsStatus ? 'Checking…' : (s.sheetsStatus.connected ? 'Connected' : 'Not Connected'),
       sheetsStatusColor: (s.sheetsStatus && s.sheetsStatus.connected) ? '#215E45' : '#8A6A22',
       sheetsStatusBg: (s.sheetsStatus && s.sheetsStatus.connected) ? '#E8F3EC' : '#FBF1DC',
-      sheetsLastSyncDisplay: (s.sheetsStatus && s.sheetsStatus.lastSyncAt)
+      // "Last applied" — unchanged semantics: sheet_sync_state.last_sync_at/last_sync_status,
+      // written only when mode:'apply' runs (sheets-sync/index.ts). Stays 'never' until an admin
+      // actually approves and applies a change, regardless of how many times Sync Now was checked.
+      sheetsLastAppliedDisplay: (s.sheetsStatus && s.sheetsStatus.lastSyncAt)
         ? new Date(s.sheetsStatus.lastSyncAt).toLocaleString('en-PH') : 'never',
       sheetsLastSummary: (s.sheetsStatus && s.sheetsStatus.lastSyncSummary) || 'no changes recorded yet',
+      // "Last checked" — client-only, set by sheetsSyncNow() on every successful preview
+      // (see state comment). Resets on reload; never touches the server.
+      sheetsLastCheckedDisplay: s.sheetsLastCheckedAt
+        ? new Date(s.sheetsLastCheckedAt).toLocaleString('en-PH') : 'never',
+      sheetsLastCheckedSummary: s.sheetsLastCheckedSummary || 'not checked this session',
       sheetsHasSetupMessage: !!(s.sheetsStatus && s.sheetsStatus.setupMessage),
       sheetsSetupMessage: (s.sheetsStatus && s.sheetsStatus.setupMessage) || '',
       sheetsHasError: !!(s.sheetsStatus && s.sheetsStatus.lastError),

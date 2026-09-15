@@ -2468,6 +2468,7 @@
           <span style="font:700 11px Inter,sans-serif;color:{{ sheetsStatusColor }};background:{{ sheetsStatusBg }};padding:4px 10px;border-radius:999px">{{ sheetsStatusLabel }}</span>
         </div>
         <p style="margin:0 0 4px;font:400 12px Inter,sans-serif;color:#667485;line-height:1.5">Last checked: {{ sheetsLastCheckedDisplay }} · {{ sheetsLastCheckedSummary }}</p>
+        <p style="margin:0 0 4px;font:400 12px Inter,sans-serif;color:#667485;line-height:1.5">Pending review: {{ sheetsPendingReviewDisplay }}</p>
         <p style="margin:0 0 12px;font:400 12px Inter,sans-serif;color:#667485;line-height:1.5">Last applied: {{ sheetsLastAppliedDisplay }} · {{ sheetsLastSummary }}</p>
         <sc-if value="{{ sheetsHasSetupMessage }}" hint-placeholder-val="{{ false }}">
           <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:12px;padding:12px 14px;margin-bottom:12px;font:500 12px Inter,sans-serif;color:#8A6A22;line-height:1.5">{{ sheetsSetupMessage }}</div>
@@ -7931,12 +7932,28 @@ class Component extends DCLogic {
       sheetsStatusLabel: !s.sheetsStatus ? 'Checking…' : (s.sheetsStatus.connected ? 'Connected' : 'Not Connected'),
       sheetsStatusColor: (s.sheetsStatus && s.sheetsStatus.connected) ? '#215E45' : '#8A6A22',
       sheetsStatusBg: (s.sheetsStatus && s.sheetsStatus.connected) ? '#E8F3EC' : '#FBF1DC',
-      // "Last applied" — unchanged semantics: sheet_sync_state.last_sync_at/last_sync_status,
-      // written only when mode:'apply' runs (sheets-sync/index.ts). Stays 'never' until an admin
-      // actually approves and applies a change, regardless of how many times Sync Now was checked.
+      // "Last applied" — sheet_sync_state.last_sync_at only ever moves on a genuine apply
+      // (mode:'apply' in sheets-sync/index.ts, or the auto_apply branch in sheets-webhook/index.ts —
+      // irrelevant while auto_apply stays false). Stays 'never' until an admin actually approves
+      // and applies a change, regardless of how many times Sync Now was checked.
       sheetsLastAppliedDisplay: (s.sheetsStatus && s.sheetsStatus.lastSyncAt)
         ? new Date(s.sheetsStatus.lastSyncAt).toLocaleString('en-PH') : 'never',
-      sheetsLastSummary: (s.sheetsStatus && s.sheetsStatus.lastSyncSummary) || 'no changes recorded yet',
+      // last_sync_status/last_sync_summary are NOT apply-exclusive: sheets-webhook's needs_review
+      // branch (index.ts ~168) overwrites these same columns with "N change(s) waiting..." when it
+      // sees a pending diff, and nothing ever writes them back to a resolved state once that diff
+      // goes away (a 0-diff manual preview never writes at all — see sheetsLastCheckedSummary).
+      // So this text is only trustworthy as an apply outcome when the status is actually one of the
+      // three apply outcomes; a lingering 'needs_review' here is stale by construction, not current
+      // truth — never presented as "Last applied" summary.
+      sheetsLastSummary: (s.sheetsStatus && ['ok', 'partial', 'error'].includes(s.sheetsStatus.lastSyncStatus) && s.sheetsStatus.lastSyncSummary)
+        || 'no changes recorded yet',
+      // "Pending review" — deliberately NOT sourced from the server's last_sync_status/summary
+      // (see above: that field can say "needs_review" long after the Sheet was reverted to match
+      // the database, with nothing to clear it). Sourced instead from this session's own live
+      // preview result, which is always current the moment it exists. Before any Sync Now click
+      // this session, sheetsChanges is null and there simply is no live number to show yet.
+      sheetsPendingReviewDisplay: s.sheetsChanges !== null
+        ? String(s.sheetsChanges.length) : '— (run Sync Now to check)',
       // "Last checked" — client-only, set by sheetsSyncNow() on every successful preview
       // (see state comment). Resets on reload; never touches the server.
       sheetsLastCheckedDisplay: s.sheetsLastCheckedAt

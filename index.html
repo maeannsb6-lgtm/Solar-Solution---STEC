@@ -377,11 +377,20 @@
   .flow-layer{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .6s ease}
   .flow-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .flow-edge{transition:opacity .35s ease}
-  .flow-base{fill:none;stroke:currentColor;stroke-width:2;stroke-opacity:.3;stroke-linecap:round}
-  .flow-edge:first-child .flow-base{stroke-width:10;stroke-opacity:.12;filter:blur(3px)}
-  .flow-dash{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:1.5 13;animation:flowDash 1.3s linear infinite;filter:drop-shadow(0 0 4px currentColor)}
-  .flow-dash[data-speed="mid"]{animation-duration:.95s}.flow-dash[data-speed="fast"]{animation-duration:.6s}
-  @keyframes flowDash{to{stroke-dashoffset:-29}}
+  .flow-base{fill:none;stroke:currentColor;stroke-width:2;stroke-opacity:.22;stroke-linecap:round}
+  .flow-pulse-core{fill:#fff;stroke:currentColor;stroke-width:1.6}
+  .flow-pulse-halo{fill:currentColor}
+  .flow-glow-wrap{transition:opacity .5s ease;mix-blend-mode:screen}
+  .flow-glow{animation:flowBreath 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes flowBreath{0%,100%{opacity:.78;transform:scale(.97)}50%{opacity:1;transform:scale(1.03)}}
+  .flow-gauge{position:relative;display:block;width:100%;height:4px;margin-top:4px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+  .flow-gauge s{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:#FF9F5A;transition:width .3s ease}
+  .flow-gauge:is([data-state="charging"],[data-state="discharging"]) s{background:repeating-linear-gradient(90deg,#FF9F5A 0 6px,#FFC08F 6px 12px);background-size:24px 100%;animation:flowGauge .9s linear infinite}
+  .flow-gauge[data-state="discharging"] s{animation-direction:reverse}
+  @keyframes flowGauge{to{background-position:24px 0}}
+  .flow-node i[data-dir]{position:relative}.flow-node i[data-dir="up"]:after,.flow-node i[data-dir="down"]:after{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);color:#06130F;font:900 9px/1 Inter,sans-serif}
+  .flow-node i[data-dir="up"]:after{content:"↑"}.flow-node i[data-dir="down"]:after{content:"↓"}
+  .flow-node i[data-dir="up"],.flow-node i[data-dir="down"]{width:18px;height:18px}
   .flow-node{position:absolute;left:0;top:0;display:flex;align-items:center;gap:9px;transform:translate3d(calc(var(--x) - 7px),calc(var(--y) - 50%),0);opacity:0;transition:opacity .35s ease}
   .flow-node.left{flex-direction:row-reverse;transform:translate3d(calc(var(--x) - 100% + 7px),calc(var(--y) - 50%),0)}
   .flow-node i{flex:none;width:14px;height:14px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;background:var(--c);box-shadow:0 0 0 5px rgba(255,255,255,.12),0 0 18px var(--c)}
@@ -389,18 +398,37 @@
   .flow-node b{font:700 9px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff}
   .flow-node.no-label span{opacity:0}
   .flow-node em{font:600 11px Inter,sans-serif;font-style:normal;color:var(--c)}
-  .flow-hud{position:absolute;z-index:9;left:50%;bottom:clamp(12px,3vh,24px);transform:translateX(-50%);width:min(1060px,calc(100% - 32px));box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;padding:12px 18px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(5,20,16,.72);backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.3);color:#fff;opacity:0;transition:opacity .6s ease;pointer-events:none}
-  .solar-intro.orbit-ready :is(.flow-layer,.flow-hud){opacity:1}
+  .flow-hud{position:absolute;z-index:9;left:50%;bottom:clamp(12px,3vh,24px);transform:translateX(-50%);width:min(1060px,calc(100% - 32px));box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(170px,.8fr) auto;align-items:center;gap:18px;padding:12px 18px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(5,20,16,.72);backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.3);color:#fff;opacity:0;transition:opacity .6s ease;pointer-events:none}
+  .solar-intro.orbit-ready :is(.flow-layer,.flow-hud,.flow-diagram){opacity:1}
+  .flow-diagram{display:none;position:absolute;z-index:9;left:12px;right:12px;top:132px;padding:8px 10px 4px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(5,20,16,.7);backdrop-filter:blur(12px);opacity:0;transition:opacity .5s ease;pointer-events:none}
+  .fd-svg{display:block;width:100%;height:auto;overflow:visible}
+  .fd-node text{fill:#D5E2DC;font:700 8px Inter,sans-serif;letter-spacing:.04em}
+  .fd-ring{fill:rgba(5,20,16,.9);stroke:var(--c);stroke-width:1.6}
+  .fd-stroke{fill:none;stroke:var(--c);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+  .fd-fill{fill:var(--c)}.fd-level{fill:var(--c)}
+  .fd-node{transition:opacity .3s ease}
+  @media (max-width:900px){.flow-layer{display:none}.flow-diagram{display:block}}
   .flow-hud-time{display:flex;align-items:center;gap:9px;min-width:92px;font:700 10px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#F6C756}
   .flow-hud-time i{width:12px;height:12px;border-radius:50%;background:#F6C756;box-shadow:0 0 12px #F6C756;transition:background .4s,box-shadow .4s}
   .flow-hud[data-night="true"] .flow-hud-time{color:#BFD3FF}.flow-hud[data-night="true"] .flow-hud-time i{background:#E8EEFF;box-shadow:inset -4px -2px 0 #8FA3C8,0 0 10px rgba(200,215,255,.6)}
   .flow-hud p{margin:0;font:500 13.5px/1.45 Inter,sans-serif;color:#E3ECE8}
   .flow-hud-stats{display:grid;grid-template-columns:repeat(4,minmax(64px,auto));gap:18px;padding-left:18px;border-left:1px solid rgba(255,255,255,.12)}
   .flow-hud-stats div{display:flex;flex-direction:column;gap:3px}
+  .flow-chart{position:relative;height:52px;padding-bottom:13px}
+  .flow-chart svg{display:block;width:100%;height:100%;overflow:visible}
+  .fc-solar{fill:rgba(255,210,96,.32);stroke:#FFD260;stroke-width:1.4;vector-effect:non-scaling-stroke}
+  .fc-import{fill:rgba(95,200,255,.3);stroke:#5FC8FF;stroke-width:1.2;vector-effect:non-scaling-stroke}
+  .fc-load{fill:none;stroke:#5DE1A8;stroke-width:1.6;vector-effect:non-scaling-stroke}
+  .fc-soc{fill:none;stroke:#FF9F5A;stroke-width:1.4;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+  .fc-head{position:absolute;top:-3px;bottom:10px;width:2px;margin-left:-1px;border-radius:2px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.8)}
+  .fc-marks{position:absolute;left:0;right:0;bottom:0;height:11px}
+  .fc-marks span{position:absolute;transform:translateX(-50%);color:#8FA59C;font:600 8px/11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  .fc-marks span:first-child{transform:none}.fc-marks span:last-child:not(:first-child){transform:translateX(-100%)}
   .flow-hud-stats small{font:600 9px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#9FB3AB}
   .flow-hud-stats strong{font:700 15px 'Plus Jakarta Sans',sans-serif;color:var(--c);white-space:nowrap}
-  @media (max-width:900px){.flow-hud{width:calc(100% - 24px);grid-template-columns:1fr;gap:6px;padding:12px 14px}.flow-hud p{font-size:12.5px}.flow-hud-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px;padding:8px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.1)}.flow-hud-stats strong{font-size:13px}.flow-node span{padding:4px 8px}.flow-node em{font-size:10px}}
-  @media (prefers-reduced-motion:reduce){.flow-dash{animation:none;stroke-dasharray:none;stroke-opacity:.8}}
+  @media (max-width:1100px) and (min-width:901px){.flow-hud{grid-template-columns:auto minmax(0,1fr) auto}.flow-chart{display:none}}
+  @media (max-width:900px){.flow-hud{width:calc(100% - 24px);grid-template-columns:1fr;gap:6px;padding:12px 14px}.flow-hud p{font-size:12.5px}.flow-hud-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px;padding:8px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.1)}.flow-hud-stats strong{font-size:13px}.flow-chart{height:44px}.flow-hud-note{display:none}}
+  @media (prefers-reduced-motion:reduce){.flow-glow,.flow-gauge s{animation:none}}
   /* Landing stages (data-stage on #solar-intro, set from scroll progress): "hero" shows the opening
      message over the sunrise, "flow" shows only the energy overlay, "end" shows the closing call to
      action over the night view. Text sits on light, localized shading so the house stays visible. */
@@ -424,7 +452,7 @@
   .solar-intro[data-stage="hero"] .landing-hero{opacity:1;transform:none;pointer-events:auto}
   .solar-intro[data-stage="end"] .landing-end{opacity:1;transform:translate3d(-50%,0,0);pointer-events:auto}
   .solar-intro[data-stage="end"] .landing-shade{background:linear-gradient(0deg,rgba(3,12,10,.5) 0%,transparent 26%)}
-  .solar-intro:is([data-stage="hero"],[data-stage="end"]) :is(.flow-layer,.flow-hud,.flow-system){opacity:0!important;pointer-events:none!important}
+  .solar-intro:is([data-stage="hero"],[data-stage="end"]) :is(.flow-layer,.flow-hud,.flow-system,.flow-diagram){opacity:0!important;pointer-events:none!important}
   .flow-system{position:absolute;z-index:11;top:100px;right:clamp(20px,5vw,74px);display:flex;gap:4px;padding:4px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(5,20,16,.72);backdrop-filter:blur(12px);opacity:0;transition:opacity .5s ease}
   .solar-intro.orbit-ready .flow-system{opacity:1}
   .flow-system button{white-space:nowrap;padding:8px 14px;border:0;border-radius:999px;background:transparent;color:#D5E2DC;font:700 11px Inter,sans-serif;letter-spacing:.02em;cursor:pointer;transition:background .2s ease,color .2s ease}
@@ -557,6 +585,7 @@
     </div>
     <div class="flow-layer" aria-hidden="true"></div>
     <div class="flow-hud" aria-hidden="true"></div>
+    <div class="flow-diagram" aria-hidden="true"></div>
     <div class="flow-system" role="group" aria-label="Compare system types"></div>
     <div class="landing-shade" aria-hidden="true"></div>
     <div class="landing-hero">
@@ -3859,46 +3888,150 @@ class Component extends DCLogic {
     return model;
   };
 
+  FLOW_COLORS = { sun: '#FFD260', dc: '#FFB547', home: '#5DE1A8', battery: '#FF9F5A', grid: '#5FC8FF' };
+
+  // One flow path: a faint guide line plus glowing pulses that travel along it (moved by runFlowPulses).
+  makeFlowEdge = (svg, color, pulses, small) => {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const g = document.createElementNS(svgNS, 'g');
+    g.setAttribute('class', 'flow-edge');
+    g.style.color = color;
+    const base = document.createElementNS(svgNS, 'path');
+    base.setAttribute('class', 'flow-base');
+    g.appendChild(base);
+    const dots = [];
+    for (let i = 0; i < pulses; i++) {
+      const halo = document.createElementNS(svgNS, 'circle');
+      halo.setAttribute('class', 'flow-pulse-halo');
+      halo.setAttribute('r', '0');
+      const core = document.createElementNS(svgNS, 'circle');
+      core.setAttribute('class', 'flow-pulse-core');
+      core.setAttribute('r', '0');
+      g.append(halo, core);
+      dots.push({ halo, core });
+    }
+    svg.appendChild(g);
+    return { g, base, dots, small: !!small, len: 0, ratio: 0, on: false, d: '' };
+  };
+
+  setFlowEdge = (e, d, amount, maxAmount) => {
+    e.on = !!d && amount > 0.05;
+    e.g.style.opacity = e.on ? String(0.6 + 0.4 * Math.min(1, amount / maxAmount)) : '0';
+    if (!e.on) return;
+    if (e.d !== d) {
+      e.base.setAttribute('d', d);
+      e.d = d;
+      e.len = e.base.getTotalLength();
+    }
+    e.ratio = Math.min(1, amount / maxAmount);
+  };
+
+  // Moves the pulses while the flow stage is on screen; more power = more, bigger, faster pulses.
+  runFlowPulses = () => {
+    if (this._pulseFrame || this._orbitDisposed) return;
+    const tick = (now) => {
+      this._pulseFrame = null;
+      const root = document.getElementById('solar-intro');
+      if (!root || root.dataset.stage !== 'flow' || document.hidden) return;
+      const edges = window.innerWidth < 900 ? this._diagramEdges : this._flowEdges;
+      const t = now / 1000;
+      Object.values(edges || {}).forEach((e) => {
+        const count = e.on && e.len ? Math.max(1, Math.min(e.dots.length, Math.round(1 + e.ratio * (e.dots.length - 1)), Math.floor(e.len / (e.small ? 22 : 40)))) : 0;
+        const speed = e.small ? 24 + 46 * e.ratio : 50 + 130 * e.ratio;
+        const radius = e.small ? 1.8 + 1.4 * e.ratio : 2.6 + 2.6 * e.ratio;
+        e.dots.forEach((dot, i) => {
+          if (i >= count) {
+            if (dot.core.getAttribute('r') !== '0') { dot.core.setAttribute('r', '0'); dot.halo.setAttribute('r', '0'); }
+            return;
+          }
+          const phase = ((t * speed) / e.len + i / count) % 1;
+          const p = e.base.getPointAtLength(phase * e.len);
+          const fade = Math.sin(Math.PI * phase);
+          const r = radius * (0.55 + 0.45 * fade);
+          dot.core.setAttribute('cx', p.x.toFixed(1));
+          dot.core.setAttribute('cy', p.y.toFixed(1));
+          dot.core.setAttribute('r', r.toFixed(2));
+          dot.core.style.opacity = (0.35 + 0.65 * fade).toFixed(2);
+          dot.halo.setAttribute('cx', p.x.toFixed(1));
+          dot.halo.setAttribute('cy', p.y.toFixed(1));
+          dot.halo.setAttribute('r', (r * 3.2).toFixed(2));
+          dot.halo.style.opacity = (0.32 * fade).toFixed(2);
+        });
+      });
+      this._pulseFrame = window.requestAnimationFrame(tick);
+    };
+    this._pulseFrame = window.requestAnimationFrame(tick);
+  };
+
   initIntroFlow = () => {
     const root = document.getElementById('solar-intro');
     const layer = root && root.querySelector('.flow-layer');
     const hud = root && root.querySelector('.flow-hud');
     if (!layer || !hud || layer.childElementCount) return;
-    this._flowModel = this.buildIntroFlowModel();
+    this._flowSystem = 'hybrid';
+    this._flowModel = this.buildIntroFlowModel(this._flowSystem);
     const svgNS = 'http://www.w3.org/2000/svg';
+    const C = this.FLOW_COLORS;
+
+    // --- On the house (desktop/tablet) ---
     const svg = document.createElementNS(svgNS, 'svg');
     svg.setAttribute('class', 'flow-svg');
+    svg.innerHTML = '<defs>'
+      + '<radialGradient id="flowGlowSun"><stop offset="0" stop-color="#FFE7A3" stop-opacity=".95"/><stop offset=".45" stop-color="#FFC857" stop-opacity=".45"/><stop offset="1" stop-color="#FFB547" stop-opacity="0"/></radialGradient>'
+      + '<radialGradient id="flowGlowHome"><stop offset="0" stop-color="#FFE2A8" stop-opacity=".9"/><stop offset=".5" stop-color="#FFD08A" stop-opacity=".35"/><stop offset="1" stop-color="#FFC27A" stop-opacity="0"/></radialGradient>'
+      + '</defs>'
+      + '<g class="flow-glow-wrap" data-k="panels"><ellipse class="flow-glow" fill="url(#flowGlowSun)"/></g>'
+      + '<g class="flow-glow-wrap" data-k="home"><ellipse class="flow-glow" fill="url(#flowGlowHome)"/></g>';
     layer.appendChild(svg);
+    this._flowGlows = { panels: svg.querySelector('[data-k="panels"]'), home: svg.querySelector('[data-k="home"]') };
     this._flowEdges = {};
-    [['sun', '#FFD260'], ['dc', '#FFB547'], ['home', '#5DE1A8'], ['battery', '#FF9F5A'], ['grid', '#5FC8FF']].forEach(([key, color]) => {
-      const g = document.createElementNS(svgNS, 'g');
-      g.setAttribute('class', 'flow-edge');
-      g.style.color = color;
-      const base = document.createElementNS(svgNS, 'path');
-      base.setAttribute('class', 'flow-base');
-      const dash = document.createElementNS(svgNS, 'path');
-      dash.setAttribute('class', 'flow-dash');
-      g.append(base, dash);
-      svg.appendChild(g);
-      this._flowEdges[key] = { g, base, dash };
-    });
+    Object.keys(C).forEach((key) => { this._flowEdges[key] = this.makeFlowEdge(svg, C[key], 4, false); });
     this._flowNodes = {};
-    [['panels', 'Solar panels', '#FFD260'], ['inverter', 'Inverter', '#FFB547'], ['home', 'Your home', '#5DE1A8'], ['battery', 'Battery', '#FF9F5A'], ['grid', 'Utility grid', '#5FC8FF']].forEach(([key, name, color]) => {
+    [['panels', 'Solar panels'], ['inverter', 'Inverter'], ['home', 'Your home'], ['battery', 'Battery'], ['grid', 'Utility grid']].forEach(([key, name]) => {
       const el = document.createElement('div');
       el.className = 'flow-node';
-      el.style.setProperty('--c', color);
-      el.innerHTML = '<i></i><span><b></b><em></em></span>';
+      el.style.setProperty('--c', C[key === 'panels' ? 'sun' : key === 'inverter' ? 'dc' : key]);
+      el.innerHTML = '<i></i><span><b></b><em></em>' + (key === 'battery' ? '<u class="flow-gauge"><s></s></u>' : '') + '</span>';
       el.querySelector('b').textContent = name;
       layer.appendChild(el);
-      this._flowNodes[key] = { el, value: el.querySelector('em') };
+      this._flowNodes[key] = { el, dot: el.querySelector('i'), value: el.querySelector('em'), gauge: el.querySelector('.flow-gauge') };
     });
-    hud.innerHTML = '<div class="flow-hud-time"><i></i><span></span></div><div class="flow-hud-copy"><p></p><small class="flow-hud-note"></small></div><div class="flow-hud-stats">'
+
+    // --- Bottom bar: moment, sentence, 24-hour chart, live readings ---
+    hud.innerHTML = '<div class="flow-hud-time"><i></i><span></span></div>'
+      + '<div class="flow-hud-copy"><p></p><small class="flow-hud-note"></small></div>'
+      + '<div class="flow-chart"><svg viewBox="0 0 300 60" preserveAspectRatio="none">'
+      + '<path class="fc-solar"/><path class="fc-import"/><path class="fc-load"/><path class="fc-soc"/></svg>'
+      + '<i class="fc-head"></i><div class="fc-marks"></div></div>'
+      + '<div class="flow-hud-stats">'
       + '<div style="--c:#FFD260"><small>Solar</small><strong data-k="solar"></strong></div>'
       + '<div style="--c:#5DE1A8"><small>Home</small><strong data-k="home"></strong></div>'
       + '<div style="--c:#FF9F5A"><small>Battery</small><strong data-k="battery"></strong></div>'
       + '<div style="--c:#5FC8FF"><small>Grid</small><strong data-k="grid"></strong></div></div>';
+
+    // --- Phones: compact flow diagram instead of lines on the (cropped) house ---
+    const diagram = root.querySelector('.flow-diagram');
+    if (diagram) {
+      const node = (k, x, y, label, icon) => `<g class="fd-node" data-k="${k}" transform="translate(${x} ${y})" style="--c:${C[k === 'panels' ? 'sun' : k === 'inverter' ? 'dc' : k === 'sun' ? 'sun' : k]}">`
+        + `<circle r="14" class="fd-ring"/>${icon}<text y="26" text-anchor="middle">${label}</text></g>`;
+      const dsvg = document.createElementNS(svgNS, 'svg');
+      dsvg.setAttribute('viewBox', '0 0 320 128');
+      dsvg.setAttribute('class', 'fd-svg');
+      diagram.appendChild(dsvg);
+      this._diagramEdges = {};
+      Object.keys(C).forEach((key) => { this._diagramEdges[key] = this.makeFlowEdge(dsvg, C[key], 3, true); });
+      dsvg.insertAdjacentHTML('beforeend',
+        node('sun', 24, 30, 'Sun', '<circle r="4.5" class="fd-fill"/><path class="fd-stroke" d="M0 -9V-7M0 7V9M-9 0H-7M7 0H9M-6.4 -6.4L-5 -5M5 5L6.4 6.4M-6.4 6.4L-5 5M5 -5L6.4 -6.4"/>')
+        + node('panels', 104, 30, 'Panels', '<path class="fd-stroke" d="M-8 4L-5 -5H8L5 4Z M-6.5 -0.5H6.5 M1.5 -5L-1.5 4"/>')
+        + node('inverter', 184, 30, 'Inverter', '<rect x="-6" y="-7" width="12" height="14" rx="2" class="fd-stroke"/><path class="fd-stroke" d="M-3.5 1C-2 -2 -0.5 -2 0 0S2 2 3.5 -1"/>')
+        + node('home', 290, 30, 'Home', '<path class="fd-stroke" d="M-7 -1L0 -7L7 -1M-5 -2.5V6H5V-2.5"/>')
+        + node('battery', 184, 96, 'Battery', '<rect x="-7" y="-4.5" width="13" height="9" rx="1.5" class="fd-stroke"/><rect x="-5.5" y="-3" width="10" height="6" class="fd-level"/><path class="fd-stroke" d="M7.5 -1.5V1.5"/>')
+        + node('grid', 290, 96, 'Grid', '<path class="fd-stroke" d="M0 -8L-5 8M0 -8L5 8M-3 -2H3M-4.2 3H4.2M-6 -5H6"/>'));
+      this._diagramBattery = dsvg.querySelector('.fd-level');
+      this._diagramBatteryNode = dsvg.querySelector('[data-k="battery"]');
+    }
+
     // Hybrid (panels + battery) vs on-grid (panels only): same day, rebuilt energy model.
-    this._flowSystem = 'hybrid';
     const toggle = root.querySelector('.flow-system');
     if (toggle && !toggle.childElementCount) {
       toggle.innerHTML = '<button type="button" data-system="hybrid" aria-pressed="true">Hybrid<span> · with battery</span></button><button type="button" data-system="ongrid" aria-pressed="false">On-grid<span> · no battery</span></button>';
@@ -3908,11 +4041,37 @@ class Component extends DCLogic {
         this._flowSystem = button.dataset.system;
         toggle.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
         this._flowModel = this.buildIntroFlowModel(this._flowSystem);
+        this.buildIntroFlowChart(hud);
         this._orbitDrawn = null;
         this.drawIntroOrbit();
       });
     }
+    this.buildIntroFlowChart(hud);
     this.drawIntroOrbit();
+  };
+
+  // 24-hour chart: solar production (area), home use (line), battery level (dashed), grid imports
+  // (blue area), across the playback timeline. The playhead is moved in updateIntroFlow.
+  buildIntroFlowChart = (hud) => {
+    const chart = hud && hud.querySelector('.flow-chart');
+    const model = this._flowModel;
+    if (!chart || !model) return;
+    const { at, total } = this.getIntroTimeline();
+    const X = (k) => (at[k] / total * 300).toFixed(1);
+    const Y = (kw) => (58 - Math.max(0, kw) / 6.4 * 50).toFixed(1);
+    const area = (fn) => 'M0 58 ' + model.map((m, k) => `L${X(k)} ${Y(fn(m))}`).join(' ') + ' L300 58Z';
+    const line = (fn) => model.map((m, k) => `${k ? 'L' : 'M'}${X(k)} ${fn(m)}`).join(' ');
+    chart.querySelector('.fc-solar').setAttribute('d', area((m) => m.solar));
+    chart.querySelector('.fc-import').setAttribute('d', area((m) => -m.grid));
+    chart.querySelector('.fc-load').setAttribute('d', line((m) => Y(m.load)));
+    chart.querySelector('.fc-soc').setAttribute('d', this._flowSystem === 'ongrid' ? '' : line((m) => (58 - m.soc * 50).toFixed(1)));
+    let peak = 0;
+    model.forEach((m, k) => { if (m.solar > model[peak].solar) peak = k; });
+    let sunset = model.findIndex((m, k) => k > peak && m.trend < -0.02 && m.s < 0.5);
+    let night = model.findIndex((m, k) => k > Math.max(peak, sunset) && m.solar < 0.15);
+    // Sunset is left to the falling curve: its label would collide with Night on a narrow chart.
+    const marks = [['Sunrise', 0], ['Midday', peak], ['Night', night]].filter(([, k]) => k >= 0);
+    chart.querySelector('.fc-marks').innerHTML = marks.map(([label, k]) => `<span style="left:${(at[k] / total * 100).toFixed(1)}%">${label}</span>`).join('');
   };
 
   setFlowText = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
@@ -3921,7 +4080,7 @@ class Component extends DCLogic {
     const layer = root.querySelector('.flow-layer');
     const models = this._flowModel, pos = this._orbitPos;
     if (!layer || !models || !pos || !this._orbitGeom) return;
-    const { frames: seq } = this.getIntroTimeline();
+    const { frames: seq, at, total } = this.getIntroTimeline();
     const m0 = models[pos.a], m1 = models[pos.b];
     const model = {};
     Object.keys(m0).forEach((key) => { model[key] = m0[key] + (m1[key] - m0[key]) * pos.t; });
@@ -3941,29 +4100,43 @@ class Component extends DCLogic {
       const p = this.flowLerp(this.FLOW_ANCHORS[name], f);
       pts[name] = p && [cRect.left - lRect.left + (dx + p[0] * scale) * k, cRect.top - lRect.top + (dy + p[1] * scale) * k];
     });
+    const px = scale * k; // screen pixels per frame pixel
     const kw = (v) => Math.abs(v).toFixed(1) + ' kW';
-    const edge = (key, from, to, amount, maxAmount) => {
-      const e = this._flowEdges[key];
-      const on = from && to && amount > 0.05;
-      e.g.style.opacity = on ? String(0.45 + 0.55 * Math.min(1, amount / maxAmount)) : '0';
-      if (!on) return;
+    const hybrid = this._flowSystem !== 'ongrid';
+    const dark = model.solar < 0.15;
+    const toBattery = model.battery > 0, toGrid = model.grid > 0;
+    const homeFromInverter = model.load + Math.min(0, model.grid);
+
+    // Paths on the house: gentle arcs between anchors.
+    const arc = (from, to) => {
+      if (!from || !to) return '';
       const [x1, y1] = from, [x2, y2] = to;
       const len = Math.hypot(x2 - x1, y2 - y1) || 1;
       let nx = -(y2 - y1) / len, ny = (x2 - x1) / len;
       if (ny > 0) { nx = -nx; ny = -ny; }
       const bend = Math.min(80, len * 0.16);
-      const d = `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${((x1 + x2) / 2 + nx * bend).toFixed(1)} ${((y1 + y2) / 2 + ny * bend).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-      e.base.setAttribute('d', d);
-      e.dash.setAttribute('d', d);
-      const speed = amount / maxAmount > 0.6 ? 'fast' : amount / maxAmount > 0.25 ? 'mid' : 'slow';
-      if (e.dash.dataset.speed !== speed) { e.dash.dataset.speed = speed; }
+      return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${((x1 + x2) / 2 + nx * bend).toFixed(1)} ${((y1 + y2) / 2 + ny * bend).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
     };
-    const toBattery = model.battery > 0, toGrid = model.grid > 0;
-    edge('sun', pts.sun, pts.panels, model.solar, 6.4);
-    edge('dc', pts.panels, pts.inverter, model.solar, 6.4);
-    edge('home', pts.inverter, pts.home, model.load + Math.min(0, model.grid), 2);
-    edge('battery', toBattery ? pts.inverter : pts.battery, toBattery ? pts.battery : pts.inverter, Math.abs(model.battery), 3);
-    edge('grid', toGrid ? pts.inverter : pts.grid, toGrid ? pts.grid : pts.home, Math.abs(model.grid), 3);
+    const E = this._flowEdges;
+    this.setFlowEdge(E.sun, arc(pts.sun, pts.panels), model.solar, 6.4);
+    this.setFlowEdge(E.dc, arc(pts.panels, pts.inverter), model.solar, 6.4);
+    this.setFlowEdge(E.home, arc(pts.inverter, pts.home), homeFromInverter, 2);
+    this.setFlowEdge(E.battery, arc(toBattery ? pts.inverter : pts.battery, toBattery ? pts.battery : pts.inverter), Math.abs(model.battery), 3);
+    this.setFlowEdge(E.grid, arc(toGrid ? pts.inverter : pts.grid, toGrid ? pts.grid : pts.home), Math.abs(model.grid), 3);
+
+    // Equipment reacting: warm glow over producing panels, window glow scaled with household use.
+    const glow = (wrap, p, rx, ry, opacity) => {
+      if (!wrap) return;
+      wrap.style.opacity = p ? Math.max(0, Math.min(1, opacity)).toFixed(3) : '0';
+      if (!p) return;
+      const el = wrap.firstElementChild;
+      el.setAttribute('cx', p[0].toFixed(1));
+      el.setAttribute('cy', p[1].toFixed(1));
+      el.setAttribute('rx', (rx * px).toFixed(1));
+      el.setAttribute('ry', (ry * px).toFixed(1));
+    };
+    glow(this._flowGlows.panels, pts.panels, 230, 95, model.solar / 6.4 * 0.75);
+    glow(this._flowGlows.home, pts.home, 150, 105, (dark ? 0.35 : 0.1) + 0.45 * (model.load - 0.9) / 0.8);
 
     // Labels sit right of their dot unless near the right edge; home and battery take the side facing
     // away from the inverter so the three clustered labels do not overlap.
@@ -3990,16 +4163,41 @@ class Component extends DCLogic {
       this.setFlowText(n.value, text);
     };
     const pct = Math.round(model.soc * 100) + '%';
-    const hybrid = this._flowSystem !== 'ongrid';
+    const batteryState = model.battery > 0.05 ? 'charging' : model.battery < -0.05 ? 'discharging' : 'idle';
+    const gridDir = model.grid > 0.05 ? 'up' : model.grid < -0.05 ? 'down' : '';
     place('panels', true, model.solar >= 0.15 ? 'Producing ' + kw(model.solar) : 'Idle — no sunlight');
     place('inverter', true, model.solar >= 0.15 ? 'DC → AC' : hybrid ? 'Battery → AC' : 'Standby');
     place('home', true, 'Using ' + kw(model.load));
-    place('battery', hybrid, pct + (model.battery > 0.05 ? ' · charging' : model.battery < -0.05 ? ' · powering home' : ' · standby'));
-    place('grid', true, model.grid > 0.05 ? 'Exporting ' + kw(model.grid) : model.grid < -0.05 ? 'Importing ' + kw(model.grid) : 'Standby');
+    place('battery', hybrid, pct + (batteryState === 'charging' ? ' · charging' : batteryState === 'discharging' ? ' · powering home' : ' · standby'));
+    place('grid', true, gridDir === 'up' ? 'Exporting ' + kw(model.grid) : gridDir === 'down' ? 'Importing ' + kw(model.grid) : 'Standby');
+    const gauge = this._flowNodes.battery.gauge;
+    if (gauge) {
+      gauge.dataset.state = batteryState;
+      gauge.firstElementChild.style.width = pct;
+    }
+    if (this._flowNodes.grid.dot.dataset.dir !== gridDir) this._flowNodes.grid.dot.dataset.dir = gridDir;
 
+    // Phone diagram: fixed layout, same energy values.
+    if (this._diagramEdges) {
+      const P = { sun: [24, 30], panels: [104, 30], inverter: [184, 30], home: [290, 30], battery: [184, 96], grid: [290, 96] };
+      const seg = (a, b) => {
+        const [x1, y1] = P[a], [x2, y2] = P[b];
+        const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len, pad = 18;
+        return `M${(x1 + ux * pad).toFixed(1)} ${(y1 + uy * pad).toFixed(1)} L${(x2 - ux * pad).toFixed(1)} ${(y2 - uy * pad).toFixed(1)}`;
+      };
+      const D = this._diagramEdges;
+      this.setFlowEdge(D.sun, seg('sun', 'panels'), model.solar, 6.4);
+      this.setFlowEdge(D.dc, seg('panels', 'inverter'), model.solar, 6.4);
+      this.setFlowEdge(D.home, seg('inverter', 'home'), homeFromInverter, 2);
+      this.setFlowEdge(D.battery, toBattery ? seg('inverter', 'battery') : seg('battery', 'inverter'), Math.abs(model.battery), 3);
+      this.setFlowEdge(D.grid, toGrid ? seg('inverter', 'grid') : seg('grid', 'home'), Math.abs(model.grid), 3);
+      if (this._diagramBattery) this._diagramBattery.setAttribute('width', (10 * model.soc).toFixed(2));
+      if (this._diagramBatteryNode) this._diagramBatteryNode.style.opacity = hybrid ? '1' : '0.25';
+    }
+
+    // Bottom bar.
     const hud = root.querySelector('.flow-hud');
     let time, line;
-    const dark = model.solar < 0.15;
     if (!hybrid) {
       time = dark ? 'Night' : model.trend > 0.02 && model.s < 0.5 ? 'Sunrise' : model.trend < -0.02 && model.s < 0.5 ? 'Sunset' : model.s > 0.85 ? 'Midday' : model.trend >= 0 ? 'Morning' : 'Afternoon';
       line = dark ? 'No sunlight — without a battery, the home buys all of tonight’s power from the grid.'
@@ -4026,7 +4224,11 @@ class Component extends DCLogic {
     this.setFlowText(hud.querySelector('[data-k="home"]'), kw(model.load));
     this.setFlowText(hud.querySelector('[data-k="battery"]'), hybrid ? pct : 'None');
     this.setFlowText(hud.querySelector('.flow-hud-note'), 'Illustrative figures · typical 6.4 kWp ' + (hybrid ? 'system with a 10 kWh battery' : 'on-grid system'));
-    this.setFlowText(hud.querySelector('[data-k="grid"]'), model.grid > 0.05 ? '↑ ' + kw(model.grid) : model.grid < -0.05 ? '↓ ' + kw(model.grid) : '—');
+    this.setFlowText(hud.querySelector('[data-k="grid"]'), gridDir === 'up' ? '↑ ' + kw(model.grid) : gridDir === 'down' ? '↓ ' + kw(model.grid) : '—');
+    const head = hud.querySelector('.fc-head');
+    if (head) head.style.left = ((at[pos.a] + (at[pos.b] - at[pos.a]) * pos.t) / total * 100).toFixed(2) + '%';
+
+    this.runFlowPulses();
   };
 
   componentDidMount() {
@@ -4090,6 +4292,7 @@ class Component extends DCLogic {
   componentWillUnmount() {
     this._orbitDisposed = true;
     if (this._easeFrame) window.cancelAnimationFrame(this._easeFrame);
+    if (this._pulseFrame) window.cancelAnimationFrame(this._pulseFrame);
     if (this.handleResize) window.removeEventListener('resize', this.handleResize);
     if (this.handleIntroScroll) window.removeEventListener('scroll', this.handleIntroScroll);
     if (this.handleWizardWheel) window.removeEventListener('wheel', this.handleWizardWheel);

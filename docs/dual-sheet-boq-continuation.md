@@ -188,3 +188,132 @@ passing.**
   `disagreementWarning`) but no frontend consumes it yet.
 - **No runtime cutover** (Phase 1F) — confirmed untouched: `BOQ_EXCEL_SECTIONS`, `PACKAGES`,
   `HUAWEI_BOQ_PROFILES`, `HUAWEI_GRID_TIED_BOQ_PROFILES`, and the whole existing proposal engine.
+
+---
+
+# Phase 1D/1E continuation (from checkpoint 73624d0)
+
+Built on top of Phase 1A-1C/tests above. Still branch `feat/dual-sheet-boq-integration`, still not
+merged to `main`, still no proposal-runtime cutover.
+
+## Phase 1D — Admin UI (Engineering Control Center -> "BOQ Snapshots" tab)
+
+- `data-service.js`: added `boqAdapterPreview(source)`, `boqAdapterApprove(source, decisions,
+  label)` (thin wrappers over `functions.invoke('boq-adapter', ...)`, same pattern as
+  `sheetsSyncPreview`/`sheetsSyncApply`), plus read helpers `adminListBoqValidationIssues`,
+  `adminListBoqSnapshotVersions`, `adminBoqApprovedLineCount` reading directly from the new
+  admin-RLS-readable tables.
+- `index.html`: new admin tab "BOQ Snapshots" (`adminTab === 'boq'`) with **two independently
+  rendered cards** — "SOLAR SOLUTIONS STANDARD" and "HUAWEI INTEGRATED" — each showing status,
+  masked workbook id, last-checked time, approved snapshot version + active line count, pending
+  change count, validation issue/critical-blocker counts, and Sync/Preview + Review Changes
+  buttons. Each family has its own review panel below its card (`#boq-diff-standard` /
+  `#boq-diff-huawei`) with per-line Use Sheet / Keep Database / Skip buttons (identical
+  interaction pattern to the existing Google Sheets tab). A `disagreement`-flagged line renders
+  "SOURCE DISAGREEMENT — BOQ quantity: X · SIZING quantity: Y · Status: Engineer review required";
+  a `needsEngineerConfirmation` line renders "Needs engineer confirmation — Grid-Tied inverter
+  model not resolved" and its "Use Sheet" button is disabled. State for the two families is kept
+  in two independent slices (`state.boq.standard` / `state.boq.huawei`) — verified by construction
+  (one `boqCardVm(source)` builder called twice, spread separately) that Standard and Huawei can
+  never merge into one list.
+- `boq-adapter/index.ts` was extended (still additive, no adapter-tests regression — 25/25 still
+  pass) so `mode=preview`'s `changes[]` now also carries `equipmentRole`, `needsEngineerConfirmation`,
+  and a distinct `disagreement: { boqValue, sizingValue } | null` field (previously only a generic
+  `disagreementWarning` boolean existed) — this is what lets the UI show the actual disputed BOQ
+  vs SIZING quantities rather than just a generic "blocked" flag.
+- Verified: the whole `<script type="text/x-dc" data-dc-script>` block still parses as valid JS
+  (`node --check`), and the new HTML block's `sc-if`/`sc-for`/`div` tags are all balanced (checked
+  programmatically). Not verified in an actual browser this session (no dev-server/browser tooling
+  used) — see "Unresolved" below.
+
+## Phase 1E — config version fingerprint is now BOQ-snapshot-aware
+
+- New migration `0028_boq_snapshot_config_version.sql`:
+  - `boq_snapshot_fingerprint(system_family text)` — one family's currently-active approved
+    snapshot summary (version id, source workbook id, approved-at, active line count, most recent
+    `source_checked_at`, whether any active line still needs engineer confirmation). Returns
+    `null` when the family has no active snapshot yet (true today).
+  - `engineering_config_version()` (0018) extended via `create or replace` (a **new** migration
+    doing the replace — 0018 itself was not edited) with one additional key, `boqSnapshot: {
+    standard, huawei }`. Purely additive: existing `rules`/`pricing`/`products`/`cableRules`/
+    `settings`/`capturedAt` keys are unchanged, and this is provenance stamped into NEW proposals'
+    `config_version` jsonb only — old proposals' already-frozen `config_version` is untouched, and
+    nothing in the proposal engine reads this back to compute a price.
+- New migration `0029_boq_snapshot_versions_clock_timestamp.sql` — a correctness fix **found by
+  the regression test below**: `boq_snapshot_versions.approved_at` defaulted to `now()`, which is
+  frozen for an entire Postgres transaction; two versions for the same family approved inside one
+  transaction (as the regression test does, and as a future batch-approval script legitimately
+  could) got an identical `approved_at`, making `boq_snapshot_fingerprint`'s "most recent version"
+  ordering ambiguous. Switched the default to `clock_timestamp()`, which advances even within one
+  transaction.
+
+## Regression test — `supabase/tests/boq_snapshot_activation.test.sql` (NEW)
+
+Self-contained: runs entirely inside `begin; ... rollback;` — every assertion happens against the
+**live linked production database** (`yntqntptdxbqddcwxhgs`, "Solar Solutions v2"), and the
+transaction is always rolled back at the end, so nothing it inserts is ever left behind (verified
+afterward: `boq_approved_lines`/`boq_snapshot_versions`/`boq_validation_issues` all still count 0
+live rows). Run with `supabase db query --linked --file supabase/tests/boq_snapshot_activation.test.sql`.
+
+Covers, and — after the 0029 fix — **all currently pass against the live database**:
+1-2. Standard and Huawei activate independently; neither can ever activate as the other (family
+     scoping is enforced inside `boq_activate_snapshot_version`, not just by convention).
+3. An open `critical` validation issue blocks activation (`unresolved_critical_validation_issue`).
+4. An unconfirmed Grid-Tied model (`needs_engineer_confirmation = true`) blocks activation
+   (`grid_tied_model_not_confirmed`).
+5. `engineering_config_version()`'s `boqSnapshot` fingerprint reflects the active version AND
+   changes when a different version is activated for the same family.
+6. `engineering_config_version()` remains backward compatible — all six original 0018 keys still
+   present.
+7. The `system_family` CHECK constraint rejects an unrecognised family.
+8. The composite uniqueness constraint rejects a duplicate logical item within one version.
+
+## Live deployment performed this session
+
+- `supabase db push` — applied `0027_boq_approved_snapshot.sql`, `0028_boq_snapshot_config_version.sql`,
+  `0029_boq_snapshot_versions_clock_timestamp.sql` to the linked production project
+  (`yntqntptdxbqddcwxhgs`, "Solar Solutions v2"). Confirmed via `supabase migration list` (all
+  three now show a matching `remote` timestamp).
+- `supabase functions deploy boq-adapter` — deployed, twice (once before, once after adding an
+  explicit `[functions.boq-adapter]` block to `supabase/config.toml` mirroring `sheets-sync`'s
+  `verify_jwt = true` + app-level admin re-check pattern, for clarity/consistency — no secrets were
+  created or changed; `boq-adapter` reuses the already-configured `GOOGLE_SERVICE_ACCOUNT_JSON`,
+  `GOOGLE_STANDARD_SHEET_ID`, `GOOGLE_HUAWEI_SHEET_ID`).
+- Confirmed via `supabase secrets list` (names/hashes only, never raw values) that all three
+  Google secrets the adapter needs already exist on the project.
+
+## Live read-only Google Sheets validation — NOT run by this session; deferred to the operator
+
+`boq-adapter mode=preview` requires a genuine admin session JWT (same JWT-then-`admin_profiles`
+check as `sheets-sync`) — Supabase CLI project-owner access (used above for migrations/function
+deploys) is a different credential and cannot satisfy that check, and no admin login credentials
+were available in this session. Rather than weaken or bypass the admin check to self-test, the
+operator was asked and chose to run the live preview themselves from the deployed "BOQ Snapshots"
+admin tab. **The sanity-check values below (Standard panel qty 5/10/16, SOLIS inverter models,
+Pylontech qty 1/1/1, Standard 3 kW ≈ ₱394,229.77; Huawei panel qty 5/10/16, SUN2000-3K-LB0 SIZING
+qty 1/2/3, controller 1/1/1, battery 1/3/3, SmartGuard 1/1/1 Hybrid, the known 3 kW BOQ-vs-SIZING
+disagreement, Huawei 3 kW ≈ ₱484,184.70 before resolving that disagreement) have NOT yet been
+confirmed against the live workbooks by this session** — that remains an open item until the
+operator runs Sync/Preview in the UI (or shares a session token) and results are recorded here.
+
+## Unresolved / carried forward
+
+- **Live Sync/Preview run against the real Standard/Huawei workbooks is still pending** (see
+  above) — the whole pipeline (schema, adapters, UI, versioning) is deployed and ready; only the
+  actual authenticated click-through hasn't happened yet this session.
+- **Admin UI not exercised in an actual browser this session** — verified only by static analysis
+  (JS syntax check of the whole `text/x-dc` script block, HTML tag-balance check of the new
+  block). Should be spot-checked visually before relying on it for a real approval.
+- Grid-Tied inverter model identity remains unresolved for both families (unchanged from Phase
+  1A-1C) — still blocked at both the Edge Function and the database (`boq_activate_snapshot_version`)
+  layers.
+- Exact Huawei tab names beyond `SIZING`/`BOQ` still not independently re-verified against a live
+  `sheets-inspect` read (unchanged from Phase 1A-1C) — `boq-adapter` accepts a `tabs` override in
+  its request payload for exactly this reason.
+- Phase 1E stamps BOQ snapshot provenance into `engineering_config_version()`'s jsonb blob (which
+  proposals already store as `config_version`) rather than adding new dedicated top-level columns
+  to the `proposals` table — the minimal, correctly-scoped interpretation of "make the versioning
+  infrastructure aware of BOQ approved snapshot versions" without touching `proposals`'
+  schema/`finalize_proposal()`'s signature or old-proposal semantics at all.
+- Still no runtime cutover (Phase 1F/2) — `BOQ_EXCEL_SECTIONS`, `PACKAGES`, `HUAWEI_BOQ_PROFILES`,
+  `HUAWEI_GRID_TIED_BOQ_PROFILES`, and the whole proposal engine remain exactly as they were.

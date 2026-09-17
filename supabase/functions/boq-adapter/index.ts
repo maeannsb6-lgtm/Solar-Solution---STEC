@@ -212,11 +212,16 @@ Deno.serve(async (req) => {
   // decide what's blocked.
   await reconcileValidationIssues(admin, source, parsed.issues);
 
-  const criticalKeys = new Set(
-    parsed.issues.filter((i) => i.severity === 'critical').map((i) => [i.systemFamily, i.systemKw, i.systemType, i.equipmentRole].join('::')),
-  );
+  const criticalIssuesByKey = new Map<string, ValidationIssue[]>();
+  for (const i of parsed.issues) {
+    if (i.severity !== 'critical') continue;
+    const key = [i.systemFamily, i.systemKw, i.systemType, i.equipmentRole].join('::');
+    const list = criticalIssuesByKey.get(key) || [];
+    list.push(i);
+    criticalIssuesByKey.set(key, list);
+  }
   const isBlocked = (l: NormalizedLine) =>
-    l.needsEngineerConfirmation || criticalKeys.has([l.systemFamily, l.systemKw, l.systemType, l.equipmentRole].join('::'));
+    l.needsEngineerConfirmation || criticalIssuesByKey.has([l.systemFamily, l.systemKw, l.systemType, l.equipmentRole].join('::'));
 
   if (mode === 'preview') {
     const { data: activeRows } = await admin.from('boq_approved_lines').select('*').eq('system_family', source).eq('active', true);
@@ -232,17 +237,25 @@ Deno.serve(async (req) => {
         Number(db.unit_cost_material) === line.unitCostMaterial &&
         Number(db.unit_cost_labor) === line.unitCostLabor;
       if (same) continue;
+      const matchingCritical = criticalIssuesByKey.get([line.systemFamily, line.systemKw, line.systemType, line.equipmentRole].join('::')) || [];
+      const disagreement = matchingCritical.find((i) => i.issueType === 'source_disagreement') || null;
       changes.push({
         family: line.systemFamily, systemKw: line.systemKw, systemType: line.systemType,
         section: line.section, itemCode: line.itemCode, description: line.description,
+        equipmentRole: line.equipmentRole,
         currentApprovedValue: db ? { quantity: Number(db.quantity), unitCostMaterial: Number(db.unit_cost_material), unitCostLabor: Number(db.unit_cost_labor) } : null,
         sheetValue: { quantity: line.quantity, unitCostMaterial: line.unitCostMaterial, unitCostLabor: line.unitCostLabor },
         sourceTab: line.sourceTab, sourceCellOrRange: line.sourceCellOrRange,
+        needsEngineerConfirmation: line.needsEngineerConfirmation,
         validationStatus: isBlocked(line) ? 'blocked' : 'ok',
-        disagreementWarning: isBlocked(line),
+        // Distinct from the generic "blocked" flag: this is specifically a SIZING-vs-BOQ
+        // disagreement (e.g. the confirmed Huawei 3 kW SUN2000-3K-LB0 qty 1 vs 2 case), with the
+        // two disputed values carried so the UI can show both rather than a generic warning.
+        disagreementWarning: !!disagreement,
+        disagreement: disagreement ? { boqValue: disagreement.boqValue, sizingValue: disagreement.sizingValue } : null,
       });
     }
-    return json({ ok: true, source, spreadsheetId, changes, issues: parsed.issues, blockedCount: [...criticalKeys].length });
+    return json({ ok: true, source, spreadsheetId, changes, issues: parsed.issues, blockedCount: [...criticalIssuesByKey.keys()].length });
   }
 
   // ---- approve ----

@@ -2285,6 +2285,7 @@
         <button onClick="{{ setAdminTabProducts }}" style="{{ adminTabBtnStyle(isAdminTabProducts) }}">Products</button>
         <button onClick="{{ setAdminTabExcel }}" style="{{ adminTabBtnStyle(isAdminTabExcel) }}">Excel Import</button>
         <button onClick="{{ setAdminTabSheets }}" style="{{ adminTabBtnStyle(isAdminTabSheets) }}">Google Sheets</button>
+        <button onClick="{{ setAdminTabBoq }}" style="{{ adminTabBtnStyle(isAdminTabBoq) }}">BOQ Snapshots</button>
         <button onClick="{{ setAdminTabAudit }}" style="{{ adminTabBtnStyle(isAdminTabAudit) }}">Audit Log</button>
       </div>
 
@@ -2512,6 +2513,146 @@
             <sc-for list="{{ sheetsHistoryRows }}" as="h" hint-placeholder-count="8">
               <div style="padding:8px 12px;border-bottom:1px solid rgba(22,35,47,0.06);font:500 11px Inter,sans-serif;color:#3A4756">{{ h.line }}</div>
             </sc-for>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <!-- BOQ Snapshots — Phase 1D admin review UI for the dual-sheet (Standard/Huawei) BOQ
+           adapter. Two clearly separated cards + review panels; never merged into one list.
+           Google Sheets stay read-only (boq-adapter mode=preview never writes); approving here
+           only writes an approval-ready snapshot version (boq_approved_lines/
+           boq_snapshot_versions) — it does NOT change live proposal pricing (Phase 2, not yet
+           enabled). auto_apply-style automatic approval does not exist here at all: every
+           approval requires an explicit admin decision per line. -->
+      <sc-if value="{{ isAdminTabBoq }}" hint-placeholder-val="{{ false }}">
+        <div style="font:700 22px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:4px">BOQ Snapshots</div>
+        <p style="margin:0 0 16px;font:400 13px Inter,sans-serif;color:#667485;line-height:1.5">Read-only against both engineering workbooks. Approving a line writes it into a new approved snapshot version — it does not change live proposal pricing yet. Critical validation issues and unconfirmed Grid-Tied models block approval automatically.</p>
+
+        <!-- ===== SOLAR SOLUTIONS STANDARD card ===== -->
+        <div style="border:1px solid rgba(22,35,47,0.1);border-left:4px solid #2E6B9E;border-radius:12px;padding:16px;margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap">
+            <div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ boqStandardLabel }}</div>
+            <span style="font:700 11px Inter,sans-serif;color:{{ boqStandardStatusColor }};background:{{ boqStandardStatusBg }};padding:4px 10px;border-radius:999px">{{ boqStandardStatusLabel }}</span>
+            <sc-if value="{{ boqStandardHasCritical }}" hint-placeholder-val="{{ false }}">
+              <span style="font:700 11px Inter,sans-serif;color:#933333;background:#FBEAEA;padding:4px 10px;border-radius:999px">{{ boqStandardCriticalCount }} critical blocker(s)</span>
+            </sc-if>
+          </div>
+          <p style="margin:0 0 3px;font:400 12px Inter,sans-serif;color:#667485">Workbook: {{ boqStandardWorkbookTitle }} · ID: {{ boqStandardWorkbookIdMasked }}</p>
+          <p style="margin:0 0 3px;font:400 12px Inter,sans-serif;color:#667485">Last checked: {{ boqStandardLastCheckedDisplay }} · {{ boqStandardLastCheckedSummary }}</p>
+          <p style="margin:0 0 3px;font:400 12px Inter,sans-serif;color:#667485">Approved snapshot: {{ boqStandardVersionDisplay }} · {{ boqStandardApprovedLineCount }} active line(s)</p>
+          <p style="margin:0 0 12px;font:400 12px Inter,sans-serif;color:#667485">Pending changes: {{ boqStandardPendingChangesDisplay }} · Validation issues: {{ boqStandardIssueCount }}</p>
+          <div style="display:flex;gap:10px">
+            <button onClick="{{ boqStandardPreview }}" style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">{{ boqStandardPreviewLabel }}</button>
+            <button onClick="{{ boqStandardReviewChanges }}" disabled="{{ boqStandardReviewDisabled }}" style="background:#F0EDE5;color:#3A4756;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Review Changes</button>
+          </div>
+        </div>
+
+        <div id="boq-diff-standard"></div>
+        <sc-if value="{{ boqStandardHasPreviewed }}" hint-placeholder-val="{{ false }}">
+          <div style="border:1px solid rgba(46,107,158,0.25);border-radius:12px;padding:14px;margin-bottom:20px">
+            <div style="font:700 13px Inter,sans-serif;color:#16232F;margin-bottom:8px">SOLAR SOLUTIONS STANDARD — Review</div>
+            <sc-if value="{{ boqStandardHasIssues }}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{ boqStandardIssueRows }}" as="iss" hint-placeholder-count="3">
+                <div style="background:{{ iss.severityBg }};border-radius:10px;padding:9px 12px;margin-bottom:6px">
+                  <span style="font:800 10px Inter,sans-serif;color:{{ iss.severityColor }};margin-right:6px">{{ iss.severityLabel }}</span>
+                  <span style="font:600 12px Inter,sans-serif;color:#16232F">{{ iss.scopeLabel }}</span>
+                  <div style="font:400 12px Inter,sans-serif;color:#3A4756;margin-top:2px">{{ iss.text }}</div>
+                  <sc-if value="{{ iss.isDisagreement }}" hint-placeholder-val="{{ false }}">
+                    <div style="font:700 11px Inter,sans-serif;color:#933333;margin-top:4px">SOURCE DISAGREEMENT — BOQ quantity: {{ iss.disagreementBoqQty }} · SIZING quantity: {{ iss.disagreementSizingQty }} · Status: Engineer review required</div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </sc-if>
+            <sc-if value="{{ boqStandardHasChanges }}" hint-placeholder-val="{{ false }}">
+              <div style="font:700 12px Inter,sans-serif;color:#16232F;margin:10px 0 8px">{{ boqStandardChangeCountLabel }}</div>
+              <sc-for list="{{ boqStandardChangeRows }}" as="ch" hint-placeholder-count="5">
+                <div style="border:1px solid rgba(22,35,47,0.1);border-radius:10px;padding:10px 12px;margin-bottom:8px">
+                  <div style="font:600 12px Inter,sans-serif;color:#16232F;margin-bottom:2px">{{ ch.title }}</div>
+                  <div style="font:500 11px Inter,sans-serif;color:#8A8F98;margin-bottom:4px">{{ ch.scopeLabel }}</div>
+                  <div style="font:500 12px Inter,sans-serif;color:#3A4756;margin-bottom:6px">Approved: {{ ch.dbDisplay }} · Sheet: {{ ch.sheetDisplay }}</div>
+                  <div style="font:400 11px Inter,sans-serif;color:#98A3AD;margin-bottom:6px">{{ ch.provenance }}</div>
+                  <sc-if value="{{ ch.hasDisagreement }}" hint-placeholder-val="{{ false }}">
+                    <div style="font:700 11px Inter,sans-serif;color:#933333;margin-bottom:6px">SOURCE DISAGREEMENT — BOQ quantity: {{ ch.disagreementBoqQty }} · SIZING quantity: {{ ch.disagreementSizingQty }} · Status: Engineer review required</div>
+                  </sc-if>
+                  <sc-if value="{{ ch.needsConfirmation }}" hint-placeholder-val="{{ false }}">
+                    <div style="font:700 11px Inter,sans-serif;color:#8A6A22;margin-bottom:6px">{{ ch.confirmationLabel }}</div>
+                  </sc-if>
+                  <div style="display:flex;gap:6px">
+                    <button data-source="{{ ch.source }}" data-key="{{ ch.key }}" data-resolution="use_sheet" onClick="{{ onBoqResolution }}" style="{{ ch.useSheetStyle }}">Use Sheet</button>
+                    <button data-source="{{ ch.source }}" data-key="{{ ch.key }}" data-resolution="keep_database" onClick="{{ onBoqResolution }}" style="{{ ch.keepDbStyle }}">Keep Database</button>
+                    <button data-source="{{ ch.source }}" data-key="{{ ch.key }}" data-resolution="skip" onClick="{{ onBoqResolution }}" style="{{ ch.skipStyle }}">Skip</button>
+                  </div>
+                </div>
+              </sc-for>
+              <div style="display:flex;gap:10px;margin-top:6px">
+                <button onClick="{{ boqStandardApplyDecisions }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Approve Selected Changes</button>
+                <button onClick="{{ boqStandardDiscardChanges }}" style="background:#F0EDE5;color:#3A4756;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Discard</button>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <!-- ===== HUAWEI INTEGRATED card ===== -->
+        <div style="border:1px solid rgba(22,35,47,0.1);border-left:4px solid #B9482E;border-radius:12px;padding:16px;margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap">
+            <div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ boqHuaweiLabel }}</div>
+            <span style="font:700 11px Inter,sans-serif;color:{{ boqHuaweiStatusColor }};background:{{ boqHuaweiStatusBg }};padding:4px 10px;border-radius:999px">{{ boqHuaweiStatusLabel }}</span>
+            <sc-if value="{{ boqHuaweiHasCritical }}" hint-placeholder-val="{{ false }}">
+              <span style="font:700 11px Inter,sans-serif;color:#933333;background:#FBEAEA;padding:4px 10px;border-radius:999px">{{ boqHuaweiCriticalCount }} critical blocker(s)</span>
+            </sc-if>
+          </div>
+          <p style="margin:0 0 3px;font:400 12px Inter,sans-serif;color:#667485">Workbook: {{ boqHuaweiWorkbookTitle }} · ID: {{ boqHuaweiWorkbookIdMasked }}</p>
+          <p style="margin:0 0 3px;font:400 12px Inter,sans-serif;color:#667485">Last checked: {{ boqHuaweiLastCheckedDisplay }} · {{ boqHuaweiLastCheckedSummary }}</p>
+          <p style="margin:0 0 3px;font:400 12px Inter,sans-serif;color:#667485">Approved snapshot: {{ boqHuaweiVersionDisplay }} · {{ boqHuaweiApprovedLineCount }} active line(s)</p>
+          <p style="margin:0 0 12px;font:400 12px Inter,sans-serif;color:#667485">Pending changes: {{ boqHuaweiPendingChangesDisplay }} · Validation issues: {{ boqHuaweiIssueCount }}</p>
+          <div style="display:flex;gap:10px">
+            <button onClick="{{ boqHuaweiPreview }}" style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">{{ boqHuaweiPreviewLabel }}</button>
+            <button onClick="{{ boqHuaweiReviewChanges }}" disabled="{{ boqHuaweiReviewDisabled }}" style="background:#F0EDE5;color:#3A4756;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Review Changes</button>
+          </div>
+        </div>
+
+        <div id="boq-diff-huawei"></div>
+        <sc-if value="{{ boqHuaweiHasPreviewed }}" hint-placeholder-val="{{ false }}">
+          <div style="border:1px solid rgba(185,72,46,0.25);border-radius:12px;padding:14px;margin-bottom:20px">
+            <div style="font:700 13px Inter,sans-serif;color:#16232F;margin-bottom:8px">HUAWEI INTEGRATED — Review</div>
+            <sc-if value="{{ boqHuaweiHasIssues }}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{ boqHuaweiIssueRows }}" as="iss" hint-placeholder-count="3">
+                <div style="background:{{ iss.severityBg }};border-radius:10px;padding:9px 12px;margin-bottom:6px">
+                  <span style="font:800 10px Inter,sans-serif;color:{{ iss.severityColor }};margin-right:6px">{{ iss.severityLabel }}</span>
+                  <span style="font:600 12px Inter,sans-serif;color:#16232F">{{ iss.scopeLabel }}</span>
+                  <div style="font:400 12px Inter,sans-serif;color:#3A4756;margin-top:2px">{{ iss.text }}</div>
+                  <sc-if value="{{ iss.isDisagreement }}" hint-placeholder-val="{{ false }}">
+                    <div style="font:700 11px Inter,sans-serif;color:#933333;margin-top:4px">SOURCE DISAGREEMENT — BOQ quantity: {{ iss.disagreementBoqQty }} · SIZING quantity: {{ iss.disagreementSizingQty }} · Status: Engineer review required</div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </sc-if>
+            <sc-if value="{{ boqHuaweiHasChanges }}" hint-placeholder-val="{{ false }}">
+              <div style="font:700 12px Inter,sans-serif;color:#16232F;margin:10px 0 8px">{{ boqHuaweiChangeCountLabel }}</div>
+              <sc-for list="{{ boqHuaweiChangeRows }}" as="ch" hint-placeholder-count="5">
+                <div style="border:1px solid rgba(22,35,47,0.1);border-radius:10px;padding:10px 12px;margin-bottom:8px">
+                  <div style="font:600 12px Inter,sans-serif;color:#16232F;margin-bottom:2px">{{ ch.title }}</div>
+                  <div style="font:500 11px Inter,sans-serif;color:#8A8F98;margin-bottom:4px">{{ ch.scopeLabel }}</div>
+                  <div style="font:500 12px Inter,sans-serif;color:#3A4756;margin-bottom:6px">Approved: {{ ch.dbDisplay }} · Sheet: {{ ch.sheetDisplay }}</div>
+                  <div style="font:400 11px Inter,sans-serif;color:#98A3AD;margin-bottom:6px">{{ ch.provenance }}</div>
+                  <sc-if value="{{ ch.hasDisagreement }}" hint-placeholder-val="{{ false }}">
+                    <div style="font:700 11px Inter,sans-serif;color:#933333;margin-bottom:6px">SOURCE DISAGREEMENT — BOQ quantity: {{ ch.disagreementBoqQty }} · SIZING quantity: {{ ch.disagreementSizingQty }} · Status: Engineer review required</div>
+                  </sc-if>
+                  <sc-if value="{{ ch.needsConfirmation }}" hint-placeholder-val="{{ false }}">
+                    <div style="font:700 11px Inter,sans-serif;color:#8A6A22;margin-bottom:6px">{{ ch.confirmationLabel }}</div>
+                  </sc-if>
+                  <div style="display:flex;gap:6px">
+                    <button data-source="{{ ch.source }}" data-key="{{ ch.key }}" data-resolution="use_sheet" onClick="{{ onBoqResolution }}" style="{{ ch.useSheetStyle }}">Use Sheet</button>
+                    <button data-source="{{ ch.source }}" data-key="{{ ch.key }}" data-resolution="keep_database" onClick="{{ onBoqResolution }}" style="{{ ch.keepDbStyle }}">Keep Database</button>
+                    <button data-source="{{ ch.source }}" data-key="{{ ch.key }}" data-resolution="skip" onClick="{{ onBoqResolution }}" style="{{ ch.skipStyle }}">Skip</button>
+                  </div>
+                </div>
+              </sc-for>
+              <div style="display:flex;gap:10px;margin-top:6px">
+                <button onClick="{{ boqHuaweiApplyDecisions }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Approve Selected Changes</button>
+                <button onClick="{{ boqHuaweiDiscardChanges }}" style="background:#F0EDE5;color:#3A4756;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 16px;cursor:pointer">Discard</button>
+              </div>
+            </sc-if>
           </div>
         </sc-if>
       </sc-if>
@@ -3270,6 +3411,15 @@ class Component extends DCLogic {
     sheetsLastCheckedAt: null,
     sheetsLastCheckedSummary: '',
 
+    // --- Dual-sheet BOQ adapter (Engineering Control Center -> BOQ Snapshots tab) — Phase 1D.
+    // Two independent slices, one per family, so Standard and Huawei are never rendered as one
+    // ambiguous list. Mirrors the sheetsXxx shape above; see boq-adapter/index.ts for the
+    // preview/approve contract and 0027_boq_approved_snapshot.sql for the schema.
+    boq: {
+      standard: { changes: null, decisions: {}, warnings: [], previewIssues: [], issues: [], versions: [], approvedCount: 0, busy: false, lastCheckedAt: null, lastCheckedSummary: '', spreadsheetId: null },
+      huawei:   { changes: null, decisions: {}, warnings: [], previewIssues: [], issues: [], versions: [], approvedCount: 0, busy: false, lastCheckedAt: null, lastCheckedSummary: '', spreadsheetId: null },
+    },
+
     // --- Admin Excel import (section 20)
     excelImportStep: 'idle',
     excelSheetNames: [],
@@ -3452,6 +3602,10 @@ class Component extends DCLogic {
     adminRuleDraft: null, adminPricingDraft: null, adminProductDraft: null,
     sheetsStatus: null, sheetsChanges: null, sheetsDecisions: {}, sheetsWarnings: [], sheetsHistory: [],
     sheetsLastCheckedAt: null, sheetsLastCheckedSummary: '',
+    boq: {
+      standard: { changes: null, decisions: {}, warnings: [], previewIssues: [], issues: [], versions: [], approvedCount: 0, busy: false, lastCheckedAt: null, lastCheckedSummary: '', spreadsheetId: null },
+      huawei:   { changes: null, decisions: {}, warnings: [], previewIssues: [], issues: [], versions: [], approvedCount: 0, busy: false, lastCheckedAt: null, lastCheckedSummary: '', spreadsheetId: null },
+    },
   });
   // ---------------------------------------------------------------------
   // Property / installation location (Client Information)
@@ -4749,6 +4903,7 @@ class Component extends DCLogic {
     this.loadDbConfig();
     this.loadSheetsStatus();
     this.loadSheetsHistory();
+    this.loadBoqStatusAll();
   };
   setAdminTab = (tab) => () => this.setState({ adminTab: tab, adminMessage: '', adminRuleDraft: null, adminPricingDraft: null, adminProductDraft: null });
 
@@ -4821,6 +4976,175 @@ class Component extends DCLogic {
     // Refresh both the admin lists and the live calculation config, so an applied price change
     // is visible immediately without a reload.
     this.loadAdminData();
+  };
+
+  // --- Dual-sheet BOQ adapter (Engineering Control Center -> BOQ Snapshots tab) — Phase 1D. ---
+  // Supabase stays canonical here too: nothing below changes boq_approved_lines until
+  // boqApplyDecisions() runs (mode=approve), and even then only for rows an admin explicitly
+  // marked "Use Sheet" that are not blocked by an unresolved critical validation issue or an
+  // unconfirmed Grid-Tied model — see boq-adapter/index.ts and 0027's
+  // boq_activate_snapshot_version() for the two layers that enforce that. This never changes live
+  // proposal pricing (Phase 2, not yet enabled) — approving here only writes an approval-ready
+  // snapshot version.
+  boqChangeKey = (c) => c.systemKw + '::' + c.systemType + '::' + c.section + '::' + c.itemCode;
+  loadBoqStatus = async (source) => {
+    if (!window.DataService || !window.DataService.isConfigured()) return;
+    const [issues, versions, approved] = await Promise.all([
+      window.DataService.adminListBoqValidationIssues(source, 100),
+      window.DataService.adminListBoqSnapshotVersions(source, 5),
+      window.DataService.adminBoqApprovedLineCount(source),
+    ]);
+    this.setState(s => ({ boq: { ...s.boq, [source]: {
+      ...s.boq[source], issues: issues.data || [], versions: versions.data || [], approvedCount: approved.count || 0,
+    } } }));
+  };
+  loadBoqStatusAll = () => { this.loadBoqStatus('standard'); this.loadBoqStatus('huawei'); };
+  boqPreview = (source) => async () => {
+    this.setState(s => ({ boq: { ...s.boq, [source]: { ...s.boq[source], busy: true } } }));
+    const res = await window.DataService.boqAdapterPreview(source);
+    this.setState(s => ({ boq: { ...s.boq, [source]: { ...s.boq[source], busy: false } } }));
+    if (!res.ok) { this.setState({ adminMessage: res.message || ('Could not read the ' + source + ' Google Sheet.') }); return; }
+    const decisions = {};
+    // Default resolution is 'skip' for every row, same as the Google Sheets tab — an admin must
+    // explicitly opt each change in.
+    for (const c of res.changes || []) decisions[this.boqChangeKey(c)] = 'skip';
+    const changeCount = (res.changes || []).length;
+    this.setState(s => ({ boq: { ...s.boq, [source]: {
+      ...s.boq[source],
+      changes: res.changes || [], decisions, warnings: res.errors || [], previewIssues: res.issues || [],
+      spreadsheetId: res.spreadsheetId || s.boq[source].spreadsheetId,
+      lastCheckedAt: new Date().toISOString(),
+      lastCheckedSummary: changeCount ? changeCount + ' change' + (changeCount === 1 ? '' : 's') + ' need review' : 'no differences found — Sheet matches the approved snapshot',
+    } } }));
+    // A preview also reconciles boq_validation_issues server-side — refresh the persisted
+    // status (issue/blocker counts on the card) to match.
+    this.loadBoqStatus(source);
+  };
+  onBoqResolution = (e) => {
+    const source = e.target.getAttribute('data-source');
+    const key = e.target.getAttribute('data-key');
+    const resolution = e.target.getAttribute('data-resolution');
+    this.setState(s => ({ boq: { ...s.boq, [source]: { ...s.boq[source], decisions: { ...s.boq[source].decisions, [key]: resolution } } } }));
+  };
+  boqDiscardChanges = (source) => () => this.setState(s => ({ boq: { ...s.boq, [source]: { ...s.boq[source], changes: null, decisions: {}, warnings: [] } } }));
+  boqApplyDecisions = (source) => async () => {
+    const st = this.state.boq[source];
+    const changes = st.changes || [];
+    const decisions = st.decisions || {};
+    const payload = changes.map(c => ({
+      systemKw: c.systemKw, systemType: c.systemType, section: c.section, itemCode: c.itemCode,
+      resolution: decisions[this.boqChangeKey(c)] || 'skip',
+    }));
+    const useCount = payload.filter(p => p.resolution === 'use_sheet').length;
+    if (!useCount) { this.setState({ adminMessage: 'Nothing selected. Mark at least one change as "Use Sheet" before approving.' }); return; }
+    const label = (source === 'standard' ? 'SOLAR SOLUTIONS STANDARD' : 'HUAWEI INTEGRATED');
+    if (!window.confirm('Approve ' + useCount + ' ' + label + ' BOQ line(s) into a new approved snapshot version? This does NOT change live proposal pricing — that is a separate, not-yet-enabled cutover.')) return;
+    this.setState(s => ({ boq: { ...s.boq, [source]: { ...s.boq[source], busy: true } } }));
+    const res = await window.DataService.boqAdapterApprove(source, payload);
+    this.setState(s => ({ boq: { ...s.boq, [source]: { ...s.boq[source], busy: false } } }));
+    if (!res.ok) {
+      const refused = (res.refused || []).length ? ' Refused: ' + res.refused.join('; ') : '';
+      this.setState({ adminMessage: (res.message || 'The BOQ snapshot could not be approved.') + refused });
+      return;
+    }
+    this.setState(s => ({ boq: { ...s.boq, [source]: { ...s.boq[source], changes: null, decisions: {} } } }));
+    const refusedNote = (res.refused || []).length ? (' ' + res.refused.length + ' line(s) were blocked and not approved.') : '';
+    this.setState({ adminMessage: label + ' snapshot approved — ' + (res.approved || 0) + ' line(s) activated.' + refusedNote });
+    this.loadBoqStatus(source);
+  };
+  boqScrollToReview = (source) => () => {
+    const el = document.getElementById('boq-diff-' + source);
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  // Builds the flat, prefixed (boqStandardXxx / boqHuaweiXxx) view-model keys one BOQ source card
+  // + review panel needs — kept as one helper so the two families' render logic can never drift
+  // apart into an "ambiguous merged list" by accident (explicit requirement: Standard and Huawei
+  // must always be shown as two clearly separated things, never one).
+  boqCardVm = (source) => {
+    const s = this.state.boq[source];
+    const cap = source === 'standard' ? 'Standard' : 'Huawei';
+    const label = source === 'standard' ? 'SOLAR SOLUTIONS STANDARD' : 'HUAWEI INTEGRATED';
+    // Workbook titles are documented, non-secret facts (docs/dual-sheet-boq-continuation.md) —
+    // shown as a static label; only the live spreadsheet id (once a preview has run) is masked.
+    const workbookTitle = source === 'standard' ? 'WEB-STEC -BOQ' : 'WEB-STEC-BOQ-Huawei';
+    const maskId = (id) => !id ? '—' : (String(id).length > 10 ? String(id).slice(0, 6) + '…' + String(id).slice(-4) : String(id));
+    const issues = s.issues || [];
+    const critical = issues.filter(i => (i.severity || '') === 'critical');
+    const latestVersion = (s.versions || [])[0] || null;
+    const btn = (active, activeBg) => 'font:700 11px Inter,sans-serif;border:none;border-radius:7px;padding:6px 10px;cursor:pointer;' + (active ? ('background:' + activeBg + ';color:#fff') : 'background:#F0EDE5;color:#3A4756');
+
+    const out = {};
+    out['boq' + cap + 'Label'] = label;
+    out['boq' + cap + 'WorkbookTitle'] = workbookTitle;
+    out['boq' + cap + 'WorkbookIdMasked'] = maskId(s.spreadsheetId);
+    out['boq' + cap + 'StatusLabel'] = s.busy ? 'Working…' : (s.lastCheckedAt ? 'Checked' : 'Not yet checked');
+    out['boq' + cap + 'StatusColor'] = s.busy ? '#8A6A22' : (s.lastCheckedAt ? '#215E45' : '#667485');
+    out['boq' + cap + 'StatusBg'] = s.busy ? '#FBF1DC' : (s.lastCheckedAt ? '#E8F3EC' : '#F0EDE5');
+    out['boq' + cap + 'LastCheckedDisplay'] = s.lastCheckedAt ? new Date(s.lastCheckedAt).toLocaleString('en-PH') : 'never';
+    out['boq' + cap + 'LastCheckedSummary'] = s.lastCheckedSummary || 'not checked this session';
+    out['boq' + cap + 'VersionDisplay'] = latestVersion
+      ? ('v' + maskId(latestVersion.id) + ' · ' + new Date(latestVersion.approved_at).toLocaleString('en-PH'))
+      : 'no approved snapshot yet';
+    out['boq' + cap + 'ApprovedLineCount'] = s.approvedCount || 0;
+    out['boq' + cap + 'PendingChangesDisplay'] = s.changes !== null ? String(s.changes.length) : '— (run Sync / Preview to check)';
+    out['boq' + cap + 'IssueCount'] = issues.length;
+    out['boq' + cap + 'CriticalCount'] = critical.length;
+    out['boq' + cap + 'HasCritical'] = critical.length > 0;
+    out['boq' + cap + 'PreviewLabel'] = s.busy ? 'Working…' : 'Sync / Preview';
+    out['boq' + cap + 'Preview'] = this.boqPreview(source);
+    out['boq' + cap + 'ReviewChanges'] = this.boqScrollToReview(source);
+    out['boq' + cap + 'ReviewDisabled'] = s.changes === null;
+    out['boq' + cap + 'HasChanges'] = !!(s.changes && s.changes.length);
+    out['boq' + cap + 'HasPreviewed'] = s.changes !== null;
+    out['boq' + cap + 'DiscardChanges'] = this.boqDiscardChanges(source);
+    out['boq' + cap + 'ApplyDecisions'] = this.boqApplyDecisions(source);
+    out['boq' + cap + 'ChangeCountLabel'] = (s.changes || []).length + ' difference(s) found — choose what to do with each, then Approve.';
+    out['boq' + cap + 'HasWarnings'] = !!(s.warnings && s.warnings.length);
+    out['boq' + cap + 'WarningRows'] = (s.warnings || []).map((text, i) => ({ id: i, text }));
+
+    out['boq' + cap + 'HasIssues'] = issues.length > 0;
+    out['boq' + cap + 'IssueRows'] = issues.map((i, idx) => {
+      const sev = i.severity || 'warning';
+      const isDisagreement = i.issue_type === 'source_disagreement' || i.issueType === 'source_disagreement';
+      const boqV = i.boq_value || i.boqValue;
+      const sizingV = i.sizing_value || i.sizingValue;
+      return {
+        id: idx,
+        severityLabel: sev.toUpperCase(),
+        severityColor: sev === 'critical' ? '#933333' : (sev === 'warning' ? '#8A6A22' : '#667485'),
+        severityBg: sev === 'critical' ? '#FBEAEA' : (sev === 'warning' ? '#FBF1DC' : '#F0EDE5'),
+        isDisagreement,
+        disagreementBoqQty: isDisagreement && boqV ? (boqV.quantity ?? JSON.stringify(boqV)) : null,
+        disagreementSizingQty: isDisagreement && sizingV ? (sizingV.quantity ?? JSON.stringify(sizingV)) : null,
+        text: i.description || i.issue_type || i.issueType || 'Validation issue',
+        scopeLabel: (i.system_kw ?? i.systemKw) + ' kW ' + ((i.system_type ?? i.systemType) === 'hybrid' ? 'Hybrid' : 'Grid-Tied'),
+      };
+    });
+
+    out['boq' + cap + 'ChangeRows'] = (s.changes || []).map(c => {
+      const key = this.boqChangeKey(c);
+      const chosen = (s.decisions || {})[key] || 'skip';
+      const blocked = c.validationStatus === 'blocked';
+      const disagreement = c.disagreement;
+      return {
+        key, source,
+        title: c.section + ' ' + c.itemCode + ' — ' + c.description,
+        scopeLabel: c.systemKw + ' kW ' + (c.systemType === 'hybrid' ? 'Hybrid' : 'Grid-Tied'),
+        dbDisplay: c.currentApprovedValue ? JSON.stringify(c.currentApprovedValue) : '(not yet in the approved snapshot)',
+        sheetDisplay: JSON.stringify(c.sheetValue),
+        provenance: c.sourceTab + (c.sourceCellOrRange ? (' · ' + c.sourceCellOrRange) : ''),
+        blocked,
+        needsConfirmation: !!c.needsEngineerConfirmation,
+        confirmationLabel: c.needsEngineerConfirmation ? 'Needs engineer confirmation — Grid-Tied inverter model not resolved' : '',
+        hasDisagreement: !!disagreement,
+        disagreementBoqQty: disagreement && disagreement.boqValue ? (disagreement.boqValue.quantity ?? JSON.stringify(disagreement.boqValue)) : null,
+        disagreementSizingQty: disagreement && disagreement.sizingValue ? (disagreement.sizingValue.quantity ?? JSON.stringify(disagreement.sizingValue)) : null,
+        useSheetStyle: btn(chosen === 'use_sheet', '#B9822A') + (blocked ? ';opacity:.4;pointer-events:none' : ''),
+        keepDbStyle: btn(chosen === 'keep_database', '#16232F'),
+        skipStyle: btn(chosen === 'skip', '#667485'),
+      };
+    });
+    return out;
   };
 
   // --- Recommendation Rules (calculation_rules) ---
@@ -7913,6 +8237,7 @@ class Component extends DCLogic {
       isAdminTabAudit: s.adminTab === 'audit',
       isAdminTabExcel: s.adminTab === 'excel',
       isAdminTabSheets: s.adminTab === 'sheets',
+      isAdminTabBoq: s.adminTab === 'boq',
       setAdminTabOverview: this.setAdminTab('overview'),
       setAdminTabRules: this.setAdminTab('rules'),
       setAdminTabPricing: this.setAdminTab('pricing'),
@@ -7920,6 +8245,7 @@ class Component extends DCLogic {
       setAdminTabAudit: this.setAdminTab('audit'),
       setAdminTabExcel: this.setAdminTab('excel'),
       setAdminTabSheets: this.setAdminTab('sheets'),
+      setAdminTabBoq: this.setAdminTab('boq'),
 
       // --- Google Sheets sync panel (Engineering Control Center -> Google Sheets tab) ---
       // Client-facing UI never renders this — only reachable inside showAdminAndAllowed, same as
@@ -8000,6 +8326,12 @@ class Component extends DCLogic {
         line: new Date(h.synced_at).toLocaleString('en-PH') + ' — ' + h.entity_type + ' ' + h.entity_key + (h.field ? ('.' + h.field) : '') + ': ' + h.resolution
           + (h.resolution === 'use_sheet' || h.resolution === 'created' || h.resolution === 'auto_applied' ? (' (' + JSON.stringify(h.db_value) + ' → ' + JSON.stringify(h.sheet_value) + ')') : ''),
       })),
+      // --- Dual-sheet BOQ adapter panel (Engineering Control Center -> BOQ Snapshots tab) —
+      // Phase 1D. Two independently-built view-models, spread separately so Standard and Huawei
+      // can never merge into one ambiguous list — see boqCardVm's own comment.
+      ...this.boqCardVm('standard'),
+      ...this.boqCardVm('huawei'),
+
       adminTabBtnStyle: (active) => 'font:700 11px Inter,sans-serif;border:none;border-radius:8px;padding:9px 12px;cursor:pointer;transition:background .15s ease;' + (active ? 'background:#16232F;color:#fff;box-shadow:0 2px 5px rgba(22,35,47,.16)' : 'background:transparent;color:#526170'),
       adminMessage: s.adminMessage,
       hasAdminMessage: !!s.adminMessage,

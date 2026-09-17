@@ -406,8 +406,8 @@
      action over the night view. Text sits on light, localized shading so the house stays visible. */
   .landing-shade{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .6s ease;background:radial-gradient(120% 90% at 0% 100%,rgba(3,12,10,.72) 0%,rgba(3,12,10,.38) 38%,transparent 62%)}
   .solar-intro:is([data-stage="hero"],[data-stage="end"]) .landing-shade{opacity:1}
-  .landing-hero,.landing-end{position:absolute;z-index:10;left:clamp(20px,6vw,96px);opacity:0;transform:translate3d(0,24px,0);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none;color:#fff}
-  .landing-hero{bottom:clamp(24px,6vh,64px);width:min(500px,calc(100% - 40px))}
+  .landing-hero,.landing-end{position:absolute;z-index:10;opacity:0;transform:translate3d(0,24px,0);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none;color:#fff}
+  .landing-hero{left:clamp(20px,6vw,96px);bottom:clamp(24px,6vh,64px);width:min(500px,calc(100% - 40px))}
   .landing-hero h1{margin:0;font:800 clamp(28px,3vw,46px)/1.04 'Plus Jakarta Sans',sans-serif;letter-spacing:-.04em;text-wrap:balance;text-shadow:0 2px 20px rgba(0,0,0,.45)}
   .landing-hero p{max-width:440px;margin:12px 0 0;font:500 clamp(13.5px,1vw,15.5px)/1.55 Inter,sans-serif;color:#E6EFEB;text-shadow:0 1px 12px rgba(0,0,0,.5)}
   .landing-hero .intro-kicker{margin-bottom:12px}
@@ -415,14 +415,15 @@
   .landing-actions .intro-primary-cta{margin-top:0}
   .landing-hint{display:inline-flex;align-items:center;gap:10px;color:#D5E2DC;font:600 11px Inter,sans-serif;letter-spacing:.06em}
   .landing-hint .intro-scroll-mouse{transform:scale(.8)}
-  .landing-end{bottom:clamp(20px,6vh,60px);width:min(420px,38vw,calc(100% - 40px))}
-  .landing-end .intro-cta-card{width:auto;padding:clamp(20px,2.4vw,30px);border-radius:22px;background:linear-gradient(145deg,rgba(8,29,23,.82),rgba(6,19,15,.66))}
-  .landing-end .intro-kicker{margin-bottom:10px}.landing-end .intro-primary-cta{margin-top:18px;min-height:50px}.landing-end .intro-trust{margin-top:14px;gap:6px 16px}
-  .landing-end h2{margin:0;font:800 clamp(24px,2.3vw,34px)/1.06 'Plus Jakarta Sans',sans-serif;letter-spacing:-.04em;text-wrap:balance}
-  .landing-end p{margin:10px 0 0;font:400 clamp(13px,1vw,15px)/1.55 Inter,sans-serif;color:#D7E3DE}
-  .landing-note{display:block;margin-top:12px;color:#9FB3AB;font:500 10.5px/1.45 Inter,sans-serif}
+  .landing-end{left:50%;bottom:clamp(12px,3vh,24px);width:min(1060px,calc(100% - 32px));box-sizing:border-box;display:flex;align-items:center;gap:clamp(16px,2.4vw,32px);padding:16px 18px 16px clamp(18px,2vw,26px);border:1px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(5,20,16,.74);backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.3);transform:translate3d(-50%,24px,0)}
+  .landing-end-copy{flex:1;min-width:0}
+  .landing-end .intro-primary-cta{flex:none;margin-top:0;min-height:50px}
+  .landing-end h2{margin:0;font:800 clamp(20px,1.8vw,27px)/1.15 'Plus Jakarta Sans',sans-serif;letter-spacing:-.035em}
+  .landing-end p{margin:4px 0 0;font:400 clamp(13px,.95vw,14.5px)/1.5 Inter,sans-serif;color:#D7E3DE}
+  .landing-note{display:block;margin-top:5px;color:#8FA59C;font:500 10.5px/1.4 Inter,sans-serif}
   .solar-intro[data-stage="hero"] .landing-hero{opacity:1;transform:none;pointer-events:auto}
-  .solar-intro[data-stage="end"] .landing-end{opacity:1;transform:none;pointer-events:auto}
+  .solar-intro[data-stage="end"] .landing-end{opacity:1;transform:translate3d(-50%,0,0);pointer-events:auto}
+  .solar-intro[data-stage="end"] .landing-shade{background:linear-gradient(0deg,rgba(3,12,10,.5) 0%,transparent 26%)}
   .solar-intro:is([data-stage="hero"],[data-stage="end"]) :is(.flow-layer,.flow-hud,.flow-system){opacity:0!important;pointer-events:none!important}
   .flow-system{position:absolute;z-index:11;top:100px;right:clamp(20px,5vw,74px);display:flex;gap:4px;padding:4px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(5,20,16,.72);backdrop-filter:blur(12px);opacity:0;transition:opacity .5s ease}
   .solar-intro.orbit-ready .flow-system{opacity:1}
@@ -435,9 +436,9 @@
     .landing-shade{background:linear-gradient(0deg,rgba(3,12,10,.85) 0%,rgba(3,12,10,.45) 42%,transparent 70%)}
     .landing-hero{left:16px;right:16px;bottom:24px;width:auto}
     .landing-hero h1{font-size:clamp(28px,8vw,40px)}
-    .landing-end{left:16px;right:16px;top:auto;bottom:16px;width:auto;transform:translate3d(0,24px,0)}
+    .landing-end{left:12px;right:12px;bottom:12px;width:auto;flex-direction:column;align-items:stretch;gap:12px;padding:16px;transform:translate3d(0,24px,0)}
     .solar-intro[data-stage="end"] .landing-end{transform:none}
-    .landing-end .intro-cta-card{padding:22px}
+    .landing-end .intro-primary-cta{width:100%}
     .flow-system{top:84px;right:auto;left:50%;transform:translateX(-50%)}
     .flow-system button span{display:none}
   }
@@ -568,14 +569,12 @@
       </div>
     </div>
     <div class="landing-end">
-      <div class="intro-cta-card">
-        <div class="intro-kicker">Designed around your household</div>
+      <div class="landing-end-copy">
         <h2>Solar by day. Stored power by night.</h2>
-        <p>Tell us about your property, electricity use and preferred setup. We’ll prepare a detailed recommendation with equipment, estimated investment, savings and payback.</p>
-        <button class="intro-primary-cta" type="button" onClick="{{ startProposal }}">Build My Solar Proposal <span>→</span></button>
-        <div class="intro-trust"><span>Detailed system options</span><span>Transparent estimate</span><span>Downloadable proposal</span></div>
+        <p>Tell us about your home and electricity use, and we’ll recommend a system with estimated investment, savings and payback.</p>
         <small class="landing-note">Energy figures in this animation are illustrative. Your proposal is based on your actual bills, roof and site.</small>
       </div>
+      <button class="intro-primary-cta" type="button" onClick="{{ startProposal }}">Build My Solar Proposal <span>→</span></button>
     </div>
 
     <header class="intro-nav">

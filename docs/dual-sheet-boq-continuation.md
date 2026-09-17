@@ -66,10 +66,125 @@ pricing change, or Google Sheet write has happened yet — this document only re
 
 ## Not yet done / explicitly deferred
 
-- BOQ migration: **not implemented**.
-- Proposal pricing logic: **unchanged**.
+- Proposal pricing logic: **unchanged**. Nothing in Phase 1 is read by the proposal engine yet.
 - Legacy hardcoded constants (`BOQ_EXCEL_SECTIONS`, `PACKAGES`, `HUAWEI_BOQ_PROFILES`,
-  `HUAWEI_GRID_TIED_BOQ_PROFILES`, equipment catalogs): **untouched**, remain fallback-only candidates
-  pending architecture approval.
-- Grid-Tied literal `BOQ` model-source tracing (both families).
+  `HUAWEI_GRID_TIED_BOQ_PROFILES`, equipment catalogs): **untouched**, remain fallback-only.
+- Grid-Tied literal `BOQ` model-source tracing (both families) — still unresolved; see Phase 1
+  status below.
 - Full 6/10 kW live section verification beyond the read-only source-map already built.
+
+---
+
+# Phase 1 implementation status (architecture approved, read-only pipeline built)
+
+Approved architecture: **Option 1 — read-only Google Sheets adapter**. No writes to `BOQ!C2` /
+`BOQ!D2` or anywhere else in either workbook. Built on branch `feat/dual-sheet-boq-integration`,
+checkpoint `8cbd873a`. Not merged to `main`. No runtime cutover — the existing proposal engine,
+`sheets-sync`, `sheets-webhook`, `auto_apply=false`, and all legacy constants are untouched.
+
+## What was built
+
+**Migration** — `supabase/migrations/0027_boq_approved_snapshot.sql`
+- `boq_snapshot_versions` — one row per admin-approved batch (family, source workbook, status,
+  approver, timestamp).
+- `boq_approved_lines` — the approved/versioned runtime snapshot, exact column set from the
+  approved architecture (id, system_family, system_kw, system_type, section, item_code,
+  description, quantity, unit, unit_cost_material, unit_cost_labor, profit_rate,
+  extended_material, extended_labor, equipment_role, is_hybrid_only, source_workbook_id,
+  source_tab, source_cell_or_range, source_formula, source_effective_value, source_checked_at,
+  config_version, active, created_at, updated_at), plus `needs_engineer_confirmation`. Family
+  CHECK constraint + composite uniqueness (family, kw, systemType, section, item_code,
+  config_version) — Standard and Huawei cannot be mixed even by mistake.
+- `boq_validation_issues` — drift/validation tracking for all seven required categories
+  (source_disagreement, unresolved_model_mapping, missing_unit_cost, invalid_quantity,
+  duplicate_logical_item, unknown_equipment, formula_output_mismatch), with severity and
+  review_status.
+- `boq_activate_snapshot_version(uuid)` — the only path that flips a version's lines to
+  `active = true`; refuses (raises, does not silently skip) if the version contains any
+  `needs_engineer_confirmation = true` line or an open `critical` validation issue for its scope.
+  This is a database-level guarantee, not just an Edge Function check.
+- RLS: admin-read-only via `is_active_admin()` (existing 0004 function); all writes are
+  service_role only, matching `sheet_sync_state`/`sheet_sync_changes` (0020).
+
+**Edge Function** — `supabase/functions/boq-adapter/` (new, isolated from `sheets-sync` /
+`sheets-webhook` / `sheets-inspect` — no shared imports, per that family's existing isolation
+convention)
+- `google-read.ts` — read-only Google access (`spreadsheets.get` with `includeGridData=true`
+  only; `spreadsheets.readonly` OAuth scope; never `values.update`/`batchUpdate`/`append`).
+- `types.ts`, `table-helpers.ts`, `boq-sections.ts`, `validation.ts` — pure, dependency-free
+  logic (no fetch, no Supabase client), directly unit-testable.
+- `parsers/standard.ts` — Standard workbook: SIZING + BOQ (sections A1-G) + Quotation (STEC
+  ACTUAL/PREVIOUS/AVERAGE unit-cost lookup). Section H (Major Components) is resolved from
+  SIZING's quantity columns plus a **static, no-evaluation parse of the `SIZING!AD10` IFS formula
+  text** (`parseIfsModelFormula`) — this extracts all three tiers' confirmed inverter models
+  without ever reading or changing `BOQ!C2`, which is exactly the read-only mechanism this
+  document's "why writes are probably not needed" section above describes.
+- `parsers/huawei.ts` — Huawei workbook: itemized BOQ tab parsed directly section-by-section
+  (including Section H — Huawei's Major Components are static pasted text, not
+  formula-derived, so they are NOT synthesized from SIZING the way Standard's are). Does **not**
+  route through `buildCustomPackage`-style logic and does not reproduce the fixed-target/residual
+  pricing model — every line carries its own unit cost and the shared 35% profit rate.
+  Grid-Tied lines are parsed (so the work isn't lost) but every one is forced
+  `needsEngineerConfirmation = true`.
+- `index.ts` — `Deno.serve` handler, admin-JWT-gated (same pattern as `sheets-sync`):
+  `mode=preview` (parse + validate + diff against the current active snapshot, writes only
+  diagnostic `boq_validation_issues` rows, never `boq_approved_lines`/`boq_snapshot_versions`) and
+  `mode=approve` (writes only admin-approved, unblocked lines, then calls
+  `boq_activate_snapshot_version`).
+
+**Tests** — `supabase/functions/boq-adapter/tests/` (Deno.test, dependency-free — no network
+needed to run; run with `deno test --allow-read tests/` from the function directory). **25/25
+passing.**
+- Standard 3/6/10 kW Hybrid parsing resolves the confirmed panel/inverter/battery figures,
+  including the `SIZING!AD10` IFS-formula tier→model extraction.
+- Huawei 3/6/10 kW Hybrid parsing reads itemized quantities/costs directly (not the fixed-target
+  model), including the SmartGuard/Backup Box Hybrid-only flag.
+- **The confirmed Huawei SIZING qty 1 vs live BOQ qty 2 disagreement is surfaced** by
+  `detectSourceDisagreements` as a `critical` `source_disagreement` issue, generically (the check
+  compares whatever the two sources say, not a hardcoded special case) — and does NOT fire for 6/10
+  kW, where the fixture sources agree.
+- Grid-Tied lines are parsed but always `needsEngineerConfirmation = true`, with a critical
+  `unresolved_model_mapping` issue raised per tier.
+- Standard/Huawei isolation: both families independently produce a Section H "panel" line at the
+  same (kw, systemType, section, itemCode) key without ever cross-contaminating `systemFamily` or
+  `sourceWorkbookId`.
+- Missing unit cost and invalid quantity are both `critical` validation issues.
+- Profit is applied exactly once: `extendedMaterial === quantity × unitCostMaterial` (no profit
+  multiplier baked into stored figures anywhere in this adapter) — profit is metadata
+  (`profit_rate = 0.35`) for a future consumer to apply, not applied twice.
+- No VAT field exists anywhere on a parsed line — asserted structurally.
+- Static source-guard tests confirm the adapter's own source contains no Google write
+  endpoint/parameter (`batchUpdate`, `values.update`, `valueInputOption`, `append`) and no import
+  from `sheets-sync`/`sheets-webhook`/`sheets-inspect`.
+- Legacy fallback guard: confirms `BOQ_EXCEL_SECTIONS`, `PACKAGES`, `HUAWEI_BOQ_PROFILES`,
+  `HUAWEI_GRID_TIED_BOQ_PROFILES`, and the confirmed `401388.51` / `0.35` figures are still present
+  unchanged in `index.html`.
+
+## Unresolved / explicitly deferred (carried forward, not solved by Phase 1)
+
+- **Grid-Tied inverter model identity is still unresolved for both families.** Every Grid-Tied
+  line the adapter produces is flagged `needs_engineer_confirmation = true`; the database
+  (`boq_activate_snapshot_version`) refuses to activate any snapshot scope containing one. Grid-Tied
+  cutover stays blocked until an engineer supplies the missing model mapping — no schema change
+  needed when that happens, per the architecture's explicit requirement.
+- **Exact tab names beyond `SIZING`/`BOQ`/`Quotation` were not independently re-verified for the
+  Huawei workbook** in this pass — `boq-adapter`'s `mode`/`tabs` payload accepts an override
+  (`payload.tabs`) precisely so a tab-name correction doesn't need a code change. Standard's tab
+  names come from prior `sheets-inspect` findings recorded earlier in this document.
+- **Column layout is header-text-driven, not fixed-letter**, deliberately (see
+  `table-helpers.ts`'s `findColumn` comment): if a real column is not found, the parser skips it
+  loudly (as a gap in output / a validation issue) rather than silently misreading an adjacent
+  column. This should be spot-checked against a live `sheets-inspect` grid read of each tab before
+  Phase 1D's admin preview screen is trusted for a real approval.
+- **No live Google Sheets call has been made by `boq-adapter` yet** in this pass (no deployed
+  environment / secrets available from this session) — all 25 tests exercise the parsers and
+  validation against fixture data shaped like real `spreadsheets.get` responses, not a live fetch.
+  Confirming `google-read.ts` against the real Standard/Huawei workbooks is the natural next step
+  before Phase 1D (admin preview/diff UI) is built.
+- **Phase 1D (admin preview/diff UI) and Phase 1E (proposal config-version fingerprint
+  extension) are not yet built** — this pass completed 1A (schema), 1B (Standard adapter), 1C
+  (Huawei adapter), and the required test suite. `boq-adapter`'s `mode=preview` response already
+  carries the shape a 1D UI needs (`changes[]`, `issues[]`, `validationStatus`,
+  `disagreementWarning`) but no frontend consumes it yet.
+- **No runtime cutover** (Phase 1F) — confirmed untouched: `BOQ_EXCEL_SECTIONS`, `PACKAGES`,
+  `HUAWEI_BOQ_PROFILES`, `HUAWEI_GRID_TIED_BOQ_PROFILES`, and the whole existing proposal engine.

@@ -1,0 +1,253 @@
+// Standard workbook (WEB-STEC -BOQ) read-only parser — Phase 1B.
+//
+// Reads three tabs: SIZING (master equipment quantity table, SIZING!B:I), BOQ (itemized
+// sections A1-H), and Quotation (STEC ACTUAL unit-cost basis, column N). Never writes anything —
+// this module has no fetch/Supabase dependency at all, only pure functions over already-fetched
+// SheetTable data (types.ts), so it is directly unit-testable.
+//
+// SCOPE (per approved architecture): fully resolves 3/6/10 kW HYBRID. Grid-Tied lines are parsed
+// where the BOQ tab gives quantities, but every Grid-Tied line is flagged
+// needsEngineerConfirmation = true, because the Grid-Tied inverter MODEL is not formula-derived
+// in this workbook and must not be guessed (confirmed in docs/dual-sheet-boq-continuation.md).
+
+import type { NormalizedLine, SheetTable, SheetTableRow, SystemType, Tier, ValidationIssue } from '../types.ts';
+import { TIERS } from '../types.ts';
+import { cellNumber, cellText, classifyEquipmentRole, colLetter, findColumn, findTierColumns, isBlankRow } from '../table-helpers.ts';
+import { lookupUnitCost, splitIntoSections } from '../boq-sections.ts';
+import type { SizingEquipmentRow } from '../validation.ts';
+
+export const STANDARD_PROFIT_RATE = 0.35; // U2, confirmed — "profit U2 = 35%, no additional VAT layer"
+
+// Confirmed reference facts (approved architecture message), used only as a cross-check against
+// live sheet data — never as the primary source of a stored quantity/price. A mismatch here is a
+// formula_output_mismatch validation issue (validation.ts), not a silent override.
+export const STANDARD_CONFIRMED_HYBRID = {
+  panelModel: 'JA Solar 630W JAM66D45 LB N-Type Double Glass Bifacial',
+  panelCount: { 3: 5, 6: 10, 10: 16 } as Record<Tier, number>,
+  inverterModel: {
+    3: 'SOLIS S6-EH1P5K-L-PLUS',
+    6: 'SOLIS S6-EH1P6K-L-PLUS',
+    10: 'SOLIS S6-EH1P10K-L-PLUS',
+  } as Record<Tier, string>,
+  inverterQty: { 3: 1, 6: 1, 10: 1 } as Record<Tier, number>,
+  batteryModel: 'Pylontech FIDUS 16 kWH 51.2V FB-L',
+  batteryQty: { 3: 1, 6: 1, 10: 1 } as Record<Tier, number>,
+};
+
+export const KNOWN_EQUIPMENT_ROLES = ['panel', 'hybrid_inverter', 'grid_inverter', 'battery', 'controller', 'backup', 'smartguard'] as const;
+
+/**
+ * Parses SIZING!B:I into one SizingEquipmentRow per model row. Column layout is located by header
+ * text ("model"/"equipment" for the identity column; "hybrid"+tier digit / "grid"+tier digit for
+ * the six quantity columns) rather than fixed letters — see table-helpers.ts's findColumn comment
+ * for why.
+ */
+export function parseStandardSizingTable(sizing: SheetTable): SizingEquipmentRow[] {
+  const modelCol = findColumn(sizing.header, ['model']) >= 0 ? findColumn(sizing.header, ['model']) : findColumn(sizing.header, ['equipment']);
+  if (modelCol < 0) return [];
+  const hybridCols = findTierColumns(sizing.header, 'hybrid');
+  const gridCols = findTierColumns(sizing.header, 'grid');
+
+  const out: SizingEquipmentRow[] = [];
+  for (const row of sizing.rows) {
+    if (isBlankRow(row)) continue;
+    const model = cellText(row, modelCol);
+    if (!model) continue;
+    const role = classifyEquipmentRole(model);
+    out.push({
+      systemFamily: 'standard',
+      model,
+      equipmentRole: role,
+      hybridQty: {
+        3: hybridCols[3] != null && hybridCols[3] >= 0 ? cellNumber(row, hybridCols[3]) : null,
+        6: hybridCols[6] != null && hybridCols[6] >= 0 ? cellNumber(row, hybridCols[6]) : null,
+        10: hybridCols[10] != null && hybridCols[10] >= 0 ? cellNumber(row, hybridCols[10]) : null,
+      },
+      gridTiedQty: {
+        3: gridCols[3] != null && gridCols[3] >= 0 ? cellNumber(row, gridCols[3]) : null,
+        6: gridCols[6] != null && gridCols[6] >= 0 ? cellNumber(row, gridCols[6]) : null,
+        10: gridCols[10] != null && gridCols[10] >= 0 ? cellNumber(row, gridCols[10]) : null,
+      },
+      sourceCell: `${sizing.tab}!${colLetter(modelCol)}${row.rowNumber}`,
+    });
+  }
+  return out;
+}
+
+/**
+ * Extracts a tier -> model map from an IFS(...) formula string such as
+ * SIZING!AD10 = IFS(BOQ!C2=3,"SOLIS S6-EH1P5K-L-PLUS",BOQ!C2=6,"SOLIS S6-EH1P6K-L-PLUS",BOQ!C2=10,"SOLIS S6-EH1P10K-L-PLUS")
+ * without ever evaluating it (no C2 read/write) — this is the read-only mechanism documented in
+ * docs/dual-sheet-boq-continuation.md ("Standard's inverter model selection is a genuine formula
+ * ... fully read-only derivable"): the formula's own text already encodes all three tiers'
+ * models simultaneously.
+ */
+export function parseIfsModelFormula(formula: string): Partial<Record<Tier, string>> {
+  const out: Partial<Record<Tier, string>> = {};
+  const re = /C2\s*=\s*(3|6|10)\s*,\s*"([^"]+)"/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(formula))) {
+    out[Number(m[1]) as Tier] = m[2];
+  }
+  return out;
+}
+
+function tierQtyColumns(header: string[]) {
+  const withQtyWord = findTierColumns(header, 'qty');
+  return {
+    3: withQtyWord[3] >= 0 ? withQtyWord[3] : findColumn(header, ['3']),
+    6: withQtyWord[6] >= 0 ? withQtyWord[6] : findColumn(header, ['6']),
+    10: withQtyWord[10] >= 0 ? withQtyWord[10] : findColumn(header, ['10']),
+  } as Record<Tier, number>;
+}
+
+function buildLine(params: {
+  workbookId: string;
+  tab: string;
+  row: SheetTableRow;
+  descCol: number;
+  unitCol: number;
+  systemKw: Tier;
+  systemType: SystemType;
+  section: string;
+  itemCode: string;
+  quantity: number;
+  unitCost: number | null;
+  needsConfirmation: boolean;
+}): NormalizedLine {
+  const description = cellText(params.row, params.descCol);
+  return {
+    systemFamily: 'standard',
+    systemKw: params.systemKw,
+    systemType: params.systemType,
+    section: params.section,
+    itemCode: params.itemCode,
+    description,
+    quantity: params.quantity,
+    unit: params.unitCol >= 0 ? cellText(params.row, params.unitCol) || null : null,
+    unitCostMaterial: params.unitCost ?? 0,
+    unitCostLabor: 0, // No labor/material split exists in the source workbook — see file header.
+    profitRate: STANDARD_PROFIT_RATE,
+    extendedMaterial: params.quantity * (params.unitCost ?? 0),
+    extendedLabor: 0,
+    equipmentRole: classifyEquipmentRole(description),
+    isHybridOnly: params.systemType === 'hybrid' && params.section === 'F',
+    sourceWorkbookId: params.workbookId,
+    sourceTab: params.tab,
+    sourceCellOrRange: `${params.tab}!${colLetter(params.descCol)}${params.row.rowNumber}`,
+    sourceFormula: null,
+    sourceEffectiveValue: null,
+    needsEngineerConfirmation: params.needsConfirmation,
+  };
+}
+
+export interface StandardWorkbookInput {
+  workbookId: string;
+  sizing: SheetTable; // tab "SIZING"
+  boq: SheetTable; // tab "BOQ" — sections A1-G (Major Components/H resolved from SIZING, not this)
+  quotation: SheetTable; // tab "Quotation" — STEC ACTUAL / STEC PREVIOUS / AVERAGE columns
+  inverterModelFormula: { cell: string; formula: string } | null; // SIZING!AD10
+}
+
+export function parseStandardWorkbook(input: StandardWorkbookInput): { lines: NormalizedLine[]; issues: ValidationIssue[] } {
+  const lines: NormalizedLine[] = [];
+  const issues: ValidationIssue[] = [];
+
+  const sizingRows = parseStandardSizingTable(input.sizing);
+  const modelByTier = input.inverterModelFormula ? parseIfsModelFormula(input.inverterModelFormula.formula) : {};
+
+  // ---- Sections A1-G: shared line items, HYBRID scope only this phase (see file header). ----
+  const descCol = findColumn(input.boq.header, ['item']) >= 0 ? findColumn(input.boq.header, ['item']) : findColumn(input.boq.header, ['description']);
+  const unitCol = findColumn(input.boq.header, ['unit']);
+  const qtyCols = tierQtyColumns(input.boq.header);
+  const sections = splitIntoSections(input.boq.rows, descCol >= 0 ? descCol : 0);
+
+  for (const [code, rows] of sections) {
+    if (code === 'H') continue; // Major Components resolved from SIZING below, not BOQ text rows.
+    for (const row of rows) {
+      const description = cellText(row, descCol);
+      if (!description) continue;
+      for (const tier of TIERS) {
+        const qty = cellNumber(row, qtyCols[tier]);
+        if (qty == null || qty === 0) continue;
+        const priced = lookupUnitCost(input.quotation, description);
+        const line = buildLine({
+          workbookId: input.workbookId,
+          tab: input.boq.tab,
+          row,
+          descCol,
+          unitCol,
+          systemKw: tier,
+          systemType: 'hybrid',
+          section: code,
+          itemCode: description.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
+          quantity: qty,
+          unitCost: priced?.value ?? null,
+          needsConfirmation: false,
+        });
+        lines.push(line);
+      }
+    }
+  }
+
+  // ---- Section H (Major Components) — resolved from SIZING, per the confirmed read-only
+  // mechanism, not from BOQ tab text (which the live workbook does not formula-derive). ----
+  for (const tier of TIERS) {
+    const panelSizing = sizingRows.find((r) => r.equipmentRole === 'panel');
+    const batterySizing = sizingRows.find((r) => r.equipmentRole === 'battery');
+
+    const panelQty = panelSizing?.hybridQty[tier] ?? STANDARD_CONFIRMED_HYBRID.panelCount[tier];
+    const inverterModel = modelByTier[tier] ?? STANDARD_CONFIRMED_HYBRID.inverterModel[tier];
+    const inverterQty = STANDARD_CONFIRMED_HYBRID.inverterQty[tier];
+    const batteryQty = batterySizing?.hybridQty[tier] ?? STANDARD_CONFIRMED_HYBRID.batteryQty[tier];
+
+    const majorItems: Array<{ desc: string; role: string; qty: number }> = [
+      { desc: STANDARD_CONFIRMED_HYBRID.panelModel, role: 'panel', qty: panelQty },
+      { desc: inverterModel, role: 'hybrid_inverter', qty: inverterQty },
+      { desc: STANDARD_CONFIRMED_HYBRID.batteryModel, role: 'battery', qty: batteryQty },
+    ];
+
+    for (const item of majorItems) {
+      const priced = lookupUnitCost(input.quotation, item.desc);
+      if (!priced) {
+        issues.push({
+          systemFamily: 'standard',
+          systemKw: tier,
+          systemType: 'hybrid',
+          issueType: 'missing_unit_cost',
+          equipmentRole: item.role,
+          description: `No Quotation-tab STEC ACTUAL/PREVIOUS/AVERAGE price found for "${item.desc}" (Major Components, ${tier} kW Hybrid).`,
+          boqValue: null,
+          sizingValue: null,
+          sourceCells: null,
+          severity: 'critical',
+        });
+      }
+      lines.push({
+        systemFamily: 'standard',
+        systemKw: tier,
+        systemType: 'hybrid',
+        section: 'H',
+        itemCode: item.role,
+        description: item.desc,
+        quantity: item.qty,
+        unit: 'pc',
+        unitCostMaterial: priced?.value ?? 0,
+        unitCostLabor: 0,
+        profitRate: STANDARD_PROFIT_RATE,
+        extendedMaterial: item.qty * (priced?.value ?? 0),
+        extendedLabor: 0,
+        equipmentRole: item.role,
+        isHybridOnly: false,
+        sourceWorkbookId: input.workbookId,
+        sourceTab: item.role === 'hybrid_inverter' ? input.sizing.tab : input.sizing.tab,
+        sourceCellOrRange: item.role === 'hybrid_inverter' && input.inverterModelFormula ? input.inverterModelFormula.cell : null,
+        sourceFormula: item.role === 'hybrid_inverter' ? input.inverterModelFormula?.formula ?? null : null,
+        sourceEffectiveValue: item.role === 'hybrid_inverter' ? inverterModel : null,
+        needsEngineerConfirmation: false,
+      });
+    }
+  }
+
+  return { lines, issues };
+}

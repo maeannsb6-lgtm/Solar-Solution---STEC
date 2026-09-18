@@ -46,6 +46,19 @@
     if (error) { console.warn('[DataService] loadCableRules failed', error.message); return null; }
     return data;
   }
+  // Client-facing read of the APPROVED (Google-Sheets-sourced) Major Components BOQ — Section H
+  // only (panel/inverter/battery model+qty+cost), Hybrid only, for both families at once. RLS
+  // (migration 0030) scopes this to active=true rows only, the same "anon may read active rows"
+  // pattern as every other function in this block. Absence of a row for a given
+  // (system_family, system_kw) is the normal, expected "not yet approved" state — the caller
+  // decides what that means (block the option), this function never guesses or falls back.
+  async function loadApprovedBoqMajorComponents() {
+    if (!configured()) return null;
+    const { data, error } = await client().from('boq_approved_lines').select('*')
+      .eq('active', true).eq('section', 'H').eq('system_type', 'hybrid');
+    if (error) { console.warn('[DataService] loadApprovedBoqMajorComponents failed', error.message); return null; }
+    return data;
+  }
   // Aggregate fingerprint of the live engineering configuration (migration 0018), stamped into
   // a proposal at generation time so an old proposal's frozen snapshot can be explained later —
   // never read back to recompute a price.
@@ -389,7 +402,7 @@
   window.DataService = {
     isConfigured: configured,
     loadCalculationRules, loadPricingPackages, loadProducts, loadAppSettings, loadCableRules,
-    getEngineeringConfigVersion,
+    getEngineeringConfigVersion, loadApprovedBoqMajorComponents,
     ensureProject, saveProgress, finalizeProject, saveProposalAlternatives,
     uploadProjectFile, uploadProposalPdf, uploadExcelImportFile,
     finalizeProposal, recordProposalPdf, sendProposalEmail, askAssistant, fetchAssistantHistory,

@@ -43,7 +43,11 @@ export const KNOWN_EQUIPMENT_ROLES = ['panel', 'hybrid_inverter', 'grid_inverter
  * for why.
  */
 export function parseStandardSizingTable(sizing: SheetTable): SizingEquipmentRow[] {
-  const modelCol = findColumn(sizing.header, ['model']) >= 0 ? findColumn(sizing.header, ['model']) : findColumn(sizing.header, ['equipment']);
+  // Confirmed by live inspection (2026-09-18): the real SIZING header (merged from rows 6+7 by
+  // google-read.ts's fetchTabWithMergedHeader) labels the identity column "Item", not "Model" or
+  // "Equipment" — those two are kept as a fallback in case a future sheet revision renames it.
+  const modelCol = findColumn(sizing.header, ['item']) >= 0 ? findColumn(sizing.header, ['item'])
+    : findColumn(sizing.header, ['model']) >= 0 ? findColumn(sizing.header, ['model']) : findColumn(sizing.header, ['equipment']);
   if (modelCol < 0) return [];
   const hybridCols = findTierColumns(sizing.header, 'hybrid');
   const gridCols = findTierColumns(sizing.header, 'grid');
@@ -147,6 +151,16 @@ export interface StandardWorkbookInput {
   boq: SheetTable; // tab "BOQ" — sections A1-G (Major Components/H resolved from SIZING, not this)
   quotation: SheetTable; // tab "Quotation" — STEC ACTUAL / STEC PREVIOUS / AVERAGE columns
   inverterModelFormula: { cell: string; formula: string } | null; // SIZING!AD10
+  // Confirmed by live inspection (2026-09-18): the live "BOQ" tab is NOT a static multi-tier
+  // reference table — it is the operator's current/most-recent client quote (real client name,
+  // project number, GPS coordinates were found on it), frozen at whichever single (systemKw,
+  // systemType) scenario BOQ!C2/BOQ!D2 currently hold. Sections A1-G (materials/labor other than
+  // Major Components) can therefore only be resolved for THAT one scenario per read — never
+  // guessed for the other two tiers. Read-only (BOQ!C2/D2 are read, never written), same
+  // "confirmed read-only mechanism" principle SIZING!AD10 already established. Section H (Major
+  // Components) is unaffected — it comes from SIZING, which genuinely does carry all three tiers
+  // in parallel.
+  currentBoqScope: { systemKw: Tier; systemType: SystemType } | null;
 }
 
 export function parseStandardWorkbook(input: StandardWorkbookInput): { lines: NormalizedLine[]; issues: ValidationIssue[] } {
@@ -156,38 +170,61 @@ export function parseStandardWorkbook(input: StandardWorkbookInput): { lines: No
   const sizingRows = parseStandardSizingTable(input.sizing);
   const modelByTier = input.inverterModelFormula ? parseIfsModelFormula(input.inverterModelFormula.formula) : {};
 
-  // ---- Sections A1-G: shared line items, HYBRID scope only this phase (see file header). ----
-  const descCol = findColumn(input.boq.header, ['item']) >= 0 ? findColumn(input.boq.header, ['item']) : findColumn(input.boq.header, ['description']);
+  // ---- Sections A1-G: shared line items. The real header labels the row-numbering column
+  // "Item No." and the actual text column "Description" — "description" must be tried first, or
+  // "item" would wrongly match "Item No." instead. ----
+  const descCol = findColumn(input.boq.header, ['description']) >= 0 ? findColumn(input.boq.header, ['description']) : findColumn(input.boq.header, ['item']);
   const unitCol = findColumn(input.boq.header, ['unit']);
-  const qtyCols = tierQtyColumns(input.boq.header);
+  const qtyCol = findColumn(input.boq.header, ['qty']);
   const sections = splitIntoSections(input.boq.rows, descCol >= 0 ? descCol : 0);
+  const scope = input.currentBoqScope;
 
   for (const [code, rows] of sections) {
     if (code === 'H') continue; // Major Components resolved from SIZING below, not BOQ text rows.
+    if (!scope) continue; // Can't safely attribute a quantity to a tier without knowing the live scenario.
     for (const row of rows) {
       const description = cellText(row, descCol);
       if (!description) continue;
-      for (const tier of TIERS) {
-        const qty = cellNumber(row, qtyCols[tier]);
-        if (qty == null || qty === 0) continue;
-        const priced = lookupUnitCost(input.quotation, description);
-        const line = buildLine({
-          workbookId: input.workbookId,
-          tab: input.boq.tab,
-          row,
-          descCol,
-          unitCol,
-          systemKw: tier,
-          systemType: 'hybrid',
-          section: code,
-          itemCode: description.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
-          quantity: qty,
-          unitCost: priced?.value ?? null,
-          needsConfirmation: false,
-        });
-        lines.push(line);
-      }
+      const qty = cellNumber(row, qtyCol);
+      if (qty == null || qty === 0) continue;
+      const priced = lookupUnitCost(input.quotation, description);
+      const line = buildLine({
+        workbookId: input.workbookId,
+        tab: input.boq.tab,
+        row,
+        descCol,
+        unitCol,
+        systemKw: scope.systemKw,
+        systemType: scope.systemType,
+        section: code,
+        itemCode: description.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
+        quantity: qty,
+        unitCost: priced?.value ?? null,
+        needsConfirmation: false,
+      });
+      lines.push(line);
     }
+  }
+
+  // The other two Hybrid tiers genuinely have no A1-G data available from this read — say so
+  // explicitly (warning, not critical: Section H below still fully resolves for every tier).
+  if (scope && scope.systemType === 'hybrid') {
+    for (const tier of TIERS) {
+      if (tier === scope.systemKw) continue;
+      issues.push({
+        systemFamily: 'standard', systemKw: tier, systemType: 'hybrid',
+        issueType: 'unresolved_model_mapping', equipmentRole: null,
+        description: `Sections A1-G (materials/labor other than Major Components) are not available for ${tier} kW Hybrid from this read — the live BOQ tab currently reflects a ${scope.systemKw} kW ${scope.systemType === 'hybrid' ? 'Hybrid' : 'Grid-Tied'} quote (BOQ!C2/D2). Major Components (Section H) remain fully resolved for every tier via SIZING.`,
+        boqValue: null, sizingValue: null, sourceCells: null, severity: 'warning',
+      });
+    }
+  } else if (!scope) {
+    issues.push({
+      systemFamily: 'standard', systemKw: null, systemType: 'hybrid',
+      issueType: 'unresolved_model_mapping', equipmentRole: null,
+      description: 'BOQ!C2/D2 (the live quote scenario cells) could not be read — Sections A1-G could not be attributed to any tier this run. Major Components (Section H) are unaffected.',
+      boqValue: null, sizingValue: null, sourceCells: null, severity: 'warning',
+    });
   }
 
   // ---- Section H (Major Components) — resolved from SIZING, per the confirmed read-only

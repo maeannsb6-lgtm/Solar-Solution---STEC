@@ -30,7 +30,59 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import type { NormalizedLine, SystemFamily, Tier, ValidationIssue } from './types.ts';
-import { fetchCellFormula, fetchTabAsTable, getGoogleAccessToken } from './google-read.ts';
+import { fetchCellFormula, fetchCellValue, fetchTabAsTable, fetchTabWithMergedHeader, getGoogleAccessToken } from './google-read.ts';
+import type { SystemType } from './types.ts';
+
+// Confirmed by live inspection (boq-sheet-diagnostic, 2026-09-18): both workbooks' SIZING tabs
+// have row 1 blank and the real header split across row 6 (group labels "Hybrid"/"Grid Tie") and
+// row 7 (specific "3 kW"/"6.3 kW"/"10 kW" sub-labels) — see google-read.ts's
+// fetchTabWithMergedHeader for why these must be merged rather than read as a single row.
+const SIZING_HEADER_ROWS = [6, 7];
+
+// Confirmed by live inspection (boq-sheet-diagnostic, 2026-09-18): the Standard workbook's
+// Quotation tab has its per-supplier price columns (including "STEC (Prev)" / "STEC (ACTUAL)")
+// labeled on row 2, while the leading identity columns ("Number" / "Description") are labeled on
+// row 4 — rows 1 and 3 carry unrelated title/contact-block text for far-right columns. Merging
+// rows 2+4 the same way SIZING merges 6+7 puts every needed keyword in one row.
+const QUOTATION_HEADER_ROWS = [2, 4];
+
+// Confirmed by live inspection (2026-09-18): both workbooks' "BOQ" tabs have the same title-block
+// row 1 (Project:/Type of System/Stec Actual/Profit/Remarks) and metadata rows 2-6 (Solar
+// Capacity, Battery Capacity, Client:, Location:, DC Capacity) — the real per-column item header
+// ("Item No."/"Description"/"Qty"/"Unit"/"Unit Cost (PHP)"/...) is row 7 alone (no merge needed).
+const BOQ_HEADER_ROWS = [7];
+
+const KNOWN_TIERS: Tier[] = [3, 6, 10];
+
+/**
+ * Reads BOQ!C2 (capacity) / BOQ!D2 (system type) — confirmed by live inspection (2026-09-18) to be
+ * exactly the "current live quote scenario" cells this project's architecture has always referred
+ * to as the read-only-only "scenario switch". Read, never written. Returns null (never a guess) if
+ * either cell is missing or the capacity doesn't match one of the three known tiers.
+ */
+async function readCurrentBoqScope(
+  token: string,
+  spreadsheetId: string,
+  boqTab: string,
+): Promise<{ systemKw: Tier; systemType: SystemType } | null> {
+  let capacityRaw: unknown;
+  let typeRaw: unknown;
+  try {
+    [capacityRaw, typeRaw] = await Promise.all([
+      fetchCellValue(token, spreadsheetId, boqTab, 'C2'),
+      fetchCellValue(token, spreadsheetId, boqTab, 'D2'),
+    ]);
+  } catch {
+    return null;
+  }
+  const capacityNum = typeof capacityRaw === 'number' ? capacityRaw : Number(capacityRaw);
+  const tier = KNOWN_TIERS.find((t) => Number.isFinite(capacityNum) && Math.round(capacityNum) === t);
+  if (!tier) return null;
+  const typeText = String(typeRaw ?? '').toLowerCase();
+  if (typeText.includes('hybrid')) return { systemKw: tier, systemType: 'hybrid' };
+  if (typeText.includes('grid')) return { systemKw: tier, systemType: 'ongrid' };
+  return null;
+}
 import { KNOWN_EQUIPMENT_ROLES as STANDARD_ROLES, parseStandardSizingTable, parseStandardWorkbook } from './parsers/standard.ts';
 import { KNOWN_EQUIPMENT_ROLES as HUAWEI_ROLES, parseHuaweiSizingTable, parseHuaweiWorkbook } from './parsers/huawei.ts';
 import { runCommonValidation } from './validation.ts';
@@ -78,10 +130,11 @@ async function parseSource(
   tabs: { sizing: string; boq: string; quotation?: string; gridTiedBoq?: string },
 ): Promise<{ lines: NormalizedLine[]; issues: ValidationIssue[]; sizing: SizingEquipmentRow[] }> {
   if (family === 'standard') {
-    const [sizing, boq, quotation] = await Promise.all([
-      fetchTabAsTable(token, spreadsheetId, tabs.sizing),
-      fetchTabAsTable(token, spreadsheetId, tabs.boq),
-      fetchTabAsTable(token, spreadsheetId, tabs.quotation || 'Quotation'),
+    const [sizing, boq, quotation, currentBoqScope] = await Promise.all([
+      fetchTabWithMergedHeader(token, spreadsheetId, tabs.sizing, SIZING_HEADER_ROWS),
+      fetchTabWithMergedHeader(token, spreadsheetId, tabs.boq, BOQ_HEADER_ROWS),
+      fetchTabWithMergedHeader(token, spreadsheetId, tabs.quotation || 'Quotation', QUOTATION_HEADER_ROWS),
+      readCurrentBoqScope(token, spreadsheetId, tabs.boq),
     ]);
     let inverterModelFormula: { cell: string; formula: string } | null = null;
     try {
@@ -89,7 +142,7 @@ async function parseSource(
     } catch {
       inverterModelFormula = null; // Absence is reported as a validation issue below, not a hard failure.
     }
-    const { lines, issues } = parseStandardWorkbook({ workbookId: spreadsheetId, sizing, boq, quotation, inverterModelFormula });
+    const { lines, issues } = parseStandardWorkbook({ workbookId: spreadsheetId, sizing, boq, quotation, inverterModelFormula, currentBoqScope });
     const sizingRows = parseStandardSizingTable(sizing);
     const extraIssues = [...issues];
     if (!inverterModelFormula) {
@@ -105,19 +158,20 @@ async function parseSource(
   }
 
   // huawei
-  const [sizing, hybridBoq] = await Promise.all([
-    fetchTabAsTable(token, spreadsheetId, tabs.sizing),
-    fetchTabAsTable(token, spreadsheetId, tabs.boq),
+  const [sizing, hybridBoq, currentBoqScope] = await Promise.all([
+    fetchTabWithMergedHeader(token, spreadsheetId, tabs.sizing, SIZING_HEADER_ROWS),
+    fetchTabWithMergedHeader(token, spreadsheetId, tabs.boq, BOQ_HEADER_ROWS),
+    readCurrentBoqScope(token, spreadsheetId, tabs.boq),
   ]);
   let gridTiedBoq = null;
   if (tabs.gridTiedBoq) {
     try {
-      gridTiedBoq = await fetchTabAsTable(token, spreadsheetId, tabs.gridTiedBoq);
+      gridTiedBoq = await fetchTabWithMergedHeader(token, spreadsheetId, tabs.gridTiedBoq, BOQ_HEADER_ROWS);
     } catch {
       gridTiedBoq = null;
     }
   }
-  const { lines, issues } = parseHuaweiWorkbook({ workbookId: spreadsheetId, sizing, hybridBoq, gridTiedBoq });
+  const { lines, issues } = parseHuaweiWorkbook({ workbookId: spreadsheetId, sizing, hybridBoq, gridTiedBoq, currentBoqScope });
   const sizingRows = parseHuaweiSizingTable(sizing);
   const validation = runCommonValidation(lines, sizingRows, HUAWEI_ROLES);
   return { lines, issues: [...issues, ...validation], sizing: sizingRows };
@@ -255,10 +309,27 @@ Deno.serve(async (req) => {
         disagreement: disagreement ? { boqValue: disagreement.boqValue, sizingValue: disagreement.sizingValue } : null,
       });
     }
-    return json({ ok: true, source, spreadsheetId, changes, issues: parsed.issues, blockedCount: [...criticalIssuesByKey.keys()].length });
+    // Zero-line safety: a workbook the fetch reached successfully but that parsed to ZERO lines
+    // must never be reported as "in sync" — that would look identical to a genuine zero-diff
+    // state. Report it as its own distinct, non-approvable state instead. This cannot happen from
+    // the change-count alone (an already-fully-approved workbook also legitimately shows changes:
+    // []), so it is keyed on parsedLineCount specifically, before the diff is computed.
+    const mappingError = parsed.lines.length === 0;
+    return json({
+      ok: true, source, spreadsheetId, changes, issues: parsed.issues,
+      blockedCount: [...criticalIssuesByKey.keys()].length,
+      parsedLineCount: parsed.lines.length,
+      mappingError,
+      mappingErrorMessage: mappingError
+        ? 'No BOQ lines were parsed from this workbook. Verify the sheet mapping before approval.'
+        : null,
+    });
   }
 
   // ---- approve ----
+  if (parsed.lines.length === 0) {
+    return json({ ok: false, message: 'No BOQ lines were parsed from this workbook — refusing to approve. Verify the sheet mapping before approval.' }, 409);
+  }
   const decisions = Array.isArray(payload.decisions) ? payload.decisions : [];
   const approvedKeys = new Set(decisions.filter((d) => d.resolution === 'use_sheet').map((d) => lineKey(d)));
 

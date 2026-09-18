@@ -2005,7 +2005,7 @@
             </div>
           </sc-if>
           <sc-if value="{{ hasCapacityNotice }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:14px;font:600 11px/1.5 Inter,sans-serif;color:#933333">{{ capacitySelectionNotice }}</div></sc-if>
-          <div data-noprint style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px"><button type="button" class="btn-secondary" onClick="{{ onOptionEditorBack }}" style="background:#fff;color:#667485;border:1px solid rgba(22,35,47,.15);border-radius:9px;padding:10px 15px;font:700 11px Inter,sans-serif;cursor:pointer">← Back</button><button type="button" class="btn-primary" onClick="{{ onOptionEditorNext }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;border:none;border-radius:9px;padding:10px 18px;font:700 11px Inter,sans-serif;cursor:pointer">Next: Review Option →</button></div>
+          <div data-noprint style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px"><button type="button" class="btn-secondary" onClick="{{ onOptionEditorBack }}" style="background:#fff;color:#667485;border:1px solid rgba(22,35,47,.15);border-radius:9px;padding:10px 15px;font:700 11px Inter,sans-serif;cursor:pointer">← Back</button><button type="button" class="btn-primary" onClick="{{ onOptionEditorNext }}" disabled="{{ activeAltHasBlocking }}" style="{{ optionEditorNextBtnStyle }}">Next: Review Option →</button></div>
         </div>
         </sc-if>
 
@@ -5009,12 +5009,20 @@ class Component extends DCLogic {
     // explicitly opt each change in.
     for (const c of res.changes || []) decisions[this.boqChangeKey(c)] = 'skip';
     const changeCount = (res.changes || []).length;
+    // Zero-line safety: a workbook that was reached successfully but parsed to zero lines must
+    // never read as "matches the approved snapshot" — that message means something completely
+    // different (data is fine, nothing changed) from "the mapping is broken and read nothing."
+    const summary = res.mappingError
+      ? (res.mappingErrorMessage || 'No BOQ lines were parsed from this workbook. Verify the sheet mapping before approval.')
+      : (changeCount ? changeCount + ' change' + (changeCount === 1 ? '' : 's') + ' need review' : 'no differences found — Sheet matches the approved snapshot');
     this.setState(s => ({ boq: { ...s.boq, [source]: {
       ...s.boq[source],
       changes: res.changes || [], decisions, warnings: res.errors || [], previewIssues: res.issues || [],
       spreadsheetId: res.spreadsheetId || s.boq[source].spreadsheetId,
       lastCheckedAt: new Date().toISOString(),
-      lastCheckedSummary: changeCount ? changeCount + ' change' + (changeCount === 1 ? '' : 's') + ' need review' : 'no differences found — Sheet matches the approved snapshot',
+      lastCheckedSummary: summary,
+      mappingError: !!res.mappingError,
+      parsedLineCount: res.parsedLineCount ?? null,
     } } }));
     // A preview also reconciles boq_validation_issues server-side — refresh the persisted
     // status (issue/blocker counts on the card) to match.
@@ -5077,9 +5085,9 @@ class Component extends DCLogic {
     out['boq' + cap + 'Label'] = label;
     out['boq' + cap + 'WorkbookTitle'] = workbookTitle;
     out['boq' + cap + 'WorkbookIdMasked'] = maskId(s.spreadsheetId);
-    out['boq' + cap + 'StatusLabel'] = s.busy ? 'Working…' : (s.lastCheckedAt ? 'Checked' : 'Not yet checked');
-    out['boq' + cap + 'StatusColor'] = s.busy ? '#8A6A22' : (s.lastCheckedAt ? '#215E45' : '#667485');
-    out['boq' + cap + 'StatusBg'] = s.busy ? '#FBF1DC' : (s.lastCheckedAt ? '#E8F3EC' : '#F0EDE5');
+    out['boq' + cap + 'StatusLabel'] = s.busy ? 'Working…' : (s.mappingError ? 'Mapping error' : (s.lastCheckedAt ? 'Checked' : 'Not yet checked'));
+    out['boq' + cap + 'StatusColor'] = s.busy ? '#8A6A22' : (s.mappingError ? '#933333' : (s.lastCheckedAt ? '#215E45' : '#667485'));
+    out['boq' + cap + 'StatusBg'] = s.busy ? '#FBF1DC' : (s.mappingError ? '#FBEAEA' : (s.lastCheckedAt ? '#E8F3EC' : '#F0EDE5'));
     out['boq' + cap + 'LastCheckedDisplay'] = s.lastCheckedAt ? new Date(s.lastCheckedAt).toLocaleString('en-PH') : 'never';
     out['boq' + cap + 'LastCheckedSummary'] = s.lastCheckedSummary || 'not checked this session';
     out['boq' + cap + 'VersionDisplay'] = latestVersion
@@ -8745,6 +8753,12 @@ class Component extends DCLogic {
       onAcknowledgeWarnings: () => activeAlt && this.acknowledgeWarnings(activeAlt.key),
       activeAltBlocking: activeAlt ? activeAlt.validation.blocking : [],
       activeAltHasBlocking: !!activeAlt && activeAlt.validation.hasBlocking,
+      // "Next: Review Option" must never look clickable when the option can't actually be
+      // proposed (e.g. Custom capacity with no approved exact-tier BOQ) — the UI and the
+      // validation state have to agree, not just show a warning banner next to an active button.
+      optionEditorNextBtnStyle: (!!activeAlt && activeAlt.validation.hasBlocking)
+        ? 'background:#E7E2D8;color:#98A3AD;border:none;border-radius:9px;padding:10px 18px;font:700 11px Inter,sans-serif;cursor:not-allowed'
+        : 'background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;border:none;border-radius:9px;padding:10px 18px;font:700 11px Inter,sans-serif;cursor:pointer',
       // --- confirmation dialogs ---
       showSystemTypeSwitchConfirm: !!s.pendingSystemTypeSwitch,
       systemTypeSwitchMessage: s.pendingSystemTypeSwitch ? ('Switching to ' + (s.pendingSystemTypeSwitch === 'hybrid' ? 'Hybrid' : 'On-Grid') + ' keeps your capacity choices but your current custom component selection does not carry across. Continue?') : '',

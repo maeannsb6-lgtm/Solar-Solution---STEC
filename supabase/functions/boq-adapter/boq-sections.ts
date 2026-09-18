@@ -72,9 +72,11 @@ export function lookupUnitCost(quotation: SheetTable, description: string): Unit
   const descCol = quotation.header.findIndex((h) => h.includes('item') || h.includes('description') || h.includes('model'));
   if (descCol < 0) return null;
 
+  // Confirmed by live inspection (2026-09-18): the real Quotation header abbreviates this column
+  // "STEC (Prev)", not "STEC Previous" — matching only the full word would never resolve it.
   const priceCols: Array<{ label: string; idx: number }> = [
     { label: 'stec actual', idx: quotation.header.findIndex((h) => h.includes('stec') && h.includes('actual')) },
-    { label: 'stec previous', idx: quotation.header.findIndex((h) => h.includes('stec') && h.includes('previous')) },
+    { label: 'stec previous', idx: quotation.header.findIndex((h) => h.includes('stec') && (h.includes('prev'))) },
     { label: 'average', idx: quotation.header.findIndex((h) => h.includes('average')) },
   ].filter((c) => c.idx >= 0);
   if (!priceCols.length) return null;

@@ -381,8 +381,9 @@
   .flow-pulse-core{fill:#fff;stroke:currentColor;stroke-width:1.6}
   .flow-pulse-halo{fill:currentColor}
   .flow-glow-wrap{transition:opacity .5s ease;mix-blend-mode:screen}
-  .flow-glow{animation:flowBreath 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-  @keyframes flowBreath{0%,100%{opacity:.78;transform:scale(.97)}50%{opacity:1;transform:scale(1.03)}}
+  .flow-glow{opacity:.9}
+  .flow-layer{transition:opacity .45s ease}
+  .solar-intro.intro-moving .flow-layer{opacity:0!important;transition-duration:.2s}
   .flow-gauge{position:relative;display:block;width:100%;height:4px;margin-top:4px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
   .flow-gauge s{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:#FF9F5A;transition:width .3s ease}
   .flow-gauge:is([data-state="charging"],[data-state="discharging"]) s{background:repeating-linear-gradient(90deg,#FF9F5A 0 6px,#FFC08F 6px 12px);background-size:24px 100%;animation:flowGauge .9s linear infinite}
@@ -400,7 +401,7 @@
   .flow-node em{font:600 11px Inter,sans-serif;font-style:normal;color:var(--c)}
   .flow-hud{position:absolute;z-index:9;left:50%;bottom:clamp(12px,3vh,24px);transform:translateX(-50%);width:min(1060px,calc(100% - 32px));box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(170px,.8fr) auto;align-items:center;gap:18px;padding:12px 18px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(5,20,16,.72);backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.3);color:#fff;opacity:0;transition:opacity .6s ease;pointer-events:none}
   .solar-intro.orbit-ready :is(.flow-layer,.flow-hud,.flow-diagram){opacity:1}
-  .flow-diagram{display:none;position:absolute;z-index:9;left:12px;right:12px;top:132px;padding:8px 10px 4px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(5,20,16,.7);backdrop-filter:blur(12px);opacity:0;transition:opacity .5s ease;pointer-events:none}
+  .flow-diagram{display:none;position:absolute;z-index:9;left:50%;width:min(360px,calc(100% - 24px));box-sizing:border-box;transform:translateX(-50%);top:132px;padding:8px 10px 4px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(5,20,16,.7);backdrop-filter:blur(12px);opacity:0;transition:opacity .5s ease;pointer-events:none}
   .fd-svg{display:block;width:100%;height:auto;overflow:visible}
   .fd-node text{fill:#D5E2DC;font:700 8px Inter,sans-serif;letter-spacing:.04em}
   .fd-ring{fill:rgba(5,20,16,.9);stroke:var(--c);stroke-width:1.6}
@@ -428,7 +429,7 @@
   .flow-hud-stats strong{font:700 15px 'Plus Jakarta Sans',sans-serif;color:var(--c);white-space:nowrap}
   @media (max-width:1100px) and (min-width:901px){.flow-hud{grid-template-columns:auto minmax(0,1fr) auto}.flow-chart{display:none}}
   @media (max-width:900px){.flow-hud{width:calc(100% - 24px);grid-template-columns:1fr;gap:6px;padding:12px 14px}.flow-hud p{font-size:12.5px}.flow-hud-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px;padding:8px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.1)}.flow-hud-stats strong{font-size:13px}.flow-chart{height:44px}.flow-hud-note{display:none}}
-  @media (prefers-reduced-motion:reduce){.flow-glow,.flow-gauge s{animation:none}}
+  @media (prefers-reduced-motion:reduce){.flow-gauge s{animation:none}}
   /* Landing stages (data-stage on #solar-intro, set from scroll progress): "hero" shows the opening
      message over the sunrise, "flow" shows only the energy overlay, "end" shows the closing call to
      action over the night view. Text sits on light, localized shading so the house stays visible. */
@@ -3687,7 +3688,7 @@ class Component extends DCLogic {
   // all that shows for reduced-motion / Save-Data / 2G visitors or if the frames fail to load.
   INTRO_FRAME_COUNT = 120;
   // Playback order. The render runs sunrise → dusk → night → dawn → midday → sunset → night, so the
-  // intro plays the golden sunrise over the sea (frames 0–25), a warm-flare dissolve across the
+  // intro plays the golden sunrise over the sea (frames 0–25), a soft crossfade across the
   // skipped dusk/night/dawn stretch, then morning → midday → sunset → night (frames 68–119).
   INTRO_SEGMENTS = [[0, 25], [68, 119]];
   INTRO_DISSOLVE_STEPS = 14; // scroll length of each dissolve, measured in frame steps
@@ -3744,20 +3745,64 @@ class Component extends DCLogic {
     pump();
   };
 
-  // Eases the drawn scroll position toward the real one, so wheel/trackpad steps glide through the
-  // in-between frames instead of jumping several frames at once.
+  // Chapters: the camera holds still on five moments of the day and makes one short, eased move
+  // when the reader scrolls into the next one. Scrolling a little never swings the view, which is
+  // what made the continuous scrub feel dizzying. Positions are fractions of the playback timeline.
+  getIntroChapters = () => {
+    if (this._introChapters) return this._introChapters;
+    const model = this._flowModel || this.buildIntroFlowModel();
+    const { frames: seq, at, total } = this.getIntroTimeline();
+    const secondSeg = seq.findIndex((f, k) => k > 0 && f - seq[k - 1] !== 1);
+    let peak = 0;
+    model.forEach((m, k) => { if (m.solar > model[peak].solar) peak = k; });
+    const sunset = model.findIndex((m, k) => k > peak && m.trend < -0.02 && m.s < 0.45);
+    const P = (k) => at[Math.max(0, Math.min(seq.length - 1, k))] / total;
+    return (this._introChapters = [
+      { name: 'Sunrise', pos: P(10) },
+      { name: 'Morning', pos: P(secondSeg > 0 ? secondSeg + 6 : 30) },
+      { name: 'Midday', pos: P(peak) },
+      { name: 'Sunset', pos: P(sunset > 0 ? sunset : seq.length - 12) },
+      { name: 'Night', pos: 1 },
+    ]);
+  };
+
+  // Maps page scroll to a camera position: the opening frame for the hero, the night frame for the
+  // closing call to action, and one chapter per equal band of scroll in between.
+  introChapterTarget = (progress) => {
+    if (progress < 0.06) return 0;
+    if (progress > 0.93) return 1;
+    const chapters = this.getIntroChapters();
+    const band = Math.min(chapters.length - 1, Math.floor((progress - 0.06) / (0.87 / chapters.length)));
+    return chapters[band].pos;
+  };
+
   startIntroEase = () => {
-    if (this._easeFrame || this._orbitDisposed) return;
-    let last = performance.now();
+    if (this._orbitDisposed) return;
+    const target = this.introChapterTarget(this._introProgress || 0);
+    if (this._orbitShown == null) { this._orbitShown = target; this._chapterTo = target; this.drawIntroOrbit(); return; }
+    if (target === this._chapterTo) return;
+    // (Re)start an eased move from wherever the camera is now.
+    const from = this._orbitShown;
+    // Moves that pass through the sunrise → morning crossfade get extra time so the dissolve is not rushed.
+    const { frames: seq, at, total } = this.getIntroTimeline();
+    const cut = seq.findIndex((f, k) => k > 0 && f - seq[k - 1] !== 1);
+    const lo = Math.min(from, target), hi = Math.max(from, target);
+    const crossesCut = cut > 0 && lo < at[cut] / total && hi > at[cut - 1] / total;
+    const duration = Math.min(crossesCut ? 3200 : 1600, 800 + 1400 * (hi - lo) + (crossesCut ? 1500 : 0));
+    const start = performance.now();
+    this._chapterTo = target;
+    const root = document.getElementById('solar-intro');
+    if (root) root.classList.add('intro-moving');
+    if (this._easeFrame) window.cancelAnimationFrame(this._easeFrame);
     const tick = (now) => {
       this._easeFrame = null;
-      const target = this._introProgress || 0;
-      if (this._orbitShown == null) this._orbitShown = target;
-      this._orbitShown += (target - this._orbitShown) * (1 - Math.exp(-Math.max(0, now - last) / 110));
-      last = now;
-      if (Math.abs(target - this._orbitShown) < 0.0002) this._orbitShown = target;
+      const u = Math.min(1, (now - start) / duration);
+      const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      this._orbitShown = from + (target - from) * e;
       this.drawIntroOrbit();
-      if (this._orbitShown !== target && !this._orbitDisposed) this._easeFrame = window.requestAnimationFrame(tick);
+      if (u < 1 && !this._orbitDisposed) { this._easeFrame = window.requestAnimationFrame(tick); return; }
+      if (root) root.classList.remove('intro-moving');
+      this.drawIntroOrbit();
     };
     this._easeFrame = window.requestAnimationFrame(tick);
   };
@@ -3801,25 +3846,12 @@ class Component extends DCLogic {
       ctx.globalAlpha = 1;
       ctx.drawImage(img, this._orbitGeom.dx, this._orbitGeom.dy, dw, dh);
       const dissolve = at[b] - at[a] > b - a;
-      // Dissolves ease in and out and pass through a warm sun flare, so the camera change reads as
-      // light washing over the scene rather than a double exposure.
+      // Dissolves ease in and out (a plain crossfade — no flash) between the two camera views.
       const mix = dissolve ? t * t * (3 - 2 * t) : t;
       if (b !== a && mix >= 0.01) {
         ctx.globalAlpha = mix;
         ctx.drawImage(frames[seq[b]], this._orbitGeom.dx, this._orbitGeom.dy, dw, dh);
         ctx.globalAlpha = 1;
-      }
-      if (dissolve && t > 0 && t < 1) {
-        const glow = Math.sin(Math.PI * t);
-        const gx = this._orbitGeom.dx + 900 * scale, gy = this._orbitGeom.dy + 230 * scale;
-        const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(w, h) * 0.9);
-        grad.addColorStop(0, 'rgba(255,236,190,' + (0.95 * glow).toFixed(3) + ')');
-        grad.addColorStop(0.35, 'rgba(255,196,120,' + (0.55 * glow).toFixed(3) + ')');
-        grad.addColorStop(1, 'rgba(255,170,90,' + (0.18 * glow).toFixed(3) + ')');
-        ctx.globalCompositeOperation = 'screen';
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-        ctx.globalCompositeOperation = 'source-over';
       }
       this._orbitDrawn = key;
       this._orbitPos = { a, b, t, dissolve };
@@ -3936,8 +3968,8 @@ class Component extends DCLogic {
       const edges = window.innerWidth < 900 ? this._diagramEdges : this._flowEdges;
       const t = now / 1000;
       Object.values(edges || {}).forEach((e) => {
-        const count = e.on && e.len ? Math.max(1, Math.min(e.dots.length, Math.round(1 + e.ratio * (e.dots.length - 1)), Math.floor(e.len / (e.small ? 22 : 40)))) : 0;
-        const speed = e.small ? 24 + 46 * e.ratio : 50 + 130 * e.ratio;
+        const count = e.on && e.len ? Math.max(1, Math.min(3, e.dots.length, Math.round(1 + e.ratio * 2), Math.floor(e.len / (e.small ? 26 : 60)))) : 0;
+        const speed = e.small ? 18 + 26 * e.ratio : 34 + 60 * e.ratio;
         const radius = e.small ? 1.8 + 1.4 * e.ratio : 2.6 + 2.6 * e.ratio;
         e.dots.forEach((dot, i) => {
           if (i >= count) {

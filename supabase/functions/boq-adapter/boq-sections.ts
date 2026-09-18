@@ -81,10 +81,18 @@ export function lookupUnitCost(quotation: SheetTable, description: string): Unit
   ].filter((c) => c.idx >= 0);
   if (!priceCols.length) return null;
 
+  // Confirmed by live inspection (2026-09-18): the live sheet's spacing between a number and its
+  // unit can differ from the reference text (e.g. "51.2 V" vs "51.2V") with no other difference —
+  // collapsing all whitespace before comparing is a safe, generic normalization (not a per-product
+  // alias) that absorbs this without loosening the match in any other way.
+  const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, '');
   const needle = description.trim().toLowerCase();
+  const needleNormalized = normalize(description);
   const row = quotation.rows.find((r) => {
     const t = cellText(r, descCol).toLowerCase();
-    return t && (t === needle || t.includes(needle) || needle.includes(t));
+    if (t && (t === needle || t.includes(needle) || needle.includes(t))) return true;
+    const tNormalized = normalize(t);
+    return !!tNormalized && (tNormalized === needleNormalized || tNormalized.includes(needleNormalized) || needleNormalized.includes(tNormalized));
   });
   if (!row) return null;
 

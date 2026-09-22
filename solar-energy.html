@@ -64,22 +64,25 @@
     [data-noprint]{display:none!important}
     html,body{margin:0!important;background:#fff!important}
     body.print-visual,body.print-comparison{min-width:0!important;overflow:hidden!important;box-sizing:border-box!important;padding:5mm!important}
-    body.print-visual{width:210mm!important;height:297mm!important}
+    body.print-visual{width:auto!important;height:auto!important;padding:0!important}
     body.print-comparison{width:297mm!important;height:210mm!important}
     body.print-visual .pv-shell,body.print-comparison .pv-shell{max-width:none!important;margin:0!important;padding:0!important}
     body.print-visual .pv-panel,body.print-comparison .pv-panel{width:auto!important;height:auto!important;max-width:none!important;overflow:visible!important;background:#fff!important;border-radius:0!important;box-shadow:none!important}
     body.print-visual .pv-body,body.print-comparison .pv-body{overflow:visible!important;padding:0!important}
-    body.print-visual #proposal-page{
+    body.print-visual #proposal-page{width:auto!important;max-width:none!important;margin:0!important;padding:0!important}
+    body.print-visual #proposal-page .proposal-page{
       page:visual-proposal;
-      width:1000px!important;
-      max-width:none!important;
+      width:210mm!important;
+      height:297mm!important;
       margin:0!important;
       border-radius:0!important;
       box-shadow:none!important;
+      break-after:page!important;
+      page-break-after:always!important;
       break-inside:avoid-page!important;
       page-break-inside:avoid!important;
-      zoom:var(--proposal-print-scale,1);
     }
+    body.print-visual #proposal-page .proposal-page:last-child{break-after:auto!important;page-break-after:auto!important}
     body.print-comparison #comparison-page{
       page:comparison-proposal;
       width:1080px!important;
@@ -2715,197 +2718,66 @@
   </sc-if>
 
   <sc-if value="{{ isProposalView }}" hint-placeholder-val="{{ true }}">
-  <!-- ================= ONE-PAGE PROPOSAL ================= -->
-  <!-- box-sizing:border-box so the 42px horizontal padding is INSIDE the 1000px width. Without it
-       the page measured 1084px and overflowed the viewport horizontally at every width below that
-       (1024, 768 and 390 all scrolled sideways), because max-width:100% caps the content box only
-       and the padding is added on top of it. -->
-  <div id="proposal-page" style="width:1000px;max-width:100%;box-sizing:border-box;margin:24px auto;background:#fff;border-radius:6px;box-shadow:0 24px 60px rgba(22,35,47,0.18);padding:34px 42px;position:relative;overflow:hidden">
-    <div style="position:absolute;top:0;right:0;width:280px;height:280px;background:repeating-linear-gradient(135deg, rgba(227,167,59,0.07) 0 2px, transparent 2px 15px);pointer-events:none"></div>
-    <div style="position:absolute;bottom:0;left:0;width:3px;height:100%;background:linear-gradient(180deg,#E3A73B,#2E7D5B)"></div>
+  <!-- ================= INDIVIDUAL VISUAL PROPOSALS =================
+       Each saved client option becomes one complete portrait page. Preview, final view, Print,
+       and PDF all use this same deck so the consultant never sees a different document than the
+       client receives. -->
+  <div id="proposal-page">
+    <sc-for list="{{ individualProposalPages }}" as="page" hint-placeholder-count="3">
+      <article class="proposal-page" style="width:794px;height:1123px;max-width:100%;box-sizing:border-box;margin:24px auto;background:#fff;box-shadow:0 18px 48px rgba(22,35,47,.16);padding:48px;position:relative;overflow:hidden;display:flex;flex-direction:column">
+        <div style="position:absolute;top:0;right:0;width:250px;height:250px;background:repeating-linear-gradient(135deg,rgba(227,167,59,.07) 0 2px,transparent 2px 15px);pointer-events:none"></div>
+        <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#E3A73B,#2E7D5B)"></div>
 
-    <!-- HEADER -->
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1">
-      <div style="display:flex;align-items:center;gap:10px">
-        <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#E3A73B,#B9822A);flex-shrink:0"></div>
-        <div>
-          <div style="font:800 17px 'Plus Jakarta Sans',sans-serif;color:#16232F">Solar Solutions</div>
-          <div style="font:600 9px Inter,sans-serif;color:#98A3AD;letter-spacing:.08em">CLIENT SOLAR PROPOSAL</div>
-        </div>
-      </div>
-      <div style="text-align:right">
-        <div style="font:500 10px Inter,sans-serif;color:#98A3AD">Issued {{ currentDateDisplay }} · Valid until {{ validityDisplay }}</div>
-      </div>
-    </div>
-    <div style="display:flex;gap:26px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(22,35,47,0.08);font:500 11px Inter,sans-serif;color:#667485">
-      <span><b style="color:#16232F">Prepared for:</b> {{ customerNameDisplay }}</span>
-      <span><b style="color:#16232F">Property:</b> {{ propertyTypeDisplay }}</span>
-      <span><b style="color:#16232F">Location:</b> {{ propertyLocationDisplay }}</span>
-    </div>
+        <header style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid rgba(22,35,47,.10);position:relative;z-index:1">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#E3A73B,#B9822A)"></div>
+            <div><div style="font:800 17px 'Plus Jakarta Sans',sans-serif;color:#16232F">Solar Solutions</div><div style="font:700 8px Inter,sans-serif;color:#98A3AD;letter-spacing:.10em">CLIENT SOLAR PROPOSAL</div></div>
+          </div>
+          <div style="text-align:right;font:500 9px/1.5 Inter,sans-serif;color:#98A3AD">Proposal {{ page.optionNumberLabel }}<br/>Issued {{ currentDateDisplay }} · Valid until {{ validityDisplay }}</div>
+        </header>
 
-    <!-- HERO -->
-    <div style="display:grid;grid-template-columns:0.95fr 1.25fr;gap:26px;margin-top:20px;align-items:stretch;position:relative;z-index:1">
-      <div style="display:flex;flex-direction:column;justify-content:space-between">
-        <div>
-          <div style="display:inline-block;background:#FBF1DC;color:#B9822A;font:700 9px Inter,sans-serif;padding:5px 10px;border-radius:999px;margin-bottom:12px;letter-spacing:.05em">{{ docHeroBadgeLabel }}</div>
-          <div style="display:flex;align-items:baseline;gap:6px">
-            <span style="font:800 60px/1 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ docSystemSizeDisplay }}</span>
-            <span style="font:800 20px 'Plus Jakarta Sans',sans-serif;color:#16232F">kW</span>
-          </div>
-          <div style="font:700 12px Inter,sans-serif;color:#8A6A22;letter-spacing:.06em;margin-top:2px">{{ packageTypeLabel }}</div>
-          <div style="font:500 10px Inter,sans-serif;color:#98A3AD;margin-top:5px;line-height:1.5">{{ docHeroSubline }}</div>
-          <div style="margin-top:10px;font:700 12px Inter,sans-serif;color:#16232F">Up to {{ offsetPercentDisplay }}% estimated electricity offset</div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;padding:10px 0;font:500 10px Inter,sans-serif;color:#667485;position:relative;z-index:1">
+          <span><b style="color:#16232F">Prepared for:</b> {{ customerNameDisplay }}</span><span><b style="color:#16232F">Property:</b> {{ propertyTypeDisplay }}</span><span><b style="color:#16232F">Location:</b> {{ propertyLocationDisplay }}</span>
         </div>
-        <div style="margin-top:16px;background:#fff;border:1px solid rgba(46,125,91,0.18);border-radius:16px;padding:16px 18px;box-shadow:0 10px 24px -12px rgba(46,125,91,0.35);position:relative;z-index:2">
-          <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px">
-            <span style="width:18px;height:18px;border-radius:5px;background:#E8F3EC;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M12 2v6M12 16v6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M2 12h6M16 12h6M4.9 19.1l4.2-4.2M14.9 9.1l4.2-4.2" stroke="#2E7D5B" stroke-width="2" stroke-linecap="round"/></svg>
-            </span>
-            <div style="font:700 10px Inter,sans-serif;color:#2E7D5B;letter-spacing:.03em">ESTIMATED MONTHLY SAVINGS</div>
-          </div>
-          <div style="font:800 28px 'Plus Jakarta Sans',sans-serif;color:#215E45;line-height:1.15">₱{{ monthlySavingsDisplay }}<span style="font:600 12px Inter,sans-serif;color:#2E7D5B">/mo</span></div>
-          <div style="font:600 11px Inter,sans-serif;color:#2E7D5B">₱{{ annualSavingsDisplay }} estimated annual savings</div>
-        </div>
-      </div>
-      <div style="position:relative;height:230px;border-radius:18px;overflow:hidden;box-shadow:0 16px 32px -10px rgba(22,35,47,0.35);background:#F7F5EF">
-        <img src="https://images.unsplash.com/photo-1745187946672-2c1d8cf26a2b?w=1400&amp;q=80&amp;auto=format&amp;fit=crop" alt="Representative solar home installation" style="width:100%;height:100%;object-fit:cover;object-position:center 65%;display:block"></img>
-      </div>
-    </div>
 
-    <!-- ENERGY PROFILE STRIP -->
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px;padding:14px 0;border-top:1px solid rgba(22,35,47,0.08);border-bottom:1px solid rgba(22,35,47,0.08);position:relative;z-index:1">
-      <sc-for list="{{ proposalMetrics }}" as="m" hint-placeholder-count="4">
-        <div style="display:flex;align-items:center;gap:10px">
-          <span style="width:30px;height:30px;border-radius:50%;background:#FAF8F3;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{ m.icon }}</span>
-          <div><div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ m.value }}</div><div style="font:500 9px Inter,sans-serif;color:#98A3AD">{{ m.label }}</div></div>
-        </div>
-      </sc-for>
-    </div>
-
-    <!-- INCLUSIONS + FINANCIAL -->
-    <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:20px;margin-top:16px;position:relative;z-index:1">
-      <div>
-        <div style="font:700 11px Inter,sans-serif;color:#16232F;margin-bottom:8px;letter-spacing:.04em">YOUR SOLAR PACKAGE INCLUDES</div>
-        <sc-for list="{{ inclusionsList }}" as="item" hint-placeholder-count="6">
-          <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:6px">
-            <span style="color:#2E7D5B;font:700 12px Inter,sans-serif;flex-shrink:0">✓</span>
-            <span style="font:500 12px Inter,sans-serif;color:#3A4756;line-height:1.4">{{ item }}</span>
-          </div>
-        </sc-for>
-      </div>
-      <div style="background:#0B1B2B;border-radius:14px;padding:16px 18px;position:relative;overflow:hidden;box-shadow:0 10px 24px -14px rgba(11,27,43,0.6)">
-        <div style="position:absolute;inset:0;background-image:repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 9px);pointer-events:none"></div>
-        <div style="position:relative;font:700 10px Inter,sans-serif;color:#8CA0B3;letter-spacing:.04em;margin-bottom:10px">ESTIMATED SOLAR INVESTMENT</div>
-        <div style="position:relative;font:800 30px 'Plus Jakarta Sans',sans-serif;color:#fff;margin-bottom:12px">₱{{ selectedCostDisplay }}</div>
-        <div style="position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid rgba(255,255,255,0.12);padding-top:10px">
-          <div><div style="font:600 9px Inter,sans-serif;color:#8CA0B3">ANNUAL SAVINGS</div><div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#fff">₱{{ annualSavingsDisplay }}</div></div>
-          <div><div style="font:600 9px Inter,sans-serif;color:#8CA0B3">PAYBACK</div><div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#fff">{{ selectedPaybackYearsDisplay }} yrs</div></div>
-        </div>
-        <div style="position:relative;font:400 9px Inter,sans-serif;color:#6C7C8C;margin-top:10px;font-style:italic">Subject to final site assessment and confirmed equipment selection.</div>
-      </div>
-    </div>
-
-    <!-- SELECTED PROPOSAL — a single, client-selected option per visual proposal.
-         Other alternatives remain available through the compact selector below and in System
-         Configuration; their BOQs are deliberately never merged into this document. -->
-    <sc-if value="{{ hasSavedAlternatives }}" hint-placeholder-val="{{ true }}">
-    <div style="margin-top:18px;position:relative;z-index:1">
-      <div style="display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:10px">
-        <div>
-          <div style="font:700 10px Inter,sans-serif;color:#B9822A;letter-spacing:.08em">CLIENT-SELECTED PROPOSAL</div>
-          <div style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:3px">{{ documentSelectedCard.optionLabel }} · {{ documentSelectedCard.capacityDisplay }} {{ documentSelectedCard.systemTypeLabel }}</div>
-        </div>
-        <div style="font:500 10px Inter,sans-serif;color:#667485;text-align:right">One selected system and its own investment summary</div>
-      </div>
-      <sc-if value="{{ hasMultipleSavedAlternatives }}" hint-placeholder-val="{{ false }}">
-      <div style="display:flex;gap:7px;flex-wrap:wrap;padding:8px;background:#F7F5EF;border-radius:12px;margin-bottom:12px">
-        <span style="align-self:center;font:700 9px Inter,sans-serif;color:#667485;padding:0 4px">VIEW OPTION</span>
-        <sc-for list="{{ documentOptionTabs }}" as="optTab" hint-placeholder-count="2">
-          <button onClick="{{ optTab.onClick }}" style="{{ optTab.style }}">{{ optTab.label }}</button>
-        </sc-for>
-      </div>
-      </sc-if>
-      <div style="border:1px solid rgba(22,35,47,0.12);border-top:3px solid #2E7D5B;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 10px 24px -20px rgba(22,35,47,0.42)">
-        <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:16px;padding:15px 16px 12px;background:linear-gradient(135deg,#fff 0%,#F7FBF8 100%);border-bottom:1px solid rgba(22,35,47,0.08)">
-          <div>
-            <div style="font:700 11px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ documentSelectedCard.equipmentPackageLabel }}</div>
-            <div style="font:500 10px Inter,sans-serif;color:#667485;margin-top:5px;line-height:1.5">Panels · {{ documentSelectedCard.panelLine }}</div>
-            <div style="font:500 10px Inter,sans-serif;color:#667485;margin-top:3px">Inverter · {{ documentSelectedCard.inverterSummary }}</div>
-            <div style="font:500 10px Inter,sans-serif;color:#667485;margin-top:3px">Battery · {{ documentSelectedCard.batterySummary }}</div>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start">
-            <div><div style="font:700 8px Inter,sans-serif;color:#98A3AD;letter-spacing:.04em">INVESTMENT</div><div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:3px">₱{{ documentSelectedCard.investmentDisplay }}</div></div>
-            <div><div style="font:700 8px Inter,sans-serif;color:#98A3AD;letter-spacing:.04em">SAVINGS / MO</div><div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#215E45;margin-top:3px">₱{{ documentSelectedCard.monthlySavingsDisplay }}</div></div>
-            <div><div style="font:700 8px Inter,sans-serif;color:#98A3AD;letter-spacing:.04em">PAYBACK</div><div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:3px">{{ documentSelectedCard.paybackDisplay }} yrs</div></div>
-          </div>
-        </div>
-        <div style="padding:12px 16px 15px">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px">
-            <div style="font:800 10px 'Plus Jakarta Sans',sans-serif;color:#16232F;letter-spacing:.04em">PROJECT INVESTMENT SUMMARY</div>
-            <div style="font:500 8px Inter,sans-serif;color:#98A3AD">Category-level summary · detailed breakdown is in System Configuration</div>
-          </div>
-          <div style="border:1px solid #DCE4EA;border-radius:10px;overflow:hidden">
-            <div style="display:grid;grid-template-columns:44px minmax(0,1fr) 110px;align-items:center;background:#102637;color:#fff;font:700 7px Inter,sans-serif;letter-spacing:.03em">
-              <span style="padding:7px 6px;text-align:center">ITEM</span><span style="padding:7px 6px">WORK CATEGORY</span><span style="padding:7px 6px;text-align:right;color:#F3C86A">AMOUNT (PHP)</span>
-            </div>
-            <sc-for list="{{ documentSelectedCard.boqSections }}" as="psec" hint-placeholder-count="8">
-              <div style="display:grid;grid-template-columns:44px minmax(0,1fr) 110px;align-items:center;background:#fff;border-bottom:1px solid #E7ECF0">
-                <span style="padding:7px 6px;text-align:center;font:800 8px Inter,sans-serif;color:#8A6119">{{ psec.code }}</span>
-                <span style="padding:7px 6px;min-width:0"><b style="display:block;font:800 8px 'Plus Jakarta Sans',sans-serif;color:#102637">{{ psec.title }}</b><small style="display:block;margin-top:2px;font:500 7px/1.35 Inter,sans-serif;color:#71808D">{{ psec.summary }}</small></span>
-                <span style="padding:7px 6px;text-align:right;font:800 9px Inter,sans-serif;color:#102637">{{ psec.subtotalDisplay }}</span>
-              </div>
-            </sc-for>
-            <div style="display:grid;grid-template-columns:minmax(0,1fr) 122px;align-items:center;background:#102637;color:#fff">
-              <span style="padding:9px 8px;font:800 8px 'Plus Jakarta Sans',sans-serif">TOTAL PROJECT INVESTMENT</span><span style="padding:9px 8px;text-align:right;font:800 10px 'Plus Jakarta Sans',sans-serif;color:#F3C86A">₱{{ documentSelectedCard.finalPriceDisplay }}</span>
+        <section style="display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch;position:relative;z-index:1">
+          <div style="padding:12px 0">
+            <div style="display:inline-flex;background:#FBF1DC;color:#B9822A;border-radius:999px;padding:5px 10px;font:700 8px Inter,sans-serif;letter-spacing:.06em">CLIENT-SELECTED SYSTEM · {{ page.optionNumberLabel }}</div>
+            <div style="display:flex;align-items:baseline;gap:6px;margin-top:13px"><span style="font:800 54px/1 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ page.capacityNumber }}</span><span style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F">kW</span></div>
+            <div style="font:800 12px Inter,sans-serif;color:#8A6A22;letter-spacing:.05em;margin-top:4px">{{ page.systemTypeLabel }} SOLAR PACKAGE</div>
+            <p style="margin:9px 0 0;font:500 10px/1.5 Inter,sans-serif;color:#667485">A configured solar solution based on the client-selected option and current energy profile.</p>
+            <div style="margin-top:14px;border:1px solid rgba(46,125,91,.18);border-radius:13px;padding:12px 14px;background:#fff;box-shadow:0 10px 22px -16px rgba(46,125,91,.45)">
+              <div style="font:700 8px Inter,sans-serif;color:#2E7D5B;letter-spacing:.05em">ESTIMATED MONTHLY SAVINGS</div><div style="font:800 25px 'Plus Jakarta Sans',sans-serif;color:#215E45;margin-top:3px">₱{{ page.monthlySavingsDisplay }}<span style="font:600 10px Inter,sans-serif;color:#2E7D5B">/mo</span></div><div style="font:600 9px Inter,sans-serif;color:#2E7D5B">₱{{ page.annualSavingsDisplay }} estimated annual savings</div>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
-    </sc-if>
+          <div style="border-radius:16px;overflow:hidden;box-shadow:0 14px 28px -12px rgba(22,35,47,.34);background:#F7F5EF;min-height:230px"><img src="https://images.unsplash.com/photo-1745187946672-2c1d8cf26a2b?w=1400&amp;q=80&amp;auto=format&amp;fit=crop" alt="Representative solar home installation" style="width:100%;height:100%;object-fit:cover;object-position:center 65%;display:block"></img></div>
+        </section>
 
-    <!-- BEFORE/AFTER + WARRANTY -->
-    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:20px;margin-top:16px;position:relative;z-index:1">
-      <div>
-        <div style="font:700 11px Inter,sans-serif;color:#16232F;margin-bottom:8px;letter-spacing:.04em">BEFORE VS. AFTER SOLAR</div>
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
-          <span style="width:66px;font:600 10px Inter,sans-serif;color:#667485;flex-shrink:0">BEFORE</span>
-          <div style="flex:1;height:14px;border-radius:7px;background:#F0EDE5;overflow:hidden"><div style="height:100%;width:100%;background:#98A3AD"></div></div>
-          <span style="width:64px;text-align:right;font:700 12px Inter,sans-serif;color:#16232F">₱{{ avgBillDisplay }}</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:10px">
-          <span style="width:66px;font:600 10px Inter,sans-serif;color:#2E7D5B;flex-shrink:0">AFTER</span>
-          <div style="flex:1;height:14px;border-radius:7px;background:#F0EDE5;overflow:hidden"><div style="height:100%;width:{{ afterBillWidthPct }}%;background:linear-gradient(90deg,#3B9C74,#2E7D5B)"></div></div>
-          <span style="width:64px;text-align:right;font:700 12px Inter,sans-serif;color:#16232F">₱{{ afterBillDisplay }}</span>
-        </div>
-      </div>
-      <div>
-        <div style="font:700 11px Inter,sans-serif;color:#16232F;margin-bottom:8px;letter-spacing:.04em">WARRANTY</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font:500 10px Inter,sans-serif;color:#667485">
-          <div><b style="color:#16232F">Panels</b> · 12/30 yrs</div>
-          <div><b style="color:#16232F">Inverter</b> · 10 yrs</div>
-          <div><b style="color:#16232F">Battery</b> · 10 yrs</div>
-          <div><b style="color:#16232F">Install</b> · Workmanship</div>
-        </div>
-      </div>
-    </div>
+        <section style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px;padding:12px 0;border-top:1px solid rgba(22,35,47,.08);border-bottom:1px solid rgba(22,35,47,.08);position:relative;z-index:1">
+          <div><div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ avgBillDisplay }}</div><div style="font:500 8px Inter,sans-serif;color:#98A3AD">CURRENT MONTHLY BILL</div></div>
+          <div><div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ page.monthlyGenerationDisplay }} kWh</div><div style="font:500 8px Inter,sans-serif;color:#98A3AD">EST. MONTHLY GENERATION</div></div>
+          <div><div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ page.offsetDisplay }}%</div><div style="font:500 8px Inter,sans-serif;color:#98A3AD">EST. ELECTRICITY OFFSET</div></div>
+          <div><div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ page.paybackDisplay }} yrs</div><div style="font:500 8px Inter,sans-serif;color:#98A3AD">EST. PAYBACK</div></div>
+        </section>
 
-    <!-- FOOTER CTA -->
-    <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(22,35,47,0.08);display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1">
-      <div>
-        <div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">Ready to start saving with solar?</div>
-        <div style="font:500 10px Inter,sans-serif;color:#667485;margin-top:4px;display:flex;align-items:center;gap:12px">
-          <span style="display:inline-flex;align-items:center;gap:4px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.3 2.6 3.4 4.7 6 6l2-2c.3-.3.7-.4 1-.2 1 .3 2.1.5 3.2.5.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C9.6 21 3 14.4 3 6c0-.6.4-1 1-1h3.9c.6 0 1 .4 1 1 0 1.1.2 2.2.5 3.2.1.4 0 .8-.2 1l-2 2z" stroke="#667485" stroke-width="1.5"/></svg>Schedule a free site assessment</span>
-          <span>+63 900 000 0000</span>
-          <span>stec.admin@gmail.com</span>
-        </div>
-      </div>
-      <div style="text-align:center;flex-shrink:0">
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=https://www.instagram.com/" alt="Representative social media QR code" style="width:56px;height:56px;display:block"></img>
-        <div style="font:500 7px Inter,sans-serif;color:#98A3AD;margin-top:3px;max-width:70px">Scan to connect on social media</div>
-      </div>
-    </div>
-    <p style="margin:12px 0 0;font:400 9px/1.5 Inter,sans-serif;color:#A9A297;position:relative;z-index:1">Estimates based on provided consumption data, configured rates and assumptions. Actual production and savings may vary with weather, shading, roof orientation and site conditions. Final design subject to technical site assessment.</p>
+        <section style="display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:15px;position:relative;z-index:1">
+          <div><div style="font:800 10px 'Plus Jakarta Sans',sans-serif;color:#16232F;letter-spacing:.04em;margin-bottom:7px">SYSTEM OVERVIEW</div><div style="font:500 9px/1.55 Inter,sans-serif;color:#3A4756"><div>Panels · {{ page.panelLine }}</div><div>Inverter · {{ page.inverterSummary }}</div><div>Battery · {{ page.batterySummary }}</div></div></div>
+          <div style="border-radius:12px;background:#102637;color:#fff;padding:12px 14px"><div style="font:700 8px Inter,sans-serif;color:#8CA0B3;letter-spacing:.05em">ESTIMATED PROJECT INVESTMENT</div><div style="font:800 23px 'Plus Jakarta Sans',sans-serif;margin-top:4px">₱{{ page.investmentDisplay }}</div><div style="display:flex;gap:16px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14);font:600 8px Inter,sans-serif;color:#B7C0C9"><span>Savings ₱{{ page.monthlySavingsDisplay }}/mo</span><span>Payback {{ page.paybackDisplay }} yrs</span></div></div>
+        </section>
+
+        <section style="margin-top:15px;border:1px solid #DCE4EA;border-radius:11px;overflow:hidden;position:relative;z-index:1">
+          <div style="display:flex;justify-content:space-between;gap:10px;padding:9px 12px;background:#F7FBF8;border-bottom:1px solid #DCE4EA"><div style="font:800 9px 'Plus Jakarta Sans',sans-serif;color:#16232F;letter-spacing:.04em">PROJECT INVESTMENT SUMMARY</div><div style="font:500 7px Inter,sans-serif;color:#667485">Category summary · detailed BOQ is in System Configuration</div></div>
+          <div style="display:grid;grid-template-columns:30px minmax(0,1fr) 95px;background:#102637;color:#fff;font:700 7px Inter,sans-serif"><span style="padding:6px;text-align:center">#</span><span style="padding:6px">WORK CATEGORY</span><span style="padding:6px;text-align:right;color:#F3C86A">AMOUNT (PHP)</span></div>
+          <sc-for list="{{ page.boqSections }}" as="section" hint-placeholder-count="8"><div style="display:grid;grid-template-columns:30px minmax(0,1fr) 95px;border-bottom:1px solid #E7ECF0;align-items:center"><span style="padding:5px 6px;text-align:center;font:800 7px Inter,sans-serif;color:#8A6119">{{ section.code }}</span><span style="padding:5px 6px;min-width:0"><b style="display:block;font:800 7px 'Plus Jakarta Sans',sans-serif;color:#102637">{{ section.title }}</b><small style="display:block;margin-top:1px;font:500 6px/1.25 Inter,sans-serif;color:#71808D">{{ section.summary }}</small></span><span style="padding:5px 6px;text-align:right;font:800 8px Inter,sans-serif;color:#102637">{{ section.subtotalDisplay }}</span></div></sc-for>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) 112px;background:#102637;color:#fff"><span style="padding:8px 9px;font:800 8px 'Plus Jakarta Sans',sans-serif">TOTAL PROJECT INVESTMENT</span><span style="padding:8px 9px;text-align:right;font:800 9px 'Plus Jakarta Sans',sans-serif;color:#F3C86A">₱{{ page.finalPriceDisplay }}</span></div>
+        </section>
+
+        <footer style="margin-top:auto;padding-top:14px;border-top:1px solid rgba(22,35,47,.09);display:grid;grid-template-columns:1fr auto;gap:16px;align-items:end;position:relative;z-index:1">
+          <div><div style="font:800 12px 'Plus Jakarta Sans',sans-serif;color:#16232F">Ready to start saving with solar?</div><div style="font:500 8px Inter,sans-serif;color:#667485;margin-top:4px">Schedule a free site assessment · +63 900 000 0000 · stec.admin@gmail.com</div><p style="margin:10px 0 0;font:400 7px/1.45 Inter,sans-serif;color:#A9A297">Estimates are based on supplied energy data and assumptions. Actual production and savings may vary with weather, shading, roof orientation and site conditions. Final design is subject to technical assessment.</p></div>
+          <div style="text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=90x90&amp;data=https://www.instagram.com/" alt="Representative social media QR code" style="width:48px;height:48px;display:block"></img><div style="font:500 6px Inter,sans-serif;color:#98A3AD;margin-top:3px;max-width:55px">Scan to connect on social media</div></div>
+        </footer>
+      </article>
+    </sc-for>
   </div>
   </sc-if>
 
@@ -3010,10 +2882,7 @@
   <sc-if value="{{ isPreviewModal }}" hint-placeholder-val="{{ false }}">
   <div class="pv-foot" data-noprint>
     <button class="pv-btn pv-btn-ghost" onClick="{{ closeProposalPreview }}">Close</button>
-    <sc-if value="{{ canGenerateIndividualProposals }}" hint-placeholder-val="{{ false }}">
-      <button class="pv-btn" onClick="{{ generateIndividualProposals }}" disabled="{{ individualProposalBatchBusy }}" style="background:#16232F;color:#fff">{{ individualProposalBatchLabel }}</button>
-    </sc-if>
-    <button class="pv-btn pv-btn-primary" onClick="{{ useThisProposal }}">{{ usePreviewButtonLabel }}</button>
+    <button class="pv-btn pv-btn-primary" onClick="{{ useThisProposal }}">{{ finalUsePreviewButtonLabel }}</button>
   </div>
   </sc-if>
 
@@ -3105,8 +2974,6 @@ class Component extends DCLogic {
     // The visual proposal presents one saved client option at a time. This index is the
     // document-level selection—not an engineering recommendation—and defaults to Option 1.
     proposalOptionIndex: 0,
-    // Prevents duplicate downloads while the batch generator creates one PDF per saved option.
-    batchProposalBusy: false,
     financeDetailsOpen: false,
     billLabels: ['January', 'February', 'March', 'April', 'May'],
     bills: [3500, 2600, 3000, 4500, 5000],
@@ -5151,29 +5018,6 @@ class Component extends DCLogic {
     previewFormat: null,
     previewSnapshot: null
   }));
-  // Generates a separate, downloadable PDF for each saved client option. The visual proposal
-  // remains a one-option document throughout; we wait for its DOM to commit before capturing
-  // each option, then restore the option the consultant was viewing.
-  generateIndividualProposals = async () => {
-    const source = this.state.previewSnapshot || this.state.snapshot || this.state;
-    const options = (source && source.savedAlternatives) || [];
-    if (options.length < 2 || this.state.batchProposalBusy) return;
-    const originalIndex = this.state.proposalOptionIndex || 0;
-    this.setState({ batchProposalBusy: true });
-    try {
-      for (let index = 0; index < options.length; index += 1) {
-        await new Promise(resolve => this.setState({ proposalOptionIndex: index }, resolve));
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        const pdf = await this.buildProposalPdf();
-        const capacity = options[index] && options[index].capacityKw ? String(options[index].capacityKw).replace(/[^0-9.]/g, '') + 'kw' : 'custom';
-        pdf.save('solar-proposal-option-' + (index + 1) + '-' + capacity + '.pdf');
-      }
-    } catch (_) {
-      // The normal single-PDF export handles browser capability failures silently too.
-    } finally {
-      this.setState({ proposalOptionIndex: originalIndex, batchProposalBusy: false });
-    }
-  };
   // The one control that opens the final document (and therefore the existing auto-email /
   // Download PDF / Email My Proposal behaviour), using the format the client selected.
   openSelectedProposal = () => {
@@ -5878,10 +5722,12 @@ class Component extends DCLogic {
     const mmToCssPx = 96 / 25.4;
     const printableWidth = (format === 'comparison' ? 287 : 200) * mmToCssPx;
     const printableHeight = (format === 'comparison' ? 200 : 287) * mmToCssPx;
-    const contentWidth = Math.max(el.scrollWidth, el.offsetWidth, 1);
-    const contentHeight = Math.max(el.scrollHeight, el.offsetHeight, 1);
-    const scale = Math.min(printableWidth / contentWidth, printableHeight / contentHeight, 1) * 0.98;
-    document.documentElement.style.setProperty('--proposal-print-scale', String(scale));
+    if (format === 'comparison') {
+      const contentWidth = Math.max(el.scrollWidth, el.offsetWidth, 1);
+      const contentHeight = Math.max(el.scrollHeight, el.offsetHeight, 1);
+      const scale = Math.min(printableWidth / contentWidth, printableHeight / contentHeight, 1) * 0.98;
+      document.documentElement.style.setProperty('--proposal-print-scale', String(scale));
+    }
 
     if (!this._printCleanupRegistered) {
       window.addEventListener('afterprint', this.clearPrintLayout);
@@ -5913,29 +5759,39 @@ class Component extends DCLogic {
   // jsPDF's addPage() silently falls back to portrait on some builds if the format/orientation
   // args are omitted, so they're passed every time here.
   buildProposalPdf = () => {
-    const el = document.getElementById(this.activeDocumentElementId());
-    if (!el || !window.html2canvas || !window.jspdf) return Promise.reject(new Error('PDF export is not available in this browser.'));
-    return window.html2canvas(el, { scale: 2, useCORS: true }).then(canvas => {
+    const format = this.activeDocumentFormat();
+    const root = document.getElementById(this.activeDocumentElementId());
+    const pages = format === 'visual'
+      ? Array.from(document.querySelectorAll('#proposal-page .proposal-page'))
+      : (root ? [root] : []);
+    if (!pages.length || !window.html2canvas || !window.jspdf) return Promise.reject(new Error('PDF export is not available in this browser.'));
+    return Promise.all(pages.map(page => window.html2canvas(page, { scale: 2, useCORS: true }))).then(canvases => {
       const { jsPDF } = window.jspdf;
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+      const orientation = format === 'visual' ? 'portrait' : 'landscape';
+      const pdf = new jsPDF({ orientation, unit: 'pt', format: 'a4' });
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
-      // Fit to the full landscape page width so nothing on the right edge is clipped, then
-      // paginate downward at that same scale — never re-measured per page, so every page
-      // renders at one consistent scale instead of stretching.
-      const imgWidth = pageWidth;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      let heightLeft = imgHeight;
-      let position = 0;
-      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
-      heightLeft -= pageHeight;
-      while (heightLeft > 0) {
-        position = heightLeft - imgHeight;
-        pdf.addPage('a4', 'landscape');
+      canvases.forEach((canvas, index) => {
+        if (index) pdf.addPage('a4', orientation);
+        const imgData = canvas.toDataURL('image/png');
+        if (format === 'visual') {
+          const scale = Math.min(pageWidth / canvas.width, pageHeight / canvas.height);
+          const width = canvas.width * scale, height = canvas.height * scale;
+          pdf.addImage(imgData, 'PNG', (pageWidth - width) / 2, (pageHeight - height) / 2, width, height, undefined, 'FAST');
+          return;
+        }
+        const imgWidth = pageWidth;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        let heightLeft = imgHeight, position = 0;
         pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
         heightLeft -= pageHeight;
-      }
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage('a4', 'landscape');
+          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+          heightLeft -= pageHeight;
+        }
+      });
       return pdf;
     });
   };
@@ -7644,10 +7500,10 @@ class Component extends DCLogic {
       usePreviewButtonLabel: s.previewFormat === 'comparison' ? 'Use Two-Option Proposal' : 'Use Visual Proposal',
       closeProposalPreview: this.closeProposalPreview,
       useThisProposal: this.useThisProposal,
-      generateIndividualProposals: this.generateIndividualProposals,
-      canGenerateIndividualProposals: (s.previewFormat === 'visual' || s.view === 'proposal') && savedAltCards.length > 1,
-      individualProposalBatchBusy: s.batchProposalBusy,
-      individualProposalBatchLabel: s.batchProposalBusy ? 'Generating individual PDFs…' : 'Generate ' + savedAltCards.length + ' Individual Proposals',
+      availableIndividualProposalLabel: savedAltCards.length > 1 ? ('Use Visual Proposals (' + savedAltCards.length + ' Available)') : 'Use Visual Proposal',
+      finalUsePreviewButtonLabel: s.previewFormat === 'visual'
+        ? (savedAltCards.length > 1 ? ('Use Visual Proposals (' + savedAltCards.length + ' Available)') : 'Use Visual Proposal')
+        : (s.previewFormat === 'comparison' ? 'Use Two-Option Proposal' : 'Use Proposal'),
       previewVisualProposal: this.previewVisualProposal,
       previewComparisonProposal: this.previewComparisonProposal,
       openSelectedProposal: this.openSelectedProposal,
@@ -8494,6 +8350,11 @@ class Component extends DCLogic {
       onCancelResetToRecommended: this.cancelResetToRecommended,
       // --- saved alternatives for Review / proposal ---
       savedAlternativeCards: savedAltCards,
+      individualProposalPages: savedAltCards.map((card, index) => ({
+        ...card,
+        optionNumberLabel: 'OPTION ' + (index + 1),
+        capacityNumber: this.num((src.savedAlternatives || [])[index].capacityKw, ((src.savedAlternatives || [])[index].capacityKw || 0) % 1 === 0 ? 0 : 1)
+      })),
       documentSelectedCard: savedAltCards[documentOptionIndex] || null,
       hasMultipleSavedAlternatives: savedAltCards.length > 1,
       documentOptionTabs: savedAltCards.map((card, index) => ({

@@ -96,7 +96,9 @@
     }
     body.print-comparison #comparison-page .comparison-card{box-shadow:none!important;transform:none!important}
   }
-  @media (max-width:760px){
+  /* Mobile stacking is screen-only. Print preview may report a narrow CSS viewport even for
+     an A4 landscape sheet; applying this there used to turn a two-card comparison into two pages. */
+  @media screen and (max-width:760px){
     #comparison-page{width:100%!important;margin:0!important;padding:24px 18px!important;border-radius:0!important}
     #comparison-page .comparison-grid{grid-template-columns:1fr!important;max-width:520px!important;gap:28px!important}
     #comparison-page .comparison-facts{flex-direction:column!important;gap:6px!important}
@@ -5771,26 +5773,14 @@ class Component extends DCLogic {
       const pdf = new jsPDF({ orientation, unit: 'pt', format: 'a4' });
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
+      // Every captured document is fitted as a single sheet. This makes the downloaded PDF and
+      // Print action faithful to the same screen layout—one portrait sheet per visual option, or
+      // one landscape sheet for the two-option comparison.
       canvases.forEach((canvas, index) => {
         if (index) pdf.addPage('a4', orientation);
-        const imgData = canvas.toDataURL('image/png');
-        if (format === 'visual') {
-          const scale = Math.min(pageWidth / canvas.width, pageHeight / canvas.height);
-          const width = canvas.width * scale, height = canvas.height * scale;
-          pdf.addImage(imgData, 'PNG', (pageWidth - width) / 2, (pageHeight - height) / 2, width, height, undefined, 'FAST');
-          return;
-        }
-        const imgWidth = pageWidth;
-        const imgHeight = (canvas.height * imgWidth) / canvas.width;
-        let heightLeft = imgHeight, position = 0;
-        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
-        heightLeft -= pageHeight;
-        while (heightLeft > 0) {
-          position = heightLeft - imgHeight;
-          pdf.addPage('a4', 'landscape');
-          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
-          heightLeft -= pageHeight;
-        }
+        const scale = Math.min(pageWidth / canvas.width, pageHeight / canvas.height);
+        const width = canvas.width * scale, height = canvas.height * scale;
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', (pageWidth - width) / 2, (pageHeight - height) / 2, width, height, undefined, 'FAST');
       });
       return pdf;
     });

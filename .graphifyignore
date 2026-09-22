@@ -1,0 +1,14 @@
+# Duplicate / alternate working copies
+.claude/worktrees/
+Solar-Solution---STEC/
+
+# Generated Graphify data should not be indexed back into itself
+graphify-out/
+
+# Dependencies / generated files
+node_modules/
+.git/
+
+# Common generated output
+dist/
+build/

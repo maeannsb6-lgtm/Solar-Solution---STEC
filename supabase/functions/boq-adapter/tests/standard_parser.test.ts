@@ -2,13 +2,14 @@ import { assert, assertEquals } from './assert.ts';
 import { STANDARD_BOQ, STANDARD_INVERTER_FORMULA, STANDARD_QUOTATION, STANDARD_SIZING } from './fixtures.ts';
 import { parseStandardWorkbook, STANDARD_CONFIRMED_HYBRID } from '../parsers/standard.ts';
 
-function parse() {
+function parse(systemKw: 3 | 6 | 10 = 3) {
   return parseStandardWorkbook({
     workbookId: 'standard-test-workbook',
     sizing: STANDARD_SIZING,
     boq: STANDARD_BOQ,
     quotation: STANDARD_QUOTATION,
     inverterModelFormula: STANDARD_INVERTER_FORMULA,
+    currentBoqScope: { systemKw, systemType: 'hybrid' },
   });
 }
 
@@ -62,10 +63,12 @@ Deno.test('Standard general sections (B, F) parse per-tier quantities and STEC A
   assertEquals(endClamp3.quantity, 8);
   assertEquals(endClamp3.unitCostMaterial, 30);
 
-  const endClamp10 = lines.find((l) => l.section === 'B' && l.description === 'End Clamp (33mm)' && l.systemKw === 10)!;
+  const { lines: tenKwLines } = parse(10);
+  const endClamp10 = tenKwLines.find((l) => l.section === 'B' && l.description === 'End Clamp (33mm)' && l.systemKw === 10)!;
   assertEquals(endClamp10.quantity, 12);
 
-  const distBox = lines.find((l) => l.section === 'F' && l.systemKw === 6)!;
+  const { lines: sixKwLines } = parse(6);
+  const distBox = sixKwLines.find((l) => l.section === 'F' && l.systemKw === 6)!;
   assertEquals(distBox.quantity, 2);
   assertEquals(distBox.unitCostMaterial, 320);
 });

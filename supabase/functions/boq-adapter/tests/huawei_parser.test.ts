@@ -2,12 +2,16 @@ import { assert, assertEquals } from './assert.ts';
 import { HUAWEI_GRID_TIED_BOQ, HUAWEI_HYBRID_BOQ, HUAWEI_SIZING } from './fixtures.ts';
 import { parseHuaweiWorkbook } from '../parsers/huawei.ts';
 
-function parseHybridOnly() {
-  return parseHuaweiWorkbook({ workbookId: 'huawei-test-workbook', sizing: HUAWEI_SIZING, hybridBoq: HUAWEI_HYBRID_BOQ, gridTiedBoq: null });
+function parseHybridOnly(systemKw: 3 | 6 | 10 = 3) {
+  return parseHuaweiWorkbook({
+    workbookId: 'huawei-test-workbook', sizing: HUAWEI_SIZING,
+    hybridBoq: HUAWEI_HYBRID_BOQ, gridTiedBoq: null,
+    currentBoqScope: { systemKw, systemType: 'hybrid' },
+  });
 }
 
 Deno.test('Huawei 3 kW Hybrid — itemized quantities and unit costs read directly from the BOQ tab (no fixed-target/residual model)', () => {
-  const { lines } = parseHybridOnly();
+  const { lines } = parseHybridOnly(3);
   const tier3 = lines.filter((l) => l.systemKw === 3 && l.systemType === 'hybrid');
 
   const inverter = tier3.find((l) => l.equipmentRole === 'hybrid_inverter')!;
@@ -31,7 +35,7 @@ Deno.test('Huawei 3 kW Hybrid — itemized quantities and unit costs read direct
 });
 
 Deno.test('Huawei 6 kW Hybrid — battery quantity steps up (LUNA2000-5-E0 qty 3), inverter qty steps to 2', () => {
-  const { lines } = parseHybridOnly();
+  const { lines } = parseHybridOnly(6);
   const tier6 = lines.filter((l) => l.systemKw === 6 && l.systemType === 'hybrid');
   assertEquals(tier6.find((l) => l.equipmentRole === 'battery')!.quantity, 3);
   assertEquals(tier6.find((l) => l.equipmentRole === 'hybrid_inverter')!.quantity, 2);
@@ -39,7 +43,7 @@ Deno.test('Huawei 6 kW Hybrid — battery quantity steps up (LUNA2000-5-E0 qty 3
 });
 
 Deno.test('Huawei 10 kW Hybrid — inverter qty steps to 3, panel qty 16', () => {
-  const { lines } = parseHybridOnly();
+  const { lines } = parseHybridOnly(10);
   const tier10 = lines.filter((l) => l.systemKw === 10 && l.systemType === 'hybrid');
   assertEquals(tier10.find((l) => l.equipmentRole === 'hybrid_inverter')!.quantity, 3);
   assertEquals(tier10.find((l) => l.equipmentRole === 'battery')!.quantity, 3);
@@ -49,6 +53,7 @@ Deno.test('Huawei 10 kW Hybrid — inverter qty steps to 3, panel qty 16', () =>
 Deno.test('Huawei Grid-Tied lines are parsed but always flagged needsEngineerConfirmation, and raise a critical unresolved_model_mapping issue per tier', () => {
   const { lines, issues } = parseHuaweiWorkbook({
     workbookId: 'huawei-test-workbook', sizing: HUAWEI_SIZING, hybridBoq: HUAWEI_HYBRID_BOQ, gridTiedBoq: HUAWEI_GRID_TIED_BOQ,
+    currentBoqScope: { systemKw: 3, systemType: 'hybrid' },
   });
   const gridLines = lines.filter((l) => l.systemType === 'ongrid');
   assert(gridLines.length > 0, 'expected Grid-Tied lines to be parsed, not dropped');

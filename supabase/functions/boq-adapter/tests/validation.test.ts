@@ -27,7 +27,7 @@ function baseLine(overrides: Partial<NormalizedLine>): NormalizedLine {
 // The confirmed Huawei SIZING-vs-BOQ disagreement (Phase 1 required test).
 // ---------------------------------------------------------------------------
 Deno.test('SOURCE_DISAGREEMENT: Huawei Hybrid 3 kW SIZING qty 1 vs live BOQ qty 2 is surfaced, not silently resolved', () => {
-  const { lines } = parseHuaweiWorkbook({ workbookId: 'wb', sizing: HUAWEI_SIZING, hybridBoq: HUAWEI_HYBRID_BOQ, gridTiedBoq: null });
+  const { lines } = parseHuaweiWorkbook({ workbookId: 'wb', sizing: HUAWEI_SIZING, hybridBoq: HUAWEI_HYBRID_BOQ, gridTiedBoq: null, currentBoqScope: { systemKw: 3, systemType: 'hybrid' } });
   const sizing = parseHuaweiSizingTable(HUAWEI_SIZING);
   const issues = detectSourceDisagreements(sizing, lines);
 
@@ -86,8 +86,9 @@ Deno.test('Standard and Huawei parses never cross-contaminate: identical section
   const standard = parseStandardWorkbook({
     workbookId: 'standard-wb', sizing: STANDARD_SIZING, boq: STANDARD_BOQ, quotation: STANDARD_QUOTATION,
     inverterModelFormula: STANDARD_INVERTER_FORMULA,
+    currentBoqScope: { systemKw: 3, systemType: 'hybrid' },
   });
-  const huawei = parseHuaweiWorkbook({ workbookId: 'huawei-wb', sizing: HUAWEI_SIZING, hybridBoq: HUAWEI_HYBRID_BOQ, gridTiedBoq: null });
+  const huawei = parseHuaweiWorkbook({ workbookId: 'huawei-wb', sizing: HUAWEI_SIZING, hybridBoq: HUAWEI_HYBRID_BOQ, gridTiedBoq: null, currentBoqScope: { systemKw: 3, systemType: 'hybrid' } });
 
   assert(standard.lines.every((l) => l.systemFamily === 'standard'));
   assert(huawei.lines.every((l) => l.systemFamily === 'huawei'));
@@ -105,7 +106,7 @@ Deno.test('Standard and Huawei parses never cross-contaminate: identical section
 });
 
 Deno.test('runCommonValidation on a clean Huawei parse still surfaces the known inverter disagreement, and nothing else spurious', () => {
-  const { lines } = parseHuaweiWorkbook({ workbookId: 'wb', sizing: HUAWEI_SIZING, hybridBoq: HUAWEI_HYBRID_BOQ, gridTiedBoq: null });
+  const { lines } = parseHuaweiWorkbook({ workbookId: 'wb', sizing: HUAWEI_SIZING, hybridBoq: HUAWEI_HYBRID_BOQ, gridTiedBoq: null, currentBoqScope: { systemKw: 3, systemType: 'hybrid' } });
   const sizing = parseHuaweiSizingTable(HUAWEI_SIZING);
   const knownRoles = ['panel', 'hybrid_inverter', 'grid_inverter', 'battery', 'controller', 'backup', 'smartguard'];
   const issues = runCommonValidation(lines, sizing, knownRoles);

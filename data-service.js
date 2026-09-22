@@ -52,11 +52,11 @@
   // pattern as every other function in this block. Absence of a row for a given
   // (system_family, system_kw) is the normal, expected "not yet approved" state — the caller
   // decides what that means (block the option), this function never guesses or falls back.
-  async function loadApprovedBoqMajorComponents() {
+  async function loadApprovedBoqLines() {
     if (!configured()) return null;
     const { data, error } = await client().from('boq_approved_lines').select('*')
-      .eq('active', true).eq('section', 'H').eq('system_type', 'hybrid');
-    if (error) { console.warn('[DataService] loadApprovedBoqMajorComponents failed', error.message); return null; }
+      .eq('active', true);
+    if (error) { console.warn('[DataService] loadApprovedBoqLines failed', error.message); return null; }
     return data;
   }
   // Aggregate fingerprint of the live engineering configuration (migration 0018), stamped into
@@ -402,7 +402,7 @@
   window.DataService = {
     isConfigured: configured,
     loadCalculationRules, loadPricingPackages, loadProducts, loadAppSettings, loadCableRules,
-    getEngineeringConfigVersion, loadApprovedBoqMajorComponents,
+    getEngineeringConfigVersion, loadApprovedBoqLines,
     ensureProject, saveProgress, finalizeProject, saveProposalAlternatives,
     uploadProjectFile, uploadProposalPdf, uploadExcelImportFile,
     finalizeProposal, recordProposalPdf, sendProposalEmail, askAssistant, fetchAssistantHistory,

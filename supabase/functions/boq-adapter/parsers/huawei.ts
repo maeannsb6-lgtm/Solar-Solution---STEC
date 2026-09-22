@@ -126,7 +126,10 @@ function parseItemizedTab(
   const descCol = findColumn(table.header, ['description']) >= 0 ? findColumn(table.header, ['description']) : findColumn(table.header, ['item']);
   const unitCol = findColumn(table.header, ['unit']);
   const costCol = unitCostColumn(table.header);
-  const qtyCol = findColumn(table.header, ['qty']);
+  const scopedQtyCols = tierQtyColumns(table.header, systemType === 'hybrid' ? 'hybrid' : 'grid');
+  const qtyCol = scopedQtyCols[scope.systemKw] >= 0
+    ? scopedQtyCols[scope.systemKw]
+    : findColumn(table.header, ['qty']);
   const sections = splitIntoSections(table.rows, descCol >= 0 ? descCol : 0);
 
   for (const [code, rows] of sections) {

@@ -317,3 +317,23 @@ operator runs Sync/Preview in the UI (or shares a session token) and results are
   schema/`finalize_proposal()`'s signature or old-proposal semantics at all.
 - Still no runtime cutover (Phase 1F/2) — `BOQ_EXCEL_SECTIONS`, `PACKAGES`, `HUAWEI_BOQ_PROFILES`,
   `HUAWEI_GRID_TIED_BOQ_PROFILES`, and the whole proposal engine remain exactly as they were.
+
+---
+
+## Phase 2 runtime cutover continuation (2026-09-22)
+
+- The client now loads complete active `boq_approved_lines`, and a 3/6/10 kW Hybrid option is
+  proposable only when one family-matched, single-version approved snapshot contains every A1-H
+  section and no line needs engineering confirmation. There is no NEW-proposal legacy fallback.
+- Grid-Tied remains blocked pending authoritative inverter-model evidence. Custom capacity and
+  client-customized component scopes remain blocked until an exact approved BOQ exists.
+- Saving an option freezes both its exact client-facing BOQ lines and its raw approved Google
+  Sheets rows/version. Proposal Review, generated proposal payload, browser PDF and email all use
+  that same saved object rather than rebuilding from the current active engineering data.
+- Migration `0031_freeze_saved_alternative_boq.sql` persists BOQ family, source, snapshot version,
+  approval time, lines and complete BOQ payload on `proposal_alternatives`, with database checks
+  preventing incomplete Google-Sheets provenance.
+- Site-specific AC/DC excess-route calculations remain a distinct frozen adjustment on top of the
+  approved Sheet BOQ; the Sheet's per-line profit is not applied a second time.
+- Live Standard/Huawei Sync / Preview and approval still require a genuine active admin session.
+  No admin credential was available to this continuation, so no unvalidated row was activated.

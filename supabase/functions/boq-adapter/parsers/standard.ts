@@ -175,13 +175,18 @@ export function parseStandardWorkbook(input: StandardWorkbookInput): { lines: No
   // "item" would wrongly match "Item No." instead. ----
   const descCol = findColumn(input.boq.header, ['description']) >= 0 ? findColumn(input.boq.header, ['description']) : findColumn(input.boq.header, ['item']);
   const unitCol = findColumn(input.boq.header, ['unit']);
-  const qtyCol = findColumn(input.boq.header, ['qty']);
+  const scopedQtyCols = tierQtyColumns(input.boq.header);
   const sections = splitIntoSections(input.boq.rows, descCol >= 0 ? descCol : 0);
   const scope = input.currentBoqScope;
 
   for (const [code, rows] of sections) {
     if (code === 'H') continue; // Major Components resolved from SIZING below, not BOQ text rows.
     if (!scope) continue; // Can't safely attribute a quantity to a tier without knowing the live scenario.
+    // The live BOQ normally exposes one plain Qty column. The tier-specific fallback keeps the
+    // parser compatible with read-only reference exports that retain Qty 3/6/10 columns.
+    const qtyCol = scopedQtyCols[scope.systemKw] >= 0
+      ? scopedQtyCols[scope.systemKw]
+      : findColumn(input.boq.header, ['qty']);
     for (const row of rows) {
       const description = cellText(row, descCol);
       if (!description) continue;

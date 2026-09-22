@@ -66,8 +66,10 @@ Deno.test('boq-adapter mode=preview never calls a Supabase write against boq_app
 // "Legacy fallback remains unchanged" — Phase 1 explicitly keeps BOQ_EXCEL_SECTIONS, PACKAGES,
 // HUAWEI_BOQ_PROFILES, HUAWEI_GRID_TIED_BOQ_PROFILES as fallback-only, untouched by this work.
 // ---------------------------------------------------------------------------
-Deno.test('legacy index.html fallback constants are present and untouched by the BOQ adapter work', async () => {
-  const src = await readSource('../../../../index.html');
+Deno.test('legacy proposal-app fallback constants are present and untouched by the BOQ adapter work', async () => {
+  // main moved the proposal application from index.html to solar-energy.html when the 3D landing
+  // page was introduced. Keep guarding the production proposal file, not the landing shell.
+  const src = await readSource('../../../../solar-energy.html');
   assert(src.includes('BOQ_EXCEL_SECTIONS ='), 'BOQ_EXCEL_SECTIONS must still be defined');
   assert(src.includes('HUAWEI_BOQ_PROFILES ='), 'HUAWEI_BOQ_PROFILES must still be defined');
   assert(src.includes('HUAWEI_GRID_TIED_BOQ_PROFILES ='), 'HUAWEI_GRID_TIED_BOQ_PROFILES must still be defined');

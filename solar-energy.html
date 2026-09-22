@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============ DESIGN TOKENS ============
+     Named, not invented: every value here is the figure already used repeatedly across the app
+     (grep-counted before choosing), so defining these tokens changes nothing on its own â€” no rule
+     below reads them yet. They exist so the NEXT redesign phase (and any future one) has one place
+     to point at instead of re-typing a hex/rgba literal, per the "single authoritative CSS
+     foundation" ask. Client-journey and proposal/print styling stay on the SAME tokens deliberately
+     â€” there is one brand, not a client palette and a separate print palette. */
+  :root{
+    --color-navy:#16232F;            /* primary text, headings, primary buttons, sidebar */
+    --color-navy-strong:#0B1B2B;     /* dark gradient panels (engineering/recommendation asides) */
+    --color-gold:#E3A73B;
+    --color-gold-dark:#B9822A;       /* gold gradient pair: linear-gradient(135deg,gold,gold-dark) */
+    --color-gold-text:#8A6A22;       /* text ON a light-gold surface */
+    --color-page:#FAF8F3;
+    --color-surface:#FFFFFF;
+    --color-text-primary:#16232F;
+    --color-text-secondary:#667485;
+    --color-text-muted:#98A3AD;
+    --color-border:rgba(22,35,47,0.10);        /* card/panel borders */
+    --color-border-strong:rgba(22,35,47,0.14); /* input borders */
+    --color-success:#215E45;
+    --color-success-bg:#E8F3EC;
+    --color-warning:#8A6A22;
+    --color-warning-bg:#FBF1DC;
+    --color-error:#933333;
+    --color-error-bg:#FBEAEA;
+    --color-error-border:#C0504D;
+    --radius-control:12px;
+    --radius-card:18px;
+    --radius-panel:20px;
+    --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
+    --space-5:24px; --space-6:32px; --space-7:48px; --space-8:64px;
+    /* Page-width modes (Phase B) â€” applied via app-workspace's dynamic max-width, one mode per
+       step, driven by s.activeStep (see workspaceMaxWidthPx below), never hardcoded per-page. */
+    --width-narrow:760px;
+    --width-standard:1040px;
+    --width-wide:1240px;
+    --width-document:1440px;
+  }
+  body{margin:0;background:#FAF8F3;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:#B9822A}
+  a:hover{color:#8F6520}
+  input:focus,select:focus,textarea:focus{outline:2px solid #D9A441;outline-offset:1px}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  /* The Print button assigns one of these named pages and calculates --proposal-print-scale
+     from the actual rendered document. That keeps variable-length option/BOQ content on one
+     physical sheet instead of relying on a fixed scale that only works for one sample proposal. */
+  @page visual-proposal{size:A4 portrait;margin:0}
+  @page comparison-proposal{size:A4 landscape;margin:0}
+  @media print{
+    [data-noprint]{display:none!important}
+    html,body{margin:0!important;background:#fff!important}
+    body.print-visual,body.print-comparison{min-width:0!important;overflow:hidden!important;box-sizing:border-box!important;padding:5mm!important}
+    body.print-visual{width:210mm!important;height:297mm!important}
+    body.print-comparison{width:297mm!important;height:210mm!important}
+    body.print-visual .pv-shell,body.print-comparison .pv-shell{max-width:none!important;margin:0!important;padding:0!important}
+    body.print-visual .pv-panel,body.print-comparison .pv-panel{width:auto!important;height:auto!important;max-width:none!important;overflow:visible!important;background:#fff!important;border-radius:0!important;box-shadow:none!important}
+    body.print-visual .pv-body,body.print-comparison .pv-body{overflow:visible!important;padding:0!important}
+    body.print-visual #proposal-page{
+      page:visual-proposal;
+      width:1000px!important;
+      max-width:none!important;
+      margin:0!important;
+      border-radius:0!important;
+      box-shadow:none!important;
+      break-inside:avoid-page!important;
+      page-break-inside:avoid!important;
+      zoom:var(--proposal-print-scale,1);
+    }
+    body.print-comparison #comparison-page{
+      page:comparison-proposal;
+      width:1080px!important;
+      max-width:none!important;
+      margin:0!important;
+      border-radius:0!important;
+      box-shadow:none!important;
+      break-inside:avoid-page!important;
+      page-break-inside:avoid!important;
+      zoom:var(--proposal-print-scale,1);
+    }
+    body.print-comparison #comparison-page .comparison-card{box-shadow:none!important;transform:none!important}
+  }
+  @media (max-width:760px){
+    #comparison-page{width:100%!important;margin:0!important;padding:24px 18px!important;border-radius:0!important}
+    #comparison-page .comparison-grid{grid-template-columns:1fr!important;max-width:520px!important;gap:28px!important}
+    #comparison-page .comparison-facts{flex-direction:column!important;gap:6px!important}
+    .admin-drawer{width:100vw!important;min-width:0!important}
+  }
+
+  /* ============ GENERATE PROPOSAL â€” format cards + proposal preview modal ============
+     The two format cards are ONE component (.fmt-card), so "equal height / buttons on the same
+     line" is a property of the layout rather than of hand-tuned margins: the grid stretches both
+     cards to the tallest, .fmt-card-body takes the free space and .fmt-card-cta is pushed down by
+     margin-top:auto. No fixed card heights and no per-card margin corrections anywhere. */
+  #generate-step{max-width:1180px;margin:0 auto}
+  #generate-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center}
+  #generate-summary .gen-stat{text-align:center;padding:2px 12px;border-right:1px solid rgba(22,35,47,0.08)}
+  #generate-summary .gen-stat:last-child{border-right:none}
+  #generate-format-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:stretch}
+  .fmt-card{display:flex;flex-direction:column;height:100%;box-sizing:border-box;background:#fff;border:1px solid rgba(22,35,47,0.10);border-radius:20px;padding:26px;box-shadow:0 1px 2px rgba(22,35,47,0.04), 0 18px 36px -26px rgba(22,35,47,0.28);transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease}
+  .fmt-card:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(22,35,47,0.04), 0 24px 44px -24px rgba(22,35,47,0.32);border-color:rgba(227,167,59,0.45)}
+  .fmt-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;margin-bottom:16px}
+  .fmt-card-title{font:700 20px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px}
+  .fmt-card-desc{margin:0 0 18px;font:400 13px/1.6 Inter,sans-serif;color:#667485;min-height:42px}
+  /* Each preview is already a live miniature of the real document (this project's own customer
+     name, system size, savings, investment) rather than decorative art â€” per the brief, "the
+     proposal preview itself is the visual", so it should carry more visual weight than the ~186px
+     it had. .fmt-card's own "stretch both cards to the tallest" layout (see comment above) absorbs
+     the extra height on both format cards automatically; nothing below was hand-adjusted. */
+  .fmt-preview{height:230px;border-radius:14px;overflow:hidden;margin-bottom:18px;box-sizing:border-box}
+  .fmt-feats{display:flex;flex-direction:column;gap:9px}
+  .fmt-feat{display:flex;align-items:flex-start;gap:8px;font:500 12px/1.5 Inter,sans-serif;color:#3A4756}
+  .fmt-feat span:first-child{color:#B9822A;font:700 12px/1.5 Inter,sans-serif;flex-shrink:0;width:12px}
+  .fmt-card-body{flex:1 1 auto;display:flex;flex-direction:column}
+  .fmt-card-cta{margin-top:auto;padding-top:22px}
+  .fmt-btn{width:100%;height:50px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 14px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:0 18px;cursor:pointer;transition:filter .16s ease, box-shadow .16s ease}
+  .fmt-btn:hover{filter:brightness(1.05);box-shadow:0 10px 22px -12px rgba(185,130,42,0.75)}
+  .fmt-btn:active{filter:brightness(0.96)}
+  .fmt-btn:focus-visible,.pv-btn:focus-visible,.pv-close:focus-visible{outline:3px solid #16232F;outline-offset:2px}
+  .gen-final-btn{height:50px;padding:0 26px;border:none;border-radius:12px;font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer;background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F}
+  .gen-final-btn[disabled]{background:#E7E2D7;color:#98A3AD;cursor:not-allowed}
+  .gen-final-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  /* Every other button in the client journey sets its own inline background (there is no live
+     .btn-primary/.btn-secondary rule to fall back to â€” see the design-token comment above), so a
+     disabled Continue/Next/Add button was rendering with its full-strength colored background and
+     no visual indication it couldn't be pressed, other than the cursor. Reuses .gen-final-btn's
+     already-proven disabled treatment; !important is required to win over the inline background
+     the button itself sets, same as the other legitimate inline-overriding rules in this file. */
+  .app-shell button[disabled]{background:#E7E2D7!important;color:#98A3AD!important;cursor:not-allowed!important;box-shadow:none!important}
+  /* Scanability for the BOQ / comparison tables inside the visual proposal document
+     (#proposal-page â€” NOT #comparison-page, which uses cards, not tables). Background-only, so it
+     cannot shift row height/column width or otherwise change what html2canvas/jsPDF capture; not
+     scoped under @media print at all, so it also renders in a printed copy exactly as it does on
+     screen (Bill of Quantities and Comparison rows are meant to print, unlike [data-noprint] UI). */
+  #proposal-page table tbody tr:nth-child(even){background:#FAF9F6}
+  /* Proposal document shell. data-preview-mode="page" is the unchanged full-page document;
+     data-preview-mode="modal" frames the SAME markup as a read-only preview dialog. */
+  .pv-shell[data-preview-mode="page"]{max-width:1200px;margin:0 auto;padding-bottom:60px}
+  .pv-shell[data-preview-mode="modal"]{position:fixed;inset:0;z-index:70;background:rgba(11,27,43,0.62);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;animation:fadeUp .18s ease}
+  .pv-shell[data-preview-mode="modal"] .pv-panel{width:min(1180px,92vw);height:min(1000px,90vh);background:#FAF8F3;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.4);box-sizing:border-box}
+  .pv-shell[data-preview-mode="modal"] .pv-body{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:6px 14px 18px}
+  .pv-panel:focus{outline:none}
+  .pv-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;background:#16232F}
+  .pv-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:14px 22px;background:#fff;border-top:1px solid rgba(22,35,47,0.10)}
+  .pv-btn{height:48px;padding:0 22px;border-radius:12px;font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer;border:none}
+  .pv-btn-ghost{background:#F0EDE5;color:#3A4756}
+  .pv-btn-primary{background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F}
+  .pv-close{background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.2);color:#fff;font:600 18px Inter,sans-serif;line-height:1;width:34px;height:34px;border-radius:9px;cursor:pointer;flex-shrink:0}
+  @media (max-width:900px){
+    #generate-format-grid{grid-template-columns:1fr}
+    .fmt-card-desc{min-height:0}
+  }
+  @media (max-width:700px){
+    #generate-summary{grid-template-columns:1fr;gap:14px}
+    #generate-summary .gen-stat{border-right:none;padding:0}
+  }
+  @media (max-width:760px){
+    .pv-shell[data-preview-mode="modal"]{padding:0}
+    .pv-shell[data-preview-mode="modal"] .pv-panel{width:100%;height:100%;max-width:100%;border-radius:0}
+    .pv-shell[data-preview-mode="modal"] .pv-body{padding:0 0 12px}
+    .pv-foot{flex-direction:column-reverse;align-items:stretch}
+    .pv-foot .pv-btn{width:100%}
+  }
+  @media (max-width:900px){
+    #sec-energy{grid-template-columns:1fr!important}
+    #sec-energy>div{min-width:0!important}
+    #energy-kpi-grid{grid-template-columns:1fr 1fr!important}
+  }
+  .energy-choice:focus-visible,.energy-system-card:focus-visible{outline:3px solid #D9A441;outline-offset:3px}
+  .energy-system-card{transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+  .energy-system-card:hover{transform:translateY(-1px)}
+  .energy-recommendation-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media (max-width:640px){
+    .energy-input-card{display:flex!important;flex-direction:column!important;padding:22px!important}
+    .energy-input-header{order:1}
+    .energy-bills-section{order:2}
+    .energy-reliability-section{order:3}
+    .energy-consumption-section{order:4}
+    #energy-kpi-grid{grid-template-columns:1fr!important}
+    .energy-system-grid,.energy-recommendation-metrics,.energy-consumption-grid{grid-template-columns:1fr!important}
+    .energy-card-pad{padding:20px!important}
+  }
+  #sec-technical{grid-template-columns:minmax(0,1.45fr) minmax(300px,.85fr)}
+  .technical-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .roof-plane-grid{display:grid;grid-template-columns:minmax(120px,1fr) minmax(120px,1fr) minmax(110px,.8fr) auto;gap:12px;align-items:end}
+  .engineering-panel{position:sticky;top:92px}
+  .technical-section{padding-top:22px;margin-top:22px;border-top:1px solid rgba(22,35,47,.10)}
+  .technical-section:first-of-type{padding-top:0;margin-top:20px;border-top:none}
+  .technical-input-wrap{position:relative}
+  .technical-unit{position:absolute;right:13px;top:50%;transform:translateY(-50%);font:600 11px Inter,sans-serif;color:#98A3AD;pointer-events:none}
+  .technical-action:focus-visible,.roof-plane-remove:focus-visible{outline:3px solid #D9A441;outline-offset:2px}
+  .option-overview-card{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .option-choice:focus-visible{outline:3px solid #D9A441;outline-offset:3px}
+  @media (max-width:980px){
+    #sec-technical{grid-template-columns:1fr!important}
+    .engineering-panel{position:static!important}
+  }
+  @media (max-width:640px){
+    .technical-form-grid,.roof-plane-grid{grid-template-columns:1fr!important}
+    .roof-plane-remove{width:100%!important}
+    .technical-card-pad{padding:20px!important}
+    .option-overview-card{grid-template-columns:1fr!important}
+  Ûµã‹h‘éì¶»§q«^t€€€€€ÁÉ¥¹ÑAÉ½Á½Í…°èÑ¡¥Ì¹ÁÉ¥¹ÑAÉ½Á½Í…°°(€€€€€‘½Ý¹±½…‘%µ…”èÑ¡¥Ì¹‘½Ý¹±½…‘%µ…”°(€€€€€ÕÍÑ½µ•É9…µ•¥ÍÁ±…äèÍÉŒ¹ÕÍÑ½µ•È¹¹…µ”ñð€AÉ½ÍÁ•Ñ¥Ù”ÕÍÑ½µ•Èœ°(€€€€€ÁÉ½Á•ÉÑå1½…Ñ¥½¹¥ÍÁ±…äèÍÉŒ¹ÕÍÑ½µ•È¹±½…Ñ¥½¸ñð€A¡¥±¥ÁÁ¥¹•Ìœ°(€€€€€ÁÉ½Á•ÉÑåQåÁ•¥ÍÁ±…äèÍÉŒ¹ÕÍÑ½µ•È¹ÁÉ½Á•ÉÑåQåÁ”ñð€I•Í¥‘•¹Ñ¥…°œ°(€€€€€ÕÉÉ•¹Ñ…Ñ•¥ÍÁ±…ä°(€€€€€Ù…±¥‘¥Ñå¥ÍÁ±…äè¹•Ü…Ñ”¡Ñ½‘…ä¹•ÑQ¥µ” ¤€¬€ÌÀ¨àØÐÀÀÀÀÀ¤¹Ñ½1½…±•…Ñ•MÑÉ¥¹œ •¸µULœ°ìå•…Èè€¹Õµ•É¥Œœ°µ½¹Ñ è€±½¹œœ°‘…äè€¹Õµ•É¥Œœô¤°(€€€€€Á…­…•QåÁ•1…‰•°è‘½A…­…•QåÁ•1…‰•°°(€€€€€‘½MåÍÑ•µM¥é•¥ÍÁ±…ä°‘½!•É½	…‘•1…‰•°°‘½!•É½MÕ‰±¥¹”°‘½%Í!å‰É¥°(€€€€€‘½™™•Ñ¥Ù•…Á…¥Ñå¥ÍÁ±…äèÑ¡¥Ì¹¹Õ´¡‘½™™•Ñ¥Ù•…Á…¥Ñä°€Ä¤°(€€€€€‘½…¥±åAÉ½‘ÕÑ¥½¹¥ÍÁ±…äèÑ¡¥Ì¹¹Õ´¡‘½…¥±åAÉ½‘ÕÑ¥½¸°€Ä¤°(€€€€€Í•±•Ñ•‘½ÍÑ¥ÍÁ±…äèÑ¡¥Ì¹¹Õ´¡‘½½ÍÐ°€À¤°(€€€€€Í•±•Ñ•‘A…å‰…­e•…ÉÍ¥ÍÁ±…äèÑ¡¥Ì¹¹Õ´¡‘½A…å‰…­e•…ÉÌ°€È¤°(€€€€€Á…¹•±%µ…”èÑ¡¥Ì¹A90¹¥µ…”°(€€€€€¥¹Ù•ÉÑ•É%µ…”èÑ¡¥Ì¹%9YIQI}%5°(€€€€€‰…ÑÑ•Éå%µ…”èÑ¡¥Ì¹	QQId¹¥µ…”°(€€€€€¡•É½AÉ½Á•ÉÑå%µ…”è€¡ÑÑÁÌè¼½¥µ…•Ì¹Õ¹ÍÁ±…Í ¹½´½Á¡½Ñ¼´ÄÜÐÔÄàÜäÐØØÜÈ´ÉŒÅá˜ÈÙ„ÉˆýÜôÄÐÀÀ™ÄôàÀ™…ÕÑ¼õ™½Éµ…Ð™™¥ÐõÉ½Àœ°(€€€€€ÁÉ½Á½Í…±5•ÑÉ¥Ìèl(€€€€€€€ì¥½¸è€ŸŠ
+Äœ°Ù…±Õ”è€ŸŠ
+Äœ€¬Ñ¡¥Ì¹¹Õ´¡…Ù	¥±°°€À¤°±…‰•°è€ÕÉÉ•¹Ð5½¹Ñ¡±ä	¥±°œô°(€€€€€€€ì¥½¸è€ŸŠj„œ°Ù…±Õ”èÑ¡¥Ì¹¹Õ´¡µ½¹Ñ¡±å-Ý °€À¤€¬€œ­] œ°±…‰•°è€5½¹Ñ¡±ä½¹ÍÕµÁÑ¥½¸œô°(€€€€€€€ì¥½¸è€ŸŠb œ°Ù…±Õ”èÑ¡¥Ì¹¹Õ´¡‘…¥±å-Ý °€Ä¤€¬€œ­] œ°±…‰•°è€…¥±ä½¹ÍÕµÁÑ¥½¸œô°(€€€€€€€ì¥½¸è€ŸŠnœ°Ù…±Õ”èÑ¡¥Ì¹¹Õ´¡‘½…¥±åAÉ½‘ÕÑ¥½¸°€Ä¤€¬€œ­] œ°±…‰•°è€ÍÐ¸…¥±äM½±…ÈAÉ½‘ÕÑ¥½¸œô(€€€€€t°(€€€€€¥¹±ÕÍ¥½¹Í1¥ÍÐèl(€€€€€€€‘½A…¹•°¹½Õ¹Ð€¬€œƒ\€œ€¬‘½A…¹•°¹Ý…ÑÑ…”€¬€\M½±…ÈAXA…¹•±ÌƒŠP€œ€¬‘½A…¹•°¹‰É…¹€¬€œ€œ€¬‘½A…¹•°¹µ½‘•°°(€€€€€€€€¼¼M•Ù•É…°…Ñ…±½œµ½‘•°ÍÑÉ¥¹Ì…±É•…‘ä•¹¥¸€‰%¹Ù•ÉÑ•Èˆ€¡”¹œ¸€‰M=1%LLØµ Å@Õ,µ0µA1UL(€€€€€€€€¼¼%¹Ù•ÉÑ•Èˆ¤°Ý¡¥ ÁÉ¥¹Ñ•…Ì€ˆ¸¸¸%¹Ù•ÉÑ•È%¹Ù•ÉÑ•Èˆ½¸Ñ¡”±¥•¹Ð‘½Õµ•¹Ð¸(€€€€€€€‘½%¹Ù•ÉÑ•È¹ÅÑä€¬€œƒ\€œ€¬‘½%¹Ù•ÉÑ•È¹‰É…¹€¬€œ€œ€¬‘½%¹Ù•ÉÑ•È¹µ½‘•°€¬€ ½¥¹Ù•ÉÑ•ÉqÌ¨½¤¹Ñ•ÍÐ¡‘½%¹Ù•ÉÑ•È¹µ½‘•°¤€ü€œœ€è€œ%¹Ù•ÉÑ•Èœ¤°(€€€€€€€€½µÁ±•Ñ”5½Õ¹Ñ¥¹œMåÍÑ•´œ°(€€€€€€€€€˜AÉ½Ñ•Ñ¥½¸ÅÕ¥Áµ•¹Ðœ°(€€€€€€€€AÉ½™•ÍÍ¥½¹…°%¹ÍÑ…±±…Ñ¥½¸œ°(€€€€€€€€MåÍÑ•´Q•ÍÑ¥¹œ€˜½µµ¥ÍÍ¥½¹¥¹œœ(€€€€€t¹½¹…Ð ¡¡Í	½Ä€ü€„…¡Í	½Ä¹‰…ÑÑ•Éä€è¥Í!å‰É¥¤€üm‘½	…ÑÑ•Éå¥ÍÁ±…åt€èmt¤(€€€€€€€€¼¼5•…ÍÕÉ•…‰±”ÉÕ¹Ì™É½´Ñ¡”Í¥Ñ”¥¹ÍÁ•Ñ¥½¸°Í¼Ñ¡”±¥•¹Ð…¸Í•”Ñ¡”Ý¥É¥¹œÑ¡•¥È(€€€€€€€€¼¼ÅÕ½Ñ•ÁÉ¥”…ÑÕ…±±ä½Ù•ÉÌ¸U¹¥ÑÌ…ÁÁ•…È½¹”ƒŠPÑ¡”¹Õµ‰•ÉÌÑ¡•µÍ•±Ù•Ì…ÉÉä¹½¹”¸(€€€€€€€€¹½¹…Ð¡…]¥É•5•Ñ•ÉÌ€ø€À€ümÑ¡¥Ì¹¹Õ´¡…]¥É•5•Ñ•ÉÌ°…]¥É•5•Ñ•ÉÌ€”€Ä€ôôô€À€ü€À€è€Ä¤€¬€œ´…‰±”IÕ¸€¡Í¥Ñ”µµ•…ÍÕÉ•¤t€èmt¤(€€€€€€€€¹½¹…Ð¡‘]¥É•5•Ñ•ÉÌ€ø€À€ümÑ¡¥Ì¹¹Õ´¡‘]¥É•5•Ñ•ÉÌ°‘]¥É•5•Ñ•ÉÌ€”€Ä€ôôô€À€ü€À€è€Ä¤€¬€œ´…‰±”IÕ¸€¡Í¥Ñ”µµ•…ÍÕÉ•¤t€èmt¤°(€€€€€Í¥‘•‰…ÉMÑå±”°Í¥‘•‰…É±½Í•MÑå±”°¡…µ‰ÕÉ•ÉMÑå±”°Í¡½ÝM¥‘•‰…É	…­‘É½À°(€€€€€‰Õ¥±‘•ÉMÑ•ÁÌ°…‘µ¥¹9…Ù	Ñ¹MÑå±”°ÕÉÉ•¹ÑMÑ•Áå•‰É½Ü°ÕÉÉ•¹ÑMÑ•Á•ÍÉ¥ÁÑ¥½¸°ÕÉÉ•¹ÑMÑ•ÁAÉ½É•ÍÍMÑå±”°(€€€€€ÕÉÉ•¹ÑMÑ•ÁAÉ½É•ÍÍAÐè5…Ñ ¹É½Õ¹¡ÕÉÉ•¹ÑMÑ•ÁAÉ½É•ÍÍAÐ¤°(€€€€€ÕÉÉ•¹ÑMÑ•ÁQ¥Ñ±”°Í¡½ÝQ½Á‰…É•¹•É…Ñ”°Í¡½ÝQ½Á‰…É½¹Ñ¥¹Õ•I•Ù¥•Ü°(€€€€€É•Í½ÕÉ•1¥¹­Ìèl]¡äM½±…Èüœ°€AÉ½‘ÕÑÌœ°€Dt°(€€€€€Ù¥ÍÕ…±AÉ½Á½Í…±•…ÑÕÉ•ÌèlA•ÉÍ½¹…±¥é•±¥•¹ÐÍÕµµ…Éäœ°€I•½µµ•¹‘•Í½±…ÈÍåÍÑ•´œ°€M…Ù¥¹Ì…¹Á…å‰…¬œ°€ÅÕ¥Áµ•¹Ð½Ù•ÉÙ¥•Üœ°€%¹Ù•ÍÑµ•¹ÐÍÕµµ…Éät°(€€€€€½µÁ…É¥Í½¹AÉ½Á½Í…±•…ÑÕÉ•ÌèlM¥‘”‰äÍ¥‘”ÍåÍÑ•´½µÁ…É¥Í½¸œ°€ÅÕ¥Áµ•¹Ð‘¥™™•É•¹•Ìœ°€%¹Ù•ÍÑµ•¹Ð½µÁ…É¥Í½¸œ°€I•½µµ•¹‘•Á…­…”¡¥¡±¥¡Ðt°((€€€€€€¼¼€´´´´•¹•É…Ñ”AÉ½Á½Í…°è™½Éµ…Ð…É‘Ì€´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´´(€€€€€€¼¼€‰I•½µµ•¹‘•ˆ€¡Y¥ÍÕ…°¥ÌÑ¡”¡½ÕÍ”ÁÉ•Í•¹Ñ…Ñ¥½¸ÍÑå±”¤…¹€‰M•±•Ñ•ˆ€¡Ý¡…ÐÑ¡”±¥•¹Ð(€€€€€€¼¼½¹™¥Éµ•…™Ñ•ÈÁÉ•Ù¥•Ý¥¹œ¤…É”Í•Á…É…Ñ”°Í¼„±¥•¹Ð…¸Í•”Ñ¡”ÍåÍÑ•´ÌÍÕ•ÍÑ¥½¸…¹(€€€€€€¼¼ÍÑ¥±°¡½½Í”Ñ¡”½Ñ¡•È™½Éµ…Ð¸(€€€€€Ù¥ÍÕ…±%ÍM•±•Ñ•èÌ¹Í•±•Ñ•‘AÉ½Á½Í…±½Éµ…Ð€ôôô€Ù¥ÍÕ…°œ°(€€€€€½µÁ…É¥Í½¹%ÍM•±•Ñ•èÌ¹Í•±•Ñ•‘AÉ½Á½Í…±½Éµ…Ð€ôôô€½µÁ…É¥Í½¸œ°(€€€€€Ù¥ÍÕ…±…É‘MÑå±”èÌ¹Í•±•Ñ•‘AÉ½Á½Í…±½Éµ…Ð€ôôô€Ù¥ÍÕ…°œ(€€€€€€€€ü€‰½É‘•Èµ½±½ÈèäàÈÉí‰½àµÍ¡…‘½ÜèÀ€À€À€ÅÁà€äàÈÉ°€À€ÈÁÁà€ÐÁÁà€´ÈÙÁàÉ‰„ ÄàÔ°ÄÌÀ°ÐÈ°À¸Ô¤œ€è€œœ°(€€€€€½µÁ…É¥Í½¹…É‘MÑå±”èÌ¹Í•±•Ñ•‘AÉ½Á½Í…±½Éµ…Ð€ôôô€½µÁ…É¥Í½¸œ(€€€€€€€€ü€‰½É‘•Èµ½±½ÈèäàÈÉí‰½àµÍ¡…‘½ÜèÀ€À€À€ÅÁà€äàÈÉ°€À€ÈÁÁà€ÐÁÁà€´ÈÙÁàÉ‰„ ÄàÔ°ÄÌÀ°ÐÈ°À¸Ô¤œ€è€œœ°(€€€€€Í…Ù•‘MåÍÑ•µQåÁ•M¡½ÉÐèÍ½±…ÉI•½µµ•¹‘…Ñ¥½¸¹É•½µµ•¹‘•‘MåÍÑ•µQåÁ”€ôôô€¡å‰É¥œ€ü€!å‰É¥œ€è€=¸µÉ¥œ°(€€€€€Ù¥ÍÕ…±!•…‘±¥¹•1…‰•°èÍ…Ù•‘±Ñ…É‘Ì¹±•¹Ñ €üÍ…Ù•‘±Ñ…É‘ÍlÁt¹…Á…¥Ñå¥ÍÁ±…ä€èÑ¡¥Ì¹¹Õ´¡Í•±•Ñ•‘-Ü°Í•±•Ñ•‘-Ü€”€Ä€ôôô€À€ü€À€è€Ä¤€¬€œ­\œ°(€€€€€½µÁ…É¥Í½¹…É‘•ÍÉ¥ÁÑ¥½¸èÍ…Ù•‘±Ñ…É‘Ì¹±•¹Ñ €ø€Ä(€€€€€€€€ü€AÉ•Í•¹ÑÌÑ¡”€œ€¬Í…Ù•‘±Ñ…É‘Ì¹µ…À¡Œ€ôøŒ¹…Á…¥Ñå¥ÍÁ±…ä¤¹©½¥¸ œ…¹€œ¤€¬€œ½ÁÑ¥½¹Ìå½ÔÍ…Ù•Í¥‘”‰äÍ¥‘”°•… Ý¥Ñ ¥ÑÌ½Ý¸Í…Ù¥¹Ì°Á…å‰…¬…¹ÁÉ½©•Ð‘•Ñ…¥±Ì¸œ(€€€€€€€€è€AÉ•Í•¹ÑÌå½ÕÈÍ…Ù•ÁÉ½Á½Í…°½ÁÑ¥½¹ÌÍ¥‘”‰äÍ¥‘”°•… Ý¥Ñ ¥ÑÌ½Ý¸Í…Ù¥¹Ì°Á…å‰…¬…¹ÁÉ½©•Ð‘•Ñ…¥±Ì¸M…Ù”„Í•½¹½ÁÑ¥½¸¥¸MåÍÑ•´½¹™¥ÕÉ…Ñ¥½¸Ñ¼ÕÍ”Ñ¡¥Ì™½Éµ…Ð¸œ°(€€€€€€¼¼Q¡”µ¥¹¥…ÑÕÉ”¥Ì„Á¥ÑÕÉ”½˜Ñ¡”1%9PL=]8Í…Ù•…±Ñ•É¹…Ñ¥Ù•ÌƒŠPÍ…µ”±¥ÍÐ°Í…µ”½É‘•È(€€€€€€¼¼…¹Í…µ”™É½é•¸ÁÉ¥•ÌÑ¡”QÝ¼µ=ÁÑ¥½¸‘½Õµ•¹ÐÉ•¹‘•ÉÌ€¡Í•”½µÁ…É¥Í½¹A…­…•Ì¤¸9½Ñ¡¥¹œ(€€€€€€¼¼¡•É”¥Ì„‘•½É…Ñ¥Ù”€Ì¼Ø¼ÄÀÁ±…•¡½±‘•È°…¹Ñ¡¥ÌÍÉ••¸¹•Ù•ÈÉ”µÁ¥­ÌÁ…­…•Ì¸(€€€€€ÁÉ½Á½Í…±=ÁÑ¥½¹5¥¹¥ÌèÍ…Ù•‘±Ñ…É‘Ì¹Í±¥” À°€Ì¤¹µ…À ¡Œ°¤¤€ôøì(€€€€€€€½¹ÍÐ„€ô€¡ÍÉŒ¹Í…Ù•‘±Ñ•É¹…Ñ¥Ù•Ìñðmt¥m¥tì(€€€€€€€½¹ÍÐ­Ü€ô„€˜˜„¹…Á…¥Ñå-Ü€ü„¹…Á…¥Ñå-Ü€è€Àì(€€€€€€€½¹ÍÐµ…á-Ü€ô€¡ÍÉŒ¹Í…Ù•‘±Ñ•É¹…Ñ¥Ù•Ìñðmt¤¹É•‘Õ” ¡´°à¤€ôø5…Ñ ¹µ…à¡´°à¹…Á…¥Ñå-Üñð€À¤°€Ä¤ì(€€€€€€€½¹ÍÐ‰…É €ô5…Ñ ¹É½Õ¹ ÄØ€¬€¡­Ü€¼µ…á-Ü¤€¨€ÌÐ¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€€€€€€€…Á…¥Ñå¥ÍÁ±…äèŒ¹…Á…¥Ñå¥ÍÁ±…ä°(€€€€€€€€€½ÁÑ¥½¹9Õµ‰•É1…‰•°èŒ¹½ÁÑ¥½¹9Õµ‰•É1…‰•°°(€€€€€€€€€¥¹Ù•ÍÑµ•¹Ñ¥ÍÁ±…äèŒ¹¥¹Ù•ÍÑµ•¹Ñ¥ÍÁ±…ä°(€€€€€€€€€¥ÍI•½µµ•¹‘•‘…Á…¥Ñäè€„…Œ¹¥ÍI•½µµ•¹‘•‘…Á…¥Ñä°(€€€€€€€€€Ñ¥±•MÑå±”è€™±•àèÄ€Ä€Àíµ¥¸µÝ¥‘Ñ èÀíµ…àµÝ¥‘Ñ èÄÀÑÁàí‰…­É½Õ¹è™™˜í‰½É‘•ÈµÉ…‘¥ÕÌèåÁà€åÁà€À€ÀíÁ…‘‘¥¹œèåÁà€áÁà€ÀíÑ•áÐµ…±¥¸é•¹Ñ•Èí‰½àµÍ¥é¥¹œé‰½É‘•Èµ‰½àìœ(€€€€€€€€€€€€¬€¡Œ¹¥ÍI•½µµ•¹‘•‘…Á…¥Ñä(€€€€€€€€€€€€€€ü€‰½àµÍ¡…‘½ÜèÀ€ÄÑÁà€ÈÙÁàÉ‰„ ÈÈ°ÌÔ°ÐÜ°À¸ÄØ¤í‰½É‘•ÈèÅÁàÍ½±¥É‰„ ÈÈÜ°ÄØÜ°Ôä°À¸ÔÔ¤œ(€€€€€€€€€€€€€€è€‰½àµÍ¡…‘½ÜèÀ€ÄÁÁà€ÈÁÁàÉ‰„ ÈÈ°ÌÔ°ÐÜ°À¸ÄÀ¤í‰½É‘•ÈèÅÁàÍ½±¥É‰„ ÈÈ°ÌÔ°ÐÜ°À¸ÀØ¤œ¤°(€€€€€€€€€‰…ÉMÑå±”è€¡•¥¡Ðèœ€¬‰…É €¬€Áàíµ…É¥¸µÑ½ÀèÙÁàí‰½É‘•ÈµÉ…‘¥ÕÌèÑÁà€ÑÁà€À€Àí‰…­É½Õ¹èœ(€€€€€€€€€€€€¬€¡Œ¹¥ÍI•½µµ•¹‘•‘…Á…¥Ñä€ü€±¥¹•…ÈµÉ…‘¥•¹Ð ÄàÁ‘•œ°ÍÜÍ°äàÈÉ¤œ€è€±¥¹•…ÈµÉ…‘¥•¹Ð ÄàÁ‘•œ°áÐ°ŒåÙÈ¤œ¤(€€€€€€€ôì(€€€€€ô¤°(€€€€€Í•±•Ñ•‘½Éµ…Ñ1…‰•°èÌ¹Í•±•Ñ•‘AÉ½Á½Í…±½Éµ…Ð€ôôô€½µÁ…É¥Í½¸œ(€€€€€€€€ü€QÝ¼µ=ÁÑ¥½¸Y¥ÍÕ…°AÉ½Á½Í…°œ(€€€€€€€€è€¡Ì¹Í•±•Ñ•‘AÉ½Á½Í…±½Éµ…Ð€ôôô€Ù¥ÍÕ…°œ€ü€Y¥ÍÕ…°AÉ½Á½Í…°œ€è€AÉ•Ù¥•Ü„™½Éµ…Ð°Ñ¡•¸¡½½Í”€‰UÍ”Q¡¥ÌAÉ½Á½Í…°ˆœ¤°(€€€€€¹½M•±•Ñ•‘AÉ½Á½Í…±½Éµ…Ðè€…Ì¹Í•±•Ñ•‘AÉ½Á½Í…±½Éµ…Ð°(€€€€€•¹•É…Ñ•¥¹…±1…‰•°èÌ¹Í•±•Ñ•‘AÉ½Á½Í…±½Éµ…Ð€ü€•¹•É…Ñ”AÉ½Á½Í…°ƒŠHœ€è€¡½½Í”„™½Éµ…Ð™¥ÉÍÐœ°(€€€€€Ñ½±•M¥‘•‰…ÈèÑ¡¥Ì¹Ñ½±•M¥‘•‰…È°(€€€€€±½Í•M¥‘•‰…ÈèÑ¡¥Ì¹±½Í•M¥‘•‰…È°(€€€€€Ñ½±•ÍÍ¥ÍÑ…¹ÐèÑ¡¥Ì¹Ñ½±•ÍÍ¥ÍÑ…¹Ð°(€€€€€…ÍÍ¥ÍÑ…¹Ñ=Á•¸èÌ¹…ÍÍ¥ÍÑ…¹Ñ=Á•¸°(€€€€€…ÍÍ¥ÍÑ…¹Ñ±½Í•è€…Ì¹…ÍÍ¥ÍÑ…¹Ñ=Á•¸°(€€€€€…ÍÍ¥ÍÑ…¹ÑMÕ•ÍÑ¥½¹Ìè€¡Ñ¡¥Ì¹MM%MQ9Q}MUMQ%=9M}	e}MQAmÌ¹…Ñ¥Ù•MÑ•ÁtñðÑ¡¥Ì¹MM%MQ9Q}MUMQ%=9M}U1P¤(€€€€€€€€¹µ…À¡Ñ•áÐ€ôø€¡ìÑ•áÐ°½¹±¥¬è€ ¤€ôøÑ¡¥Ì¹…Í­ÍÍ¥ÍÑ…¹Ð¡Ñ•áÐ¤ô¤¤°(€€€€€…ÍÍ¥ÍÑ…¹Ñ5•ÍÍ…•ÌèÌ¹…ÍÍ¥ÍÑ…¹Ñ5•ÍÍ…•Ì¹µ…À¡´€ôø€¡ì(€€€€€€€Ñ•áÐè´¹Ñ•áÐ°¥ÍUÍ•Èè´¹É½±”€ôôô€ÕÍ•Èœ°(€€€€€€€‰Õ‰‰±•MÑå±”è€µ…àµÝ¥‘Ñ èàà”íÁ…‘‘¥¹œèÄÁÁà€ÄÍÁàí‰½É‘•ÈµÉ…‘¥ÕÌèÄÉÁàí™½¹ÐèÔÀÀ€ÄÉÁà%¹Ñ•È±Í…¹ÌµÍ•É¥˜í±¥¹”µ¡•¥¡ÐèÄ¸Ôíµ…É¥¸µ‰½ÑÑ½´èáÁàìœ€¬€¡´¹É½±”€ôôô€ÕÍ•Èœ€ü€‰…­É½Õ¹èŒÄØÈÌÉí½±½Èè™™˜íµ…É¥¸µ±•™Ðé…ÕÑ¼œ€è€‰…­É½Õ¹èÝÕí½±½ÈèŒÄØÈÌÉœ¤°(€€€€€ô¤¤°(€€€€€¡…ÍÍÍ¥ÍÑ…¹Ñ5•ÍÍ…•ÌèÌ¹…ÍÍ¥ÍÑ…¹Ñ5•ÍÍ…•Ì¹±•¹Ñ €ø€À°(€€€€€¹½ÍÍ¥ÍÑ…¹Ñ5•ÍÍ…•ÌèÌ¹…ÍÍ¥ÍÑ…¹Ñ5•ÍÍ…•Ì¹±•¹Ñ €ôôô€À°(€€€€€…ÍÍ¥ÍÑ…¹Ñ%¹ÁÕÐèÌ¹…ÍÍ¥ÍÑ…¹Ñ%¹ÁÕÐ°(€€€€€…ÍÍ¥ÍÑ…¹Ñ	ÕÍäèÌ¹…ÍÍ¥ÍÑ…¹Ñ	ÕÍä°(€€€€€…ÍÍ¥ÍÑ…¹ÑM•¹‘¥Í…‰±•èÌ¹…ÍÍ¥ÍÑ…¹Ñ	ÕÍä°(€€€€€½¹ÍÍ¥ÍÑ…¹Ñ%¹ÁÕÑ¡…¹”èÑ¡¥Ì¹½¹ÍÍ¥ÍÑ…¹Ñ%¹ÁÕÑ¡…¹”°(€€€€€Í•¹‘ÍÍ¥ÍÑ…¹Ñ5•ÍÍ…”è€ ¤€ôøÑ¡¥Ì¹…Í­ÍÍ¥ÍÑ…¹Ð ¤°(€€€€€€¼¼M•Ñ¥½¸€ÄÐƒŠP½¹”½¹¥Í”™É¥•¹‘±äµ•ÍÍ…”€¬I•ÑÉä°¹•Ù•È„É½Ý¥¹œÍÑ…¬½˜‘ÕÁ±¥…Ñ”(€€€€€€¼¼•ÉÉ½È‰Õ‰‰±•Ì¸É½¹Ñ•¹µ½¹±ä™…¥±ÕÉ”½‘•Ì€¡É•ÅÕ•ÍÐ¹•Ù•ÈÉ•…¡•Ñ¡”‘”Õ¹Ñ¥½¸¤•Ð(€€€€€€¼¼„ÍÁ•¥™¥Œµ‰ÕÐµÍ…™”µ•ÍÍ…”ì…¹åÑ¡¥¹œÑ¡”‘”Õ¹Ñ¥½¸¥ÑÍ•±˜É•ÑÕÉ¹•„µ•ÍÍ…•€™½È(€€€€€€¼¼€¡…±É•…‘äÝÉ¥ÑÑ•¸Ñ¼‰”Í…™”™½È‘¥ÍÁ±…äƒŠPÍ•”¥¹‘•à¹ÑÌ¤¥ÌÍ¡½Ý¸…Ìµ¥Ì¸(€€€€€¡…ÍÍÍ¥ÍÑ…¹ÑÉÉ½Èè€„…Ì¹…ÍÍ¥ÍÑ…¹ÑÉÉ½È°(€€€€€…ÍÍ¥ÍÑ…¹ÑÉÉ½É5•ÍÍ…”èÌ¹…ÍÍ¥ÍÑ…¹ÑÉÉ½È€ü€¡ì(€€€€€€€MUA	M}9=Q}=9%UIè€‰M½±…ÈÍÍ¥ÍÑ…¹Ð¥Í¸Ð…Ù…¥±…‰±”¥¸Ñ¡¥Ì•¹Ù¥É½¹µ•¹Ðå•Ð¸ˆ°(€€€€€€€9=}AI=)Q}MMM%=8è€‰M½±…ÈÍÍ¥ÍÑ…¹Ð¥ÌÍÑ¥±°•ÑÑ¥¹œå½ÕÈÍ•ÍÍ¥½¸É•…‘äƒŠPÁ±•…Í”ÑÉä……¥¸¥¸„µ½µ•¹Ð¸ˆ°(€€€€€€€QMIY%}5%MM%9è€M½±…ÈÍÍ¥ÍÑ…¹Ð™…¥±•Ñ¼±½…ƒŠPÁ±•…Í”É•™É•Í Ñ¡”Á…”¸œ°(€€€€€€€9Q]=I-}II=Hè€‰M½±…ÈÍÍ¥ÍÑ…¹Ð½Õ±‘¸ÐÉ•ÍÁ½¹É¥¡Ð¹½Ü¸ˆ°(€€€€€õmÌ¹…ÍÍ¥ÍÑ…¹ÑÉÉ½È¹½‘•tñðÌ¹…ÍÍ¥ÍÑ…¹ÑÉÉ½È¹µ•ÍÍ…”ñð€‰M½±…ÈÍÍ¥ÍÑ…¹Ð½Õ±‘¸ÐÉ•ÍÁ½¹É¥¡Ð¹½Ü¸ˆ¤€è€œœ°(€€€€€É•ÑÉåÍÍ¥ÍÑ…¹ÐèÑ¡¥Ì¹É•ÑÉåÍÍ¥ÍÑ…¹Ð°(€€€€€ÁÉ•Ù•¹Ñ•™…Õ±ÐèÑ¡¥Ì¹ÁÉ•Ù•¹Ñ•™…Õ±Ð°(€€€€€€¼¼A…”µÝ¥‘Ñ µ½‘”€¡A¡…Í”¤è…ÁÀµÝ½É­ÍÁ…”ÕÍ•½¹”€ÄÌØÁÁàµ…àµÝ¥‘Ñ ™½È•Ù•ÉäÍÑ•À(€€€€€€¼¼É•…É‘±•ÍÌ½˜½¹Ñ•¹ÐÑåÁ”¸•É¥Ù•™É½´Ñ¡”M5Ì¹…Ñ¥Ù•MÑ•ÀÑ¡”¥ÍMÑ•À¨™±…Ì‰•±½Ü(€€€€€€¼¼…±É•…‘äÉ•…ƒŠP¹•Ù•È¡…É‘½‘•Á•ÈÁ…”ƒŠPÍ¼„™½É´µ½¹±äÍÑ•À€¡±¥•¹Ð%¹™½Éµ…Ñ¥½¸¤É•…‘Ì(€€€€€€¼¼¹…ÉÉ½Ý•ÈÑ¡…¸„‘•¥Í¥½¸½½µÁ…É¥Í½¸ÍÑ•À€¡½¹™¥ÕÉ…Ñ¥½¸°I•½µµ•¹‘…Ñ¥½¸°I•Ù¥•Ü¤Ý¥Ñ¡½ÕÐ(€€€€€€¼¼¥¹ÑÉ½‘Õ¥¹œ„Í•½¹Í½ÕÉ”½˜ÑÉÕÑ ™½È€‰Ý¡…ÐÍÑ•À¥ÌÑ¡¥Ìˆ¸(€€€€€Ý½É­ÍÁ…•5…á]¥‘Ñ¡Aàè€¡Ì¹…Ñ¥Ù•MÑ•À€ôôô€±¥•¹Ðœ¤€ü€ÄÀÐÀ€è€¡Ì¹…Ñ¥Ù•MÑ•À€ôôô€•¹•Éäœ¤€ü€ÄÈÀÀ€è€ÄÈÐÀ°(€€€€€¥ÍMÑ•Á±¥•¹ÐèÌ¹…Ñ¥Ù•MÑ•À€ôôô€±¥•¹Ðœ°(€€€€€¥ÍMÑ•Á¹•ÉäèÌ¹…Ñ¥Ù•MÑ•À€ôôô€•¹•Éäœ°(€€€€€¥ÍMÑ•ÁQ•¡¹¥…°èÌ¹…Ñ¥Ù•MÑ•À€ôôô€Ñ•¡¹¥…°œ°(€€€€€¹••‘Í¹•Éå¥ÉÍÐ°(€€€€€¥ÍMÑ•ÁI•½µµ•¹‘…Ñ¥½¹I•…‘äèÌ¹…Ñ¥Ù•MÑ•À€ôôô€É•½µµ•¹‘…Ñ¥½¸œ€˜˜¡…Í¹½Õ¡…Ñ„°(€€€€€¥ÍMÑ•Á½¹™¥ÕÉ…Ñ¥½¹I•…‘äèÌ¹…Ñ¥Ù•MÑ•À€ôôô€½¹™¥ÕÉ…Ñ¥½¸œ€˜˜¡…Í¹½Õ¡…Ñ„°(€€€€€¥ÍMÑ•Á¥¹…¹•I•…‘äèÌ¹…Ñ¥Ù•MÑ•À€ôôô€™¥¹…¹”œ€˜˜¡…Í¹½Õ¡…Ñ„°(€€€€€¥ÍMÑ•ÁI•Ù¥•ÝI•…‘äèÌ¹…Ñ¥Ù•MÑ•À€ôôô€É•Ù¥•Üœ€˜˜¡…Í¹½Õ¡…Ñ„°(€€€€€¥ÍMÑ•Á•¹•É…Ñ•I•…‘äèÌ¹…Ñ¥Ù•MÑ•À€ôôô€•¹•É…Ñ”œ€˜˜¡…Í¹½Õ¡…Ñ„°(€€€€€½Q½±¥•¹ÐèÑ¡¥Ì¹½Q½±¥•¹Ð°(€€€€€½Q½¹•ÉäèÑ¡¥Ì¹½Q½¹•Éä°(€€€€€½Q½Q•¡¹¥…°èÑ¡¥Ì¹½Q½Q•¡¹¥…°°(€€€€€½Q½I•½µµ•¹‘…Ñ¥½¸èÑ¡¥Ì¹½Q½I•½µµ•¹‘…Ñ¥½¸°(€€€€€½Q½½¹™¥ÕÉ…Ñ¥½¸èÑ¡¥Ì¹½Q½½¹™¥ÕÉ…Ñ¥½¸°(€€€€€½Q½¥¹…¹”èÑ¡¥Ì¹½Q½¥¹…¹”°(€€€€€½Q½I•Ù¥•ÜèÑ¡¥Ì¹½Q½I•Ù¥•Ü°(€€€€€½Q½•¹•É…Ñ”èÑ¡¥Ì¹½Q½•¹•É…Ñ”°(€€€€€‘½Ý¹±½…‘A‘˜èÑ¡¥Ì¹‘½Ý¹±½…‘A‘˜°(€€€€€Í¡½Ýµ…¥±AÉ½Á½Í…°èÌ¹•µ…¥±MÑ•À€„ôô€¥‘±”œ°(€€€€€•µ…¥±MÑ•Á%Í‘¥ÐèÌ¹•µ…¥±MÑ•À€ôôô€•‘¥Ðœ°(€€€€€•µ…¥±MÑ•Á%ÍM•¹‘¥¹œèÌ¹•µ…¥±MÑ•À€ôôô€Í•¹‘¥¹œœ°(€€€€€•µ…¥±MÑ•Á%ÍM•¹ÐèÌ¹•µ…¥±MÑ•À€ôôô€Í•¹Ðœ°(€€€€€•µ…¥±MÑ•Á%Í…¥±•èÌ¹•µ…¥±MÑ•À€ôôô€™…¥±•œ°(€€€€€•µ…¥±MÑ•Á%ÍM•ÑÕÁI•ÅÕ¥É•èÌ¹•µ…¥±MÑ•À€ôôô€Í•ÑÕÁ}É•ÅÕ¥É•œ°(€€€€€ÁÉ½Á½Í…±µ…¥°èÌ¹ÁÉ½Á½Í…±µ…¥°°(€€€€€ÁÉ½Á½Í…±%‘¥ÍÁ±…äèÌ¹ÁÉ½Á½Í…±%ñð€ŸŠPœ°(€€€€€•µ…¥±ÉÉ½ÈèÌ¹•µ…¥±ÉÉ½È°(€€€€€¡…Íµ…¥±ÉÉ½Èè€„…Ì¹•µ…¥±ÉÉ½È°(€€€€€½Á•¹µ…¥±AÉ½Á½Í…°èÑ¡¥Ì¹½Á•¹µ…¥±AÉ½Á½Í…°°(€€€€€½¹AÉ½Á½Í…±µ…¥±¡…¹”èÑ¡¥Ì¹½¹AÉ½Á½Í…±µ…¥±¡…¹”°(€€€€€Í•¹‘AÉ½Á½Í…±µ…¥°èÑ¡¥Ì¹Í•¹‘AÉ½Á½Í…±µ…¥°°(€€€€€É•ÑÉåµ…¥°èÑ¡¥Ì¹É•ÑÉåµ…¥°°(€€€€€É•½Á•¹µ…¥±½É´èÑ¡¥Ì¹É•½Á•¹µ…¥±½É´°(€€€€€…¹•±µ…¥±AÉ½Á½Í…°èÑ¡¥Ì¹…¹•±µ…¥±AÉ½Á½Í…°°(€€€€€€¼¼¡…¹”€ÐƒŠPI•Ù¥•ÜÍ•Ñ¥½¸‘••À±¥¹­Ì¸… ±½ÍÕÉ”…±±Ì½Q½‘¥Ð¡ÍÑ•À°Í•Ñ¥½¸¤ìÑ¡”(€€€€€€¼¼Í•Ñ¥½¸¥€¡Ý¡•É”¥Ù•¸¤µ…Ñ¡•Ì„‘…Ñ„µÉ•Ù¥•Üµ…¹¡½Èôˆ¸¸¸ˆ¥¸Ñ¡…ÐÍÑ•ÀÌµ…É­ÕÀ°½È(€€€€€€¼¼½¹”½˜Ñ¡”™¥á•±¥•¹Ðµ™¥•±¥‘Ì°Í¼ÍÉ½±±Q½A•¹‘¥¹Q…É•Ð ¤…¸ÍÉ½±°½™½ÕÌ¥Ð¸(€€€€€•‘¥Ñ±¥•¹Ðè€ ¤€ôøÑ¡¥Ì¹½Q½‘¥Ð ±¥•¹Ðœ¤°(€€€€€•‘¥Ñ±¥•¹Ñµ…¥°è€ ¤€ôøÑ¡¥Ì¹½Q½‘¥Ð ±¥•¹Ðœ°€•µ…¥°œ¤°(€€€€€•‘¥Ñ±¥•¹ÑA¡½¹”è€ ¤€ôøÑ¡¥Ì¹½Q½‘¥Ð ±¥•¹Ðœ°€Á¡½¹”œ¤°(€€€€€•‘¥Ñ±¥•¹Ñ1½…Ñ¥½¸è€ ¤€ôøÑ¡¥Ì¹½Q½‘¥Ð ±¥•¹Ðœ°€±½…Ñ¥½¸œ¤°(€€€€€•‘¥Ñ¹•Éäè€ ¤€ôøÑ¡¥Ì¹½Q½‘¥Ð •¹•Éäœ°€µ½¹Ñ¡±äµ‰¥±°œ¤°(€€€€€•‘¥ÑQ•¡¹¥…°è€ ¤€ôøÑ¡¥Ì¹½Q½‘¥Ð Ñ•¡¹¥…°œ¤°(€€€€€•‘¥Ñ½¹™¥ÕÉ…Ñ¥½¸è€ ¤€ôøÑ¡¥Ì¹½Q½‘¥Ð ½¹™¥ÕÉ…Ñ¥½¸œ¤°(€€€€€•‘¥Ñ%¹Ù•ÉÑ•ÉEÑäè€ ¤€ôøÑ¡¥Ì¹½Q½‘¥Ð ½¹™¥ÕÉ…Ñ¥½¸œ°€¥¹Ù•ÉÑ•ÈµÅÕ…¹Ñ¥Ñäœ¤°(€€€€€€¼¼M…µ”‘••À±¥¹­Ì°±…Õ¹¡•™É½´Ñ¡”MåÍÑ•´I•½µµ•¹‘…Ñ¥½¸É•Ù¥•Ü¸=¹±äÑ¡”É•ÑÕÉ¸(€€€€€€¼¼‘•ÍÑ¥¹…Ñ¥½¸‘¥™™•ÉÌƒŠPÑ¡”±¥•¹Ð½µ•Ì‰…¬Ñ¼Ñ¡”Á…”Ñ¡•ä±•™Ð°Ý¥Ñ •Ù•ÉäÙ…±Õ”Ñ¡•ä(€€€€€€¼¼¡……±É•…‘ä•¹Ñ•É•ÍÑ¥±°¥¸Á±…”€¡¹½Ñ¡¥¹œ¥Ì±•…É•‰ä½Q½‘¥Ð¤¸(€€€€€É•Ù¥•Ý‘¥Ñ±¥•¹Ðè€ ¤€ôøÑ¡¥Ì¹½Q½‘¥Ð ±¥•¹Ðœ°€œœ°€É•½µµ•¹‘…Ñ¥½¸œ¤°(€€€€€É•Ù¥•Ý‘¥Ñ¹•Éäè€ ¤€ôøÑ¡¥Ì¹½Q½‘¥Ð •¹•Éäœ°€µ½¹Ñ¡±äµ‰¥±°œ°€É•½µµ•¹‘…Ñ¥½¸œ¤°(€€€€€É•Ù¥•Ý‘¥ÑQ•¡¹¥…°è€ ¤€ôøÑ¡¥Ì¹½Q½‘¥Ð Ñ•¡¹¥…°œ°€œœ°€É•½µµ•¹‘…Ñ¥½¸œ¤°(€€€€€É•Ù¥•Ý‘¥Ñ½¹™¥ÕÉ…Ñ¥½¸è€ ¤€ôøÑ¡¥Ì¹½Q½‘¥Ð ½¹™¥ÕÉ…Ñ¥½¸œ°€œœ°€É•½µµ•¹‘…Ñ¥½¸œ¤°(€€€€€•‘¥Ñ¥¹…¹”è€ ¤€ôøÑ¡¥Ì¹½Q½‘¥Ð ™¥¹…¹”œ¤°(€€€€€€¼¼¡…¹”€àƒŠPI•Ù¥•ÜÉ•…‘¥¹•ÍÌÍÕµµ…Éä¸I•ÕÍ•ÌÙ…±¥‘…Ñ•±¥•¹Ñ½¹Ñ…Ð ¤€¡Í…µ”ÉÕ±”…ÌÑ¡”(€€€€€€¼¼±¥•¹ÐÍÑ•ÀÌ½Ý¸¥¹±¥¹”•ÉÉ½ÉÌ…¹•¹•É…Ñ•AÉ½Á½Í…° ¤Ì™¥¹…°Õ…ÉƒŠP¹•Ù•È„Í•½¹(€€€€€€¼¼½Áä¤Á±ÕÌÑ¡”M5…Ñ¥Ù•	½Ä¹ÅÑå5¥Íµ…Ñ ¡…¹”€Ø…±É•…‘ä½µÁÕÑ•Ì°Í¼¹½Ñ¡¥¹œ¡•É”…¸(€€€€€€¼¼‘¥Í…É•”Ý¥Ñ Ý¡…ÐÑ¡”•¹•É…Ñ”ÍÑ•À½ÈÑ¡”½¹™¥ÕÉ…Ñ¥½¸ÍÑ•À¥ÑÍ•±˜Í¡½Ü¸(€€€€€É•Ù¥•Ý%ÍÍÕ•Ì°±¥•¹ÑI•Ù¥•ÝMÑ…ÑÕÌ°½¹™¥I•Ù¥•ÝMÑ…ÑÕÌ°(€€€€€¡…ÍI•Ù¥•Ý%ÍÍÕ•ÌèÉ•Ù¥•Ý%ÍÍÕ•Ì¹±•¹Ñ €ø€À°(€€€€€¥ÍI•…‘åQ½•¹•É…Ñ”èÉ•Ù¥•Ý%ÍÍÕ•Ì¹±•¹Ñ €ôôô€À°(€€€€€Ñ•¡¹¥…±MÕµµ…ÉåQ•áÐèÑ¤¹ÍÑ…ÑÕÌ€ôôô€Í­¥ÁÁ•œ€ü€M­¥ÁÁ•‰äÕÍ•ÈƒŠPÁÉ½Á½Í…°•¹•É…Ñ•Ý¥Ñ¡½ÕÐ½¸µÍ¥Ñ”¥¹ÍÁ•Ñ¥½¸‘…Ñ„¸œ€è€¡Ñ¤¹ÍÑ…ÑÕÌ€ôôô€½µÁ±•Ñ•œ€ü€½µÁ±•Ñ•¸œ€è€9½Ð½µÁ±•Ñ•ƒŠPÑÉ•…Ñ•…ÌÍ­¥ÁÁ•™½ÈÑ¡¥ÌÁÉ½Á½Í…°¸œ¤°(€€€€€½µÁ±•Ñ¥½¹AÐ°(€€€€€Ñ¤°(€€€€€É½½™QåÁ•=ÁÑ¥½¹ÌèÑ¡¥Ì¹É½½™QåÁ•=ÁÑ¥½¹Í1¥ÍÐ°(€€€€€É½½™½¹‘¥Ñ¥½¹=ÁÑ¥½¹ÌèÑ¡¥Ì¹É½½™½¹‘¥Ñ¥½¹=ÁÑ¥½¹Í1¥ÍÐ°(€€€€€Á¡…Í•=ÁÑ¥½¹ÌèÑ¡¥Ì¹Á¡…Í•=ÁÑ¥½¹Í1¥ÍÐ°(€€€€€Í¥Ñ•A¡½Ñ½…Ñ•½É¥•ÌèÑ¡¥Ì¹Í¥Ñ•A¡½Ñ½…Ñ•½É¥•Í1¥ÍÐ°(€€€€€½¹Q•¡¡…¹”èÑ¡¥Ì¹½¹Q•¡¡…¹”°(€€€€€Í¡½Ý=Ñ¡•ÉI½½™QåÁ”èÑ¤¹É½½™QåÁ”€ôôô€=Ñ¡•Èœ°(€€€€€…‘‘I½½™A±…¹”èÑ¡¥Ì¹…‘‘I½½™A±…¹”°(€€€€€É½½™A±…¹•I½ÝÌè€¡Ñ¤¹É½½™A±…¹•Ìñðmt¤¹µ…À ¡Á±…¹”°¥¹‘•à¤€ôøì(€€€€€€€½¹ÍÐ•ÉÉ½È€ôÑ•¡¹¥…±Y…±¥‘…Ñ¥½¹lÉ½½™A±…¹”èœ€¬Á±…¹”¹¥‘tñð€œœì(€€€€€€€½¹ÍÐ…É•„€ôÑ¡¥Ì¹•ÑI½½™A±…¹•É•„¡Á±…¹”¤ì(€€€€€€€É•ÑÕÉ¸ì(€€€€€€€€€±…‰•°è€I==M%€¼A19€œ€¬€¡¥¹‘•à€¬€Ä¤°±•¹Ñ¡4èÁ±…¹”¹±•¹Ñ¡4°Ý¥‘Ñ¡4èÁ±…¹”¹Ý¥‘Ñ¡4°(€€€€€€€€€±•¹Ñ¡É¥…1…‰•°è€I½½˜M¥‘”½ÈA±…¹”€œ€¬€¡¥¹‘•à€¬€Ä¤€¬€œ1•¹Ñ ¥¸µ•Ñ•ÉÌœ°(€€€€€€€€€Ý¥‘Ñ¡É¥…1…‰•°è€I½½˜M¥‘”½ÈA±…¹”€œ€¬€¡¥¹‘•à€¬€Ä¤€¬€œ]¥‘Ñ ¥¸µ•Ñ•ÉÌœ°(€€€€€€€€€…É•…¥ÍÁ±…äè…É•„€ø€À€üÑ¡¥Ì¹¹Õ´¡…É•„°€È¤€¬€œ·
+Èœ€è€ŸŠPœ°•ÉÉ½È°¡…ÍÉÉ½Èè€„…•ÉÉ½È°(€€€€€€€€€…É¥…%¹Ù…±¥è•ÉÉ½È€ü€ÑÉÕ”œ€è€™…±Í”œ°¥¹ÁÕÑMÑå±”èÑ•¡¥•±‘MÑå±” „…•ÉÉ½È¤°(€€€€€€€€€½¹1•¹Ñ¡¡…¹”è€¡”¤€ôøÑ¡¥Ì¹ÕÁ‘…Ñ•I½½™A±…¹”¡Á±…¹”¹¥°€±•¹Ñ¡4œ°”¹Ñ…É•Ð¹Ù…±Õ”¤°(€€€€€€€€€½¹]¥‘Ñ¡¡…¹”è€¡”¤€ôøÑ¡¥Ì¹ÕÁ‘…Ñ•I½½™A±…¹”¡Á±…¹”¹¥°€Ý¥‘Ñ¡4œ°”¹Ñ…É•Ð¹Ù…±Õ”¤°(€€€€€€€€€½¹I•µ½Ù”è€ ¤€ôøÑ¡¥Ì¹É•µ½Ù•I½½™A±…¹”¡Á±…¹”¹¥¤°(€€€€€€€€€É•µ½Ù•É¥…1…‰•°è€I•µ½Ù”I½½˜M¥‘”½ÈA±…¹”€œ€¬€¡¥¹‘•à€¬€Ä¤°(€€€€€€€€€É•µ½Ù•MÑå±”è€¡Ñ¤¹É½½™A±…¹•Ìñðmt¤¹±•¹Ñ €ðô€Ä€ü€‘¥ÍÁ±…äé¹½¹”œ€è€¡•¥¡ÐèÐÑÁàí‰…­É½Õ¹é¹½¹”í‰½É‘•ÈèÅÁàÍ½±¥É‰„ ÈÈ°ÌÔ°ÐÜ°À¸ÄÐ¤í‰½É‘•ÈµÉ…‘¥ÕÌèÄÁÁàí½±½ÈèŒÄØÈÌÉí™½¹ÐèÜÀÀ€ÄÅÁà%¹Ñ•È±Í…¹ÌµÍ•É¥˜íÁ…‘‘¥¹œèÀ€ÄÉÁàíÕÉÍ½ÈéÁ½¥¹Ñ•Èœ(€€€€€€€ôì(€€€€€ô¤°(€€€€€Ñ½Ñ…±5•…ÍÕÉ•‘I½½™É•…¥ÍÁ±…äèÑ½Ñ…±5•

@@ -3010,6 +3010,9 @@
   <sc-if value="{{ isPreviewModal }}" hint-placeholder-val="{{ false }}">
   <div class="pv-foot" data-noprint>
     <button class="pv-btn pv-btn-ghost" onClick="{{ closeProposalPreview }}">Close</button>
+    <sc-if value="{{ canGenerateIndividualProposals }}" hint-placeholder-val="{{ false }}">
+      <button class="pv-btn" onClick="{{ generateIndividualProposals }}" disabled="{{ individualProposalBatchBusy }}" style="background:#16232F;color:#fff">{{ individualProposalBatchLabel }}</button>
+    </sc-if>
     <button class="pv-btn pv-btn-primary" onClick="{{ useThisProposal }}">{{ usePreviewButtonLabel }}</button>
   </div>
   </sc-if>
@@ -3102,6 +3105,8 @@ class Component extends DCLogic {
     // The visual proposal presents one saved client option at a time. This index is the
     // document-level selection—not an engineering recommendation—and defaults to Option 1.
     proposalOptionIndex: 0,
+    // Prevents duplicate downloads while the batch generator creates one PDF per saved option.
+    batchProposalBusy: false,
     financeDetailsOpen: false,
     billLabels: ['January', 'February', 'March', 'April', 'May'],
     bills: [3500, 2600, 3000, 4500, 5000],
@@ -5146,6 +5151,29 @@ class Component extends DCLogic {
     previewFormat: null,
     previewSnapshot: null
   }));
+  // Generates a separate, downloadable PDF for each saved client option. The visual proposal
+  // remains a one-option document throughout; we wait for its DOM to commit before capturing
+  // each option, then restore the option the consultant was viewing.
+  generateIndividualProposals = async () => {
+    const source = this.state.previewSnapshot || this.state.snapshot || this.state;
+    const options = (source && source.savedAlternatives) || [];
+    if (options.length < 2 || this.state.batchProposalBusy) return;
+    const originalIndex = this.state.proposalOptionIndex || 0;
+    this.setState({ batchProposalBusy: true });
+    try {
+      for (let index = 0; index < options.length; index += 1) {
+        await new Promise(resolve => this.setState({ proposalOptionIndex: index }, resolve));
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const pdf = await this.buildProposalPdf();
+        const capacity = options[index] && options[index].capacityKw ? String(options[index].capacityKw).replace(/[^0-9.]/g, '') + 'kw' : 'custom';
+        pdf.save('solar-proposal-option-' + (index + 1) + '-' + capacity + '.pdf');
+      }
+    } catch (_) {
+      // The normal single-PDF export handles browser capability failures silently too.
+    } finally {
+      this.setState({ proposalOptionIndex: originalIndex, batchProposalBusy: false });
+    }
+  };
   // The one control that opens the final document (and therefore the existing auto-email /
   // Download PDF / Email My Proposal behaviour), using the format the client selected.
   openSelectedProposal = () => {
@@ -7616,6 +7644,10 @@ class Component extends DCLogic {
       usePreviewButtonLabel: s.previewFormat === 'comparison' ? 'Use Two-Option Proposal' : 'Use Visual Proposal',
       closeProposalPreview: this.closeProposalPreview,
       useThisProposal: this.useThisProposal,
+      generateIndividualProposals: this.generateIndividualProposals,
+      canGenerateIndividualProposals: (s.previewFormat === 'visual' || s.view === 'proposal') && savedAltCards.length > 1,
+      individualProposalBatchBusy: s.batchProposalBusy,
+      individualProposalBatchLabel: s.batchProposalBusy ? 'Generating individual PDFs…' : 'Generate ' + savedAltCards.length + ' Individual Proposals',
       previewVisualProposal: this.previewVisualProposal,
       previewComparisonProposal: this.previewComparisonProposal,
       openSelectedProposal: this.openSelectedProposal,

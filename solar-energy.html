@@ -2730,7 +2730,7 @@
         <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#E3A73B,#B9822A);flex-shrink:0"></div>
         <div>
           <div style="font:800 17px 'Plus Jakarta Sans',sans-serif;color:#16232F">Solar Solutions</div>
-          <div style="font:600 9px Inter,sans-serif;color:#98A3AD;letter-spacing:.08em">RENEWABLE ENERGY SOLUTIONS</div>
+          <div style="font:600 9px Inter,sans-serif;color:#98A3AD;letter-spacing:.08em">CLIENT SOLAR PROPOSAL</div>
         </div>
       </div>
       <div style="text-align:right">
@@ -2805,88 +2805,62 @@
       </div>
     </div>
 
-    <!-- SAVED PROPOSAL OPTIONS — one block per saved alternative (1 to 3), each with its own
-         component list, wire lines, investment and payback. They are alternatives, so they are
-         never merged into one total. -->
+    <!-- SELECTED PROPOSAL — a single, client-selected option per visual proposal.
+         Other alternatives remain available through the compact selector below and in System
+         Configuration; their BOQs are deliberately never merged into this document. -->
     <sc-if value="{{ hasSavedAlternatives }}" hint-placeholder-val="{{ true }}">
-    <div style="margin-top:16px;position:relative;z-index:1">
-      <div style="font:700 11px Inter,sans-serif;color:#16232F;margin-bottom:8px;letter-spacing:.04em">YOUR PROPOSAL OPTIONS</div>
-      <div style="{{ savedAltGridStyle }}">
-        <sc-for list="{{ savedAlternativeCards }}" as="palt" hint-placeholder-count="2">
-          <div style="border:1px solid rgba(22,35,47,0.12);border-radius:12px;padding:14px 16px">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-              <div>
-                <div style="font:600 9px Inter,sans-serif;color:#B9822A;letter-spacing:.05em">{{ palt.optionLabel }}</div>
-                <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ palt.capacityDisplay }} · {{ palt.systemTypeLabel }}</div><div style="font:600 11px Inter,sans-serif;color:#B9822A;margin-top:3px">{{ palt.equipmentPackageLabel }}</div>
-              </div>
-              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
-                <sc-if value="{{ palt.showRecommendedCapacityBadge }}" hint-placeholder-val="{{ false }}">
-                  <span style="{{ palt.recommendedCapacityBadgeStyle }}">{{ palt.recommendedCapacityBadge }}</span>
-                </sc-if>
-                <span style="{{ palt.designBadgeStyle }}">{{ palt.designLabel }}</span>
-              </div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:3px;font:500 10px Inter,sans-serif;color:#3A4756;margin-bottom:8px">
-              <div>Panels · {{ palt.panelLine }}</div>
-              <sc-for list="{{ palt.inverterLines }}" as="pil" hint-placeholder-count="1"><div>Inverter · {{ pil }}</div></sc-for>
-              <sc-for list="{{ palt.batteryLines }}" as="pbl" hint-placeholder-count="1"><div>Battery · {{ pbl }}</div></sc-for>
-              <div>{{ palt.acWireLine }}</div>
-              <div>{{ palt.dcWireLine }}</div>
-              <div>{{ palt.criticalLoadLine }}</div>
-            </div>
-            <!-- Client-facing BOQ summary. The complete frozen line-item BOQ remains in state for
-                 calculations and audit use, but generated proposals show category totals only. -->
-            <div style="font:500 8px/1.45 Inter,sans-serif;color:#667485;margin:2px 0 7px">Read-only category summary. Internal unit costs and detailed line items are not displayed.</div>
-            <div style="border:1px solid #DCE4EA;border-radius:10px;overflow:hidden;margin-bottom:8px">
-              <div style="display:grid;grid-template-columns:44px minmax(0,1fr) 104px;align-items:center;background:#102637;color:#fff;font:700 7px Inter,sans-serif;letter-spacing:.03em">
-                <span style="padding:7px 6px;text-align:center">ITEM</span>
-                <span style="padding:7px 6px">DESCRIPTION</span>
-                <span style="padding:7px 6px;text-align:right;color:#F3C86A">AMOUNT (PHP)</span>
-              </div>
-              <sc-for list="{{ palt.boqSections }}" as="psec" hint-placeholder-count="8">
-                <div style="display:grid;grid-template-columns:44px minmax(0,1fr) 104px;align-items:center;background:#fff;border-bottom:1px solid #E7ECF0">
-                  <span style="padding:8px 6px;text-align:center;font:800 8px Inter,sans-serif;color:#8A6119">{{ psec.code }}</span>
-                  <span style="padding:7px 6px;min-width:0"><b style="display:block;font:800 8px 'Plus Jakarta Sans',sans-serif;color:#102637">{{ psec.title }}</b><small style="display:block;margin-top:2px;font:500 7px/1.35 Inter,sans-serif;color:#71808D">{{ psec.summary }}</small></span>
-                  <span style="padding:8px 6px;text-align:right;font:800 9px Inter,sans-serif;color:#102637">{{ psec.subtotalDisplay }}</span>
-                </div>
-              </sc-for>
-              <div style="display:grid;grid-template-columns:minmax(0,1fr) 116px;align-items:center;background:#102637;color:#fff">
-                <span style="padding:9px 8px;font:800 8px 'Plus Jakarta Sans',sans-serif">TOTAL PROJECT INVESTMENT</span>
-                <span style="padding:9px 8px;text-align:right;font:800 10px 'Plus Jakarta Sans',sans-serif;color:#F3C86A">₱{{ palt.finalPriceDisplay }}</span>
-              </div>
-            </div>
-            <div style="border-top:1px solid rgba(22,35,47,0.08);padding-top:8px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-              <div><div style="font:600 8px Inter,sans-serif;color:#667485">INVESTMENT</div><div style="font:800 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ palt.investmentDisplay }}</div></div>
-              <div><div style="font:600 8px Inter,sans-serif;color:#667485">MONTHLY SAVINGS</div><div style="font:800 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ palt.monthlySavingsDisplay }}</div></div>
-              <div><div style="font:600 8px Inter,sans-serif;color:#667485">PAYBACK</div><div style="font:800 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ palt.paybackDisplay }} yrs</div></div>
-            </div>
-          </div>
+    <div style="margin-top:18px;position:relative;z-index:1">
+      <div style="display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:10px">
+        <div>
+          <div style="font:700 10px Inter,sans-serif;color:#B9822A;letter-spacing:.08em">CLIENT-SELECTED PROPOSAL</div>
+          <div style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:3px">{{ documentSelectedCard.optionLabel }} · {{ documentSelectedCard.capacityDisplay }} {{ documentSelectedCard.systemTypeLabel }}</div>
+        </div>
+        <div style="font:500 10px Inter,sans-serif;color:#667485;text-align:right">One selected system and its own investment summary</div>
+      </div>
+      <sc-if value="{{ hasMultipleSavedAlternatives }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;padding:8px;background:#F7F5EF;border-radius:12px;margin-bottom:12px">
+        <span style="align-self:center;font:700 9px Inter,sans-serif;color:#667485;padding:0 4px">VIEW OPTION</span>
+        <sc-for list="{{ documentOptionTabs }}" as="optTab" hint-placeholder-count="2">
+          <button onClick="{{ optTab.onClick }}" style="{{ optTab.style }}">{{ optTab.label }}</button>
         </sc-for>
       </div>
-      <sc-if value="{{ showAlternativeComparison }}" hint-placeholder-val="{{ false }}">
-        <div style="margin-top:12px;overflow-x:auto">
-          <table style="width:100%;border-collapse:collapse;font:500 10px Inter,sans-serif">
-            <thead><tr>
-              <th style="text-align:left;padding:6px 8px;border-bottom:1px solid rgba(22,35,47,0.12);color:#98A3AD;font:600 9px Inter,sans-serif">Comparison</th>
-              <sc-for list="{{ savedAlternativeCards }}" as="hcol" hint-placeholder-count="2">
-                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid rgba(22,35,47,0.12);color:#16232F;font:700 9px Inter,sans-serif">{{ hcol.optionLabel }}</th>
-              </sc-for>
-            </tr></thead>
-            <tbody>
-              <!-- One cell per saved option, so this table has 2 or 3 value columns to match the
-                   header above rather than a hardcoded pair. -->
-              <sc-for list="{{ alternativeComparisonRows }}" as="crow" hint-placeholder-count="5">
-                <tr>
-                  <td style="padding:6px 8px;border-bottom:1px solid rgba(22,35,47,0.06);color:#667485">{{ crow.feature }}</td>
-                  <sc-for list="{{ crow.values }}" as="cval" hint-placeholder-count="2">
-                    <td style="padding:6px 8px;border-bottom:1px solid rgba(22,35,47,0.06);color:#16232F">{{ cval }}</td>
-                  </sc-for>
-                </tr>
-              </sc-for>
-            </tbody>
-          </table>
-        </div>
       </sc-if>
+      <div style="border:1px solid rgba(22,35,47,0.12);border-top:3px solid #2E7D5B;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 10px 24px -20px rgba(22,35,47,0.42)">
+        <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:16px;padding:15px 16px 12px;background:linear-gradient(135deg,#fff 0%,#F7FBF8 100%);border-bottom:1px solid rgba(22,35,47,0.08)">
+          <div>
+            <div style="font:700 11px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ documentSelectedCard.equipmentPackageLabel }}</div>
+            <div style="font:500 10px Inter,sans-serif;color:#667485;margin-top:5px;line-height:1.5">Panels · {{ documentSelectedCard.panelLine }}</div>
+            <div style="font:500 10px Inter,sans-serif;color:#667485;margin-top:3px">Inverter · {{ documentSelectedCard.inverterSummary }}</div>
+            <div style="font:500 10px Inter,sans-serif;color:#667485;margin-top:3px">Battery · {{ documentSelectedCard.batterySummary }}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start">
+            <div><div style="font:700 8px Inter,sans-serif;color:#98A3AD;letter-spacing:.04em">INVESTMENT</div><div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:3px">₱{{ documentSelectedCard.investmentDisplay }}</div></div>
+            <div><div style="font:700 8px Inter,sans-serif;color:#98A3AD;letter-spacing:.04em">SAVINGS / MO</div><div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#215E45;margin-top:3px">₱{{ documentSelectedCard.monthlySavingsDisplay }}</div></div>
+            <div><div style="font:700 8px Inter,sans-serif;color:#98A3AD;letter-spacing:.04em">PAYBACK</div><div style="font:800 14px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:3px">{{ documentSelectedCard.paybackDisplay }} yrs</div></div>
+          </div>
+        </div>
+        <div style="padding:12px 16px 15px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px">
+            <div style="font:800 10px 'Plus Jakarta Sans',sans-serif;color:#16232F;letter-spacing:.04em">PROJECT INVESTMENT SUMMARY</div>
+            <div style="font:500 8px Inter,sans-serif;color:#98A3AD">Category-level summary · detailed breakdown is in System Configuration</div>
+          </div>
+          <div style="border:1px solid #DCE4EA;border-radius:10px;overflow:hidden">
+            <div style="display:grid;grid-template-columns:44px minmax(0,1fr) 110px;align-items:center;background:#102637;color:#fff;font:700 7px Inter,sans-serif;letter-spacing:.03em">
+              <span style="padding:7px 6px;text-align:center">ITEM</span><span style="padding:7px 6px">WORK CATEGORY</span><span style="padding:7px 6px;text-align:right;color:#F3C86A">AMOUNT (PHP)</span>
+            </div>
+            <sc-for list="{{ documentSelectedCard.boqSections }}" as="psec" hint-placeholder-count="8">
+              <div style="display:grid;grid-template-columns:44px minmax(0,1fr) 110px;align-items:center;background:#fff;border-bottom:1px solid #E7ECF0">
+                <span style="padding:7px 6px;text-align:center;font:800 8px Inter,sans-serif;color:#8A6119">{{ psec.code }}</span>
+                <span style="padding:7px 6px;min-width:0"><b style="display:block;font:800 8px 'Plus Jakarta Sans',sans-serif;color:#102637">{{ psec.title }}</b><small style="display:block;margin-top:2px;font:500 7px/1.35 Inter,sans-serif;color:#71808D">{{ psec.summary }}</small></span>
+                <span style="padding:7px 6px;text-align:right;font:800 9px Inter,sans-serif;color:#102637">{{ psec.subtotalDisplay }}</span>
+              </div>
+            </sc-for>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) 122px;align-items:center;background:#102637;color:#fff">
+              <span style="padding:9px 8px;font:800 8px 'Plus Jakarta Sans',sans-serif">TOTAL PROJECT INVESTMENT</span><span style="padding:9px 8px;text-align:right;font:800 10px 'Plus Jakarta Sans',sans-serif;color:#F3C86A">₱{{ documentSelectedCard.finalPriceDisplay }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     </sc-if>
 
@@ -2923,12 +2897,12 @@
         <div style="font:500 10px Inter,sans-serif;color:#667485;margin-top:4px;display:flex;align-items:center;gap:12px">
           <span style="display:inline-flex;align-items:center;gap:4px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.3 2.6 3.4 4.7 6 6l2-2c.3-.3.7-.4 1-.2 1 .3 2.1.5 3.2.5.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C9.6 21 3 14.4 3 6c0-.6.4-1 1-1h3.9c.6 0 1 .4 1 1 0 1.1.2 2.2.5 3.2.1.4 0 .8-.2 1l-2 2z" stroke="#667485" stroke-width="1.5"/></svg>Schedule a free site assessment</span>
           <span>+63 900 000 0000</span>
-          <span>hello@solarsolutions.ph</span>
+          <span>stec.admin@gmail.com</span>
         </div>
       </div>
       <div style="text-align:center;flex-shrink:0">
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=https://solarsolutions.ph/contact" alt="QR code" style="width:56px;height:56px;display:block"></img>
-        <div style="font:500 7px Inter,sans-serif;color:#98A3AD;margin-top:3px;max-width:70px">Scan for system details</div>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=https://www.instagram.com/" alt="Representative social media QR code" style="width:56px;height:56px;display:block"></img>
+        <div style="font:500 7px Inter,sans-serif;color:#98A3AD;margin-top:3px;max-width:70px">Scan to connect on social media</div>
       </div>
     </div>
     <p style="margin:12px 0 0;font:400 9px/1.5 Inter,sans-serif;color:#A9A297;position:relative;z-index:1">Estimates based on provided consumption data, configured rates and assumptions. Actual production and savings may vary with weather, shading, roof orientation and site conditions. Final design subject to technical site assessment.</p>
@@ -3125,6 +3099,9 @@ class Component extends DCLogic {
     previewFormat: null,
     previewSnapshot: null,
     selectedProposalFormat: null,
+    // The visual proposal presents one saved client option at a time. This index is the
+    // document-level selection—not an engineering recommendation—and defaults to Option 1.
+    proposalOptionIndex: 0,
     financeDetailsOpen: false,
     billLabels: ['January', 'February', 'March', 'April', 'May'],
     bills: [3500, 2600, 3000, 4500, 5000],
@@ -5140,6 +5117,7 @@ class Component extends DCLogic {
   };
   chooseVisual = () => this.setState({ view: 'proposal' });
   chooseComparison = () => this.setState({ view: 'comparison' });
+  chooseProposalOption = (index) => this.setState({ proposalOptionIndex: Math.max(0, Number(index) || 0) });
   // ---- Proposal format preview (read-only) --------------------------------------------
   // Opening a preview only sets previewFormat. `view` deliberately stays 'calculator', so
   // nothing that keys off the preview/final views runs: no snapshot is re-stamped, no PDF is
@@ -5149,6 +5127,7 @@ class Component extends DCLogic {
     this._previewTriggerId = triggerId;
     this.setState(s => ({
       previewFormat: format,
+      proposalOptionIndex: 0,
       // Capture the exact data source shown inside this preview. The confirmed document will
       // reuse this same frozen object instead of resolving live state or an older snapshot again.
       previewSnapshot: JSON.parse(JSON.stringify(s.snapshot || s))
@@ -7441,11 +7420,16 @@ class Component extends DCLogic {
         })();
 
     // ---- Document / Financial Analysis figures -------------------------------------------
-    // Once options are saved, the proposal document and Financial Analysis report the FIRST SAVED
-    // option — the capacity the client actually chose. The recommendation-derived figures above
-    // stay untouched and keep describing the company recommendation on the System Recommendation
-    // step, so the two concepts remain separate rather than one overwriting the other.
-    const headlineSavedAlt = (src.savedAlternatives || [])[0] || null;
+    // The visual proposal is intentionally a single-option document: when a client saves more
+    // than one alternative, the consultant can move through them one at a time and produce a
+    // clean, option-specific proposal. This prevents unrelated BOQs from being stacked into the
+    // same customer-facing document while System Configuration remains the detailed comparison.
+    const savedProposalCount = (src.savedAlternatives || []).length;
+    const documentOptionIndex = Math.max(0, Math.min(
+      Number.isInteger(s.proposalOptionIndex) ? s.proposalOptionIndex : 0,
+      Math.max(0, savedProposalCount - 1)
+    ));
+    const headlineSavedAlt = (src.savedAlternatives || [])[documentOptionIndex] || null;
     const hsPricing = (headlineSavedAlt && headlineSavedAlt.pricing) ? headlineSavedAlt.pricing : null;
     const hsInputs = (headlineSavedAlt && headlineSavedAlt.inputs) ? headlineSavedAlt.inputs : null;
     const docKw = headlineSavedAlt ? headlineSavedAlt.capacityKw : selectedKw;
@@ -8478,6 +8462,13 @@ class Component extends DCLogic {
       onCancelResetToRecommended: this.cancelResetToRecommended,
       // --- saved alternatives for Review / proposal ---
       savedAlternativeCards: savedAltCards,
+      documentSelectedCard: savedAltCards[documentOptionIndex] || null,
+      hasMultipleSavedAlternatives: savedAltCards.length > 1,
+      documentOptionTabs: savedAltCards.map((card, index) => ({
+        label: 'Option ' + (index + 1) + ' · ' + card.capacityDisplay,
+        onClick: () => this.chooseProposalOption(index),
+        style: 'border:1px solid ' + (index === documentOptionIndex ? '#2E7D5B' : 'rgba(22,35,47,0.12)') + ';background:' + (index === documentOptionIndex ? '#2E7D5B' : '#fff') + ';color:' + (index === documentOptionIndex ? '#fff' : '#3A4756') + ';border-radius:8px;padding:7px 10px;font:700 9px Inter,sans-serif;cursor:pointer;min-height:32px'
+      })),
       recommendationOptionCards,
       recommendationCurrentSelectionTitle,
       recommendationOptionAvailabilityText,

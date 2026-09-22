@@ -62,6 +62,13 @@ Deno.test('boq-adapter mode=preview never calls a Supabase write against boq_app
   assert(!previewBody.includes(".from('boq_snapshot_versions').insert"), 'preview must never insert into boq_snapshot_versions');
 });
 
+Deno.test('approval carries active scopes into one replacement snapshot version', async () => {
+  const src = await readSource('../index.ts');
+  assert(src.includes('replacementByKey'), 'approval must assemble a complete replacement snapshot');
+  assert(src.includes('for (const row of activeRows || [])'), 'approval must carry active scopes absent from the current sheet scenario');
+  assert(src.includes('replacementByKey.set(key, fromActiveRow(row))'), 'carried rows must be re-versioned into the replacement snapshot');
+});
+
 // ---------------------------------------------------------------------------
 // "Legacy fallback remains unchanged" — Phase 1 explicitly keeps BOQ_EXCEL_SECTIONS, PACKAGES,
 // HUAWEI_BOQ_PROFILES, HUAWEI_GRID_TIED_BOQ_PROFILES as fallback-only, untouched by this work.

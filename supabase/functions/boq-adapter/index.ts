@@ -277,11 +277,18 @@ Deno.serve(async (req) => {
   const isBlocked = (l: NormalizedLine) =>
     l.needsEngineerConfirmation || criticalIssuesByKey.has([l.systemFamily, l.systemKw, l.systemType, l.equipmentRole].join('::'));
 
-  if (mode === 'preview') {
-    const { data: activeRows } = await admin.from('boq_approved_lines').select('*').eq('system_family', source).eq('active', true);
-    const activeByKey = new Map<string, Record<string, unknown>>();
-    for (const row of activeRows || []) activeByKey.set(lineKey({ systemKw: row.system_kw as number, systemType: row.system_type as string, section: row.section as string, itemCode: row.item_code as string }), row);
+  // Both paths need the complete active family snapshot. Approval carries forward scopes that
+  // are not present in the workbook's current single-scenario BOQ tab, then re-versions every row
+  // into one replacement snapshot. That keeps sequential 3/6/10 approvals atomic and prevents
+  // active rows from ending up split across multiple config versions.
+  const { data: activeRows, error: activeRowsError } = await admin.from('boq_approved_lines').select('*').eq('system_family', source).eq('active', true);
+  if (activeRowsError) {
+    return json({ ok: false, message: 'Could not read the active BOQ snapshot: ' + activeRowsError.message }, 500);
+  }
+  const activeByKey = new Map<string, Record<string, unknown>>();
+  for (const row of activeRows || []) activeByKey.set(lineKey({ systemKw: row.system_kw as number, systemType: row.system_type as string, section: row.section as string, itemCode: row.item_code as string }), row);
 
+  if (mode === 'preview') {
     const changes = [];
     for (const line of parsed.lines) {
       const key = lineKey(line);
@@ -331,19 +338,44 @@ Deno.serve(async (req) => {
     return json({ ok: false, message: 'No BOQ lines were parsed from this workbook — refusing to approve. Verify the sheet mapping before approval.' }, 409);
   }
   const decisions = Array.isArray(payload.decisions) ? payload.decisions : [];
-  const approvedKeys = new Set(decisions.filter((d) => d.resolution === 'use_sheet').map((d) => lineKey(d)));
+  const decisionByKey = new Map(decisions.map((d) => [lineKey(d), d.resolution]));
 
-  const toInsert: NormalizedLine[] = [];
+  const fromActiveRow = (row: Record<string, unknown>): NormalizedLine => ({
+    systemFamily: row.system_family as NormalizedLine['systemFamily'],
+    systemKw: Number(row.system_kw) as NormalizedLine['systemKw'],
+    systemType: row.system_type as NormalizedLine['systemType'],
+    section: String(row.section), itemCode: String(row.item_code), description: String(row.description),
+    quantity: Number(row.quantity), unit: row.unit == null ? null : String(row.unit),
+    unitCostMaterial: Number(row.unit_cost_material), unitCostLabor: Number(row.unit_cost_labor),
+    profitRate: Number(row.profit_rate), extendedMaterial: Number(row.extended_material), extendedLabor: Number(row.extended_labor),
+    equipmentRole: row.equipment_role == null ? null : String(row.equipment_role),
+    isHybridOnly: !!row.is_hybrid_only, sourceWorkbookId: String(row.source_workbook_id), sourceTab: String(row.source_tab),
+    sourceCellOrRange: row.source_cell_or_range == null ? null : String(row.source_cell_or_range),
+    sourceFormula: row.source_formula == null ? null : String(row.source_formula),
+    sourceEffectiveValue: row.source_effective_value, needsEngineerConfirmation: !!row.needs_engineer_confirmation,
+  });
+
+  const replacementByKey = new Map<string, NormalizedLine>();
   const refused: string[] = [];
   for (const line of parsed.lines) {
     const key = lineKey(line);
-    if (!approvedKeys.has(key)) continue;
-    if (isBlocked(line)) {
+    const resolution = decisionByKey.get(key);
+    const active = activeByKey.get(key);
+    const same = active && Number(active.quantity) === line.quantity
+      && Number(active.unit_cost_material) === line.unitCostMaterial
+      && Number(active.unit_cost_labor) === line.unitCostLabor;
+    if (resolution === 'use_sheet' && isBlocked(line)) {
       refused.push(`${line.section} ${line.itemCode} (${line.systemKw} kW ${line.systemType}) — blocked by an unresolved critical validation issue or unconfirmed model.`);
       continue;
     }
-    toInsert.push(line);
+    if ((resolution === 'use_sheet' || same) && !isBlocked(line)) replacementByKey.set(key, line);
+    else if (active) replacementByKey.set(key, fromActiveRow(active));
   }
+  for (const row of activeRows || []) {
+    const key = lineKey({ systemKw: row.system_kw as number, systemType: row.system_type as string, section: row.section as string, itemCode: row.item_code as string });
+    if (!replacementByKey.has(key)) replacementByKey.set(key, fromActiveRow(row));
+  }
+  const toInsert = [...replacementByKey.values()];
 
   if (!toInsert.length) {
     return json({ ok: false, message: 'No lines were approved (either none were selected, or all selected lines are blocked).', refused }, 400);

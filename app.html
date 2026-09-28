@@ -2047,7 +2047,7 @@
             </div>
           </sc-if>
           <sc-if value="{{ hasCapacityNotice }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:14px;font:600 11px/1.5 Inter,sans-serif;color:#933333">{{ capacitySelectionNotice }}</div></sc-if>
-          <div data-noprint style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px"><button type="button" class="btn-secondary" onClick="{{ onOptionEditorBack }}" style="background:#fff;color:#667485;border:1px solid rgba(22,35,47,.15);border-radius:9px;padding:10px 15px;font:700 11px Inter,sans-serif;cursor:pointer">← Back</button><button type="button" class="btn-primary" onClick="{{ onOptionEditorNext }}" disabled="{{ activeAltHasBlocking }}" style="{{ optionEditorNextBtnStyle }}">Next: Review Option →</button></div>
+          <div data-noprint style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px"><button type="button" class="btn-secondary" onClick="{{ onOptionEditorBack }}" style="background:#fff;color:#667485;border:1px solid rgba(22,35,47,.15);border-radius:9px;padding:10px 15px;font:700 11px Inter,sans-serif;cursor:pointer">← Back</button><button type="button" class="btn-primary" onClick="{{ onOptionEditorNext }}" style="{{ optionEditorNextBtnStyle }}">Next: Review Option →</button></div>
         </div>
         </sc-if>
 
@@ -6862,7 +6862,8 @@ class Component extends DCLogic {
     if (s.optionEditorStep === 2 && !(s.optionDraft && s.optionDraft.capacity != null)) return { capacitySelectionNotice: 'Choose a capacity or design target to continue.' };
     const draft = s.optionDraft || {};
     const active = draft.systemType && draft.capacity != null ? this.buildAlternative(draft.systemType, draft.capacity, s) : null;
-    if (s.optionEditorStep === 3 && active && active.validation.hasBlocking) return { capacitySelectionNotice: active.validation.blocking[0] };
+    // Pending/unapproved BOQ data may be reviewed before engineering approval. Final
+    // save/proposal guards remain authoritative and continue to block unsafe proposals.
     if (s.optionEditorStep === 3 && active && active.validation.hasWarnings && (s.acknowledgedWarningKeys || []).indexOf(active.key) === -1) return { capacitySelectionNotice: 'Review and acknowledge the engineering notice before continuing.' };
     return { optionEditorStep: Math.min(4, s.optionEditorStep + 1), capacitySelectionNotice: '' };
   });
@@ -8885,12 +8886,9 @@ class Component extends DCLogic {
       onAcknowledgeWarnings: () => activeAlt && this.acknowledgeWarnings(activeAlt.key),
       activeAltBlocking: activeAlt ? activeAlt.validation.blocking : [],
       activeAltHasBlocking: !!activeAlt && activeAlt.validation.hasBlocking,
-      // "Next: Review Option" must never look clickable when the option can't actually be
-      // proposed (e.g. Custom capacity with no approved exact-tier BOQ) — the UI and the
-      // validation state have to agree, not just show a warning banner next to an active button.
-      optionEditorNextBtnStyle: (!!activeAlt && activeAlt.validation.hasBlocking)
-        ? 'background:#E7E2D8;color:#98A3AD;border:none;border-radius:9px;padding:10px 18px;font:700 11px Inter,sans-serif;cursor:not-allowed'
-        : 'background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;border:none;border-radius:9px;padding:10px 18px;font:700 11px Inter,sans-serif;cursor:pointer',
+      // Review navigation stays available while a BOQ is pending; save and proposal
+      // generation still enforce the authoritative approval guard.
+      optionEditorNextBtnStyle: 'background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;border:none;border-radius:9px;padding:10px 18px;font:700 11px Inter,sans-serif;cursor:pointer',
       // --- confirmation dialogs ---
       showSystemTypeSwitchConfirm: !!s.pendingSystemTypeSwitch,
       systemTypeSwitchMessage: s.pendingSystemTypeSwitch ? ('Switching to ' + (s.pendingSystemTypeSwitch === 'hybrid' ? 'Hybrid' : 'On-Grid') + ' keeps your capacity choices but your current custom component selection does not carry across. Continue?') : '',

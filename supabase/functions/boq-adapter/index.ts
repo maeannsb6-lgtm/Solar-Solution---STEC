@@ -5,7 +5,8 @@
 //   Google Sheet (Standard or Huawei, read-only) -> this function, mode=preview
 //     -> parse (parsers/standard.ts | parsers/huawei.ts) -> validate (validation.ts)
 //     -> diff against the currently active boq_approved_lines snapshot -> return, WRITE NOTHING
-//   ADMIN REVIEWS per line: Use Sheet / Keep Database / Skip
+//   mode=sync automatically publishes complete, valid scopes for client proposals.
+//   ADMIN may also review per line: Use Sheet / Keep Database / Skip
 //   -> this function, mode=approve -> writes ONLY approved, unblocked lines into a new
 //      boq_snapshot_versions + boq_approved_lines batch, then boq_activate_snapshot_version()
 //      (0027 migration) flips them active — refusing, in the database itself, any scope with an
@@ -13,7 +14,8 @@
 //
 // This function NEVER calls values.update / batchUpdate / append against Google — google-read.ts
 // only ever calls spreadsheets.get with a spreadsheets.readonly-scoped token. auto_apply is not a
-// concept here at all: mode=approve always requires an authenticated admin's explicit decisions.
+// concept in the manual path: mode=approve requires an authenticated admin.
+// Public mode=sync accepts no client-provided prices and uses fixed source tabs only.
 //
 // Nothing here is read by the existing proposal engine yet (Phase 1F — no runtime cutover).
 // Existing legacy sheets-sync/sheets-webhook, BOQ_EXCEL_SECTIONS, PACKAGES, HUAWEI_BOQ_PROFILES,
@@ -28,6 +30,7 @@
 //
 // Deploy: supabase functions deploy boq-adapter
 
+import { automaticScopes, snapshotRow } from './automatic.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import type { NormalizedLine, SystemFamily, Tier, ValidationIssue } from './types.ts';
 import { fetchCellFormula, fetchCellValue, fetchTabAsTable, fetchTabWithMergedHeader, getGoogleAccessToken } from './google-read.ts';
@@ -220,25 +223,32 @@ Deno.serve(async (req) => {
   const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
-  const authHeader = req.headers.get('Authorization') || '';
-  const jwt = authHeader.replace(/^Bearer\s+/i, '');
-  if (!jwt) return json({ ok: false, message: 'Not authorized.' }, 401);
-  const { data: userData, error: userErr } = await admin.auth.getUser(jwt);
-  if (userErr || !userData?.user) return json({ ok: false, message: 'Not authorized.' }, 401);
-  const userId = userData.user.id;
-  const { data: profile } = await admin.from('admin_profiles').select('user_id').eq('user_id', userId).eq('active', true).eq('role', 'admin').maybeSingle();
-  if (!profile) return json({ ok: false, message: 'This action requires an active administrator account.' }, 403);
-
   let payload: {
     source?: string; mode?: string; decisions?: DecisionInput[]; label?: string;
     tabs?: { sizing?: string; boq?: string; quotation?: string; gridTiedBoq?: string };
   };
   try { payload = await req.json(); } catch { return json({ ok: false, message: 'Invalid JSON body.' }, 400); }
-
   const source = payload.source as SystemFamily;
-  if (source !== 'standard' && source !== 'huawei') return json({ ok: false, message: 'source must be "standard" or "huawei".' }, 400);
+  if (source !== 'standard' && source !== 'huawei') return json({ ok: false, message: 'Invalid source.' }, 400);
   const mode = payload.mode || 'preview';
-  if (mode !== 'preview' && mode !== 'approve') return json({ ok: false, message: 'mode must be "preview" or "approve".' }, 400);
+  if (!['preview', 'approve', 'sync'].includes(mode)) return json({ ok: false, message: 'Invalid mode.' }, 400);
+  // Public sync only reads fixed, server-configured workbooks. No client rows, tab names,
+  // approval decisions or credentials are accepted. Administrative actions retain their auth.
+  let userId: string | null = null;
+  if (mode !== 'sync') {
+    const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+    const { data: userData, error: userErr } = await admin.auth.getUser(jwt);
+    if (userErr || !userData?.user) return json({ ok: false, message: 'Not authorized.' }, 401);
+    userId = userData.user.id;
+    const { data: profile } = await admin.from('admin_profiles').select('user_id').eq('user_id', userId).eq('active', true).eq('role', 'admin').maybeSingle();
+    if (!profile) return json({ ok: false, message: 'This action requires an active administrator account.' }, 403);
+  }
+  const checkedAt = new Date().toISOString();
+  if (mode === 'sync') {
+    const { data: cached, error } = await admin.from('boq_auto_sync_state').select('checked_at,result').eq('system_family', source).maybeSingle();
+    if (error) return json({ ok: false, message: 'Automatic pricing sync is not configured.' }, 503);
+    if (cached && Date.now() - Date.parse(cached.checked_at) < 60000) return json(cached.result);
+  }
 
   const spreadsheetId = Deno.env.get(SOURCE_ENV[source]);
   if (!spreadsheetId) return json({ ok: false, message: SOURCE_ENV[source] + ' is not configured.' }, 501);
@@ -252,13 +262,27 @@ Deno.serve(async (req) => {
     return json({ ok: false, message: e instanceof Error ? e.message : 'Google authentication failed.' }, 502);
   }
 
-  const tabs = { ...DEFAULT_TABS[source], ...(payload.tabs || {}) };
+  const tabs = { ...DEFAULT_TABS[source], ...(mode === 'sync' ? {} : payload.tabs || {}) };
 
   let parsed: { lines: NormalizedLine[]; issues: ValidationIssue[] };
   try {
     parsed = await parseSource(source, spreadsheetId, token, tabs);
   } catch (e) {
     return json({ ok: false, message: e instanceof Error ? e.message : 'Failed to read/parse the workbook.' }, 502);
+  }
+
+  if (mode === 'sync') {
+    const eligible = automaticScopes(parsed.lines, parsed.issues);
+    const rows = eligible.lines.map(snapshotRow).sort((a, b) =>
+      JSON.stringify(a).localeCompare(JSON.stringify(b)));
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(rows)));
+    const fingerprint = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    const { data, error } = await admin.rpc('boq_auto_publish', {
+      p_family: source, p_workbook: spreadsheetId, p_rows: rows,
+      p_scopes: eligible.availableScopes, p_fingerprint: fingerprint, p_checked_at: checkedAt,
+    });
+    if (error) return json({ ok: false, message: 'Could not synchronize validated pricing.' }, 503);
+    return json(data);
   }
 
   // Persist drift/validation findings regardless of mode — this is diagnostic metadata, not a
@@ -415,3 +439,4 @@ Deno.serve(async (req) => {
     superseded: activation?.[0]?.superseded_count ?? 0,
   });
 });
+

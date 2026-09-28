@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
@@ -1625,6 +1625,8 @@
                   <div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-top:4px">{{ option.title }}</div>
                   <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px"><span style="background:#EEF3F7;color:#253544;border-radius:999px;padding:4px 8px;font:700 9px Inter,sans-serif">{{ option.equipmentPackageLabel }}</span><span style="background:#F0EDE5;color:#3A4756;border-radius:999px;padding:4px 8px;font:700 9px Inter,sans-serif">{{ option.designLabel }}</span><sc-if value="{{ option.isZeroBilling }}" hint-placeholder-val="{{ false }}"><span style="background:#FBF1DC;color:#8A6A22;border-radius:999px;padding:4px 8px;font:700 9px Inter,sans-serif">0 BILLING TARGET</span></sc-if></div>
                   <div style="font:500 11px/1.5 Inter,sans-serif;color:#667485;margin-top:8px">{{ option.componentSummary }}</div>
+                  <div style="font:600 11px/1.5 Inter,sans-serif;color:#215E45;margin-top:8px">{{ option.pricingSourceLabel }}</div>
+                  <sc-if value="{{ option.sourceUrl }}"><a href="{{ option.sourceUrl }}" target="_blank" rel="noopener noreferrer" style="font-size:11px">View connected Google Sheet</a></sc-if>
                 </div>
                 <div class="option-overview-price" style="text-align:right;min-width:170px">
                   <div style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ option.priceDisplay }}</div>
@@ -2056,6 +2058,12 @@
         <div data-noprint style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;margin-bottom:24px">
           <div style="font:600 10px Inter,sans-serif;color:#B9822A;letter-spacing:.08em;margin-bottom:4px">STEP 4 OF 4</div>
           <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:12px">Review Option</div>
+          <div role="status" aria-live="polite" style="background:#E8F3EC;border-radius:12px;padding:14px;margin-bottom:16px">
+            <strong>{{ activeAltEngineeringBoqStatus }}</strong>
+            <p style="font-size:12px;line-height:1.6">{{ activeAltEngineeringBoqDetail }}</p>
+            <sc-if value="{{ hasActiveAltSource }}"><a href="{{ activeAltSourceUrl }}" target="_blank" rel="noopener noreferrer">View connected Google Sheet</a></sc-if>
+            <button type="button" onClick="{{ onRefreshBoqPricing }}" style="margin-left:12px;padding:6px 10px">Refresh pricing</button>
+          </div>
           <div class="option-review-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:18px"><sc-for list="{{ currentOptionReviewRows }}" as="row" hint-placeholder-count="10"><div style="background:#FAF8F3;border:1px solid rgba(22,35,47,.08);border-radius:10px;padding:11px 13px"><div style="font:600 9px Inter,sans-serif;color:#7B8794;letter-spacing:.04em">{{ row.label }}</div><div style="font:700 11px/1.45 Inter,sans-serif;color:#16232F;margin-top:4px">{{ row.value }}</div></div></sc-for></div>
           <sc-if value="{{ optionEditorIsZeroBilling }}" hint-placeholder-val="{{ false }}"><div style="background:#FBF1DC;border-radius:11px;padding:11px 14px;font:500 10px/1.5 Inter,sans-serif;color:#6B5019;margin-bottom:14px">0 Billing Target is a design objective, not a guarantee of a zero utility bill. Final offset depends on site feasibility, consumption timing, operating conditions and utility rules.</div></sc-if>
           <sc-if value="{{ hasCapacityNotice }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:14px;font:600 11px/1.5 Inter,sans-serif;color:#933333">{{ capacitySelectionNotice }}</div></sc-if>
@@ -3233,6 +3241,7 @@
   window.STEC_GOOGLE_MAPS_API_KEY = window.STEC_GOOGLE_MAPS_API_KEY || '';
 </script>
 <script src="./supabase-client.js"></script>
+<script src="./approved-boq-runtime.js"></script>
 <script src="./data-service.js"></script>
 <script src="./google-maps-loader.js"></script>
 <script type="text/x-dc" data-dc-script>
@@ -3412,6 +3421,8 @@ class Component extends DCLogic {
     // (Supabase not configured, or still loading); [] = loaded, nothing approved anywhere yet.
     // getApprovedMajorComponents() below is the only place this is read.
     approvedBoqLines: null,
+    boqSources: {},
+    boqSyncing: false,
     dbProducts: null,
     // Engineering rate block (app_settings.engineering_config), BOQ anchors
     // (app_settings.boq_anchor_6/10) and cable route rules (cable_rules table) — migrations
@@ -3506,12 +3517,14 @@ class Component extends DCLogic {
     this.projectId = this.loadOrCreateProjectId();
     this.restoreSession();
     this.loadDbConfig();
+    this._boqTimer = setInterval(() => { if (!document.hidden) this.refreshBoqPricing(); }, 60000);
     this.initSupabaseProject();
     this.refreshAdminSession();
     this.subscribeAdminAuth();
     this.initGoogleMaps();
   }
   componentWillUnmount() {
+    clearInterval(this._boqTimer);
     if (this.handleResize) window.removeEventListener('resize', this.handleResize);
     if (this.adminAuthSub) this.adminAuthSub.unsubscribe();
     if (this._previewKeyHandler) document.removeEventListener('keydown', this._previewKeyHandler);
@@ -3549,10 +3562,10 @@ class Component extends DCLogic {
       window.DataService.loadProducts(),
       window.DataService.loadAppSettings(),
       window.DataService.loadCableRules(),
-      window.DataService.loadApprovedBoqMajorComponents(),
+      window.DataService.syncBoqPricing(),
     ]);
     this.setState(s => {
-      const next = { dbRules: rules, dbPricing: pricing, dbProducts: products, dbSettings: settings, dbCableRules: cableRules, approvedBoqLines: approvedBoq };
+      const next = { dbRules: rules, dbPricing: pricing, dbProducts: products, dbSettings: settings, dbCableRules: cableRules, approvedBoqLines: approvedBoq.rows, boqSources: approvedBoq.sources };
       // Seed the commercial/engineering rate defaults (VAT, markup, labor, capacity/peak-sun,
       // wire rates) from Supabase, but ONLY for a brand-new project (_hasSavedSession false) —
       // an already-restored session (in-progress proposal, or an Advanced Settings value the
@@ -3569,6 +3582,33 @@ class Component extends DCLogic {
       return next;
     });
   };
+
+  refreshBoqPricing = async () => {
+    if (this._boqRefresh) return this._boqRefresh;
+    if (!window.DataService || !window.DataService.isConfigured()) return;
+    this.setState({ boqSyncing: true });
+    this._boqRefresh = (async () => {
+      try {
+        const result = await window.DataService.syncBoqPricing();
+        await new Promise(resolve => this.setState({ approvedBoqLines: result.rows, boqSources: result.sources, boqSyncing: false }, resolve));
+      } catch (_) {
+        this.setState({ approvedBoqLines: [], boqSources: {}, boqSyncing: false });
+      }
+    })();
+    try { await this._boqRefresh; } finally { this._boqRefresh = null; }
+  };
+  getSheetSnapshot(family, tier, systemType) {
+    return window.ApprovedBoqRuntime && window.ApprovedBoqRuntime.getScope(this.state.approvedBoqLines, family, tier, systemType);
+  }
+  getBoqSourceDetail(alt) {
+    if (!alt) return '';
+    const family = alt.equipmentPackage === 'huawei' ? 'huawei' : 'standard';
+    const source = (this.state.boqSources || {})[family];
+    const name = family === 'huawei' ? 'Huawei' : 'Solar Solutions Standard';
+    if (!source || !source.ok) return name + ' · Google Sheets · Connection unavailable. Retry pricing sync.';
+    return name + ' · Google Sheets · Last checked: ' + new Date(source.checkedAt).toLocaleString()
+      + ' · Refreshes every 60 seconds. Saved proposal prices stay fixed.';
+  }
 
   // Public project persistence (section 12): mints or resumes a Supabase `projects` row via
   // a long random access_token (never a guessable sequential id), stored in localStorage as
@@ -4212,20 +4252,15 @@ class Component extends DCLogic {
   // must treat that as "not yet approved", never silently fall back to legacy catalog data for a
   // NEW proposal (see validateAlternative's blocking check).
   getApprovedMajorComponents(family, tier) {
-    const rows = this.state.approvedBoqLines;
-    if (!rows || !rows.length) return null;
-    const match = rows.filter(r => r.system_family === family && Number(r.system_kw) === Number(tier));
-    if (!match.length) return null;
-    const byRole = role => match.find(r => r.equipment_role === role || r.item_code === role);
-    const panel = byRole('panel');
-    const inverter = byRole('hybrid_inverter');
-    const battery = byRole('battery');
-    if (!panel || !inverter || !battery) return null; // incomplete snapshot — never propose a partial BOQ
+    const snapshot = this.getSheetSnapshot(family, tier, 'hybrid');
+    const components = window.ApprovedBoqRuntime && window.ApprovedBoqRuntime.getComponents(snapshot);
+    if (!components) return null;
+    const { panel, inverter, battery } = components;
     return {
       panelCount: Number(panel.quantity),
       hybridInverter: { model: inverter.description, qty: Number(inverter.quantity), cost: Number(inverter.unit_cost_material) },
       battery: { model: battery.description, spec: battery.description, unitCost: Number(battery.unit_cost_material), qty: Number(battery.quantity) },
-      approvedVersion: inverter.config_version, approvedAt: inverter.updated_at,
+      approvedVersion: snapshot.versions[0], approvedAt: snapshot.approvedAt,
     };
   }
 
@@ -4290,6 +4325,7 @@ class Component extends DCLogic {
   }
 
   validateConfiguration(tier, pkg) {
+    if (pkg.approvedBoqVersion) return { ok: true, message: '' };
     if (tier !== 3 && tier !== 6 && tier !== 10) return { ok: true, message: '' };
     const v = this.getEffectivePackages()[tier];
     // Inverter QUANTITY is deliberately excluded from this hard-block check — Change 5/6 makes
@@ -4512,7 +4548,7 @@ class Component extends DCLogic {
   computeComponentReconciliation(cfg, pkg, systemType) {
     const isHybrid = systemType === 'hybrid';
     const activeInverter = isHybrid ? pkg.hybridInverter : pkg.gridInverter;
-    const panelAllowance = pkg.panelCount * this.getEffectivePanelUnitCost();
+    const panelAllowance = pkg.panelCount * (pkg.panelUnitCost != null ? pkg.panelUnitCost : this.getEffectivePanelUnitCost());
     const inverterAllowance = activeInverter.cost * activeInverter.qty;
     // On-grid has never carried a battery in buildBoq, so its allowance is 0 and no battery cart
     // can ever be applied to it — the guard is here, not only in the UI.
@@ -4640,8 +4676,58 @@ class Component extends DCLogic {
     return result;
   }
 
+  buildSheetBoq(snapshot, s, cfg, inverterQtyOverride) {
+    const runtime = window.ApprovedBoqRuntime;
+    const equipment = runtime.getComponents(snapshot);
+    if (!equipment) return null;
+    const { panel, inverter, battery } = equipment;
+    const inv = { rating: snapshot.systemKw, model: inverter.description, qty: Number(inverter.quantity), cost: Number(inverter.unit_cost_material) };
+    const pkg = {
+      verified: true, panelCount: Number(panel.quantity), panelTitle: panel.description,
+      panelUnitCost: Number(panel.unit_cost_material), designKwp: Number(panel.quantity) * this.getEffectivePanelWattage() / 1000,
+      hybridInverter: { ...inv }, gridInverter: { ...inv },
+      battery: battery ? { qty: Number(battery.quantity), model: battery.description, spec: battery.description, unitCost: Number(battery.unit_cost_material) } : { qty: 0, unitCost: 0 },
+      recommendedHybridInverterQty: inv.qty, recommendedGridInverterQty: inv.qty,
+      approvedBoqVersion: snapshot.versions[0], approvedBoqAt: snapshot.approvedAt,
+    };
+    const components = this.computeComponentReconciliation(cfg, pkg, snapshot.systemType);
+    let rows = snapshot.rows.map(r => ({ ...r }));
+    const categories = [['panel', components.panelLines], [snapshot.systemType === 'hybrid' ? 'hybrid_inverter' : 'grid_inverter', components.inverterLines], ['battery', components.batteryLines]];
+    for (const [role, cart] of categories) {
+      if (!cart.length || this.cartHasUnpricedLine(cart)) continue;
+      const base = rows.find(r => r.equipment_role === role);
+      if (!base) continue;
+      rows = rows.filter(r => r.equipment_role !== role);
+      rows.push(...cart.map((line, index) => ({ ...base, item_code: role + '-custom-' + index,
+        description: line.model, quantity: this.normalizeCartQty(line.qty), unit_cost_material: Number(line.unitPrice),
+        extended_material: this.normalizeCartQty(line.qty) * Number(line.unitPrice),
+        extended_labor: this.normalizeCartQty(line.qty) * Number(base.unit_cost_labor) })));
+    }
+    if (inverterQtyOverride && !components.inverterCustomized) {
+      const qty = this.normalizeInverterQty(inverterQtyOverride);
+      if (qty) rows = rows.map(r => r.equipment_role === inverter.equipment_role ? { ...r, quantity: qty,
+        extended_material: qty * Number(r.unit_cost_material), extended_labor: qty * Number(r.unit_cost_labor) } : r);
+      if (qty) { pkg.hybridInverter.qty = qty; pkg.gridInverter.qty = qty; }
+    }
+    const excelSections = runtime.buildSections({ ...snapshot, rows });
+    const total = this.roundExcelCurrency(excelSections.reduce((sum, section) => sum + section.subtotal, 0));
+    const byCode = code => (excelSections.find(section => section.code === code) || {}).subtotal || 0;
+    pkg.dcCables = byCode('C'); pkg.acCables = byCode('D');
+    const wiring = this.computeWiringCost(s, pkg, snapshot.systemKw);
+    return { pkg, components, wiring, excelSections, excelAligned: true, verified: true,
+      sheetSnapshot: snapshot, sheetRows: rows, tier: snapshot.systemKw, isHybrid: snapshot.systemType === 'hybrid',
+      vatExclusive: total, vatInclusive: total, finalProposalPrice: total, packageBase: total,
+      qtyMismatch: pkg.hybridInverter.qty !== inv.qty, generalReq: byCode('A1'), protective: byCode('F'), majorComponentsCost: byCode('H') };
+  }
+
   buildBoq(kw, systemType, tier, srcState, inverterQtyOverride, altConfig) {
     const s = srcState || this.state;
+    const sheetFamily = altConfig && altConfig.equipmentPackage === 'huawei' ? 'huawei' : 'standard';
+    const sheetSnapshot = this.getSheetSnapshot(sheetFamily, tier, systemType);
+    if (sheetSnapshot) {
+      const sheetBoq = this.buildSheetBoq(sheetSnapshot, s, altConfig || this.emptyAltConfig(), inverterQtyOverride);
+      if (sheetBoq) return sheetBoq;
+    }
     if (altConfig && (altConfig.equipmentPackage || 'classic') === 'huawei') return this.buildHuaweiBoq(kw, systemType, tier, s);
     const pkg = this.buildCustomPackage(kw, tier, inverterQtyOverride);
     const wiring = this.computeWiringCost(s, pkg, kw);
@@ -5672,20 +5758,13 @@ class Component extends DCLogic {
     if (c.hasUnpricedItem) blocking.push('One or more selected products have no confirmed price. An administrator must set a price in Admin / Engineering before this alternative can be proposed.');
     if (systemType !== 'hybrid' && (cfg.batteries || []).length) blocking.push('Batteries are not supported on an On-Grid system. Remove them or switch this proposal to Hybrid.');
 
-    // Google Sheets is the BOQ source of truth for NEW proposals at a verified tier (3/6/10 kW) —
-    // no silent fallback to legacy catalog data when nothing has been approved yet in
-    // Admin / Engineering. Grid-Tied/On-Grid gets its own message: no Grid-Tied scope can ever be
-    // approved while its inverter model remains engineer-unconfirmed (boq_activate_snapshot_version
-    // refuses it at the database level), so absence there always means "needs engineering", not
-    // "not yet gotten to it". A Hybrid option only reaches here once its family+tier's Major
-    // Components are actually resolved (see buildCustomPackage/buildHuaweiBoq), so this check is
-    // purely "was that resolution the approved Sheet, or the legacy fallback".
-    if ((capacity === 3 || capacity === 6 || capacity === 10)) {
+    if (capacity === 3 || capacity === 6 || capacity === 10) {
       const family = cfg.equipmentPackage === 'huawei' ? 'huawei' : 'standard';
-      if (systemType !== 'hybrid') {
-        blocking.push('Engineering confirmation required — the Grid-Tied inverter model for this system has not yet been confirmed by engineering.');
-      } else if (!this.getApprovedMajorComponents(family, capacity)) {
-        blocking.push('BOQ configuration is not yet approved for this system. An administrator must approve the Google Sheets BOQ snapshot in Admin / Engineering before this option can be proposed.');
+      if (!boq.sheetSnapshot) {
+        const source = (s.boqSources || {})[family];
+        blocking.push(s.boqSyncing ? 'Checking current Google Sheets pricing. Please wait.'
+          : !source || !source.ok ? 'Google Sheets pricing is temporarily unavailable. Retry pricing sync to continue.'
+          : 'The connected Google Sheet does not yet contain a complete, valid priced BOQ for this option. Choose an available configuration or correct the source data.');
       }
     }
 
@@ -5883,7 +5962,7 @@ class Component extends DCLogic {
           lines: section.lines.map(line => ({ ...line }))
         })),
         panelCount: boq.pkg.panelCount, panelWattage: this.getEffectivePanelWattage(),
-        panelTitle: this.PANEL.title, designKwp: boq.pkg.designKwp,
+        panelTitle: boq.pkg.panelTitle || this.PANEL.title, designKwp: boq.pkg.designKwp,
         inverter: { qty: activeInverter.qty, model: activeInverter.model, brand: activeInverter.brand || null, unitCost: activeInverter.cost },
         battery: alt.systemType === 'hybrid'
           ? { qty: boq.pkg.battery.qty, model: boq.pkg.battery.model, spec: boq.pkg.battery.spec, unitCost: boq.pkg.battery.unitCost }
@@ -5894,7 +5973,12 @@ class Component extends DCLogic {
         // getApprovedMajorComponents()), else 'legacy'. Never re-derived later: an approval
         // that happens AFTER this option was saved must not silently change an already-frozen
         // proposal (Sections 6-8 of the BOQ integration requirement).
+        sheetLines: boq.sheetSnapshot ? window.ApprovedBoqRuntime.freezeRows({ ...boq.sheetSnapshot, rows: boq.sheetRows }) : [],
         engineeringBoq: {
+          family: alt.equipmentPackage === 'huawei' ? 'huawei' : 'standard',
+          approvalMode: boq.sheetSnapshot ? 'automatic' : null,
+          sourceWorkbookId: boq.sheetSnapshot ? boq.sheetSnapshot.rows[0].source_workbook_id : null,
+          sourceCheckedAt: ((s.boqSources || {})[alt.equipmentPackage === 'huawei' ? 'huawei' : 'standard'] || {}).checkedAt || null,
           source: boq.pkg && boq.pkg.approvedBoqVersion ? 'google_sheets' : 'legacy',
           version: (boq.pkg && boq.pkg.approvedBoqVersion) || null,
           approvedAt: (boq.pkg && boq.pkg.approvedBoqAt) || null,
@@ -5937,10 +6021,6 @@ class Component extends DCLogic {
       if (s.optionEditorOpen) return { capacitySelectionNotice: 'Save or cancel the option currently being edited before saving the proposal selection.' };
       if (!options.length) return { capacitySelectionNotice: 'Add and save at least one proposal option first.' };
       if (options.length > this.MAX_PROPOSAL_ALTERNATIVES) return { capacitySelectionNotice: 'You can save at most ' + this.MAX_PROPOSAL_ALTERNATIVES + ' proposal options.' };
-      for (const option of options) {
-        const rebuilt = this.buildAlternative(option.systemType, option.capacity, this.stateForSavedAlternative(option, s));
-        if (rebuilt.validation.hasBlocking) return { capacitySelectionNotice: 'Proposal option "' + option.label + '" cannot be saved yet: ' + rebuilt.validation.blocking[0] };
-      }
       const savedAlternatives = JSON.parse(JSON.stringify(options));
       const next = { ...s, savedAlternatives };
       const uniqueTypes = [...new Set(options.map(o => o.systemType))];
@@ -5966,6 +6046,12 @@ class Component extends DCLogic {
     const payload = (s.savedAlternatives || []).map(a => ({
       systemType: a.systemType,
       equipmentPackage: a.equipmentPackage || 'classic',
+      systemFamily: (a.boq.engineeringBoq || {}).family,
+      boqSource: (a.boq.engineeringBoq || {}).source,
+      boqSnapshotVersion: (a.boq.engineeringBoq || {}).version,
+      boqSnapshotApprovedAt: (a.boq.engineeringBoq || {}).approvedAt,
+      boqLines: a.boq.sheetLines || [],
+      boqPayload: a.boq,
       capacity: String(a.capacity),
       capacityKw: a.capacityKw,
       isRecommendedCapacity: !!a.isRecommendedCapacity,
@@ -6242,11 +6328,12 @@ class Component extends DCLogic {
     const saved = s.savedAlternatives || [];
     if (!saved.length) return { ok: false, message: 'No proposal selection has been saved yet. Choose a system type and up to ' + this.MAX_PROPOSAL_ALTERNATIVES_WORD + ' capacities in System Configuration, then press Save Proposal Selection.' };
     if (saved.length > this.MAX_PROPOSAL_ALTERNATIVES) return { ok: false, message: 'More than ' + this.MAX_PROPOSAL_ALTERNATIVES_WORD + ' proposal alternatives are saved. Remove one in System Configuration and save again.' };
-    // Rebuilt live so a price that became unconfirmed, or an admin catalog change, is caught at
-    // generate time rather than shipped into a client document.
+    // Validate the saved contract, not today's sheet. An approved saved quote is immutable.
     for (const a of saved) {
-      const built = this.buildAlternative(a.systemType, a.capacity, this.stateForSavedAlternative(a, s));
-      if (built.validation.hasBlocking) return { ok: false, message: 'Proposal option "' + built.label + '" cannot be generated: ' + built.validation.blocking[0] };
+      if (!a.boq || !a.boq.engineeringBoq || !a.boq.engineeringBoq.version || !a.boq.sheetLines || !a.boq.sheetLines.length
+        || !a.pricing || !(a.pricing.finalProposalPrice > 0)) {
+        return { ok: false, message: 'Reopen and save this option using the current Google Sheets pricing.' };
+      }
     }
     if (s.savedSignature && s.savedSignature !== this.currentSelectionSignature(s)) {
       return { ok: false, message: 'System Configuration has unsaved changes. Press Update Saved Selection to apply them, or the generated proposal will not match what you see.' };
@@ -6354,6 +6441,12 @@ class Component extends DCLogic {
       optionIndex: i + 1,
       systemType: a.systemType,
       equipmentPackage: a.equipmentPackage || 'classic',
+      systemFamily: (a.boq.engineeringBoq || {}).family,
+      boqSource: (a.boq.engineeringBoq || {}).source,
+      boqSnapshotVersion: (a.boq.engineeringBoq || {}).version,
+      boqSnapshotApprovedAt: (a.boq.engineeringBoq || {}).approvedAt,
+      boqLines: a.boq.sheetLines || [],
+      boqPayload: a.boq,
       capacity: a.capacity,
       kw: a.capacityKw,
       isRecommendedCapacity: !!a.isRecommendedCapacity,
@@ -6911,7 +7004,11 @@ class Component extends DCLogic {
       selectedCapacities: []
     };
   }, this.pushSavedAlternatives);
-  saveCurrentOption = () => {
+  saveCurrentOption = async () => {
+    if (this._savingOption) return;
+    this._savingOption = true;
+    await this.refreshBoqPricing();
+    this._savingOption = false;
     this.setState(s => {
       const draft = s.optionDraft || {};
       if (!draft.systemType || draft.capacity == null) return { capacitySelectionNotice: 'Complete the system type and capacity steps before saving.' };
@@ -6926,11 +7023,16 @@ class Component extends DCLogic {
       else configuredOptions.push(frozen);
       return {
         configuredOptions,
+        savedAlternatives: JSON.parse(JSON.stringify(configuredOptions)),
+        savedSelectionAt: Date.now(),
+        savedSignature: this.currentSelectionSignature({ ...s, configuredOptions }),
+        savedSystemType: configuredOptions.every(o => o.systemType === configuredOptions[0].systemType) ? configuredOptions[0].systemType : 'mixed',
+        activeStep: 'recommendation',
         optionEditorOpen: false, optionEditorStep: 1, editingOptionIndex: null,
         optionDraft: { systemType: '', capacity: null, equipmentPackage: 'classic' }, selectedCapacities: [],
         activeAltKey: '', capacitySelectionNotice: '', catalogSearch: '', mobileCartOpen: false
       };
-    });
+    }, this.pushSavedAlternatives);
   };
 
   // Shared projection used by Energy Profile and the later recommendation flow. Capacity,
@@ -8611,7 +8713,7 @@ class Component extends DCLogic {
       onOptionEditorBack: this.optionEditorBack,
       onOptionEditorNext: this.optionEditorNext,
       onSaveCurrentOption: this.saveCurrentOption,
-      saveCurrentOptionLabel: Number.isInteger(s.editingOptionIndex) ? 'Update Option' : 'Save Option',
+      saveCurrentOptionLabel: s.boqSyncing ? 'Checking pricing…' : 'Save & Continue to Proposal',
       showAddRecommendedOption: solarRecommendation.status !== 'insufficient',
       proposalRecommendationText: solarRecommendation.status === 'insufficient'
         ? 'Complete the Energy Profile to receive a recommended option.'
@@ -8623,6 +8725,8 @@ class Component extends DCLogic {
         const capLabel = a.capacity === 'zero_billing' ? '0 Billing Target · ' + this.num(a.capacityKw, a.capacityKw % 1 === 0 ? 0 : 1) + ' kW' : (a.capacity === 'custom' ? this.num(a.capacityKw, a.capacityKw % 1 === 0 ? 0 : 1) + ' kW Custom' : a.capacity + ' kW');
         return {
           optionLabel: 'OPTION ' + (index + 1),
+          pricingSourceLabel: a.boq && a.boq.engineeringBoq && a.boq.engineeringBoq.approvalMode === 'automatic' ? 'Automatically approved · Google Sheets · Price saved with this option' : 'Saved option',
+          sourceUrl: a.boq && a.boq.engineeringBoq && /^[A-Za-z0-9_-]+$/.test(a.boq.engineeringBoq.sourceWorkbookId || '') ? 'https://docs.google.com/spreadsheets/d/' + a.boq.engineeringBoq.sourceWorkbookId + '/edit' : '',
           title: capLabel + ' · ' + (a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid'),
           equipmentPackageLabel: (a.equipmentPackage || 'classic') === 'huawei' ? 'Huawei Integrated' : 'Solar Solutions Standard',
           designLabel: a.configurationMode === 'custom' ? 'CUSTOMIZED' : 'RECOMMENDED DESIGN',
@@ -8798,10 +8902,14 @@ class Component extends DCLogic {
       // ids/DB rows, just whether this option's Major Components came from the Google-Sheets-
       // approved BOQ or (for a scope not yet approved) is blocked from proposing at all — see
       // getApprovedMajorComponents()/validateAlternative()'s "not yet approved" check.
-      activeAltEngineeringBoqStatus: !activeAlt ? '' : (activeAlt.boq.pkg && activeAlt.boq.pkg.approvedBoqVersion ? '✓ Approved' : (activeAlt.systemType === 'hybrid' ? 'Pending Approval' : 'Engineering Confirmation Required')),
-      activeAltEngineeringBoqDetail: !activeAlt ? '' : (activeAlt.boq.pkg && activeAlt.boq.pkg.approvedBoqVersion
-        ? 'BOQ Source: Google Sheets · Snapshot: Current Engineering Version'
-        : (activeAlt.systemType === 'hybrid' ? 'BOQ Source: Google Sheets — awaiting admin approval' : 'Grid-Tied inverter model not yet confirmed')),
+      activeAltEngineeringBoqStatus: !activeAlt ? '' : (activeAlt.boq.sheetSnapshot ? '✓ Automatically approved' : (s.boqSyncing ? 'Checking pricing…' : 'Pricing unavailable')),
+      activeAltEngineeringBoqDetail: this.getBoqSourceDetail(activeAlt),
+      activeAltSourceUrl: (() => {
+        const source = (s.boqSources || {})[activeAlt && activeAlt.equipmentPackage === 'huawei' ? 'huawei' : 'standard'];
+        return source && /^[A-Za-z0-9_-]+$/.test(source.spreadsheetId || '') ? 'https://docs.google.com/spreadsheets/d/' + source.spreadsheetId + '/edit' : '';
+      })(),
+      hasActiveAltSource: !!((s.boqSources || {})[activeAlt && activeAlt.equipmentPackage === 'huawei' ? 'huawei' : 'standard'] || {}).spreadsheetId,
+      onRefreshBoqPricing: this.refreshBoqPricing,
       activeAltEngineeringBoqBadgeStyle: 'font:700 10px Inter,sans-serif;padding:3px 9px;border-radius:999px;' + (activeAlt && activeAlt.boq.pkg && activeAlt.boq.pkg.approvedBoqVersion ? 'background:#E8F3EC;color:#215E45' : 'background:#FBF1DC;color:#8A6A22'),
       // The Recommended Design summary always prices that alternative's OWN recommended package,
       // independent of any cart the client may have built.
@@ -9528,3 +9636,4 @@ class Component extends DCLogic {
 </script>
 </body>
 </html>
+

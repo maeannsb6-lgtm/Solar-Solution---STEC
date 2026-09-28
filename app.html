@@ -1626,7 +1626,6 @@
                   <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px"><span style="background:#EEF3F7;color:#253544;border-radius:999px;padding:4px 8px;font:700 9px Inter,sans-serif">{{ option.equipmentPackageLabel }}</span><span style="background:#F0EDE5;color:#3A4756;border-radius:999px;padding:4px 8px;font:700 9px Inter,sans-serif">{{ option.designLabel }}</span><sc-if value="{{ option.isZeroBilling }}" hint-placeholder-val="{{ false }}"><span style="background:#FBF1DC;color:#8A6A22;border-radius:999px;padding:4px 8px;font:700 9px Inter,sans-serif">0 BILLING TARGET</span></sc-if></div>
                   <div style="font:500 11px/1.5 Inter,sans-serif;color:#667485;margin-top:8px">{{ option.componentSummary }}</div>
                   <div style="font:600 11px/1.5 Inter,sans-serif;color:#215E45;margin-top:8px">{{ option.pricingSourceLabel }}</div>
-                  <sc-if value="{{ option.sourceUrl }}"><a href="{{ option.sourceUrl }}" target="_blank" rel="noopener noreferrer" style="font-size:11px">View connected Google Sheet</a></sc-if>
                 </div>
                 <div class="option-overview-price" style="text-align:right;min-width:170px">
                   <div style="font:800 18px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ option.priceDisplay }}</div>
@@ -2061,8 +2060,6 @@
           <div role="status" aria-live="polite" style="background:#E8F3EC;border-radius:12px;padding:14px;margin-bottom:16px">
             <strong>{{ activeAltEngineeringBoqStatus }}</strong>
             <p style="font-size:12px;line-height:1.6">{{ activeAltEngineeringBoqDetail }}</p>
-            <sc-if value="{{ hasActiveAltSource }}"><a href="{{ activeAltSourceUrl }}" target="_blank" rel="noopener noreferrer">View connected Google Sheet</a></sc-if>
-            <button type="button" onClick="{{ onRefreshBoqPricing }}" style="margin-left:12px;padding:6px 10px">Refresh pricing</button>
           </div>
           <div class="option-review-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:18px"><sc-for list="{{ currentOptionReviewRows }}" as="row" hint-placeholder-count="10"><div style="background:#FAF8F3;border:1px solid rgba(22,35,47,.08);border-radius:10px;padding:11px 13px"><div style="font:600 9px Inter,sans-serif;color:#7B8794;letter-spacing:.04em">{{ row.label }}</div><div style="font:700 11px/1.45 Inter,sans-serif;color:#16232F;margin-top:4px">{{ row.value }}</div></div></sc-for></div>
           <sc-if value="{{ optionEditorIsZeroBilling }}" hint-placeholder-val="{{ false }}"><div style="background:#FBF1DC;border-radius:11px;padding:11px 14px;font:500 10px/1.5 Inter,sans-serif;color:#6B5019;margin-bottom:14px">0 Billing Target is a design objective, not a guarantee of a zero utility bill. Final offset depends on site feasibility, consumption timing, operating conditions and utility rules.</div></sc-if>
@@ -3605,9 +3602,8 @@ class Component extends DCLogic {
     const family = alt.equipmentPackage === 'huawei' ? 'huawei' : 'standard';
     const source = (this.state.boqSources || {})[family];
     const name = family === 'huawei' ? 'Huawei' : 'Solar Solutions Standard';
-    if (!source || !source.ok) return name + ' · Google Sheets · Connection unavailable. Retry pricing sync.';
-    return name + ' · Google Sheets · Last checked: ' + new Date(source.checkedAt).toLocaleString()
-      + ' · Refreshes every 60 seconds. Saved proposal prices stay fixed.';
+    if (!source || !source.ok) return name + ' · Pricing status is being checked automatically. Current company pricing remains available.';
+    return name + ' · Pricing checked automatically · Saved proposal prices stay fixed.';
   }
 
   // Public project persistence (section 12): mints or resumes a Supabase `projects` row via
@@ -5762,9 +5758,9 @@ class Component extends DCLogic {
       const family = cfg.equipmentPackage === 'huawei' ? 'huawei' : 'standard';
       if (!boq.sheetSnapshot) {
         const source = (s.boqSources || {})[family];
-        warnings.push(s.boqSyncing ? 'Google Sheets pricing is still being checked; the current company pricing will be used for this option.'
-          : !source || !source.ok ? 'Google Sheets pricing is temporarily unavailable; the current company pricing will be used for this option and can be refreshed later.'
-          : 'The connected Google Sheet does not yet contain a complete priced BOQ for this option; the current company pricing will be used until the source is complete.');
+        warnings.push(s.boqSyncing ? 'Pricing is being checked automatically; the current company pricing will be used for this option.'
+          : !source || !source.ok ? 'Pricing is temporarily unavailable; the current company pricing will be used for this option.'
+          : 'The current company pricing will be used until the latest pricing data is complete.');
       }
     }
 
@@ -8908,7 +8904,6 @@ class Component extends DCLogic {
         return source && /^[A-Za-z0-9_-]+$/.test(source.spreadsheetId || '') ? 'https://docs.google.com/spreadsheets/d/' + source.spreadsheetId + '/edit' : '';
       })(),
       hasActiveAltSource: !!((s.boqSources || {})[activeAlt && activeAlt.equipmentPackage === 'huawei' ? 'huawei' : 'standard'] || {}).spreadsheetId,
-      onRefreshBoqPricing: this.refreshBoqPricing,
       activeAltEngineeringBoqBadgeStyle: 'font:700 10px Inter,sans-serif;padding:3px 9px;border-radius:999px;' + (activeAlt && activeAlt.boq.pkg && activeAlt.boq.pkg.approvedBoqVersion ? 'background:#E8F3EC;color:#215E45' : 'background:#FBF1DC;color:#8A6A22'),
       // The Recommended Design summary always prices that alternative's OWN recommended package,
       // independent of any cart the client may have built.

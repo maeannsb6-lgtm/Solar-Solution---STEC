@@ -5,7 +5,7 @@
   "cleanUrls": false,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/", "destination": "/index.html" }
+    { "source": "/", "destination": "/Solar%20Proposal%20Generator.dc.html" }
   ],
   "headers": [
     {

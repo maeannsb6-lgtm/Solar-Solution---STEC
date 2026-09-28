@@ -46,6 +46,19 @@
     if (error) { console.warn('[DataService] loadCableRules failed', error.message); return null; }
     return data;
   }
+  // Client-facing read of the APPROVED (Google-Sheets-sourced) Major Components BOQ — Section H
+  // only (panel/inverter/battery model+qty+cost), Hybrid only, for both families at once. RLS
+  // (migration 0030) scopes this to active=true rows only, the same "anon may read active rows"
+  // pattern as every other function in this block. Absence of a row for a given
+  // (system_family, system_kw) is the normal, expected "not yet approved" state — the caller
+  // decides what that means (block the option), this function never guesses or falls back.
+  async function loadApprovedBoqLines() {
+    if (!configured()) return null;
+    const { data, error } = await client().from('boq_approved_lines').select('*')
+      .eq('active', true);
+    if (error) { console.warn('[DataService] loadApprovedBoqLines failed', error.message); return null; }
+    return data;
+  }
   // Aggregate fingerprint of the live engineering configuration (migration 0018), stamped into
   // a proposal at generation time so an old proposal's frozen snapshot can be explained later —
   // never read back to recompute a price.
@@ -314,6 +327,53 @@
     return { ok: true, data };
   }
 
+  // ---------------------------------------------------------------------
+  // Dual-sheet BOQ adapter (Engineering Control Center -> BOQ Snapshots tab, Phase 1D). Calls the
+  // boq-adapter Edge Function with the admin's own session, same pattern as sheetsSyncInvoke
+  // above — no Google credential and no service-role key ever reach the browser. See
+  // supabase/functions/boq-adapter/index.ts for the preview/approve contract. This function is a
+  // NEW, separate Edge Function — it does not share code or state with sheets-sync/sheets-webhook,
+  // and the existing Engineering Master Sheet integration those two power is untouched by it.
+  // ---------------------------------------------------------------------
+  async function boqAdapterInvoke(body) {
+    if (!configured()) return { ok: false, message: 'Supabase is not configured.' };
+    const { data, error } = await client().functions.invoke('boq-adapter', { body });
+    if (error) return { ok: false, message: (data && data.message) || error.message || 'The BOQ adapter is unavailable.' };
+    return data || { ok: false, message: 'No response from the BOQ adapter.' };
+  }
+  // source: 'standard' | 'huawei'. mode=preview is read-only — writes nothing to
+  // boq_approved_lines/boq_snapshot_versions (see index.ts's own guard + boq-adapter tests).
+  const boqAdapterPreview = (source) => boqAdapterInvoke({ source, mode: 'preview' });
+  // decisions: [{ systemKw, systemType, section, itemCode, resolution }]. Refused (blocked) lines
+  // — unresolved critical validation issues, unconfirmed Grid-Tied models — are reported back in
+  // the response's `refused` array rather than silently skipped.
+  const boqAdapterApprove = (source, decisions, label) => boqAdapterInvoke({ source, mode: 'approve', decisions: decisions || [], label });
+
+  async function adminListBoqValidationIssues(source, limit) {
+    if (!configured()) return { ok: false, data: [] };
+    const { data, error } = await client().from('boq_validation_issues').select('*')
+      .eq('system_family', source).neq('review_status', 'resolved')
+      .order('severity', { ascending: false }).limit(limit || 100);
+    if (error) return { ok: false, error: error.message, data: [] };
+    return { ok: true, data };
+  }
+
+  async function adminListBoqSnapshotVersions(source, limit) {
+    if (!configured()) return { ok: false, data: [] };
+    const { data, error } = await client().from('boq_snapshot_versions').select('*')
+      .eq('system_family', source).order('approved_at', { ascending: false }).limit(limit || 5);
+    if (error) return { ok: false, error: error.message, data: [] };
+    return { ok: true, data };
+  }
+
+  async function adminBoqApprovedLineCount(source) {
+    if (!configured()) return { ok: false, count: 0 };
+    const { count, error } = await client().from('boq_approved_lines').select('id', { count: 'exact', head: true })
+      .eq('system_family', source).eq('active', true);
+    if (error) return { ok: false, error: error.message, count: 0 };
+    return { ok: true, count: count || 0 };
+  }
+
   async function adminListAuditLogs(limit) {
     if (!configured()) return { ok: false, data: [] };
     const { data, error } = await client().from('audit_logs').select('*').order('created_at', { ascending: false }).limit(limit || 100);
@@ -342,12 +402,13 @@
   window.DataService = {
     isConfigured: configured,
     loadCalculationRules, loadPricingPackages, loadProducts, loadAppSettings, loadCableRules,
-    getEngineeringConfigVersion,
+    getEngineeringConfigVersion, loadApprovedBoqLines,
     ensureProject, saveProgress, finalizeProject, saveProposalAlternatives,
     uploadProjectFile, uploadProposalPdf, uploadExcelImportFile,
     finalizeProposal, recordProposalPdf, sendProposalEmail, askAssistant, fetchAssistantHistory,
     adminSignIn, adminSignOut, getAdminSession, onAdminAuthStateChange,
     adminRules, adminPricing, adminProducts, adminCableRules, adminListAuditLogs, adminImportRows,
     sheetsSyncStatus, sheetsSyncPreview, sheetsSyncApply, adminListSheetSyncChanges,
+    boqAdapterPreview, boqAdapterApprove, adminListBoqValidationIssues, adminListBoqSnapshotVersions, adminBoqApprovedLineCount,
   };
 })();

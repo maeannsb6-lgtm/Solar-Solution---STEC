@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar Solutions — Site Model</title>
+<style>
+  :root{
+    --ink:#191b1e; --ink2:#585e66; --ink3:#8d949c;
+    --line:#e0e1e3; --surface:#fff; --page:#efedea;
+    --solar:#e0912f; --grid:#5f7d99; --batt:#3f9c94; --flag:#b8842f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font:15px/1.5 "Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+       background:var(--page);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden}
+  .shell{display:grid;grid-template-columns:1fr 392px;height:100vh}
+  .stage{position:relative;overflow:hidden;background:#cfd8e0}
+  canvas{display:block;width:100%;height:100%}
+
+  .chip{position:absolute;left:22px;bottom:22px;font-size:11px;color:var(--ink2);
+        background:rgba(255,255,255,.8);backdrop-filter:blur(8px);border:1px solid rgba(0,0,0,.08);
+        border-radius:3px;padding:5px 9px;z-index:4}
+
+  /* narrative lower-third */
+  .beat{position:absolute;left:0;right:0;bottom:64px;display:flex;justify-content:center;pointer-events:none;z-index:5}
+  .beat .inner{max-width:600px;padding:0 28px;text-align:center;
+    opacity:0;transform:translateY(10px);transition:opacity .55s ease,transform .55s ease}
+  .beat.on .inner{opacity:1;transform:none}
+  .beat .k{font-size:11px;letter-spacing:.12em;color:rgba(30,34,38,.55);margin-bottom:7px}
+  .beat .t{font-size:23px;line-height:1.32;font-weight:400;color:#15181b;
+    text-shadow:0 1px 22px rgba(255,255,255,.85),0 1px 4px rgba(255,255,255,.9)}
+  .beat.dark .k{color:rgba(235,240,246,.6)}
+  .beat.dark .t{color:#f2f5f8;text-shadow:0 1px 24px rgba(0,0,0,.6)}
+
+  /* chapter ribbon */
+  .ribbon{position:absolute;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;
+    gap:2px;padding:0 22px;z-index:6;
+    background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.72) 55%)}
+  .ribbon button{flex:1;font:inherit;font-size:10.5px;letter-spacing:.03em;color:var(--ink2);
+    background:none;border:0;border-top:2px solid rgba(0,0,0,.13);padding:9px 2px 0;cursor:pointer;
+    text-align:left;transition:color .3s,border-color .3s}
+  .ribbon button:hover{color:var(--ink)}
+  .ribbon button.done{border-top-color:rgba(224,145,47,.55)}
+  .ribbon button[aria-current="step"]{color:var(--ink);border-top-color:var(--ink);font-weight:600}
+  .ribbon button:focus-visible{outline:2px solid var(--grid);outline-offset:2px}
+
+  .pin{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:4;
+    font-size:11px;white-space:nowrap;background:rgba(255,255,255,.93);
+    border:1px solid rgba(0,0,0,.1);border-radius:3px;padding:3px 8px;
+    opacity:0;transition:opacity .4s;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .pin.on{opacity:1}
+  .pin.warn{border-color:var(--flag);color:#7c5714;background:rgba(255,251,244,.95)}
+  .pin.lead{border-color:rgba(0,0,0,.16);font-weight:600}
+
+  .orbit{position:absolute;right:20px;bottom:64px;z-index:7;display:flex;gap:6px}
+  .orbit button{font:inherit;font-size:11.5px;color:var(--ink2);cursor:pointer;
+    background:rgba(255,255,255,.82);backdrop-filter:blur(8px);
+    border:1px solid rgba(0,0,0,.1);border-radius:3px;padding:6px 11px}
+  .orbit button:hover{color:var(--ink)}
+  .orbit button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .stage{cursor:grab} .stage.drag{cursor:grabbing}
+  .hintdrag{position:absolute;right:20px;bottom:98px;z-index:7;font-size:11px;color:var(--ink2);
+    background:rgba(255,255,255,.7);border-radius:3px;padding:4px 9px;
+    opacity:0;transition:opacity .5s} .hintdrag.on{opacity:1}
+
+  .panel{background:var(--surface);border-left:1px solid var(--line);overflow-y:auto}
+  .head{padding:19px 24px 15px;border-bottom:1px solid var(--line);display:flex;
+        justify-content:space-between;align-items:flex-start}
+  .head .brand{font-size:13px;font-weight:600;letter-spacing:.05em}
+  .head .sub{font-size:11.5px;color:var(--ink3);margin-top:2px}
+  .head button{font:inherit;font-size:11.5px;border:1px solid var(--line);background:#fff;
+    border-radius:3px;padding:4px 9px;cursor:pointer;color:var(--ink2)}
+
+  .body{padding:22px 24px 44px}
+  .body h3{font-size:17px;margin-bottom:5px;letter-spacing:-.01em}
+  .body .lead{font-size:13.5px;color:var(--ink2);margin-bottom:20px}
+
+  .field{margin-bottom:17px}
+  .field label{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:6px}
+  .field .val{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
+  select{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);
+    border-radius:3px;background:#fff;width:100%}
+  input[type=range]{width:100%;accent-color:var(--ink)}
+
+  .seg{display:flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  .seg button{flex:1;font:inherit;font-size:12.5px;padding:7px 3px;border:0;background:#fff;
+    color:var(--ink2);cursor:pointer;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+  .card{border:1px solid var(--line);border-radius:4px;padding:14px;margin-bottom:10px;cursor:default}
+  .card.pick{cursor:pointer}
+  .card.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .card .t{font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .card .d{font-size:12.5px;color:var(--ink2);margin-top:4px}
+  .lnk{margin-top:10px;font:inherit;font-size:12.5px;background:none;border:0;padding:0;
+    color:var(--grid);text-decoration:underline;cursor:pointer}
+  .badge{font-size:10px;font-weight:500;color:var(--ink2);border:1px solid var(--line);
+    border-radius:2px;padding:1px 5px;white-space:nowrap}
+
+  .mirror{border:1px solid var(--line);border-radius:4px;padding:14px;background:#fbfaf9;margin-top:4px}
+  .mirror h4{font-size:11px;letter-spacing:.06em;color:var(--ink3);margin-bottom:9px;font-weight:600}
+  .mirror dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:13px}
+  .mirror dt{color:var(--ink2)} .mirror dd{font-variant-numeric:tabular-nums}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
+
+  .notice{border:1px solid var(--flag);background:#fdf8ef;border-radius:4px;padding:11px 13px;
+    font-size:13px;margin-bottom:16px;color:#6f4f11}
+  .note{font-size:12.5px;color:var(--ink3);margin-top:16px}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .metrics div{background:#fff;padding:12px 14px}
+  .metrics .k{font-size:11px;color:var(--ink3)}
+  .metrics .v{font-size:19px;margin-top:2px;font-variant-numeric:tabular-nums}
+  .nav{display:flex;gap:8px;margin-top:26px}
+  .nav button{flex:1;font:inherit;font-size:13.5px;padding:9px 14px;border-radius:3px;cursor:pointer;
+    border:1px solid var(--ink);background:var(--ink);color:#fff}
+  .nav button.ghost{background:#fff;color:var(--ink)}
+  .nav button:disabled{opacity:.35;cursor:default}
+  @media(max-width:920px){.shell{grid-template-columns:1fr;grid-template-rows:44vh 1fr}
+    .panel{border-left:0;border-top:1px solid var(--line)}.beat{bottom:58px}.beat .t{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="stage" id="stage">
+    <canvas id="c"></canvas>
+    <div class="chip">Representative visualisation</div>
+    <div class="pin warn" id="pinRoof">Engineering review suggested</div>
+    <div class="pin warn" id="pinGrid">Grid unavailable</div>
+    <div class="pin lead" id="pinCrit">Critical loads</div>
+    <div class="pin" id="pinInv">Inverter</div>
+    <div class="pin" id="pinBat">Battery</div>
+    <div class="pin" id="pinMet">Utility meter</div>
+    <div class="pin" id="pinArr">Solar array</div>
+    <div class="beat" id="beat"><div class="inner"><div class="k" id="beatK"></div><div class="t" id="beatT"></div></div></div>
+    <div class="hintdrag" id="hintDrag">Drag to look around</div>
+    <div class="orbit">
+      <button id="btnSpin" aria-pressed="true">Auto-orbit</button>
+      <button id="btn360">360° tour</button>
+    </div>
+    <nav class="ribbon" id="ribbon"></nav>
+  </div>
+  <div class="panel">
+    <div class="head">
+      <div><div class="brand">Solar Solutions</div><div class="sub">Site Model · interactive concept</div></div>
+      <button id="replay">Replay scene</button>
+    </div>
+    <div class="body" id="body"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   SolarSceneController — no framework dependency. Public API: applyState()
+   ══════════════════════════════════════════════════════════════════════ */
+
+const S = {
+  stage:'client', propertyType:'residential',
+  roofAreaSqm:56, roofType:'longspan', roofAge:8,
+  systemType:'hybrid', capacityKw:6, panelCount:11,
+  arrayPresent:false, inverterPresent:false, batteryPresent:true,
+  timeOfDay:'day', gridStatus:'available', criticalLoadW:1200,
+  consumptionNorm:.5, roofFocus:false, xray:false
+};
+const PANEL_W=580, MAX_PANELS=80;
+const panelCount = kw => Math.ceil(kw*1000/PANEL_W);
+
+/* ── tween registry: one RAF loop drives everything ─────────────────── */
+const tweens=[]; const easeOut=t=>1-Math.pow(2,-10*t);
+function tween(o,p,to,dur,cb){
+  for(let i=tweens.length-1;i>=0;i--) if(tweens[i].o===o&&tweens[i].p===p) tweens.splice(i,1);
+  if(dur<=0){o[p]=to; if(cb)cb(); return;}
+  tweens.push({o,p,from:o[p],to,dur,t:0,cb});
+}
+const tv=(v,x,y,z,d)=>{tween(v,'x',x,d);tween(v,'y',y,d);tween(v,'z',z,d);};
+function tc(col,hex,d){const t=new THREE.Color(hex);tween(col,'r',t.r,d);tween(col,'g',t.g,d);tween(col,'b',t.b,d);}
+function stepTweens(dt){
+  for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];w.t+=dt;
+    const k=Math.min(1,w.t/w.dur);w.o[w.p]=w.from+(w.to-w.from)*easeOut(k);
+    if(k>=1){w.o[w.p]=w.to;if(w.cb)w.cb();tweens.splice(i,1);}}
+}
+
+/* ── renderer ──────────────────────────────────────────────────────── */
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0xcfd8e0,70,190);
+const camera=new THREE.PerspectiveCamera(35,1,.5,600);
+
+/* ── sky dome ──────────────────────────────────────────────────────── */
+const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
+  uniforms:{top:{value:new THREE.Color(0x7ba7cf)},bot:{value:new THREE.Color(0xe6ebef)},
+            hz:{value:new THREE.Color(0xf3f1ec)}},
+  vertexShader:`varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform vec3 top,bot,hz;varying vec3 p;
+    void main(){float h=normalize(p).y;
+      vec3 c=mix(hz,top,smoothstep(0.0,0.55,h));
+      c=mix(bot,c,smoothstep(-0.30,0.03,h));
+      gl_FragColor=vec4(c,1.);}`});
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(300,32,20),skyMat));
+
+/* ── lights ────────────────────────────────────────────────────────── */
+const sun=new THREE.DirectionalLight(0xfff2dc,1.05);
+sun.position.set(20,26,16); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-0.0006;
+const d=34; Object.assign(sun.shadow.camera,{left:-d,right:d,top:d,bottom:-d,near:1,far:110});
+scene.add(sun,sun.target);
+const hemi=new THREE.HemisphereLight(0xdce9f5,0xcdc6ba,.5); scene.add(hemi);
+const rim=new THREE.DirectionalLight(0xcfe0f0,.25); rim.position.set(-18,12,-14); scene.add(rim);
+const streetLamp=new THREE.PointLight(0xffd9a0,0,26,2); streetLamp.position.set(-15,9.6,7); scene.add(streetLamp);
+
+/* sun disc sprite */
+function glowTex(inner,outer){
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,inner);g.addColorStop(.35,outer);g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);
+}
+const sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({
+  map:glowTex('rgba(255,250,235,.95)','rgba(255,214,150,.35)'),
+  transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+sunSprite.scale.set(26,26,1); scene.add(sunSprite);
+
+/* drifting clouds — slow ambient life so the sky is never static */
+const cloudTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=128;
+  const x=c.getContext('2d');
+  for(let i=0;i<26;i++){const r=18+Math.random()*32,px=30+Math.random()*196,py=48+Math.random()*40;
+    const g=x.createRadialGradient(px,py,0,px,py,r);
+    g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill();}
+  return new THREE.CanvasTexture(c);})();
+const clouds=[];
+for(let i=0;i<7;i++){
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,transparent:true,
+    depthWrite:false,opacity:.5}));
+  const sc=45+Math.random()*55;
+  s.scale.set(sc,sc*.45,1);
+  s.position.set(-160+Math.random()*320,52+Math.random()*46,-90-Math.random()*90);
+  s.userData.v=1.1+Math.random()*1.6; clouds.push(s); scene.add(s);
+}
+
+/* ── materials (shared; never allocated in the loop) ────────────────── */
+const mk=(c,r,m,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m||0},o));
+const M={
+  render:  mk(0xe2ddd4,.92), render2: mk(0xcfc8bc,.92), render3: mk(0xd8cfc0,.9),
+  trim:    mk(0xf2efe9,.7),  dark:    mk(0x6f757c,.7),
+  concrete:mk(0xbdb7ac,.96), pave:    mk(0xc6c1b8,.95), road:mk(0x8d8b88,.98),
+  grass:   mk(0x9aa885,.98), soil:    mk(0xa89c8a,1),
+  metalRoof:mk(0x8a949c,.42,.55), seamRoof:mk(0x9ba5ac,.3,.7),
+  tileRoof:mk(0xa05a45,.82), deckRoof:mk(0xb2ada4,.95),
+  glass:   new THREE.MeshStandardMaterial({color:0x2e3a45,roughness:.12,metalness:.35,
+             emissive:0xffc98a,emissiveIntensity:0}),
+  glassC:  new THREE.MeshStandardMaterial({color:0x2e3a45,roughness:.12,metalness:.35,
+             emissive:0xffc98a,emissiveIntensity:0}),
+  mull:    mk(0x9aa0a6,.55,.3),
+  panelGlass:new THREE.MeshStandardMaterial({color:0x161e2a,roughness:.13,metalness:.4}),
+  panelFrame:mk(0xb9bfc4,.4,.7),
+  rail:    mk(0x9299a0,.45,.6), steel:mk(0x7f868d,.5,.65),
+  equip:   mk(0xeceae6,.55), equipDark:mk(0x33393f,.5),
+  wood:    mk(0x9c8266,.85), leaf:mk(0x6d8a5c,.95), leaf2:mk(0x7d976a,.95),
+  emit:    new THREE.MeshStandardMaterial({color:0x2a2f34,emissive:0xffcf90,emissiveIntensity:0}),
+  emitG:   new THREE.MeshStandardMaterial({color:0x2a2f34,emissive:0x8fd8c8,emissiveIntensity:0})
+};
+const ROOF_MAT={longspan:M.metalRoof,seam:M.seamRoof,tile:M.tileRoof,concrete:M.deckRoof};
+
+/* ── build helpers ─────────────────────────────────────────────────── */
+const BOX=new THREE.BoxGeometry(1,1,1), CYL=new THREE.CylinderGeometry(1,1,1,14);
+function b(g,mat,w,h,dp,x,y,z,rx,ry,rz){
+  const m=new THREE.Mesh(BOX,mat); m.scale.set(w,h,dp); m.position.set(x,y,z);
+  if(rx)m.rotation.x=rx; if(ry)m.rotation.y=ry; if(rz)m.rotation.z=rz;
+  m.castShadow=true;m.receiveShadow=true;g.add(m);return m;
+}
+function cy(g,mat,r,h,x,y,z,rz){
+  const m=new THREE.Mesh(CYL,mat); m.scale.set(r,h,r); m.position.set(x,y,z);
+  if(rz)m.rotation.z=rz; m.castShadow=true;m.receiveShadow=true;g.add(m);return m;
+}
+/* window with frame, glass and mullions */
+function win(g,x,y,z,w,h,face,crit){
+  const gp=new THREE.Group(); gp.position.set(x,y,z);
+  if(face==='x') gp.rotation.y=Math.PI/2;
+  b(gp,M.trim,w+.16,h+.16,.1,0,0,0);
+  const gl=new THREE.Mesh(BOX,crit?M.glassC:M.glass);
+  gl.scale.set(w,h,.06); gl.position.z=.05; gp.add(gl);
+  b(gp,M.mull,.05,h,.09,0,0,.06);
+  if(h>1.5) b(gp,M.mull,w,.05,.09,0,0,.06);
+  b(gp,M.trim,w+.3,.09,.22,0,-h/2-.11,.06);           // sill
+  g.add(gp); return gp;
+}
+function railing(g,x,y,z,len,axis){
+  const gp=new THREE.Group(); gp.position.set(x,y,z); if(axis==='z') gp.rotation.y=Math.PI/2;
+  b(gp,M.steel,len,.06,.06,0,.95,0); b(gp,M.steel,len,.05,.05,0,.5,0);
+  for(let i=-len/2+.12;i<=len/2;i+=.42) b(gp,M.steel,.045,.95,.045,i,.47,0);
+  g.add(gp);
+}
+function acUnit(g,x,y,z,face){
+  const gp=new THREE.Group();gp.position.set(x,y,z); if(face==='x')gp.rotation.y=Math.PI/2;
+  b(gp,M.equip,.92,.6,.34,0,0,0); b(gp,M.dark,.62,.42,.03,0,0,.18);
+  b(gp,M.steel,.98,.06,.4,0,-.34,0); g.add(gp);
+}
+function tree(x,z,s,tall){
+  const g=new THREE.Group(); g.position.set(x,0,z); g.scale.setScalar(s);
+  if(tall){                                   // palm-like
+    for(let i=0;i<5;i++) cy(g,M.wood,.15-i*.012,.9,0,.45+i*.85,0);
+    for(let i=0;i<7;i++){const a=i/7*Math.PI*2;
+      const f=b(g,M.leaf,2.2,.09,.55,Math.cos(a)*1.0,4.9,Math.sin(a)*1.0,0,-a,-.35);}
+    b(g,M.leaf2,.5,.4,.5,0,4.75,0);
+  }else{
+    cy(g,M.wood,.19,1.5,0,.75,0);
+    const c=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,1),M.leaf);
+    c.position.y=2.9;c.scale.set(1.15,.85,1.15);c.castShadow=true;g.add(c);
+    const c2=new THREE.Mesh(new THREE.IcosahedronGeometry(1.0,1),M.leaf2);
+    c2.position.set(.9,2.3,.4);c2.castShadow=true;g.add(c2);
+  }
+  world.add(g);
+}
+function potPlant(g,x,y,z,s){
+  const p=new THREE.Group();p.position.set(x,y,z);p.scale.setScalar(s);
+  cy(p,M.soil,.28,.4,0,.2,0);
+  const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.45,0),M.leaf);
+  l.position.y=.65;l.castShadow=true;p.add(l);g.add(p);
+}
+
+const world=new THREE.Group(); scene.add(world);
+
+/* ── site: ground, road, driveway, fence ───────────────────────────── */
+{
+  const gr=new THREE.Mesh(new THREE.PlaneGeometry(300,300),M.grass);
+  gr.rotation.x=-Math.PI/2;gr.position.y=-.02;gr.receiveShadow=true;scene.add(gr);
+  b(world,M.pave,34,.12,20,0,.03,2);                        // lot slab
+  b(world,M.road,120,.1,9,0,.02,15.5);                      // street
+  b(world,M.trim,120,.03,.28,0,.09,15.5);                   // centre line
+  b(world,M.pave,120,.28,2.2,0,.14,10.6);                   // sidewalk
+  b(world,M.pave,6.4,.14,6.5,4.6,.11,7.6);                  // driveway
+  b(world,M.pave,3.4,.14,3.2,-1.2,.11,7.2);                 // walk
+  // perimeter wall + steel gate
+  b(world,M.concrete,30,1.5,.34,0,.75,10.2);
+  for(let x=-14.4;x<=14.4;x+=2.4) b(world,M.concrete,.36,2.1,.5,x,1.05,10.2);
+  const gate=new THREE.Group();gate.position.set(4.6,0,10.2);
+  b(gate,M.steel,6.2,.12,.1,0,2.0,0); b(gate,M.steel,6.2,.1,.1,0,.25,0);
+  for(let i=-2.9;i<=2.9;i+=.34) b(gate,M.steel,.07,1.85,.07,i,1.1,0);
+  world.add(gate);
+  b(world,M.concrete,30,.14,.5,0,1.88,10.2);                // wall coping
+}
+
+/* ── neighbour silhouettes for depth ───────────────────────────────── */
+{
+  const far=new THREE.Group();far.position.z=-2;
+  const c=[[-32,7,-16],[-24,5,-24],[20,6,-20],[31,9,-13],[-40,6,-6],[38,5,-2],[-15,4,-30],[8,5,-28]];
+  c.forEach(([x,h,z])=>{const m=b(far,M.render2,7+Math.random()*5,h,7+Math.random()*4,x,h/2,z);
+    m.material=M.render2;});
+  world.add(far);
+}
+
+/* ══ TYPOLOGIES ═══════════════════════════════════════════════════════ */
+const TYPO={};
+
+/* — residential: 2-storey PH house — */
+{
+  const g=new THREE.Group(); TYPO.residential=g;
+  b(g,M.concrete,9.2,.55,8.2,0,.27,0);                       // plinth
+  b(g,M.render,8.4,3.3,7.4,0,2.2,0);                         // ground floor
+  b(g,M.render3,8.4,3.1,7.4,0,5.4,0);                        // upper floor
+  b(g,M.trim,8.7,.3,7.7,0,3.9,0);                            // floor band
+  b(g,M.trim,8.7,.26,7.7,0,7.0,0);                           // cornice
+  // porch
+  b(g,M.concrete,4.6,.3,2.8,2.0,.62,4.9); 
+  cy(g,M.trim,.17,3.0,.1,2.2,6.1); cy(g,M.trim,.17,3.0,3.9,2.2,6.1);
+  b(g,M.trim,5.0,.28,3.0,2.0,3.85,4.9);
+  b(g,M.concrete,4.6,.16,.5,2.0,.36,6.4); b(g,M.concrete,4.6,.16,.5,2.0,.2,6.75);
+  // balcony
+  b(g,M.concrete,4.6,.26,1.5,-2.0,3.95,4.4); railing(g,-2.0,4.08,5.1,4.6);
+  railing(g,-4.25,4.08,4.4,1.5,'z'); railing(g,.25,4.08,4.4,1.5,'z');
+  // openings
+  win(g,-2.0,5.5,3.75,2.6,1.7); win(g,1.3,5.5,3.75,1.5,1.6); win(g,3.2,5.5,3.75,1.1,1.6);
+  win(g,-2.4,2.3,3.75,2.2,1.7,null,true); win(g,4.25,2.3,1.6,1.5,1.6,'x');
+  win(g,4.25,5.5,1.6,1.5,1.6,'x'); win(g,4.25,5.5,-1.8,1.5,1.6,'x');
+  win(g,-4.25,5.5,0,1.6,1.6,'x'); win(g,-4.25,2.3,-2.2,1.4,1.5,'x');
+  b(g,M.wood,1.25,2.4,.14,1.4,1.45,3.78); b(g,M.mull,.09,.09,.2,1.85,1.45,3.9);
+  acUnit(g,-4.35,4.9,-1.4,'x'); acUnit(g,4.35,4.9,-3.0,'x');
+  // gutter + downspouts
+  b(g,M.steel,8.7,.16,.2,0,7.15,3.78); b(g,M.steel,8.7,.16,.2,0,7.15,-3.78);
+  cy(g,M.steel,.09,7.1,4.2,3.6,3.7); cy(g,M.steel,.09,7.1,-4.2,3.6,-3.7);
+  potPlant(g,3.6,.75,6.3,1); potPlant(g,.5,.75,6.3,.85);
+  g.visible=false; world.add(g);
+}
+/* — commercial: 4-storey mixed-use — */
+{
+  const g=new THREE.Group(); TYPO.commercial=g;
+  b(g,M.concrete,12.6,.5,10.4,0,.25,0);
+  b(g,M.render2,12,13.6,9.8,0,6.9,0);
+  b(g,M.dark,12.3,1.1,10.1,0,4.3,0);                          // signage band
+  for(let f=0;f<3;f++){const y=6.4+f*3.2;
+    [-3.6,0,3.6].forEach(x=>win(g,x,y,4.95,3.0,1.9));
+    [2.6,-2.6].forEach(z=>win(g,6.05,y,z,2.6,1.9,'x'));
+    [2.6,-2.6].forEach(z=>win(g,-6.05,y,z,2.6,1.9,'x'));
+    b(g,M.trim,12.3,.18,10.1,0,y+1.35,0);
+  }
+  // storefront
+  win(g,-3.0,2.0,4.95,5.4,3.0,null,true); win(g,3.2,2.0,4.95,3.6,3.0);
+  b(g,M.mull,12,.14,.16,0,3.6,5.0);
+  b(g,M.trim,12.5,.35,10.3,0,13.9,0);                         // parapet base
+  b(g,M.concrete,12.5,.9,10.3,0,14.3,0);
+  cy(g,M.steel,.9,1.9,3.8,15.6,-3.0); cy(g,M.steel,.9,1.9,1.9,15.6,-3.0);
+  [[-3,-2],[-1.4,-2],[.2,-2]].forEach(([x,z])=>acUnit(g,x,15.2,z));
+  b(g,M.render2,2.6,2.4,2.6,-4.4,15.9,-3.2);                  // stair penthouse
+  g.visible=false; world.add(g);
+}
+/* — industrial: long-span warehouse — */
+{
+  const g=new THREE.Group(); TYPO.industrial=g;
+  b(g,M.concrete,20,.5,13,0,.25,0);
+  b(g,M.render2,18,8,12,0,4.2,0);
+  b(g,M.dark,18.2,1.6,12.2,0,1.0,0);                          // dado
+  b(g,M.render,6,4.6,5.4,-10.4,2.5,3.0);                      // office annex
+  win(g,-10.4,2.9,5.75,3.4,1.6,null,true); win(g,-13.15,2.9,3.0,2.6,1.6,'x');
+  b(g,M.wood,1.2,2.4,.14,-8.4,1.4,5.75);
+  [2.5,7.0].forEach(x=>{b(g,M.steel,4.6,4.6,.24,x,2.3,6.12);
+    for(let i=0;i<8;i++) b(g,M.mull,4.5,.06,.06,x,.5+i*.56,6.26);});
+  [-2,2,6].forEach(x=>win(g,x,6.6,6.05,3.6,1.2));
+  [-3,1,5].forEach(z=>win(g,9.05,6.0,z,2.8,1.2,'x'));
+  for(let x=-8;x<=8;x+=4) cy(g,M.steel,.1,8,x,4,6.15);
+  b(g,M.pave,10,.14,6,4,.12,9.6);                             // truck apron
+  g.visible=false; world.add(g);
+}
+const BASE={residential:{y:7.15,w:8.4,d:7.4},commercial:{y:15.2,w:12.5,d:10.3},industrial:{y:8.2,w:18,d:12}};
+
+/* ══ ROOF (rebuilt only on roof-param change) ══════════════════════════ */
+const roofGroup=new THREE.Group(); world.add(roofGroup);
+const arrayAnchor=new THREE.Object3D(); roofGroup.add(arrayAnchor);
+let roofPitchRad=0, roofDims={w:8.4,d:7.4};
+
+function clearRoof(){
+  for(let i=roofGroup.children.length-1;i>=0;i--){
+    const c=roofGroup.children[i]; if(c===arrayAnchor) continue;
+    c.traverse(o=>{if(o.geometry&&o.geometry!==BOX&&o.geometry!==CYL)o.geometry.dispose();});
+    roofGroup.remove(c);
+  }
+}
+function buildRoof(){
+  clearRoof();
+  const base=BASE[S.propertyType];
+  const k=Math.min(1.6,Math.max(.72,Math.sqrt(S.roofAreaSqm/(base.w*base.d))));
+  const w=base.w*k, dp=base.d*k; roofDims={w,d:dp};
+  roofGroup.position.y=base.y;
+  const mat=ROOF_MAT[S.roofType];
+  const g=new THREE.Group(); roofGroup.add(g);
+
+  if(S.roofType==='concrete'){
+    roofPitchRad=0;
+    b(g,mat,w+.7,.34,dp+.7,0,.17,0);
+    b(g,M.concrete,w+.9,.95,.3,0,.65,(dp+.9)/2);              // parapet
+    b(g,M.concrete,w+.9,.95,.3,0,.65,-(dp+.9)/2);
+    b(g,M.concrete,.3,.95,dp+.9,(w+.9)/2,.65,0);
+    b(g,M.concrete,.3,.95,dp+.9,-(w+.9)/2,.65,0);
+    b(g,M.trim,w+1.1,.14,.44,0,1.15,(dp+.9)/2);
+    b(g,M.trim,w+1.1,.14,.44,0,1.15,-(dp+.9)/2);
+    cy(g,M.steel,.75,1.5,w*.28,1.1,-dp*.26);                  // water tank
+    arrayAnchor.position.y=.36; arrayAnchor.rotation.x=0;
+  }else{
+    const pitch=S.roofType==='tile'?24:11;
+    roofPitchRad=pitch*Math.PI/180;
+    const halfD=(dp+.9)/2, slope=halfD/Math.cos(roofPitchRad), rise=halfD*Math.tan(roofPitchRad);
+    [1,-1].forEach(s=>{
+      const sl=b(g,mat,w+.9,.16,slope,0,rise/2+.1,-s*halfD/2,s*roofPitchRad);
+      if(S.roofType!=='tile'){                                 // ribs
+        const n=Math.floor((w+.9)/.42);
+        for(let i=0;i<n;i++) b(sl,M.trim,.05,.6,1,-.5+ (i+.5)/n,.55,0);
+        sl.children.forEach(c=>c.material=mat);
+      }
+    });
+    b(g,mat,w+1.05,.2,.5,0,rise+.16,0);                        // ridge cap
+    b(g,M.trim,w+1.0,.24,.14,0,.06,halfD+.02,0);               // fascia
+    b(g,M.trim,w+1.0,.24,.14,0,.06,-halfD-.02,0);
+    b(g,M.steel,w+1.0,.15,.19,0,-.06,halfD+.1);                // gutter
+    b(g,M.steel,w+1.0,.15,.19,0,-.06,-halfD-.1);
+    if(S.propertyType==='industrial'){                          // ridge ventilator
+      b(g,M.steel,w*.7,.42,1.1,0,rise+.48,0);
+      b(g,M.trim,w*.72,.1,1.3,0,rise+.72,0);
+    }
+    arrayAnchor.position.set(0,rise/2+.28,-halfD/2);
+    arrayAnchor.rotation.x=roofPitchRad;
+  }
+  layoutArray();
+}
+
+/* ══ ARRAY: one InstancedMesh, allocated once ═════════════════════════ */
+const pGeo=new THREE.BoxGeometry(1.68,.045,1.02);
+const panels=new THREE.InstancedMesh(pGeo,M.panelGlass,MAX_PANELS);
+panels.instanceMatrix.setUsage(THREE.DynamicDrawUsage);panels.castShadow=true;panels.count=0;
+const fGeo=new THREE.BoxGeometry(1.74,.09,1.08);
+const frames=new THREE.InstancedMesh(fGeo,M.panelFrame,MAX_PANELS);
+frames.instanceMatrix.setUsage(THREE.DynamicDrawUsage);frames.castShadow=true;frames.count=0;
+const rGeo=new THREE.BoxGeometry(1,.07,.07);
+const rails=new THREE.InstancedMesh(rGeo,M.rail,40); rails.count=0;
+const tGeo=new THREE.BoxGeometry(.08,.5,.9);
+const tilts=new THREE.InstancedMesh(tGeo,M.rail,MAX_PANELS*2); tilts.count=0;
+arrayAnchor.add(panels,frames,rails,tilts);
+const D=new THREE.Object3D();
+let overflow=0, arrayReveal=0, arrayCentre=new THREE.Vector3();
+
+function layoutArray(){
+  const count=S.arrayPresent?S.panelCount:0;
+  const flat=(S.roofType==='concrete');
+  const sb=.75,pw=1.8,pd=flat?1.5:1.1;
+  const uw=Math.max(pw,roofDims.w-sb*2), ud=Math.max(pd,(roofDims.d/(flat?1:2))-sb);
+  const cols=Math.max(1,Math.floor(uw/pw)), rows=Math.max(1,Math.floor(ud/pd));
+  const fits=cols*rows; overflow=Math.max(0,count-fits);
+  const shown=Math.min(count,fits,MAX_PANELS);
+  const usedRows=Math.ceil(shown/cols)||1;
+  let ti=0;
+  for(let i=0;i<shown;i++){
+    const c=i%cols,r=Math.floor(i/cols);
+    const rowN=(r===usedRows-1)?(shown-r*cols):cols;
+    const x=(c-(rowN-1)/2)*pw, z=(r-(usedRows-1)/2)*pd;
+    const grow=Math.min(1,Math.max(0,(arrayReveal*(shown+4))-i));
+    D.position.set(x,(flat?.34:.11)+(1-grow)*.5,z);
+    D.rotation.set(flat?-0.21:0,0,0);
+    D.scale.setScalar(grow<=0?0.0001:1);
+    D.updateMatrix(); panels.setMatrixAt(i,D.matrix);
+    D.position.y-=.035; D.updateMatrix(); frames.setMatrixAt(i,D.matrix);
+    if(flat&&grow>0){
+      [[-.72,.42],[.72,.42]].forEach(([ox,h])=>{
+        D.position.set(x+ox,.18,z+.3);D.rotation.set(0,0,0);D.scale.set(1,1,1);
+        D.updateMatrix(); if(ti<tilts.count+MAX_PANELS*2) tilts.setMatrixAt(ti++,D.matrix);});
+    }
+  }
+  panels.count=shown; frames.count=shown; tilts.count=flat?ti:0;
+  panels.instanceMatrix.needsUpdate=true; frames.instanceMatrix.needsUpdate=true;
+  tilts.instanceMatrix.needsUpdate=true;
+  const rc=Math.min(40,usedRows*2);
+  for(let i=0;i<rc;i++){const r=Math.floor(i/2),o=(i%2?1:-1);
+    D.position.set(0,flat?.1:.04,(r-(usedRows-1)/2)*pd+o*.38);
+    D.rotation.set(0,0,0);D.scale.set(cols*pw,1,1);D.updateMatrix();rails.setMatrixAt(i,D.matrix);}
+  rails.count=(count>0)?rc:0; rails.instanceMatrix.needsUpdate=true;
+  arrayCentre.set(0,roofGroup.position.y+arrayAnchor.position.y+.6,arrayAnchor.position.z);
+}
+
+/* ══ UTILITY + EQUIPMENT ══════════════════════════════════════════════ */
+const pole=new THREE.Group(); world.add(pole); pole.position.set(-15,0,7.6);
+{
+  cy(pole,M.concrete,.2,12,0,6,0);
+  b(pole,M.trim,3.0,.16,.16,0,10.6,0); b(pole,M.trim,2.2,.14,.14,0,9.7,0);
+  [-1.3,-.5,.5,1.3].forEach(x=>cy(pole,M.equip,.09,.28,x,10.85,0));
+  const tx=cy(pole,M.steel,.42,1.3,.62,9.0,0); b(pole,M.steel,.5,.16,.5,.62,9.75,0);
+  const lampArm=b(pole,M.steel,1.2,.09,.09,-.75,11.1,0);
+  const lamp=b(pole,M.emit,.5,.14,.28,-1.3,11.0,0);
+  cy(pole,M.steel,.045,9,1.4,4.5,-.6,.28);                     // guy wire
+}
+/* service drop catenary */
+function catenary(a,bb,sag,n=24){
+  const p=[];for(let i=0;i<=n;i++){const t=i/n;
+    p.push(new THREE.Vector3(a.x+(bb.x-a.x)*t,a.y+(bb.y-a.y)*t-Math.sin(t*Math.PI)*sag,a.z+(bb.z-a.z)*t));}
+  return p;
+}
+const meter=new THREE.Group(); world.add(meter);
+let meterDisc, meterNeedle;
+{
+  b(meter,M.equip,.8,1.05,.3,0,0,0); b(meter,M.trim,.9,.12,.36,0,.58,0);
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(.19,20),M.emit);
+  disc.position.z=.17;meter.add(disc);meterDisc=disc;
+  meterNeedle=b(meter,M.equipDark,.03,.15,.02,0,.06,.185);
+  cy(meter,M.steel,.06,1.6,0,1.4,0); b(meter,M.steel,.34,.16,.3,0,2.18,0);   // weatherhead
+}
+const panelboard=b(world,M.equip,.62,.9,.22,0,0,0); panelboard.visible=false;
+const inverter=new THREE.Group(); world.add(inverter); inverter.visible=false;
+{
+  b(inverter,M.equip,1.0,1.55,.42,0,0,0);
+  b(inverter,M.equipDark,.85,.42,.03,0,.42,.22);
+  for(let i=0;i<5;i++) b(inverter,M.dark,.8,.035,.02,0,-.1-i*.13,.22);
+  const led=b(inverter,M.emitG,.09,.09,.03,-.32,-.62,.22);
+}
+const battery=new THREE.Group(); world.add(battery); battery.visible=false;
+{
+  b(battery,M.equipDark,1.1,2.0,.55,0,0,0);
+  b(battery,M.steel,1.18,.1,.62,0,1.0,0); b(battery,M.steel,1.18,.1,.62,0,-1.0,0);
+  b(battery,M.dark,.75,1.5,.02,0,.05,.28);
+}
+const battFill=b(world,M.emitG,.7,1.4,.03,0,0,0); battFill.visible=false;
+const combiner=b(world,M.equip,.42,.5,.18,0,0,0); combiner.visible=false;
+
+function placeEquipment(){
+  const face=BASE[S.propertyType].d/2+ (S.propertyType==='residential'?.15:.3);
+  const yb=S.propertyType==='commercial'?0:0;
+  meter.position.set(-4.9,2.5,face+.15);
+  panelboard.position.set(-4.0,2.6,face+.1);
+  inverter.position.set(-3.0,2.75,face+.2);
+  battery.position.set(-1.5,1.1,face+.25);
+  battFill.position.set(-1.5,1.1,face+.55);
+  combiner.position.set(1.2,roofGroup.position.y+.35,face-.6);
+}
+
+/* ══ CONDUITS ═════════════════════════════════════════════════════════ */
+const uTime={value:0};
+const CON={};
+function conduit(pts,color,rad){
+  const curve=new THREE.CatmullRomCurve3(pts.map(p=>p instanceof THREE.Vector3?p:new THREE.Vector3(...p)));
+  const geo=new THREE.TubeGeometry(curve,54,rad||.075,7,false);
+  const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,
+    uniforms:{uTime,uColor:{value:new THREE.Color(color)},uDir:{value:1},uOn:{value:0},
+              uW:{value:1},uBrk:{value:0}},
+    vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`uniform float uTime,uDir,uOn,uW,uBrk;uniform vec3 uColor;varying vec2 v;
+      void main(){ if(uOn<0.01) discard;
+        if(uBrk>0.5 && v.x>0.40 && v.x<0.60) discard;
+        float d=fract(v.x*10.0-uTime*0.85*uDir);
+        float dash=smoothstep(0.55,0.28,d);
+        float a=(0.26+dash*0.74)*uOn*mix(0.45,1.0,uW);
+        gl_FragColor=vec4(uColor*(0.7+dash*0.8),a);}`});
+  const m=new THREE.Mesh(geo,mat);m.visible=false;world.add(m);return m;
+}
+function buildConduits(){
+  Object.values(CON).forEach(c=>{c.geometry.dispose();world.remove(c);});
+  const f=BASE[S.propertyType].d/2+(S.propertyType==='residential'?.15:.3);
+  CON.grid  = conduit(catenary(new THREE.Vector3(-14.2,10.5,7.6),new THREE.Vector3(-4.9,4.15,f+.15),1.1),0x5f7d99,.06);
+  CON.svc   = conduit([[-4.9,4.0,f+.3],[-4.9,3.1,f+.3]],0x5f7d99,.07);
+  CON.solar = conduit([arrayCentre.clone(),new THREE.Vector3(1.2,roofGroup.position.y+.2,f-.5),
+                       new THREE.Vector3(1.2,roofGroup.position.y-1.4,f+.24),
+                       new THREE.Vector3(-2.4,3.7,f+.26),new THREE.Vector3(-3.0,3.5,f+.26)],0xe0912f,.075);
+  CON.load  = conduit([[-3.0,2.0,f+.26],[-3.6,1.5,f+.24],[-4.0,2.2,f+.16]],0xe0912f,.07);
+  CON.house = conduit([[-4.0,2.2,f+.14],[-2.6,1.4,f+.05],[-.6,1.2,f-.05]],0xe0912f,.07);
+  CON.batt  = conduit([[-3.0,2.1,f+.26],[-2.2,1.7,f+.3],[-1.5,1.7,f+.3]],0x3f9c94,.07);
+  CON.bload = conduit([[-1.5,.9,f+.3],[-1.0,1.0,f+.15],[-.6,1.2,f-.05]],0x3f9c94,.07);
+}
+
+/* ══ LIGHTING PRESETS ═════════════════════════════════════════════════ */
+const LIGHT={
+  day     :{p:[20,26,16],i:1.05,c:0xfff2dc,hi:.50,hs:0xdce9f5,hg:0xcdc6ba,
+            sky:[0x7ba7cf,0xe6ebef,0xf3f1ec],fog:0xcfd8e0,fn:70,ff:190,ex:1.05,lamp:0},
+  analytic:{p:[14,34,20],i:.85,c:0xffffff,hi:.88,hs:0xeef3f8,hg:0xdedad3,
+            sky:[0x9dbdd8,0xf1f3f5,0xf7f6f3],fog:0xdde4ea,fn:80,ff:220,ex:1.12,lamp:0},
+  flow    :{p:[20,26,16],i:.72,c:0xfff2dc,hi:.40,hs:0xd4e0ec,hg:0xc2bcb2,
+            sky:[0x6f9cc6,0xdfe5ea,0xeceae5],fog:0xc7d1da,fn:60,ff:175,ex:1.0,lamp:0},
+  evening :{p:[26,6,10],i:.75,c:0xffa851,hi:.32,hs:0xf3c79b,hg:0x8f8272,
+            sky:[0x4f6f9e,0xf6c489,0xffd9a8],fog:0xe0b98f,fn:50,ff:165,ex:1.08,lamp:.5},
+  night   :{p:[12,5,14],i:.06,c:0x8fa8c8,hi:.14,hs:0x5d7699,hg:0x333b47,
+            sky:[0x0f1c30,0x24344c,0x33455e],fog:0x1e2a3c,fn:40,ff:150,ex:1.25,lamp:1.6},
+  hero    :{p:[24,15,12],i:1.2,c:0xfff0d6,hi:.55,hs:0xe6eef6,hg:0xd4cec4,
+            sky:[0x76a3cd,0xeaeef1,0xf6f3ee],fog:0xd3dbe2,fn:75,ff:200,ex:1.1,lamp:0}
+};
+let lightName='day';
+function setLighting(n,dur=1300){
+  const L=LIGHT[n]||LIGHT.day; lightName=n;
+  tv(sun.position,...L.p,dur); tween(sun,'intensity',L.i,dur); tc(sun.color,L.c,dur);
+  tween(hemi,'intensity',L.hi,dur); tc(hemi.color,L.hs,dur); tc(hemi.groundColor,L.hg,dur);
+  tc(skyMat.uniforms.top.value,L.sky[0],dur);
+  tc(skyMat.uniforms.bot.value,L.sky[1],dur);
+  tc(skyMat.uniforms.hz.value,L.sky[2],dur);
+  tc(scene.fog.color,L.fog,dur); tween(scene.fog,'near',L.fn,dur); tween(scene.fog,'far',L.ff,dur);
+  tween(renderer,'toneMappingExposure',L.ex,dur);
+  tween(streetLamp,'intensity',L.lamp*(S.gridStatus==='available'?1:0),dur);
+  document.getElementById('beat').classList.toggle('dark',n==='night');
+}
+
+/* ══ CAMERA ═══════════════════════════════════════════════════════════ */
+const CAM={
+  client    :{az:32,el:11,fov:35,dist:34,ty:4.0},
+  approach  :{az:52,el:8, fov:38,dist:52,ty:4.5},
+  energy    :{az:44,el:12,fov:35,dist:48,ty:5.5},
+  roof      :{az:38,el:46,fov:31,dist:32,ty:7.0},
+  systemtype:{az:34,el:24,fov:34,dist:40,ty:6.0},
+  capacity  :{az:32,el:41,fov:32,dist:31,ty:7.5},
+  components:{az:16,el:16,fov:33,dist:20,ty:3.4},
+  flow      :{az:46,el:33,fov:29,dist:50,ty:6.0},
+  hero      :{az:27,el:16,fov:31,dist:37,ty:5.0}
+};
+/* per-stage orbit speed, deg/sec. The scene is always in motion, at a rate
+   chosen for what the stage is asking the client to do. */
+const ORBIT_SPEED={client:3.2,energy:2.2,brownout:1.6,roof:2.6,systemtype:3.0,
+                   capacity:3.4,components:2.0,flow:2.4,hero:4.2};
+const cs={az:52,el:8,dist:52,ty:4.5,fov:38,orbit:0};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let spin=!reduce, tourLeft=0, drag=null, dragV=0, elV=0, idleAfterDrag=0;
+
+function gotoCam(n,dur=1300){
+  const c=CAM[n]||CAM.client, d=reduce?1:dur;
+  let az=c.az; while(az-cs.az>180)az-=360; while(az-cs.az<-180)az+=360;
+  tween(cs,'az',az,d);tween(cs,'el',c.el,d);tween(cs,'dist',c.dist,d);
+  tween(cs,'ty',c.ty,d);tween(cs,'fov',c.fov,d);
+}
+function updateCamera(dt){
+  if(tourLeft>0){                                   // scripted full revolution
+    const step=Math.min(tourLeft,dt*60);
+    cs.orbit+=step; tourLeft-=step;
+    if(tourLeft<=0) document.getElementById('btn360').removeAttribute('data-run');
+  }else if(drag){
+    cs.orbit+=dragV; cs.el=Math.max(4,Math.min(72,cs.el+elV));
+    dragV*=.0; elV*=.0;
+  }else{
+    if(Math.abs(dragV)>.002){ cs.orbit+=dragV; dragV*=.90; }   // inertia
+    if(idleAfterDrag>0) idleAfterDrag-=dt;
+    else if(spin) cs.orbit+=dt*(ORBIT_SPEED[S.stage]||2.4);
+  }
+  const a=(cs.az+cs.orbit)*Math.PI/180,e=cs.el*Math.PI/180;
+  camera.position.set(Math.sin(a)*Math.cos(e)*cs.dist,Math.sin(e)*cs.dist+2,Math.cos(a)*Math.cos(e)*cs.dist);
+  camera.lookAt(0,cs.ty,0);
+  if(Math.abs(camera.fov-cs.fov)>.01){camera.fov=cs.fov;camera.updateProjectionMatrix();}
+  sunSprite.position.copy(sun.position).multiplyScalar(2.6);
+  sunSprite.material.opacity=Math.max(0,Math.min(1,sun.intensity));
+}
+
+/* drag to look around — full 360°, elevation clamped, with inertia */
+(function(){
+  const st=document.getElementById('stage');
+  let px=0,py=0,hinted=false;
+  const down=e=>{const t=e.touches?e.touches[0]:e;
+    drag={};px=t.clientX;py=t.clientY;dragV=0;elV=0;st.classList.add('drag');
+    if(!hinted){hinted=true;const h=document.getElementById('hintDrag');
+      h.classList.remove('on');}};
+  const move=e=>{if(!drag)return; const t=e.touches?e.touches[0]:e;
+    dragV=(t.clientX-px)*0.30; elV=-(t.clientY-py)*0.16;
+    px=t.clientX;py=t.clientY; if(e.cancelable)e.preventDefault();};
+  const up=()=>{if(!drag)return; drag=null; idleAfterDrag=2.2; st.classList.remove('drag');};
+  st.addEventListener('mousedown',down); addEventListener('mousemove',move); addEventListener('mouseup',up);
+  st.addEventListener('touchstart',down,{passive:true});
+  st.addEventListener('touchmove',move,{passive:false}); addEventListener('touchend',up);
+  setTimeout(()=>{if(!hinted)document.getElementById('hintDrag').classList.add('on');},4200);
+  setTimeout(()=>document.getElementById('hintDrag').classList.remove('on'),11000);
+})();
+document.getElementById('btnSpin').onclick=e=>{
+  spin=!spin; e.currentTarget.setAttribute('aria-pressed',spin); idleAfterDrag=0;};
+document.getElementById('btn360').onclick=e=>{
+  if(e.currentTarget.dataset.run) return;
+  e.currentTarget.dataset.run='1'; tourLeft=360; idleAfterDrag=0;};
+
+/* ══ FLOW STATE MATRIX ════════════════════════════════════════════════ */
+function flowState(){
+  const day=S.timeOfDay==='day',eve=S.timeOfDay==='evening';
+  const up=S.gridStatus==='available', hy=S.systemType==='hybrid'&&S.batteryPresent;
+  const solarOn=S.arrayPresent&&S.inverterPresent&&(day||eve)&&(up||hy);
+  const sw=day?1:eve?.5:0;
+  const f={grid:{on:up?1:0,w:1,dir:1,brk:0},svc:{on:up?1:0,w:1,dir:1,brk:0},
+           solar:{on:solarOn?1:0,w:sw,dir:1,brk:0},load:{on:solarOn?1:0,w:sw,dir:1,brk:0},
+           house:{on:0,w:1,dir:1,brk:0},batt:{on:0,w:1,dir:1,brk:0},bload:{on:0,w:1,dir:1,brk:0}};
+  if(up) f.house.on=1;
+  if(solarOn) f.house.on=1;
+  if(hy){ if(day&&solarOn){f.batt.on=1;f.batt.w=.55;}
+          if(!up||!day){f.bload.on=1;} }
+  if(!up){f.grid.on=1;f.grid.brk=1;f.svc.on=0;f.house.on=solarOn||f.bload.on?1:0;}
+  return f;
+}
+function applyFlow(){
+  const f=flowState();
+  for(const k in CON){const c=CON[k],s=f[k]||{on:0,w:1,dir:1,brk:0};
+    c.visible=s.on>0;c.material.uniforms.uOn.value=s.on;
+    c.material.uniforms.uW.value=s.w;c.material.uniforms.uDir.value=s.dir;
+    c.material.uniforms.uBrk.value=s.brk;}
+  return f;
+}
+
+/* ══ applyState ═══════════════════════════════════════════════════════ */
+let prev={};
+function applyState(patch={}){
+  Object.assign(S,patch);
+  const ch=k=>patch[k]!==undefined&&patch[k]!==prev[k];
+  if(ch('propertyType')||prev.propertyType===undefined){
+    for(const k in TYPO) TYPO[k].visible=(k===S.propertyType);
+    const bs=BASE[S.propertyType]; S.roofAreaSqm=bs.w*bs.d;
+    placeEquipment();
+  }
+  if(ch('propertyType')||ch('roofType')||ch('roofAreaSqm')||prev.roofType===undefined) buildRoof();
+  else layoutArray();
+
+  inverter.visible=S.inverterPresent; panelboard.visible=S.inverterPresent;
+  combiner.visible=S.arrayPresent&&S.inverterPresent;
+  const wantB=S.batteryPresent&&S.systemType==='hybrid';
+  if(ch('batteryPresent')||ch('systemType')||prev.batteryPresent===undefined){
+    if(wantB){battery.visible=true;battFill.visible=true;
+      battery.scale.y=.02;tween(battery.scale,'y',1,700);}
+    else tween(battery.scale,'y',.02,450,()=>{battery.visible=false;battFill.visible=false;});
+  }
+
+  const day=S.timeOfDay==='day', up=S.gridStatus==='available';
+  const powered=up||(wantB)||(S.arrayPresent&&S.inverterPresent&&day);
+  const lvl=powered?(.3+S.consumptionNorm*1.1):0;
+  tween(M.glass,'emissiveIntensity',day?lvl*.22:lvl,900);
+  const critLit=!up&&S.criticalLoadW>0&&wantB;
+  tween(M.glassC,'emissiveIntensity',critLit?1.5:(day?lvl*.22:lvl),900);
+  tween(M.emit,'emissiveIntensity',up?(day?.35:1.0):0,700);
+  tween(M.emitG,'emissiveIntensity',wantB?.9:0,700);
+  M.panelGlass.color.setHex(day?0x161e2a:0x0f1520);
+
+  if(!CON.grid||ch('propertyType')||ch('roofType')||ch('roofAreaSqm')) buildConduits();
+  applyFlow();
+  prev={...S};
+}
+
+/* ══ HTML OVERLAY PINS ════════════════════════════════════════════════ */
+const face=()=>BASE[S.propertyType].d/2+.4;
+const PINS=[
+ {el:'pinRoof',p:()=>new THREE.Vector3(roofDims.w*.42,roofGroup.position.y+1.4,0),
+  on:()=>S.stage==='roof'&&S.roofAge>=15},
+ {el:'pinGrid',p:()=>new THREE.Vector3(-9.5,7.4,7.2),on:()=>S.gridStatus!=='available'},
+ {el:'pinCrit',p:()=>new THREE.Vector3(-2.4,3.1,face()),
+  on:()=>S.gridStatus!=='available'&&S.criticalLoadW>0&&S.systemType==='hybrid'&&S.batteryPresent},
+ {el:'pinInv',p:()=>inverter.position.clone().add(new THREE.Vector3(0,1.1,0)),
+  on:()=>S.inverterPresent&&(S.stage==='components'||S.stage==='flow')},
+ {el:'pinBat',p:()=>battery.position.clone().add(new THREE.Vector3(0,1.4,0)),
+  on:()=>battery.visible&&(S.stage==='components'||S.stage==='flow')},
+ {el:'pinMet',p:()=>meter.position.clone().add(new THREE.Vector3(0,1.0,0)),
+  on:()=>S.stage==='energy'||S.stage==='flow'},
+ {el:'pinArr',p:()=>arrayCentre.clone().add(new THREE.Vector3(0,1.0,0)),
+  on:()=>S.arrayPresent&&(S.stage==='capacity'||S.stage==='flow')}
+].map(p=>({...p,node:document.getElementById(p.el)}));
+function positionPins(){
+  const st=document.getElementById('stage'),w=st.clientWidth,h=st.clientHeight;
+  PINS.forEach(p=>{const on=p.on();p.node.classList.toggle('on',on);if(!on)return;
+    const v=p.p().project(camera);
+    if(v.z>1){p.node.classList.remove('on');return;}
+    p.node.style.left=((v.x*.5+.5)*w)+'px';p.node.style.top=((-v.y*.5+.5)*h)+'px';});
+}
+
+/* ══ RENDER LOOP ══════════════════════════════════════════════════════ */
+let last=performance.now(), battPhase=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  stepTweens(dt); uTime.value+=dt;
+  if(arrayReveal<1&&S.arrayPresent){arrayReveal=Math.min(1,arrayReveal+dt/1.1);layoutArray();}
+  if(battFill.visible){
+    const f=flowState(); battPhase+=dt*(f.batt.on?.45:f.bload.on?-.5:0);
+    battPhase=Math.max(.15,Math.min(1,battPhase));
+    battFill.scale.y=battPhase*1.4; battFill.position.y=battery.position.y-.7+battPhase*.7;
+  }
+  clouds.forEach(c=>{c.position.x+=c.userData.v*dt;
+    if(c.position.x>190)c.position.x=-190;
+    c.material.opacity=.10+.42*Math.max(0,Math.min(1,sun.intensity));});
+  if(meterDisc){
+    const rate=(S.gridStatus==='available')?(.5+S.consumptionNorm*3.4):0;
+    meterDisc.rotation.z-=dt*rate; if(meterNeedle) meterNeedle.rotation.z-=dt*rate;
+  }
+  updateCamera(dt); renderer.render(scene,camera); positionPins();
+  requestAnimationFrame(frame);
+}
+function resize(){const el=document.getElementById('stage');
+  renderer.setSize(el.clientWidth,el.clientHeight,false);
+  camera.aspect=el.clientWidth/el.clientHeight;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);
+
+/* ══════════════════════════════════════════════════════════════════════
+   STORY LAYER
+   ══════════════════════════════════════════════════════════════════════ */
+const CH=[
+ {id:'client',n:'Property'},{id:'energy',n:'Energy use'},{id:'brownout',n:'Outages'},
+ {id:'roof',n:'Roof'},{id:'systemtype',n:'System type'},{id:'capacity',n:'Capacity'},
+ {id:'components',n:'Components'},{id:'flow',n:'Energy flow'},{id:'hero',n:'Your system'}
+];
+let visited=new Set(['client']), timers=[], ui={bill:8500};
+
+const beatEl=document.getElementById('beat'),bK=document.getElementById('beatK'),bT=document.getElementById('beatT');
+function showBeat(k,t){beatEl.classList.remove('on');
+  setTimeout(()=>{bK.textContent=k;bT.textContent=t;beatEl.classList.add('on');},reduce?0:420);}
+function hideBeat(){beatEl.classList.remove('on');}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+const at=(ms,fn)=>timers.push(setTimeout(fn,reduce?Math.min(ms,60):ms));
+
+/* scripted beat sequences — the "story" per chapter */
+const SCRIPT={
+ client:()=>{
+   gotoCam('approach',1); applyState({arrayPresent:false,inverterPresent:false});
+   setLighting('day',1);
+   at(120,()=>{gotoCam('client',2600);showBeat('Chapter 1 · Property','This is a representative model of your property.');});
+   at(3000,()=>showBeat('Chapter 1 · Property','We will build your solar system on it as you go.'));
+   at(6200,hideBeat);
+ },
+ energy:()=>{
+   gotoCam('energy',1600); setLighting('day',1200);
+   applyState({consumptionNorm:Math.min(1,(ui.bill-2000)/28000)});
+   at(400,()=>showBeat('Chapter 2 · Energy use','Every kilowatt-hour you use arrives here, from the pole at your boundary.'));
+   at(3600,()=>showBeat('Chapter 2 · Energy use','Right now, all of it comes from the grid.'));
+   at(6600,hideBeat);
+ },
+ brownout:()=>{
+   gotoCam('energy',1400);
+   at(500,()=>showBeat('Chapter 3 · Outages','Watch the same frame. Nothing else will move.'));
+   at(2800,()=>{applyState({gridStatus:'unavailable'});
+     showBeat('Chapter 3 · Outages','The grid stops. The sun is still there. Your property simply stops receiving.');});
+   at(6600,()=>{applyState({gridStatus:'available'});
+     showBeat('Chapter 3 · Outages','This is the problem a battery solves.');});
+   at(9600,hideBeat);
+ },
+ roof:()=>{
+   gotoCam('roof',1800); setLighting('analytic',1400);
+   at(600,()=>showBeat('Chapter 4 · Roof','We rise to the roof to ask a different question.'));
+   at(3400,()=>showBeat('Chapter 4 · Roof','Can this surface carry the system, and for how long?'));
+   at(6600,hideBeat);
+ },
+ systemtype:()=>{
+   gotoCam('systemtype',1500); setLighting('day',1200);
+   applyState({arrayPresent:true,inverterPresent:true});
+   at(500,()=>showBeat('Chapter 5 · System type','Two systems. The difference only shows when the grid fails.'));
+   at(3600,hideBeat);
+ },
+ capacity:()=>{
+   gotoCam('capacity',1500); setLighting('day',1200);
+   arrayReveal=0; applyState({arrayPresent:true,panelCount:panelCount(S.capacityKw)});
+   at(700,()=>showBeat('Chapter 6 · Capacity','Rails first, then the array, panel by panel.'));
+   at(3800,()=>showBeat('Chapter 6 · Capacity',`${panelCount(S.capacityKw)} panels. That number comes from engineering, not from the scene.`));
+   at(7000,hideBeat);
+ },
+ components:()=>{
+   gotoCam('components',1600); setLighting('day',1200);
+   applyState({arrayPresent:true,inverterPresent:true});
+   at(600,()=>showBeat('Chapter 7 · Components','The inverter converts solar energy into the electricity your property uses.'));
+   at(4000,()=>showBeat('Chapter 7 · Components','The battery stores what you do not use, for when you need it.'));
+   at(7400,hideBeat);
+ },
+ flow:()=>{
+   gotoCam('flow',1700); setLighting('flow',1400);
+   applyState({arrayPresent:true,inverterPresent:true,timeOfDay:'day',gridStatus:'available'});
+   at(700,()=>showBeat('Chapter 8 · Energy flow','Daylight. Solar carries the property and charges the battery.'));
+   at(4200,()=>{applyState({timeOfDay:'evening'});setLighting('evening');
+     showBeat('Chapter 8 · Energy flow','The sun drops. Generation falls away.');});
+   at(8200,()=>{applyState({timeOfDay:'night'});setLighting('night');
+     showBeat('Chapter 8 · Energy flow','After dark, stored solar takes over.');});
+   at(12400,()=>{applyState({gridStatus:'unavailable'});
+     showBeat('Chapter 8 · Energy flow','And when the grid goes down, the battery simply keeps going.');});
+   at(16600,()=>{applyState({timeOfDay:'day',gridStatus:'available'});setLighting('flow');hideBeat();});
+ },
+ hero:()=>{
+   gotoCam('hero',2000); setLighting('hero',1600);
+   applyState({arrayPresent:true,inverterPresent:true,timeOfDay:'day',gridStatus:'available'});
+   at(900,()=>showBeat('Chapter 9 · Your system',`${S.capacityKw} kW. ${panelCount(S.capacityKw)} panels. ${S.systemType==='hybrid'?'Battery backup.':'Grid-tied.'}`));
+   at(4400,()=>showBeat('Chapter 9 · Your system','This frame becomes the cover of your proposal.'));
+   at(8200,hideBeat);
+ }
+};
+
+function setStage(id,replay){
+  clearTimers(); hideBeat(); S.stage=id; visited.add(id);
+  cs.az+=cs.orbit; cs.orbit=0; tourLeft=0; dragV=0; idleAfterDrag=0;
+  const b360=document.getElementById('btn360'); if(b360) delete b360.dataset.run;
+  if(['capacity','components','flow','hero'].includes(id)) S.arrayPresent=true;
+  if(['components','flow','hero'].includes(id)) S.inverterPresent=true;
+  if(id!=='flow'){S.timeOfDay='day';}
+  S.gridStatus='available';
+  applyState({});
+  (SCRIPT[id]||(()=>{}))();
+  renderPanel(); renderRibbon();
+}
+function renderRibbon(){
+  const r=document.getElementById('ribbon'); r.innerHTML='';
+  CH.forEach(c=>{
+    const btn=document.createElement('button'); btn.textContent=c.n;
+    if(c.id===S.stage) btn.setAttribute('aria-current','step');
+    else if(visited.has(c.id)) btn.className='done';
+    btn.onclick=()=>setStage(c.id); r.appendChild(btn);
+  });
+}
+document.getElementById('replay').onclick=()=>setStage(S.stage,true);
+
+/* ══ RIGHT PANEL ══════════════════════════════════════════════════════ */
+const $=s=>document.querySelector(s);
+const el=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild;};
+function mirror(){
+  const f=flowState(),r=[];
+  const row=(c,l,col,v)=>f[c]&&f[c].on>0?`<dt><span class="dot" style="background:${col}"></span>${l}</dt><dd>${v}</dd>`:'';
+  r.push(row('solar','Sun → Panels → Inverter','var(--solar)',S.timeOfDay==='evening'?'reduced':'generating'));
+  r.push(f.grid.on>0?`<dt><span class="dot" style="background:var(--grid)"></span>Grid → Property</dt><dd>${f.grid.brk?'unavailable':'supplying'}</dd>`:'');
+  r.push(row('batt','Solar → Battery','var(--batt)','charging'));
+  r.push(row('bload','Battery → Property','var(--batt)','supplying'));
+  if(!r.filter(Boolean).length) r.push('<dt>No supply</dt><dd>property unpowered</dd>');
+  return `<div class="mirror"><h4>${S.timeOfDay.toUpperCase()} · ${S.systemType==='hybrid'?'HYBRID':'ON-GRID'}${S.gridStatus!=='available'?' · OUTAGE':''}</h4><dl>${r.filter(Boolean).join('')}</dl></div>`;
+}
+function renderPanel(){
+  const body=$('#body'); body.innerHTML='';
+  const add=h=>body.appendChild(el(h));
+  const on=(s,f)=>body.querySelectorAll(s).forEach(e=>e.onclick=f);
+
+  if(S.stage==='client'){
+    add(`<h3>Tell us about the property</h3><p class="lead">Only the property type changes the model. The address is real data; the building is a representation.</p>`);
+    add(`<div class="field"><label for="pt">Property type</label><select id="pt">
+      <option value="residential">Residential</option><option value="commercial">Commercial</option>
+      <option value="industrial">Industrial</option></select></div>`);
+    $('#pt').value=S.propertyType;
+    $('#pt').onchange=e=>{arrayReveal=0;applyState({propertyType:e.target.value});renderPanel();};
+    add(`<p class="note">The typology swaps in place. The scene is never rebuilt, and nothing else in it is disturbed.</p>`);
+  }
+  if(S.stage==='energy'){
+    add(`<h3>Electricity usage</h3><p class="lead">Consumption drives how brightly the property reads and how quickly energy moves down the service drop. Both are clamped, so they show more or less, never a measurement.</p>`);
+    add(`<div class="field"><label for="bl">Average monthly bill <span class="val">₱${ui.bill.toLocaleString()}</span></label>
+      <input id="bl" type="range" min="2000" max="40000" step="500" value="${ui.bill}"></div>`);
+    $('#bl').oninput=e=>{ui.bill=+e.target.value;
+      applyState({consumptionNorm:Math.min(1,(ui.bill-2000)/28000)});
+      body.querySelector('.val').textContent='₱'+ui.bill.toLocaleString();};
+    add(mirror());
+    add(`<p class="note">The numbers stay in the form. The scene only says: this comes from there.</p>`);
+  }
+  if(S.stage==='brownout'){
+    add(`<h3>Power reliability</h3><p class="lead">The camera holds still for this. You watch the frame you have been looking at lose its supply.</p>`);
+    add(`<div class="card"><div class="t">Critical loads</div><div class="d">Only shown if a value was entered. We never invent a zone.</div>
+      <button class="lnk" id="cl">${S.criticalLoadW>0?'Clear critical loads':'Set 1,200 W of critical loads'}</button></div>`);
+    $('#cl').onclick=()=>{applyState({criticalLoadW:S.criticalLoadW>0?0:1200});renderPanel();};
+    add(`<div class="card"><div class="t">Play the outage</div><div class="d">Grid-derived light is removed. The sun and ground stay lit. Nothing is darkened for effect.</div>
+      <button class="lnk" id="po">Play outage</button></div>`);
+    $('#po').onclick=()=>{clearTimers();applyState({gridStatus:'unavailable'});
+      showBeat('Outage','Your property loses power with the grid.');renderPanel();
+      at(3400,()=>{applyState({gridStatus:'available'});hideBeat();renderPanel();});};
+    add(mirror());
+  }
+  if(S.stage==='roof'){
+    add(`<h3>Technical site inspection</h3><p class="lead">Roof area scales the footprint proportionally. The app has no per-side dimensions, so this is relative, never measured.</p>`);
+    add(`<div class="field"><label for="ra">Estimated roof area <span class="val">${Math.round(S.roofAreaSqm)} m²</span></label>
+      <input id="ra" type="range" min="34" max="150" step="2" value="${Math.round(S.roofAreaSqm)}"></div>`);
+    $('#ra').oninput=e=>{arrayReveal=1;applyState({roofAreaSqm:+e.target.value});
+      body.querySelectorAll('.val')[0].textContent=e.target.value+' m²';};
+    add(`<div class="field"><label for="rt">Roof type</label><select id="rt">
+      <option value="longspan">Long-span metal</option><option value="concrete">Concrete deck</option>
+      <option value="tile">Tile (pitched)</option><option value="seam">Standing-seam metal</option></select></div>`);
+    $('#rt').value=S.roofType;
+    $('#rt').onchange=e=>{applyState({roofType:e.target.value});renderPanel();};
+    add(`<div class="field"><label for="rg">Roof age <span class="val">${S.roofAge} yrs</span></label>
+      <input id="rg" type="range" min="0" max="30" value="${S.roofAge}"></div>`);
+    $('#rg').oninput=e=>{S.roofAge=+e.target.value;renderPanel();};
+    if(S.roofAge>=15) add(`<div class="notice"><strong>Engineering review suggested.</strong> The roof may require assessment before installation. No damage is drawn, because we have a number of years, not evidence of damage.</div>`);
+    add(`<p class="note">Rafter size, breaker rating, phase and roof condition stay as 2D fields. Rendering them would imply a structural assessment we have not performed.</p>`);
+  }
+  if(S.stage==='systemtype'){
+    add(`<h3>Choose a system type</h3><p class="lead">The highest-value moment in the product. The difference is what happens when the grid fails.</p>`);
+    [['ongrid','On-grid','Solar works alongside the grid. Without a battery, the system pauses during an outage.'],
+     ['hybrid','Hybrid','Solar powers the property, surplus charges the battery, and the battery takes over during an outage.']]
+    .forEach(([id,t,d])=>add(`<div class="card pick ${S.systemType===id?'sel':''}" data-t="${id}">
+      <div class="t">${t}${S.systemType===id?'<span class="badge">Selected</span>':''}</div>
+      <div class="d">${d}</div><button class="lnk" data-o="${id}">See what happens during an outage</button></div>`));
+    on('.card',e=>{const t=e.currentTarget.dataset.t;
+      applyState({systemType:t,batteryPresent:t==='hybrid'});renderPanel();});
+    on('.lnk',e=>{e.stopPropagation();clearTimers();
+      const t=e.currentTarget.dataset.o;
+      applyState({systemType:t,batteryPresent:t==='hybrid'});renderPanel();
+      at(600,()=>{applyState({gridStatus:'unavailable'});renderPanel();
+        showBeat(t==='hybrid'?'Hybrid · outage':'On-grid · outage',
+          t==='hybrid'?'The battery takes over. Your property keeps running.'
+                     :'The system shuts down for line-worker safety. Solar alone will not power your property.');});
+      at(4600,()=>{applyState({gridStatus:'available'});hideBeat();renderPanel();});});
+    add(mirror());
+  }
+  if(S.stage==='capacity'){
+    add(`<h3>Choose proposal capacities</h3><p class="lead">Panel count comes from engineering data. The scene never invents a quantity.</p>`);
+    add(`<div class="field"><label>System capacity</label><div class="seg" id="cap">
+      ${[3,6,10,15].map(k=>`<button data-k="${k}" aria-pressed="${S.capacityKw===k}">${k} kW</button>`).join('')}</div></div>`);
+    on('#cap button',e=>{const k=+e.currentTarget.dataset.k;arrayReveal=0;
+      applyState({capacityKw:k,panelCount:panelCount(k),arrayPresent:true});renderPanel();});
+    add(`<div class="metrics"><div><div class="k">Panels</div><div class="v">${panelCount(S.capacityKw)}</div></div>
+      <div><div class="k">Panel rating</div><div class="v">${PANEL_W} W</div></div></div>`);
+    if(overflow>0) add(`<div class="notice" style="margin-top:16px"><strong>Roof area may not accommodate the full array.</strong> ${overflow} panel(s) do not fit at ${Math.round(S.roofAreaSqm)} m². Subject to site validation.</div>`);
+    add(`<p class="note">All panels are one instanced mesh, allocated once at 80. A 26-panel array costs exactly what a 6-panel array costs: one draw call.</p>`);
+  }
+  if(S.stage==='components'){
+    add(`<h3>Configure components</h3><p class="lead">Each part appears where it actually goes. Specification stays in the label, never in the geometry.</p>`);
+    add(`<div class="card"><div class="t">Inverter<span class="badge">Recommended</span></div>
+      <div class="d">Converts solar energy into the electricity your property uses.</div></div>`);
+    add(`<div class="card ${S.batteryPresent?'sel':''}"><div class="t">Battery${S.batteryPresent?'<span class="badge">In design</span>':''}</div>
+      <div class="d">Stores solar energy so your property keeps running when the grid is down.</div>
+      <button class="lnk" id="tb">${S.batteryPresent?'Remove battery':'Add battery'}</button></div>`);
+    $('#tb').onclick=()=>{const v=!S.batteryPresent;
+      applyState({batteryPresent:v,systemType:v?'hybrid':'ongrid'});renderPanel();};
+    add(`<div class="field" style="margin-top:18px"><label>Time of day</label><div class="seg" id="td">
+      ${['day','evening','night'].map(t=>`<button data-t="${t}" aria-pressed="${S.timeOfDay===t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>`);
+    on('#td button',e=>{const t=e.currentTarget.dataset.t;
+      applyState({timeOfDay:t});setLighting(t==='day'?'day':t);renderPanel();});
+    add(mirror());
+    add(`<p class="note">The green indicator on the battery fills while solar charges it and drains while it supplies the property. Illustrative, not a state-of-charge reading.</p>`);
+  }
+  if(S.stage==='flow'){
+    add(`<h3>Energy flow</h3><p class="lead">Direction is carried only by the dash direction. Speed is constant, because varying it would imply a measurement.</p>`);
+    add(`<div class="field"><label>Time of day</label><div class="seg" id="td">
+      ${['day','evening','night'].map(t=>`<button data-t="${t}" aria-pressed="${S.timeOfDay===t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>`);
+    on('#td button',e=>{clearTimers();hideBeat();const t=e.currentTarget.dataset.t;
+      applyState({timeOfDay:t});setLighting(t);renderPanel();});
+    add(`<div class="field"><label>Grid</label><div class="seg" id="gs">
+      <button data-g="available" aria-pressed="${S.gridStatus==='available'}">Available</button>
+      <button data-g="unavailable" aria-pressed="${S.gridStatus!=='available'}">Brownout</button></div></div>`);
+    on('#gs button',e=>{clearTimers();hideBeat();
+      applyState({gridStatus:e.currentTarget.dataset.g});renderPanel();});
+    add(mirror());
+    if(S.gridStatus!=='available'&&S.systemType==='ongrid')
+      add(`<div class="notice" style="margin-top:14px">Grid-tied systems shut down during an outage for line-worker safety. Solar alone will not power your property.</div>`);
+    add(`<p class="note">The panel above is not a fallback. It is the accessible primary view, and it is what makes this feature usable with a screen reader, with reduced motion, and on a low-end device.</p>`);
+  }
+  if(S.stage==='hero'){
+    add(`<h3>Your solar system</h3><p class="lead">A slow hero orbit, then a held frame. This still replaces the stock photograph on the proposal cover.</p>`);
+    add(`<div class="metrics">
+      <div><div class="k">System size</div><div class="v">${S.capacityKw} kW</div></div>
+      <div><div class="k">Panels</div><div class="v">${panelCount(S.capacityKw)}</div></div>
+      <div><div class="k">Type</div><div class="v">${S.systemType==='hybrid'?'Hybrid':'On-grid'}</div></div>
+      <div><div class="k">Roof</div><div class="v">${Math.round(S.roofAreaSqm)} m²</div></div></div>`);
+    add(`<div class="card" style="margin-top:14px"><div class="t">Your selection<span class="badge">Engineering recommendation: 6 kW</span></div>
+      <div class="d">Both are stated neutrally. The scene renders what you saved, because that is what the proposal is generated from.</div></div>`);
+    add(mirror());
+  }
+
+  const i=CH.findIndex(c=>c.id===S.stage);
+  add(`<div class="nav"><button class="ghost" id="pv">Back</button><button id="nx">Continue</button></div>`);
+  $('#pv').disabled=i===0; $('#nx').disabled=i===CH.length-1;
+  $('#pv').onclick=()=>setStage(CH[Math.max(0,i-1)].id);
+  $('#nx').onclick=()=>setStage(CH[Math.min(CH.length-1,i+1)].id);
+}
+
+/* ══ BOOT ═════════════════════════════════════════════════════════════ */
+resize();
+applyState({propertyType:'residential',consumptionNorm:.5,panelCount:panelCount(6)});
+setLighting('day',1);
+setStage('client');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

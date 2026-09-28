@@ -43,3 +43,13 @@ entrypoint = "./functions/sheets-sync/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/sheets-webhook/index.ts"
+
+# boq-adapter (Phase 1, dual-sheet BOQ pipeline) — same reasoning as sheets-sync above:
+# verify_jwt = true so the platform rejects unauthenticated calls before the function runs, and
+# the function itself also re-checks the caller against admin_profiles (it uses the service-role
+# key internally). A brand-new, separate function from sheets-sync/sheets-webhook/sheets-inspect —
+# see supabase/functions/boq-adapter/index.ts's own file header for the isolation rationale.
+[functions.boq-adapter]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/boq-adapter/index.ts"

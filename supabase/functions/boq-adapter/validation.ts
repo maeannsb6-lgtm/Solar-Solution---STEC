@@ -57,12 +57,12 @@ export function detectSourceDisagreements(
             issueType: 'source_disagreement',
             equipmentRole: s.equipmentRole,
             description:
-              `SIZING master table gives ${s.model} (${s.equipmentRole}) a ${systemType} ${tier} kW quantity of ${sizingQty}, ` +
-              `but the live BOQ row for the same equipment shows ${boqLine.quantity}. Not auto-resolved — needs engineer review.`,
+              `SIZING calculation data gives ${s.model} (${s.equipmentRole}) a ${systemType} ${tier} kW quantity of ${sizingQty}, ` +
+              `while the authoritative BOQ row shows ${boqLine.quantity}. BOQ remains authoritative for proposal content.`,
             boqValue: { quantity: boqLine.quantity, cell: boqLine.sourceCellOrRange },
             sizingValue: { quantity: sizingQty, cell: s.sourceCell },
             sourceCells: { boq: boqLine.sourceCellOrRange, sizing: s.sourceCell },
-            severity: 'critical',
+            severity: 'warning',
           });
         }
       }

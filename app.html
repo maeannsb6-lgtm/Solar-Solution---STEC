@@ -2600,7 +2600,7 @@
                   <span style="font:600 12px Inter,sans-serif;color:#16232F">{{ iss.scopeLabel }}</span>
                   <div style="font:400 12px Inter,sans-serif;color:#3A4756;margin-top:2px">{{ iss.text }}</div>
                   <sc-if value="{{ iss.isDisagreement }}" hint-placeholder-val="{{ false }}">
-                    <div style="font:700 11px Inter,sans-serif;color:#933333;margin-top:4px">SOURCE DISAGREEMENT — BOQ quantity: {{ iss.disagreementBoqQty }} · SIZING quantity: {{ iss.disagreementSizingQty }} · Status: Engineer review required</div>
+                    <div style="font:700 11px Inter,sans-serif;color:#8a6500;margin-top:4px">SIZING CHECK — BOQ quantity: {{ iss.disagreementBoqQty }} · SIZING quantity: {{ iss.disagreementSizingQty }} · BOQ is authoritative for proposal content</div>
                   </sc-if>
                 </div>
               </sc-for>
@@ -2614,7 +2614,7 @@
                   <div style="font:500 12px Inter,sans-serif;color:#3A4756;margin-bottom:6px">Approved: {{ ch.dbDisplay }} · Sheet: {{ ch.sheetDisplay }}</div>
                   <div style="font:400 11px Inter,sans-serif;color:#98A3AD;margin-bottom:6px">{{ ch.provenance }}</div>
                   <sc-if value="{{ ch.hasDisagreement }}" hint-placeholder-val="{{ false }}">
-                    <div style="font:700 11px Inter,sans-serif;color:#933333;margin-bottom:6px">SOURCE DISAGREEMENT — BOQ quantity: {{ ch.disagreementBoqQty }} · SIZING quantity: {{ ch.disagreementSizingQty }} · Status: Engineer review required</div>
+                    <div style="font:700 11px Inter,sans-serif;color:#8a6500;margin-bottom:6px">SIZING CHECK — BOQ quantity: {{ ch.disagreementBoqQty }} · SIZING quantity: {{ ch.disagreementSizingQty }} · BOQ is authoritative for proposal content</div>
                   </sc-if>
                   <sc-if value="{{ ch.needsConfirmation }}" hint-placeholder-val="{{ false }}">
                     <div style="font:700 11px Inter,sans-serif;color:#8A6A22;margin-bottom:6px">{{ ch.confirmationLabel }}</div>
@@ -2664,7 +2664,7 @@
                   <span style="font:600 12px Inter,sans-serif;color:#16232F">{{ iss.scopeLabel }}</span>
                   <div style="font:400 12px Inter,sans-serif;color:#3A4756;margin-top:2px">{{ iss.text }}</div>
                   <sc-if value="{{ iss.isDisagreement }}" hint-placeholder-val="{{ false }}">
-                    <div style="font:700 11px Inter,sans-serif;color:#933333;margin-top:4px">SOURCE DISAGREEMENT — BOQ quantity: {{ iss.disagreementBoqQty }} · SIZING quantity: {{ iss.disagreementSizingQty }} · Status: Engineer review required</div>
+                    <div style="font:700 11px Inter,sans-serif;color:#8a6500;margin-top:4px">SIZING CHECK — BOQ quantity: {{ iss.disagreementBoqQty }} · SIZING quantity: {{ iss.disagreementSizingQty }} · BOQ is authoritative for proposal content</div>
                   </sc-if>
                 </div>
               </sc-for>
@@ -2678,7 +2678,7 @@
                   <div style="font:500 12px Inter,sans-serif;color:#3A4756;margin-bottom:6px">Approved: {{ ch.dbDisplay }} · Sheet: {{ ch.sheetDisplay }}</div>
                   <div style="font:400 11px Inter,sans-serif;color:#98A3AD;margin-bottom:6px">{{ ch.provenance }}</div>
                   <sc-if value="{{ ch.hasDisagreement }}" hint-placeholder-val="{{ false }}">
-                    <div style="font:700 11px Inter,sans-serif;color:#933333;margin-bottom:6px">SOURCE DISAGREEMENT — BOQ quantity: {{ ch.disagreementBoqQty }} · SIZING quantity: {{ ch.disagreementSizingQty }} · Status: Engineer review required</div>
+                    <div style="font:700 11px Inter,sans-serif;color:#8a6500;margin-bottom:6px">SIZING CHECK — BOQ quantity: {{ ch.disagreementBoqQty }} · SIZING quantity: {{ ch.disagreementSizingQty }} · BOQ is authoritative for proposal content</div>
                   </sc-if>
                   <sc-if value="{{ ch.needsConfirmation }}" hint-placeholder-val="{{ false }}">
                     <div style="font:700 11px Inter,sans-serif;color:#8A6A22;margin-bottom:6px">{{ ch.confirmationLabel }}</div>
@@ -3549,7 +3549,7 @@ class Component extends DCLogic {
       window.DataService.loadProducts(),
       window.DataService.loadAppSettings(),
       window.DataService.loadCableRules(),
-      window.DataService.loadApprovedBoqMajorComponents(),
+      window.DataService.loadApprovedBoqLines(),
     ]);
     this.setState(s => {
       const next = { dbRules: rules, dbPricing: pricing, dbProducts: products, dbSettings: settings, dbCableRules: cableRules, approvedBoqLines: approvedBoq };
@@ -4069,15 +4069,48 @@ class Component extends DCLogic {
     // changing a BOQ line away from the supplied Excel file.
     return (entry.unitPrice != null && entry.unitPrice > 0) ? entry.unitPrice : null;
   }
-  getPanelCatalog() {
+  getPanelCatalog(family, tier) {
+    const approved = this.getApprovedMajorComponents(family, tier);
+    const sheetEntry = approved && approved.panel ? [{
+      id: 'boq-panel-' + family + '-' + tier,
+      brand: approved.panel.brand,
+      model: approved.panel.model,
+      wattage: approved.panel.wattage,
+      unitPrice: approved.panel.unitCost,
+      priceSourceLabel: 'Google Sheets BOQ'
+    }] : [];
+    if (sheetEntry.length) return sheetEntry;
     return this.PANEL_CATALOG.map(e => ({ ...e, unitPrice: this.getCatalogUnitPrice(e, 'panel') }));
   }
-  getInverterCatalogFor(systemType) {
+  getInverterCatalogFor(systemType, family, tier) {
+    const approved = systemType === 'hybrid' ? this.getApprovedMajorComponents(family, tier) : null;
+    const sheetEntry = approved && approved.hybridInverter ? [{
+      id: 'boq-inverter-' + family + '-' + tier,
+      brand: approved.hybridInverter.brand,
+      model: approved.hybridInverter.model,
+      ratingKw: approved.hybridInverter.ratingKw,
+      phase: null,
+      systems: ['hybrid'],
+      unitPrice: approved.hybridInverter.cost,
+      priceSourceLabel: 'Google Sheets BOQ'
+    }] : [];
+    if (sheetEntry.length) return sheetEntry;
     return this.INVERTER_CATALOG.filter(e => e.systems.indexOf(systemType) !== -1)
       .map(e => ({ ...e, unitPrice: this.getCatalogUnitPrice(e, 'inverter') }));
   }
-  getBatteryCatalogFor(systemType) {
+  getBatteryCatalogFor(systemType, family, tier) {
     if (systemType !== 'hybrid') return [];
+    const approved = this.getApprovedMajorComponents(family, tier);
+    const sheetEntry = approved && approved.battery ? [{
+      id: 'boq-battery-' + family + '-' + tier,
+      brand: approved.battery.brand,
+      model: approved.battery.model,
+      capacityKwh: approved.battery.capacityKwh,
+      voltage: null,
+      unitPrice: approved.battery.unitCost,
+      priceSourceLabel: 'Google Sheets BOQ'
+    }] : [];
+    if (sheetEntry.length) return sheetEntry;
     return this.BATTERY_CATALOG.map(e => ({ ...e, unitPrice: this.getCatalogUnitPrice(e, 'battery') }));
   }
 
@@ -4203,12 +4236,10 @@ class Component extends DCLogic {
   // simple "more of the same package" and needs an actual engineering review, not a stepper.
   MAX_SELECTABLE_INVERTER_QTY = 6;
 
-  // Google Sheets is the BOQ source of truth for Major Components (panel/inverter/battery) —
-  // Section H, resolved from SIZING's parallel 3/6/10 kW columns, so unlike Sections A1-G it is
-  // genuinely available for every verified tier (see docs/dual-sheet-boq-continuation.md and the
-  // boq-adapter parsers). Sections A1-G (mounting/conduits/grounding/cable allowances/VAT/markup)
-  // are deliberately NOT sourced from here — they stay on the existing, already-verified formulas
-  // untouched. Returns null when nothing is approved yet for this (family, tier) — the caller
+  // Google Sheets BOQ is the source of truth for Major Components (panel/inverter/battery).
+  // Models, quantities and prices come from the approved BOQ Section H; SIZING remains a
+  // calculator input and never overrides proposal BOQ content. Returns null when nothing is
+  // approved yet for this (family, tier) — the caller
   // must treat that as "not yet approved", never silently fall back to legacy catalog data for a
   // NEW proposal (see validateAlternative's blocking check).
   getApprovedMajorComponents(family, tier) {
@@ -4221,24 +4252,42 @@ class Component extends DCLogic {
     const inverter = byRole('hybrid_inverter');
     const battery = byRole('battery');
     if (!panel || !inverter || !battery) return null; // incomplete snapshot — never propose a partial BOQ
+    const firstWord = value => String(value || '').trim().split(/\s+/)[0] || 'BOQ';
+    const numberFrom = (value, pattern) => {
+      const match = String(value || '').match(pattern);
+      return match ? Number(match[1]) : null;
+    };
     return {
       panelCount: Number(panel.quantity),
-      hybridInverter: { model: inverter.description, qty: Number(inverter.quantity), cost: Number(inverter.unit_cost_material) },
-      battery: { model: battery.description, spec: battery.description, unitCost: Number(battery.unit_cost_material), qty: Number(battery.quantity) },
+      panel: {
+        model: panel.description, brand: firstWord(panel.description), qty: Number(panel.quantity),
+        wattage: numberFrom(panel.description, /(\d+(?:\.\d+)?)\s*(?:w|wp)\b/i),
+        unitCost: Number(panel.unit_cost_material)
+      },
+      hybridInverter: {
+        model: inverter.description, brand: firstWord(inverter.description), qty: Number(inverter.quantity),
+        ratingKw: numberFrom(inverter.description, /(\d+(?:\.\d+)?)\s*kw\b/i),
+        cost: Number(inverter.unit_cost_material)
+      },
+      battery: {
+        model: battery.description, brand: firstWord(battery.description), spec: battery.description,
+        capacityKwh: numberFrom(battery.description, /(\d+(?:\.\d+)?)\s*kwh\b/i),
+        unitCost: Number(battery.unit_cost_material), qty: Number(battery.quantity)
+      },
       approvedVersion: inverter.config_version, approvedAt: inverter.updated_at,
     };
   }
 
   buildCustomPackage(kw, tier, inverterQtyOverride, family) {
     const PACKAGES = this.getEffectivePackages();
-    const panelWattage = this.getEffectivePanelWattage();
+    const verified = tier === 3 || tier === 6 || tier === 10;
+    const approved = verified ? this.getApprovedMajorComponents(family || 'standard', tier) : null;
+    const panelWattage = approved && approved.panel.wattage ? approved.panel.wattage : this.getEffectivePanelWattage();
     const anchors = this.getEffectiveAnchors();
     const a6 = anchors.a6, a10 = anchors.a10;
-    const verified = tier === 3 || tier === 6 || tier === 10;
     // Google Sheets override for Major Components — see getApprovedMajorComponents()'s own
     // comment. Only ever applies to a verified tier (3/6/10 kW Hybrid); a custom/C&I kW always
     // uses the existing interpolated catalog path, unchanged.
-    const approved = verified ? this.getApprovedMajorComponents(family || 'standard', tier) : null;
     // Custom/C&I arrays must represent the full calculated requirement. The previous 16 kW
     // clamp silently showed a residential-sized array for 20–100+ kW projects.
     const safeKw = Number.isFinite(Number(kw)) && Number(kw) > 0 ? Number(kw) : 2;
@@ -4280,7 +4329,7 @@ class Component extends DCLogic {
       ? { model: PACKAGES[tier].batteryModel, spec: PACKAGES[tier].batterySpec, unitCost: PACKAGES[tier].batteryUnitCost, qty: PACKAGES[tier].batteryQty }
       : { model: this.BATTERY.title + ' ' + this.BATTERY.model, spec: this.BATTERY.spec, unitCost: this.getEffectiveBatteryUnitCost(), qty: 1 };
     return {
-      panelCount, designKwp, mounting, dcCables, acCables, conduits, grounding, protectiveHybrid, protectiveGrid,
+      panelCount, panel: approved ? approved.panel : null, designKwp, mounting, dcCables, acCables, conduits, grounding, protectiveHybrid, protectiveGrid,
       hybridInverter, gridInverter, battery, verified, recommendedHybridInverterQty, recommendedGridInverterQty,
       // Engineering Data panel + freezeAlternative provenance — null when this tier's Major
       // Components still come from the legacy catalog (not yet approved in Admin / Engineering).
@@ -4512,7 +4561,7 @@ class Component extends DCLogic {
   computeComponentReconciliation(cfg, pkg, systemType) {
     const isHybrid = systemType === 'hybrid';
     const activeInverter = isHybrid ? pkg.hybridInverter : pkg.gridInverter;
-    const panelAllowance = pkg.panelCount * this.getEffectivePanelUnitCost();
+    const panelAllowance = pkg.panelCount * (pkg.panel ? pkg.panel.unitCost : this.getEffectivePanelUnitCost());
     const inverterAllowance = activeInverter.cost * activeInverter.qty;
     // On-grid has never carried a battery in buildBoq, so its allowance is 0 and no battery cart
     // can ever be applied to it — the guard is here, not only in the UI.
@@ -4607,8 +4656,10 @@ class Component extends DCLogic {
         lines.push(makeLine(5, 'Delivery and logistics outside Greater Manila', 1, 'lot', 30958.333333333332, 'material'));
         lines.push(makeLine(6, 'Testing and Commissioning', 1, 'lot', 5000, 'material'));
       } else if (section.code === 'H') {
+        const panelModel = pkg.panel ? pkg.panel.model : this.PANEL.model;
+        const panelUnitCost = pkg.panel ? pkg.panel.unitCost : this.getExcelCatalogPrice(this.PANEL.model, this.PANEL.unitCost);
         const panelLines = cfg.mode === 'custom' && (cfg.panels || []).length ? cfg.panels : [{
-          model: this.PANEL.model, qty: pkg.panelCount, unitPrice: this.getExcelCatalogPrice(this.PANEL.model, this.PANEL.unitCost)
+          model: panelModel, qty: pkg.panelCount, unitPrice: panelUnitCost
         }];
         const inverter = isHybrid ? pkg.hybridInverter : pkg.gridInverter;
         const inverterLines = cfg.mode === 'custom' && (cfg.inverters || []).length ? cfg.inverters : [{
@@ -4697,7 +4748,7 @@ class Component extends DCLogic {
     // same 4500+5000+10000+5000=24500 this expression always was — see getEffectiveEngineeringConfig().
     const generalReq = this.getEffectiveEngineeringConfig().generalRequirementsBase + (s.laborRatePerKwp * pkg.designKwp) + (isHybrid ? s.batteryLaborCost : 0);
     const protective = isHybrid ? pkg.protectiveHybrid : pkg.protectiveGrid;
-    const majorComponentsCost = (pkg.panelCount * this.getEffectivePanelUnitCost()) + (isHybrid ? pkg.hybridInverter.cost * pkg.hybridInverter.qty : pkg.gridInverter.cost * pkg.gridInverter.qty) + (isHybrid ? pkg.battery.unitCost * pkg.battery.qty : 0);
+    const majorComponentsCost = (pkg.panelCount * (pkg.panel ? pkg.panel.unitCost : this.getEffectivePanelUnitCost())) + (isHybrid ? pkg.hybridInverter.cost * pkg.hybridInverter.qty : pkg.gridInverter.cost * pkg.gridInverter.qty) + (isHybrid ? pkg.battery.unitCost * pkg.battery.qty : 0);
     // wiring.dcLineCost/acLineCost are always pkg.dcCables/pkg.acCables — the package's own cable
     // allowance, untouched. wiring.cableSurcharge is the ONLY place a measured route can move this
     // total: the excess-route surcharge (CABLE_ROUTE_RULES), added on top exactly once. VAT,
@@ -5070,7 +5121,8 @@ class Component extends DCLogic {
   // unconfirmed Grid-Tied model — see boq-adapter/index.ts and 0027's
   // boq_activate_snapshot_version() for the two layers that enforce that. This never changes live
   // proposal pricing (Phase 2, not yet enabled) — approving here only writes an approval-ready
-  // snapshot version.
+  // snapshot version. The client runtime reloads the newly activated rows immediately after a
+  // successful approval, so the option workbench does not require a page refresh.
   boqChangeKey = (c) => c.systemKw + '::' + c.systemType + '::' + c.section + '::' + c.itemCode;
   loadBoqStatus = async (source) => {
     if (!window.DataService || !window.DataService.isConfigured()) return;
@@ -5131,7 +5183,7 @@ class Component extends DCLogic {
     const useCount = payload.filter(p => p.resolution === 'use_sheet').length;
     if (!useCount) { this.setState({ adminMessage: 'Nothing selected. Mark at least one change as "Use Sheet" before approving.' }); return; }
     const label = (source === 'standard' ? 'SOLAR SOLUTIONS STANDARD' : 'HUAWEI INTEGRATED');
-    if (!window.confirm('Approve ' + useCount + ' ' + label + ' BOQ line(s) into a new approved snapshot version? This does NOT change live proposal pricing — that is a separate, not-yet-enabled cutover.')) return;
+    if (!window.confirm('Approve ' + useCount + ' ' + label + ' BOQ line(s) into a new approved snapshot version? New proposal options will immediately use the activated BOQ values.')) return;
     this.setState(s => ({ boq: { ...s.boq, [source]: { ...s.boq[source], busy: true } } }));
     const res = await window.DataService.boqAdapterApprove(source, payload);
     this.setState(s => ({ boq: { ...s.boq, [source]: { ...s.boq[source], busy: false } } }));
@@ -5144,6 +5196,7 @@ class Component extends DCLogic {
     const refusedNote = (res.refused || []).length ? (' ' + res.refused.length + ' line(s) were blocked and not approved.') : '';
     this.setState({ adminMessage: label + ' snapshot approved — ' + (res.approved || 0) + ' line(s) activated.' + refusedNote });
     this.loadBoqStatus(source);
+    await this.loadDbConfig();
   };
   boqScrollToReview = (source) => () => {
     const el = document.getElementById('boq-diff-' + source);
@@ -6081,10 +6134,10 @@ class Component extends DCLogic {
       const protectiveTotals = { 3: 22799.61, 6: 59023.61, 10: 65800.61 };
       f.subtotal = protectiveTotals[tier];
       h.subtotal = this.roundExcelCurrency((
-        profile.panelCount * this.PANEL.unitCost +
-        profile.inverter.qty * profile.inverter.cost +
+        pkg.panelCount * (pkg.panel ? pkg.panel.unitCost : this.PANEL.unitCost) +
+        pkg.hybridInverter.qty * pkg.hybridInverter.cost +
         profile.battery.controllerQty * profile.battery.controllerCost +
-        profile.battery.qty * profile.battery.cost
+        pkg.battery.qty * pkg.battery.unitCost
       ) * (1 + this.BOQ_EXCEL_PROFIT_RATE));
     } else {
       // On-Grid H is fully represented by panels + Huawei inverter in the shared builder.
@@ -6128,10 +6181,11 @@ class Component extends DCLogic {
     // BOQ shown to the client reflects the real approved equipment.
     const approvedH = this.getApprovedMajorComponents('huawei', tier);
     const panelCountEff = approvedH ? approvedH.panelCount : p.panelCount;
+    const panelEff = approvedH ? approvedH.panel : { model: this.PANEL.title, wattage: this.PANEL.wattage, unitCost: this.PANEL.unitCost };
     const inverterEff = approvedH ? { model: approvedH.hybridInverter.model, qty: approvedH.hybridInverter.qty, cost: approvedH.hybridInverter.cost } : p.inverter;
     const batteryEff = approvedH ? { model: approvedH.battery.model, qty: approvedH.battery.qty, cost: approvedH.battery.unitCost } : p.battery;
     const rawLines = [
-      { label: 'Solar panels', detail: panelCountEff + ' × ' + this.PANEL.title, amount: panelCountEff * this.PANEL.unitCost },
+      { label: 'Solar panels', detail: panelCountEff + ' × ' + panelEff.model, amount: panelCountEff * panelEff.unitCost },
       { label: 'Huawei inverter', detail: inverterEff.qty + ' × ' + inverterEff.model, amount: inverterEff.qty * inverterEff.cost },
       { label: 'Huawei LUNA controller', detail: p.battery.controllerQty + ' × ' + p.battery.controller, amount: p.battery.controllerQty * p.battery.controllerCost },
       { label: 'Huawei LUNA battery modules', detail: batteryEff.qty + ' × ' + batteryEff.model, amount: batteryEff.qty * batteryEff.cost },
@@ -6143,7 +6197,7 @@ class Component extends DCLogic {
     ];
     const targetVatEx = p.target / (1 + s.vatRatePct / 100), current = rawLines.slice(0, -1).reduce((a, l) => a + l.amount, 0);
     rawLines[rawLines.length - 1].amount = Math.max(0, targetVatEx - current);
-    const pkg = { verified: true, panelCount: panelCountEff, designKwp: panelCountEff * this.PANEL.wattage / 1000, hybridInverter: { rating: tier, brand: 'HUAWEI', model: inverterEff.model, qty: inverterEff.qty, cost: inverterEff.cost }, battery: { qty: batteryEff.qty, model: batteryEff.model, spec: 'Huawei LUNA2000 integrated battery', unitCost: batteryEff.cost }, huaweiProfile: p, approvedBoqVersion: approvedH ? approvedH.approvedVersion : null, approvedBoqAt: approvedH ? approvedH.approvedAt : null };
+    const pkg = { verified: true, panelCount: panelCountEff, panel: panelEff, designKwp: panelCountEff * (panelEff.wattage || this.PANEL.wattage) / 1000, hybridInverter: { rating: tier, brand: 'HUAWEI', model: inverterEff.model, qty: inverterEff.qty, cost: inverterEff.cost }, battery: { qty: batteryEff.qty, model: batteryEff.model, spec: 'Huawei LUNA2000 integrated battery', unitCost: batteryEff.cost }, huaweiProfile: p, approvedBoqVersion: approvedH ? approvedH.approvedVersion : null, approvedBoqAt: approvedH ? approvedH.approvedAt : null };
     const excelSections = this.buildHuaweiBoqSections(tier, systemType, p, pkg);
     return { huawei: true, unavailable: false, verified: true, tier, huaweiProfile: p, pkg, excelSections, wiring: { acMeters: 0, dcMeters: 0, acRate: 0, dcRate: 0, acLineCost: 0, dcLineCost: 0, acAllowance: 0, dcAllowance: 0, acBasis: 'profile', dcBasis: 'profile', hasMeasuredRun: false }, components: { panelCustomized: false, inverterCustomized: false, batteryCustomized: false, hasUnpricedItem: false, componentDelta: 0 }, vatExclusive: targetVatEx, vatInclusive: p.target, finalProposalPrice: p.target, lines: rawLines };
   }
@@ -7529,7 +7583,9 @@ class Component extends DCLogic {
 
     // The capacity-matched recommended product for the ACTIVE alternative, so it can be listed
     // first and badged. Derived from that alternative's own package — never from another option.
-    const recommendedPanelModel = this.PANEL.model;
+    const activeAltFamily = activeAltForCatalog && activeAltForCatalog.equipmentPackage === 'huawei' ? 'huawei' : 'standard';
+    const activeAltApproved = activeAltForCatalog ? this.getApprovedMajorComponents(activeAltFamily, activeAltForCatalog.capacityKw) : null;
+    const recommendedPanelModel = activeAltApproved && activeAltApproved.panel ? activeAltApproved.panel.model : this.PANEL.model;
     const recommendedInverterModel = activeAltForCatalog
       ? (activeAltForCatalog.systemType === 'hybrid' ? activeAltForCatalog.boq.pkg.hybridInverter.model : activeAltForCatalog.boq.pkg.gridInverter.model)
       : null;
@@ -8830,12 +8886,12 @@ class Component extends DCLogic {
       activeAltRecommendedInverter: activeAlt ? (activeAlt.systemType === 'hybrid' ? activeAlt.boq.pkg.hybridInverter : activeAlt.boq.pkg.gridInverter) : null,
       activeAltRecommendedBatteryDisplay: activeAlt ? (activeAlt.systemType === 'hybrid' ? activeAlt.boq.pkg.battery.qty + ' × ' + activeAlt.boq.pkg.battery.model : 'No battery (On-Grid)') : '',
       activeAltRecommendedInverterDisplay: activeAlt ? ((activeAlt.systemType === 'hybrid' ? activeAlt.boq.pkg.hybridInverter.qty : activeAlt.boq.pkg.gridInverter.qty) + ' × ' + (activeAlt.systemType === 'hybrid' ? activeAlt.boq.pkg.hybridInverter.model : activeAlt.boq.pkg.gridInverter.model)) : '',
-      activeAltPanelDisplay: activeAlt ? (activeAlt.boq.pkg.panelCount + ' × ' + this.getEffectivePanelWattage() + 'W ' + this.PANEL.title) : '',
+      activeAltPanelDisplay: activeAlt ? (activeAlt.boq.pkg.panelCount + ' × ' + (activeAlt.boq.pkg.panel && activeAlt.boq.pkg.panel.wattage ? activeAlt.boq.pkg.panel.wattage : this.getEffectivePanelWattage()) + 'W ' + (activeAlt.boq.pkg.panel ? activeAlt.boq.pkg.panel.model : this.PANEL.title)) : '',
       onUseRecommendedDesign: () => activeAlt && this.setAltModeRecommended(activeAlt.key),
       onCustomizeComponents: () => activeAlt && this.setAltModeCustom(activeAlt.key),
       showBatterySection: !!activeAlt && activeAlt.systemType === 'hybrid',
       onGridBatteryNote: 'Battery storage is not part of an On-Grid system, so no battery is offered or charged for this option.',
-      panelCatalogItems: activeAlt ? catalogFilter(this.getPanelCatalog(), recommendedPanelModel).map(e => ({
+      panelCatalogItems: activeAlt ? catalogFilter(this.getPanelCatalog(activeAltFamily, activeAlt.capacityKw), recommendedPanelModel).map(e => ({
         id: e.id, model: e.model, brand: e.brand,
         specLine: e.wattage != null ? this.num(e.wattage, 0) + ' Wp' : 'Wattage not specified in BOQ',
         priceDisplay: '₱' + this.num(e.unitPrice, 0),
@@ -8843,7 +8899,7 @@ class Component extends DCLogic {
         isRecommended: e.model === recommendedPanelModel,
         onAdd: () => this.addCatalogItem(activeAlt.key, 'panel', e)
       })) : [],
-      inverterCatalogItems: activeAlt ? catalogFilter(this.getInverterCatalogFor(activeAlt.systemType), recommendedInverterModel).map(e => ({
+      inverterCatalogItems: activeAlt ? catalogFilter(this.getInverterCatalogFor(activeAlt.systemType, activeAltFamily, activeAlt.capacityKw), recommendedInverterModel).map(e => ({
         id: e.id, model: e.model, brand: e.brand,
         specLine: [e.ratingKw != null ? this.num(e.ratingKw, 0) + ' kW' : null, e.phase || 'Phase not specified', activeAlt.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid'].filter(Boolean).join(' · '),
         priceDisplay: '₱' + this.num(e.unitPrice, 0),
@@ -8855,7 +8911,7 @@ class Component extends DCLogic {
         isRecommended: e.model === recommendedInverterModel,
         onAdd: () => this.addCatalogItem(activeAlt.key, 'inverter', e)
       })) : [],
-      batteryCatalogItems: activeAlt ? catalogFilter(this.getBatteryCatalogFor(activeAlt.systemType), recommendedBatteryModel).map(e => ({
+      batteryCatalogItems: activeAlt ? catalogFilter(this.getBatteryCatalogFor(activeAlt.systemType, activeAltFamily, activeAlt.capacityKw), recommendedBatteryModel).map(e => ({
         id: e.id, model: e.model, brand: e.brand,
         specLine: [e.capacityKwh != null ? this.num(e.capacityKwh, 2) + ' kWh' : null, e.voltage || 'Voltage not specified'].filter(Boolean).join(' · '),
         priceDisplay: '₱' + this.num(e.unitPrice, 0),

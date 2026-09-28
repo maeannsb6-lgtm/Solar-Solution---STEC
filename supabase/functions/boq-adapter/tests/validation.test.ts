@@ -34,7 +34,7 @@ Deno.test('SOURCE_DISAGREEMENT: Huawei Hybrid 3 kW SIZING qty 1 vs live BOQ qty 
   const disagreement = issues.find((i) => i.systemKw === 3 && i.systemType === 'hybrid' && i.equipmentRole === 'hybrid_inverter');
   assert(disagreement, 'expected a source_disagreement issue for the 3 kW Hybrid inverter');
   assertEquals(disagreement!.issueType, 'source_disagreement');
-  assertEquals(disagreement!.severity, 'critical');
+  assertEquals(disagreement!.severity, 'warning');
   assertEquals((disagreement!.sizingValue as { quantity: number }).quantity, 1);
   assertEquals((disagreement!.boqValue as { quantity: number }).quantity, 2);
 

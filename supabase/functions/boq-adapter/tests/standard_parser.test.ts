@@ -13,7 +13,7 @@ function parse(systemKw: 3 | 6 | 10 = 3) {
   });
 }
 
-Deno.test('Standard 3 kW Hybrid — Major Components resolve to confirmed panel/inverter/battery', () => {
+Deno.test('Standard 3 kW Hybrid — Major Components come from the authoritative BOQ tab', () => {
   const { lines } = parse();
   const majorComponents = lines.filter((l) => l.systemKw === 3 && l.systemType === 'hybrid' && l.section === 'H');
 
@@ -27,7 +27,8 @@ Deno.test('Standard 3 kW Hybrid — Major Components resolve to confirmed panel/
   assertEquals(inverter.description, STANDARD_CONFIRMED_HYBRID.inverterModel[3]);
   assertEquals(inverter.quantity, 1);
   assertEquals(inverter.unitCostMaterial, 41000);
-  assertEquals(inverter.sourceFormula, STANDARD_INVERTER_FORMULA.formula);
+  assertEquals(inverter.sourceTab, 'BOQ');
+  assertEquals(inverter.sourceFormula, null);
 
   const battery = majorComponents.find((l) => l.equipmentRole === 'battery')!;
   assert(battery, 'expected a battery line');
@@ -35,8 +36,8 @@ Deno.test('Standard 3 kW Hybrid — Major Components resolve to confirmed panel/
   assertEquals(battery.unitCostMaterial, 113000);
 });
 
-Deno.test('Standard 6 kW Hybrid — Major Components resolve to confirmed panel/inverter/battery', () => {
-  const { lines } = parse();
+Deno.test('Standard 6 kW Hybrid — Major Components come from the authoritative BOQ tab', () => {
+  const { lines } = parse(6);
   const majorComponents = lines.filter((l) => l.systemKw === 6 && l.systemType === 'hybrid' && l.section === 'H');
 
   assertEquals(majorComponents.find((l) => l.equipmentRole === 'panel')!.quantity, STANDARD_CONFIRMED_HYBRID.panelCount[6]);
@@ -45,8 +46,8 @@ Deno.test('Standard 6 kW Hybrid — Major Components resolve to confirmed panel/
   assertEquals(inverter.unitCostMaterial, 43000);
 });
 
-Deno.test('Standard 10 kW Hybrid — Major Components resolve to confirmed panel/inverter/battery', () => {
-  const { lines } = parse();
+Deno.test('Standard 10 kW Hybrid — Major Components come from the authoritative BOQ tab', () => {
+  const { lines } = parse(10);
   const majorComponents = lines.filter((l) => l.systemKw === 10 && l.systemType === 'hybrid' && l.section === 'H');
 
   assertEquals(majorComponents.find((l) => l.equipmentRole === 'panel')!.quantity, STANDARD_CONFIRMED_HYBRID.panelCount[10]);
@@ -55,7 +56,7 @@ Deno.test('Standard 10 kW Hybrid — Major Components resolve to confirmed panel
   assertEquals(inverter.unitCostMaterial, 68000);
 });
 
-Deno.test('Standard general sections (B, F) parse per-tier quantities and STEC ACTUAL unit costs', () => {
+Deno.test('Standard general sections (B, F) parse per-tier quantities and BOQ unit costs', () => {
   const { lines } = parse();
 
   const endClamp3 = lines.find((l) => l.section === 'B' && l.description === 'End Clamp (33mm)' && l.systemKw === 3)!;
@@ -88,9 +89,25 @@ Deno.test('Standard parser tags every line systemFamily "standard"', () => {
   for (const l of lines) assertEquals(l.systemFamily, 'standard');
 });
 
-Deno.test('Standard IFS model formula parses all three tiers without evaluating C2', () => {
+Deno.test('Standard BOQ exposes only the active scope and does not synthesize other tiers from SIZING', () => {
   const { lines } = parse();
   const inverters = lines.filter((l) => l.section === 'H' && l.equipmentRole === 'hybrid_inverter');
-  assertEquals(inverters.length, 3);
-  assertEquals(new Set(inverters.map((l) => l.description)).size, 3, 'each tier must resolve to a distinct model');
+  assertEquals(inverters.length, 1);
+  assertEquals(inverters[0].systemKw, 3);
+  assertEquals(inverters[0].sourceTab, 'BOQ');
+});
+
+Deno.test('Standard BOQ prices do not fall back to the Quotation tab', () => {
+  const { lines } = parseStandardWorkbook({
+    workbookId: 'standard-test-workbook',
+    sizing: STANDARD_SIZING,
+    boq: STANDARD_BOQ,
+    quotation: { ...STANDARD_QUOTATION, rows: [] },
+    inverterModelFormula: STANDARD_INVERTER_FORMULA,
+    currentBoqScope: { systemKw: 3, systemType: 'hybrid' },
+  });
+  const panel = lines.find((l) => l.section === 'H' && l.equipmentRole === 'panel')!;
+  const inverter = lines.find((l) => l.section === 'H' && l.equipmentRole === 'hybrid_inverter')!;
+  assertEquals(panel.unitCostMaterial, 6000);
+  assertEquals(inverter.unitCostMaterial, 41000);
 });

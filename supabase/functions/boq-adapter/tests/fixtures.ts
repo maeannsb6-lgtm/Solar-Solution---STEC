@@ -40,12 +40,18 @@ export const STANDARD_INVERTER_FORMULA = {
 };
 
 export const STANDARD_BOQ = table('BOQ', [
-  ['Item', 'Unit', 'Qty 3kW', 'Qty 6kW', 'Qty 10kW'],
-  ['PV MOUNTING STRUCTURE', null, null, null, null],
-  ['End Clamp (33mm)', 'pc', 8, 8, 12],
-  ['Mid Clamp (33mm)', 'pc', 8, 20, 30],
-  ['PANELBOARDS & PROTECTIVE DEVICES', null, null, null, null],
-  ['12 Ways Surface Mounted Distribution box', 'pc', 2, 2, 2],
+  ['Item', 'Unit', 'Unit Cost Materials', 'Unit Cost Labor', 'Qty 3kW', 'Qty 6kW', 'Qty 10kW'],
+  ['PV MOUNTING STRUCTURE', null, null, null, null, null, null],
+  ['End Clamp (33mm)', 'pc', 30, 0, 8, 8, 12],
+  ['Mid Clamp (33mm)', 'pc', 30, 0, 8, 20, 30],
+  ['PANELBOARDS & PROTECTIVE DEVICES', null, null, null, null, null, null],
+  ['12 Ways Surface Mounted Distribution box', 'pc', 320, 0, 2, 2, 2],
+  ['MAJOR COMPONENTS', null, null, null, null, null, null],
+  ['JA Solar 630W JAM66D45 LB N-Type Double Glass Bifacial', 'pc', 6000, 0, 5, 10, 16],
+  ['SOLIS S6-EH1P5K-L-PLUS', 'pc', 41000, 0, 1, 0, 0],
+  ['SOLIS S6-EH1P6K-L-PLUS', 'pc', 43000, 0, 0, 1, 0],
+  ['SOLIS S6-EH1P10K-L-PLUS', 'pc', 68000, 0, 0, 0, 1],
+  ['Pylontech FIDUS 16 kWH 51.2V FB-L', 'pc', 113000, 0, 1, 1, 1],
 ]);
 
 export const STANDARD_QUOTATION = table('Quotation', [

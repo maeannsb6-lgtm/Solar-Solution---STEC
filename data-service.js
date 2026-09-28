@@ -59,6 +59,29 @@
     if (error) { console.warn('[DataService] loadApprovedBoqLines failed', error.message); return null; }
     return data;
   }
+  let pricingRefresh = null;
+  async function syncBoqPricing() {
+    if (!configured()) return { rows: [], sources: {} };
+    if (pricingRefresh) return pricingRefresh;
+    pricingRefresh = (async () => {
+      const sources = {};
+      await Promise.all(['standard', 'huawei'].map(async source => {
+        try {
+          const { data, error } = await client().functions.invoke('boq-adapter', { body: { mode: 'sync', source } });
+          sources[source] = !error && data && data.ok ? data : { ok: false, message: 'Pricing source could not be refreshed. Please retry.' };
+        } catch (_) {
+          sources[source] = { ok: false, message: 'Pricing source could not be refreshed. Please retry.' };
+        }
+      }));
+      const rows = await loadApprovedBoqLines();
+      return { sources, rows: (rows || []).filter(row => {
+        const source = sources[row.system_family];
+        return source && source.ok && source.versionId === row.config_version
+          && source.availableScopes.includes(Number(row.system_kw) + ':' + row.system_type);
+      }) };
+    })();
+    try { return await pricingRefresh; } finally { pricingRefresh = null; }
+  }
   // Aggregate fingerprint of the live engineering configuration (migration 0018), stamped into
   // a proposal at generation time so an old proposal's frozen snapshot can be explained later —
   // never read back to recompute a price.
@@ -402,7 +425,8 @@
   window.DataService = {
     isConfigured: configured,
     loadCalculationRules, loadPricingPackages, loadProducts, loadAppSettings, loadCableRules,
-    getEngineeringConfigVersion, loadApprovedBoqLines,
+    getEngineeringConfigVersion, loadApprovedBoqLines, syncBoqPricing,
+    loadApprovedBoqMajorComponents: loadApprovedBoqLines,
     ensureProject, saveProgress, finalizeProject, saveProposalAlternatives,
     uploadProjectFile, uploadProposalPdf, uploadExcelImportFile,
     finalizeProposal, recordProposalPdf, sendProposalEmail, askAssistant, fetchAssistantHistory,

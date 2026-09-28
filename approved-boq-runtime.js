@@ -7,8 +7,8 @@
 
   function lineTotal(row) {
     const quantity = number(row.quantity);
-    const material = Number.isFinite(Number(row.extended_material)) ? Number(row.extended_material) : quantity * number(row.unit_cost_material);
-    const labor = Number.isFinite(Number(row.extended_labor)) ? Number(row.extended_labor) : quantity * number(row.unit_cost_labor);
+    const material = row.extended_material != null && Number.isFinite(Number(row.extended_material)) ? Number(row.extended_material) : quantity * number(row.unit_cost_material);
+    const labor = row.extended_labor != null && Number.isFinite(Number(row.extended_labor)) ? Number(row.extended_labor) : quantity * number(row.unit_cost_labor);
     return money((material + labor) * (1 + number(row.profit_rate)));
   }
 

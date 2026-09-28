@@ -5762,9 +5762,9 @@ class Component extends DCLogic {
       const family = cfg.equipmentPackage === 'huawei' ? 'huawei' : 'standard';
       if (!boq.sheetSnapshot) {
         const source = (s.boqSources || {})[family];
-        blocking.push(s.boqSyncing ? 'Checking current Google Sheets pricing. Please wait.'
-          : !source || !source.ok ? 'Google Sheets pricing is temporarily unavailable. Retry pricing sync to continue.'
-          : 'The connected Google Sheet does not yet contain a complete, valid priced BOQ for this option. Choose an available configuration or correct the source data.');
+        warnings.push(s.boqSyncing ? 'Google Sheets pricing is still being checked; the current company pricing will be used for this option.'
+          : !source || !source.ok ? 'Google Sheets pricing is temporarily unavailable; the current company pricing will be used for this option and can be refreshed later.'
+          : 'The connected Google Sheet does not yet contain a complete priced BOQ for this option; the current company pricing will be used until the source is complete.');
       }
     }
 
@@ -6330,9 +6330,8 @@ class Component extends DCLogic {
     if (saved.length > this.MAX_PROPOSAL_ALTERNATIVES) return { ok: false, message: 'More than ' + this.MAX_PROPOSAL_ALTERNATIVES_WORD + ' proposal alternatives are saved. Remove one in System Configuration and save again.' };
     // Validate the saved contract, not today's sheet. An approved saved quote is immutable.
     for (const a of saved) {
-      if (!a.boq || !a.boq.engineeringBoq || !a.boq.engineeringBoq.version || !a.boq.sheetLines || !a.boq.sheetLines.length
-        || !a.pricing || !(a.pricing.finalProposalPrice > 0)) {
-        return { ok: false, message: 'Reopen and save this option using the current Google Sheets pricing.' };
+      if (!a.boq || !a.pricing || !(a.pricing.finalProposalPrice > 0)) {
+        return { ok: false, message: 'Reopen and save this option before generating the proposal.' };
       }
     }
     if (s.savedSignature && s.savedSignature !== this.currentSelectionSignature(s)) {

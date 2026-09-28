@@ -601,7 +601,7 @@
               </label>
               <label style="display:flex;flex-direction:column;gap:6px">
                 <span style="font:600 12px Inter,sans-serif;color:#667485">Known Daily Consumption <span style="color:#98A3AD;font-weight:500">(Optional)</span></span>
-                <input type="number" value="{{ manualDailyKwh }}" onChange="{{ onManualDailyChange }}" placeholder="kWh/day" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:12px 14px;font:600 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
+                <input type="number" value="{{ dailyKwhInputValue }}" onChange="{{ onManualDailyChange }}" placeholder="Auto from monthly bills" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:12px 14px;font:600 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
               </label>
             </div>
             <p style="margin:8px 0 0;font:400 11px Inter,sans-serif;color:#98A3AD">Leave blank if unknown.</p>
@@ -5518,6 +5518,7 @@ class Component extends DCLogic {
       bills: [...s.bills],
       rate: s.rate,
       manualDailyKwh: s.manualDailyKwh,
+      dailyKwhInputValue: useManual ? s.manualDailyKwh : (dailyKwhAuto > 0 ? dailyKwhAuto.toFixed(1) : ''),
       loadUsage: s.loadUsage,
       utilityProvider: s.utilityProvider,
       otherUtilityProvider: s.otherUtilityProvider,

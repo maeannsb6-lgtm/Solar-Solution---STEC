@@ -213,6 +213,38 @@
   @media (prefers-reduced-motion:reduce){
     *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   }
+
+  /* ============ PREMIUM ENGINEERING UI LAYER ============
+     Presentation-only refinement. Existing inline bindings, IDs, handlers and business rules
+     remain the source of truth; this layer improves hierarchy, rhythm and responsive behavior. */
+  :root{--shadow-card:0 14px 34px -26px rgba(11,27,43,.34);--shadow-float:0 24px 60px -34px rgba(11,27,43,.42)}
+  body{background:linear-gradient(180deg,#fbfaf7 0%,#f7f4ed 100%);color:var(--color-text-primary)}
+  .app-shell{background:transparent!important}
+  .app-sidebar{background:linear-gradient(180deg,#10283b 0%,#0b1b2b 100%)!important;width:228px!important;border-right:1px solid rgba(255,255,255,.08);box-shadow:10px 0 34px -28px rgba(11,27,43,.7)}
+  .app-sidebar .brand-mark{box-shadow:0 8px 20px -10px rgba(227,167,59,.85)}
+  .app-sidebar button{transition:background .18s ease,color .18s ease,transform .18s ease!important}
+  .app-sidebar button:hover{transform:translateX(2px);background:rgba(255,255,255,.10)!important}
+  .app-topbar{background:rgba(255,255,255,.92)!important;backdrop-filter:blur(16px);box-shadow:0 1px 0 rgba(22,35,47,.05)}
+  .app-workspace{padding-top:36px!important}
+  [data-screen-label]{animation:fadeUp .24s ease both}
+  .app-workspace input,.app-workspace select,.app-workspace textarea{background:rgba(255,255,255,.88)!important;border-color:rgba(22,35,47,.14)!important;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+  .app-workspace input:hover,.app-workspace select:hover,.app-workspace textarea:hover{border-color:rgba(185,130,42,.45)!important}
+  .app-workspace input:focus,.app-workspace select:focus,.app-workspace textarea:focus{background:#fff!important;box-shadow:0 0 0 4px rgba(227,167,59,.13);outline:0!important}
+  #sec-client>div,#sec-energy>div,#sec-technical>div,#sec-recommendation>div,#sec-configuration>div,#sec-finance>div{border-radius:20px!important;box-shadow:var(--shadow-card)}
+  .energy-choice,.energy-system-card,.option-choice,.option-overview-card{border-radius:16px!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease!important}
+  .energy-choice:hover,.energy-system-card:hover,.option-choice:hover,.option-overview-card:hover{transform:translateY(-2px);box-shadow:0 14px 28px -24px rgba(11,27,43,.55)}
+  .energy-choice[aria-checked="true"],.option-choice[aria-checked="true"]{box-shadow:0 0 0 2px rgba(227,167,59,.45),0 16px 30px -24px rgba(11,27,43,.52)!important}
+  .option-overview-card{background:linear-gradient(135deg,#fff 0%,#fbfaf7 100%)!important}
+  .engineering-panel{box-shadow:0 24px 48px -34px rgba(11,27,43,.75)!important}
+  .mobile-step-nav{box-shadow:0 -8px 24px -22px rgba(11,27,43,.5);backdrop-filter:blur(12px)}
+  .admin-drawer{box-shadow:-24px 0 70px -34px rgba(11,27,43,.7)!important}
+  .admin-drawer [role="tablist"]{position:sticky;top:-28px;z-index:2;padding:8px!important;background:rgba(236,237,235,.94)!important;backdrop-filter:blur(12px)}
+  .admin-drawer button{transition:filter .16s ease,transform .16s ease,box-shadow .16s ease!important}
+  .admin-drawer button:hover:not([disabled]){filter:brightness(1.04);transform:translateY(-1px)}
+  #assistant-panel{box-shadow:var(--shadow-float)!important;border:1px solid rgba(255,255,255,.14)!important}
+  .assistant-fab{box-shadow:0 14px 32px -18px rgba(11,27,43,.7)!important}
+  @media (max-width:900px){.app-sidebar{width:210px!important}.app-workspace{padding:28px 22px 100px!important}}
+  @media (max-width:640px){.app-sidebar{display:none!important}.app-topbar{position:sticky!important}.app-workspace{padding:22px 16px 92px!important}.admin-drawer{width:100vw!important}.app-workspace h1{font-size:26px!important}.app-workspace h2{font-size:21px!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>

@@ -9398,5 +9398,12 @@ qv().catch(i => {
 console.error("3D walkthrough initialisation failed:", i), document.getElementById("loading")?.remove(), document.getElementById("world")?.remove(), Po("The 3D experience couldn't start on this device. The full story is below.")
 });
 })();</script>
+<script>
+  // Keep the 3D walkthrough as the single home experience, then hand off to
+  // the blue/yellow proposal workspace when the visitor starts a quotation.
+  document.getElementById('cta')?.addEventListener('click', () => {
+    window.location.href = './app.html';
+  });
+</script>
 </body>
 </html>

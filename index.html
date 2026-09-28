@@ -4358,6 +4358,8 @@ class Component extends DCLogic {
   }
 
   startProposal = () => {
+    window.location.href = './app.html';
+    return;
     this.setState({ introActive: false, view: 'calculator', activeStep: 'client', wizardMaxStep: 0, scrollGateMessage: '' });
     window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
   };

@@ -87,6 +87,13 @@ const GRAPHIFY_MAX_EDGES = 8;
 // rather than something normal answers routinely hit. Unrelated to GRAPHIFY_MAX_* /
 // RECENT_TURNS_LIMIT above, which bound what goes INTO the prompt, not what Gemini writes back.
 const GEMINI_MAX_OUTPUT_TOKENS = 1024;
+// Keep the browser from waiting forever when Gemini is overloaded or a network route stalls.
+// One retry handles the provider's short-lived 429/503 bursts without turning a single chat turn
+// into an unbounded background job.
+const GEMINI_REQUEST_TIMEOUT_MS = 25_000;
+const GEMINI_RETRY_DELAY_MS = 900;
+const GEMINI_MAX_ATTEMPTS = 2;
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 // ---------------------------------------------------------------------------
 // knowledge.json is a CURATED ENGINEERING KNOWLEDGE FALLBACK / EXPORT — not a live Graphify
@@ -328,18 +335,26 @@ async function callGemini(
   | { ok: true; text: string; finishReason: string | null; partCount: number }
   | { ok: false; status: number; errText: string }
 > {
-  const resp = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemInstructionText }] },
-        contents,
-        generationConfig: { maxOutputTokens, temperature: 0.4 },
-      }),
-    },
-  );
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), GEMINI_REQUEST_TIMEOUT_MS);
+  let resp: Response;
+  try {
+    resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: systemInstructionText }] },
+          contents,
+          generationConfig: { maxOutputTokens, temperature: 0.4 },
+        }),
+      },
+    );
+  } finally {
+    clearTimeout(timeout);
+  }
   if (!resp.ok) {
     const errText = await resp.text().catch(() => '');
     return { ok: false, status: resp.status, errText };
@@ -559,7 +574,12 @@ Deno.serve(async (req) => {
 
   let answer: string;
   try {
-    const first = await callGemini(GEMINI_API_KEY, GEMINI_MODEL, systemInstructionText, contents, GEMINI_MAX_OUTPUT_TOKENS);
+    let first = await callGemini(GEMINI_API_KEY, GEMINI_MODEL, systemInstructionText, contents, GEMINI_MAX_OUTPUT_TOKENS);
+    for (let attempt = 1; !first.ok && attempt < GEMINI_MAX_ATTEMPTS && (first.status === 429 || first.status === 503); attempt += 1) {
+      logDiag('GEMINI API ERROR', 'status ' + first.status + ' — retrying once after temporary provider overload');
+      await wait(GEMINI_RETRY_DELAY_MS);
+      first = await callGemini(GEMINI_API_KEY, GEMINI_MODEL, systemInstructionText, contents, GEMINI_MAX_OUTPUT_TOKENS);
+    }
     if (!first.ok) {
       // Safe provider error summary: HTTP status + a truncated response body. Gemini error
       // bodies don't echo back the request (so never contain GEMINI_API_KEY or project data),

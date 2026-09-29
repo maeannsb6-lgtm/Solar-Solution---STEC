@@ -1644,6 +1644,7 @@
             <button type="button" class="btn-primary" onClick="{{ goToFinance }}" disabled="{{ continueConfigDisabled }}" style="background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 13px 'Plus Jakarta Sans',sans-serif;border:none;border-radius:12px;padding:13px 22px;cursor:pointer">Continue →</button>
           </div>
           <sc-if value="{{ showContinueConfigBlocked }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:12px;background:#FBF1DC;border:1px solid rgba(185,130,42,.3);border-radius:11px;padding:11px 14px;font:600 12px/1.5 Inter,sans-serif;color:#8A6A22">{{ continueConfigBlockedMessage }}</div></sc-if>
+          <sc-if value="{{ showSavedSelectionNotice }}" hint-placeholder-val="{{ false }}"><div role="status" aria-live="polite" style="margin-top:12px;background:#E8F3EC;border:1px solid rgba(46,125,91,.25);border-radius:11px;padding:11px 14px;font:700 12px Inter,sans-serif;color:#215E45">✓ {{ savedSelectionNotice }}</div></sc-if>
           <sc-if value="{{ showSavedConfirmation }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top:12px;background:#E8F3EC;border:1px solid rgba(46,125,91,.25);border-radius:11px;padding:11px 14px;font:600 12px Inter,sans-serif;color:#215E45">✓ {{ savedConfirmationText }}</div></sc-if>
           <sc-if value="{{ showSelectionDirty }}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top:12px;background:#FBF1DC;border:1px solid rgba(185,130,42,.3);border-radius:11px;padding:11px 14px;font:600 12px/1.5 Inter,sans-serif;color:#8A6A22">These options have changed. Save Proposal Selection before continuing so Review and proposal generation use the latest choices.</div></sc-if>
         </section>
@@ -3361,6 +3362,10 @@ class Component extends DCLogic {
     // Explicitly saved selection — the ONLY thing Generate Proposal is allowed to read.
     savedAlternatives: [],
     savedSelectionAt: null,
+    // Gives the Save / Update action visible feedback instead of making a successful click
+    // look like it did nothing. Local persistence always succeeds; cloud persistence is best-effort.
+    savedSelectionNotice: '',
+    savedSelectionSyncState: 'idle',
     savedSystemType: '',
     // Signature of the selection at the moment it was saved. Compared against
     // currentSelectionSignature() to detect unsaved edits.
@@ -6106,9 +6111,19 @@ class Component extends DCLogic {
         savedSystemType: uniqueTypes.length === 1 ? uniqueTypes[0] : 'mixed',
         savedSelectionAt: Date.now(),
         savedSignature: this.currentSelectionSignature(next),
-        capacitySelectionNotice: ''
+        capacitySelectionNotice: '',
+        savedSelectionNotice: 'Saving the latest proposal selection…',
+        savedSelectionSyncState: 'saving'
       };
-    }, this.pushSavedAlternatives);
+    }, async () => {
+      const savedToCloud = await this.pushSavedAlternatives();
+      this.setState({
+        savedSelectionNotice: savedToCloud
+          ? 'Updated just now — your latest proposal selection is saved and synced.'
+          : 'Updated just now — your latest proposal selection is saved on this device.',
+        savedSelectionSyncState: savedToCloud ? 'synced' : 'local'
+      });
+    });
     // Mirror the frozen options into Supabase (migration 0011's proposal_alternatives /
     // proposal_alternative_items) so the saved quote survives a lost browser, not just a reload.
     // Best-effort and non-blocking: localStorage remains the always-on store.
@@ -6117,9 +6132,9 @@ class Component extends DCLogic {
   // Writes the saved options through the token-gated save_proposal_alternatives() RPC. Never
   // throws into the UI and never blocks saving — an unconfigured or offline Supabase leaves the
   // local frozen snapshot exactly as it is.
-  pushSavedAlternatives = () => {
+  pushSavedAlternatives = async () => {
     const s = this.state;
-    if (!window.DataService || !window.DataService.isConfigured() || !s.supabaseAccessToken) return;
+    if (!window.DataService || !window.DataService.isConfigured() || !s.supabaseAccessToken) return false;
     const payload = (s.savedAlternatives || []).map(a => ({
       systemType: a.systemType,
       equipmentPackage: a.equipmentPackage || 'classic',
@@ -6148,8 +6163,13 @@ class Component extends DCLogic {
       ]
     }));
     if (window.DataService.saveProposalAlternatives) {
-      window.DataService.saveProposalAlternatives(s.supabaseAccessToken, payload).catch(() => {});
+      try {
+        return !!(await window.DataService.saveProposalAlternatives(s.supabaseAccessToken, payload));
+      } catch (_) {
+        return false;
+      }
     }
+    return false;
   };
 
   // --- Cart operations (per alternative) --------------------------------------------------
@@ -8941,15 +8961,17 @@ class Component extends DCLogic {
       showOnGridBatteryNote: !!activeAlt && activeAlt.systemType !== 'hybrid' && activeAltCfg.mode === 'custom',
       showAcknowledgeWarnings: !!activeAlt && activeAlt.validation.hasWarnings && (s.acknowledgedWarningKeys || []).indexOf(activeAlt.key) === -1,
       // --- save / dirty state ---
-      saveSelectionLabel: hasSavedSelection ? 'Update Saved Selection' : 'Save Proposal Selection',
+      saveSelectionLabel: s.savedSelectionSyncState === 'saving' ? 'Saving…' : (hasSavedSelection ? 'Update Saved Selection' : 'Save Proposal Selection'),
       continueConfigDisabled: !savedGate.ok,
       showContinueConfigBlocked: !savedGate.ok && !!savedGate.message,
       continueConfigBlockedMessage: savedGate.message || '',
-      saveSelectionDisabled: configuredOptions.length === 0 || configuredOptions.length > this.MAX_PROPOSAL_ALTERNATIVES || anyBlocking || s.optionEditorOpen,
-      saveSelectionStyle: (configuredOptions.length === 0 || anyBlocking || s.optionEditorOpen)
+      saveSelectionDisabled: configuredOptions.length === 0 || configuredOptions.length > this.MAX_PROPOSAL_ALTERNATIVES || anyBlocking || s.optionEditorOpen || s.savedSelectionSyncState === 'saving',
+      saveSelectionStyle: (configuredOptions.length === 0 || anyBlocking || s.optionEditorOpen || s.savedSelectionSyncState === 'saving')
         ? 'background:#E7E2D8;color:#98A3AD;font:700 14px \'Plus Jakarta Sans\',sans-serif;border:none;border-radius:12px;padding:14px 28px;cursor:not-allowed;width:100%;max-width:340px'
         : 'background:linear-gradient(135deg,#E3A73B,#B9822A);color:#16232F;font:700 14px \'Plus Jakarta Sans\',sans-serif;border:none;border-radius:12px;padding:14px 28px;cursor:pointer;width:100%;max-width:340px',
       onSaveProposalSelection: this.saveProposalSelection,
+      showSavedSelectionNotice: !!s.savedSelectionNotice,
+      savedSelectionNotice: s.savedSelectionNotice,
       showSavedConfirmation: hasSavedSelection && !selectionDirty,
       savedConfirmationText: hasSavedSelection ? ('Saved — ' + (s.savedAlternatives || []).length + ' proposal option' + ((s.savedAlternatives || []).length === 1 ? '' : 's') + ': ' + (s.savedAlternatives || []).map(a => (a.capacity === 'zero_billing' ? '0 Billing Target ' + this.num(a.capacityKw, 1) + ' kW' : (a.capacity === 'custom' ? 'Custom ' + this.num(a.capacityKw, 1) + ' kW' : a.capacity + ' kW')) + ' ' + (a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid')).join(' + ') + '.') : '',
       showSelectionDirty: selectionDirty,

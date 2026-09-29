@@ -70,6 +70,10 @@ async function main() {
     assert.equal(persisted[0].systemFamily, family);
     assert.equal(persisted[0].boqSnapshotVersion, family + '-v1');
     assert.equal(persisted[0].boqLines.length, rows.length);
+    app.saveProposalSelection();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.equal(app.state.savedSelectionSyncState, 'synced');
+    assert.match(app.state.savedSelectionNotice, /updated just now/i);
     delete context.window.DataService;
     // Saving returns to the System Configuration overview so the client can compare or edit
     // options before continuing; it no longer jumps directly to a separate review screen.

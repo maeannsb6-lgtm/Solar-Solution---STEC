@@ -71,7 +71,9 @@ async function main() {
     assert.equal(persisted[0].boqSnapshotVersion, family + '-v1');
     assert.equal(persisted[0].boqLines.length, rows.length);
     delete context.window.DataService;
-    assert.equal(app.state.activeStep, 'recommendation');
+    // Saving returns to the System Configuration overview so the client can compare or edit
+    // options before continuing; it no longer jumps directly to a separate review screen.
+    assert.equal(app.state.activeStep, 'configuration');
     const frozen = JSON.stringify(app.state.savedAlternatives);
     app.state.approvedBoqLines = [];
     assert.equal(app.validateSavedSelection(app.state).ok, true, 'saved prices survive a sync outage');

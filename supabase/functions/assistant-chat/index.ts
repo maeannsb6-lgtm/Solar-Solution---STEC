@@ -30,11 +30,13 @@
 // Required secrets:
 //   supabase secrets set GEMINI_API_KEY=your_key_here
 // Optional secrets:
-//   supabase secrets set GEMINI_MODEL=gemini-2.0-flash   (default if unset)
+//   supabase secrets set GEMINI_MODEL=gemini-3.5-flash-lite   (default if unset)
 // (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically to every Edge
 // Function by the Supabase runtime.)
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import curatedKnowledgeJson from './knowledge.json' with { type: 'json' };
+import graphifyKnowledgeJson from './graphify-knowledge.json' with { type: 'json' };
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -106,17 +108,9 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 // Graphify into a file like this one — is future work, not yet implemented.
 // ---------------------------------------------------------------------------
 type KnowledgeEntry = { id: string; tags: string[]; title: string; content: string };
-let KNOWLEDGE: KnowledgeEntry[] = [];
-try {
-  const raw = await Deno.readTextFile(new URL('./knowledge.json', import.meta.url));
-  KNOWLEDGE = JSON.parse(raw);
-} catch (err) {
-  // Missing/unreadable/invalid JSON must never block answering from project data alone — but
-  // "the curated fallback silently has zero entries" is still worth a cold-start log line, since
-  // it usually means the file wasn't bundled with the function deploy.
-  console.warn('[assistant-chat] knowledge.json not loaded (curated fallback disabled) — ' + (err instanceof Error ? err.message : String(err)));
-  KNOWLEDGE = [];
-}
+const KNOWLEDGE: KnowledgeEntry[] = Array.isArray(curatedKnowledgeJson)
+  ? curatedKnowledgeJson as KnowledgeEntry[]
+  : [];
 
 function retrieveKnowledge(question: string, wizardStep: string | null, max = 4): KnowledgeEntry[] {
   if (!KNOWLEDGE.length) return [];
@@ -150,22 +144,10 @@ function retrieveKnowledge(question: string, wizardStep: string | null, max = 4)
 // ---------------------------------------------------------------------------
 type GraphNode = { id: string; type: string; category?: string; title: string; tags: string[]; content: string };
 type GraphRelationship = { subject: string; predicate: string; object: string; note?: string };
-let GRAPHIFY_NODES: GraphNode[] = [];
-let GRAPHIFY_RELATIONSHIPS: GraphRelationship[] = [];
-try {
-  const raw = await Deno.readTextFile(new URL('./graphify-knowledge.json', import.meta.url));
-  const parsed = JSON.parse(raw);
-  if (Array.isArray(parsed.nodes)) GRAPHIFY_NODES = parsed.nodes;
-  if (Array.isArray(parsed.relationships)) GRAPHIFY_RELATIONSHIPS = parsed.relationships;
-  console.log('[assistant-chat] graphify-knowledge.json loaded: ' + GRAPHIFY_NODES.length + ' nodes, ' + GRAPHIFY_RELATIONSHIPS.length + ' relationships.');
-} catch (err) {
-  // Missing/unbuilt export (e.g. scripts/build-assistant-knowledge.cjs was never run, or its
-  // output wasn't included in this deploy) must fall back to knowledge.json, never break
-  // answering — see the preference logic at the retrieveGraphify() call site below. This is
-  // expected and non-alarming on a deploy that hasn't adopted the Graphify pipeline yet, so it's
-  // logged at info level, not as a warning/error.
-  console.log('[assistant-chat] graphify-knowledge.json not available — using curated knowledge.json fallback only (' + (err instanceof Error ? err.message : String(err)) + ').');
-}
+const graphifyPayload = graphifyKnowledgeJson as { nodes?: GraphNode[]; relationships?: GraphRelationship[] };
+const GRAPHIFY_NODES: GraphNode[] = Array.isArray(graphifyPayload.nodes) ? graphifyPayload.nodes : [];
+const GRAPHIFY_RELATIONSHIPS: GraphRelationship[] = Array.isArray(graphifyPayload.relationships) ? graphifyPayload.relationships : [];
+console.log('[assistant-chat] graphify-knowledge.json loaded: ' + GRAPHIFY_NODES.length + ' nodes, ' + GRAPHIFY_RELATIONSHIPS.length + ' relationships.');
 
 // Targeted retrieval: seed nodes by the SAME lexical scoring as retrieveKnowledge (question
 // words + wizard step) PLUS a boost for nodes whose title/tags mention equipment models actually
@@ -374,7 +356,17 @@ Deno.serve(async (req) => {
   const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
   const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY');
-  const GEMINI_MODEL = Deno.env.get('GEMINI_MODEL') || 'gemini-2.0-flash';
+  const configuredGeminiModel = (Deno.env.get('GEMINI_MODEL') || '').trim();
+  // Google's 2.0 models are shut down and this project's 2.5 Flash-Lite calls now return 404.
+  // Keep an old dashboard secret from taking the whole assistant offline while still allowing
+  // newer explicit model choices to override the production default.
+  const retiredGeminiModels = new Set(['gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-2.5-flash-lite']);
+  const GEMINI_MODEL = !configuredGeminiModel || retiredGeminiModels.has(configuredGeminiModel)
+    ? 'gemini-3.5-flash-lite'
+    : configuredGeminiModel;
+  if (configuredGeminiModel && GEMINI_MODEL !== configuredGeminiModel) {
+    logDiag('GEMINI CONFIGURATION ERROR', 'configured model ' + configuredGeminiModel + ' is unavailable; using ' + GEMINI_MODEL);
+  }
 
   let payload: { access_token?: string; session_id?: string; wizard_step?: string; question?: string; mode?: string };
   try {

@@ -6,6 +6,24 @@
   function client() { return window.STECSupabase || null; }
   function configured() { return !!(window.STECSupabaseConfigured && client()); }
 
+  // FunctionsHttpError keeps the Edge Function's structured JSON response on `context` rather
+  // than in `data`. Reading that body preserves the safe code/message returned by our function
+  // instead of replacing every 4xx/5xx with the unhelpful "non-2xx status code" SDK message.
+  async function edgeFunctionError(error, data, fallbackMessage) {
+    let payload = data && typeof data === 'object' ? data : null;
+    if (!payload && error && error.context) {
+      try {
+        const response = typeof error.context.clone === 'function' ? error.context.clone() : error.context;
+        payload = await response.json();
+      } catch (_) {}
+    }
+    return {
+      ok: false,
+      code: (payload && payload.code) || 'EDGE_FUNCTION_ERROR',
+      message: (payload && payload.message) || fallbackMessage,
+    };
+  }
+
   // ---------------------------------------------------------------------
   // Public config reads (RLS: anon may SELECT active=true rows only)
   // ---------------------------------------------------------------------
@@ -245,7 +263,7 @@
     const { data, error } = await client().functions.invoke('assistant-chat', {
       body: { access_token: accessToken, session_id: sessionId, wizard_step: wizardStep, question },
     });
-    if (error) return { ok: false, message: (data && data.message) || error.message || "The Solar Assistant is temporarily unavailable." };
+    if (error) return edgeFunctionError(error, data, "The Solar Assistant is temporarily unavailable.");
     return data || { ok: false, message: 'No response from the Solar Assistant.' };
   }
 

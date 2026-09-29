@@ -3514,7 +3514,11 @@ class Component extends DCLogic {
     this.projectId = this.loadOrCreateProjectId();
     this.restoreSession();
     this.loadDbConfig();
-    this._boqTimer = setInterval(() => { if (!document.hidden) this.refreshBoqPricing(); }, 60000);
+    // Keep every Sheet-backed input (approved BOQ and the Products catalogue) current without
+    // making a temporary connection problem block the proposal flow.
+    this._boqTimer = setInterval(() => { if (!document.hidden) this.loadDbConfig(); }, 60000);
+    this._sheetFocusHandler = () => { if (!document.hidden) this.loadDbConfig(); };
+    window.addEventListener('focus', this._sheetFocusHandler);
     this.initSupabaseProject();
     this.refreshAdminSession();
     this.subscribeAdminAuth();
@@ -3522,6 +3526,7 @@ class Component extends DCLogic {
   }
   componentWillUnmount() {
     clearInterval(this._boqTimer);
+    if (this._sheetFocusHandler) window.removeEventListener('focus', this._sheetFocusHandler);
     if (this.handleResize) window.removeEventListener('resize', this.handleResize);
     if (this.adminAuthSub) this.adminAuthSub.unsubscribe();
     if (this._previewKeyHandler) document.removeEventListener('keydown', this._previewKeyHandler);
@@ -3553,16 +3558,32 @@ class Component extends DCLogic {
   // dependency (section 8: "Preserve current engineering behavior first").
   loadDbConfig = async () => {
     if (!window.DataService || !window.DataService.isConfigured()) return;
-    const [rules, pricing, products, settings, cableRules, approvedBoq] = await Promise.all([
-      window.DataService.loadCalculationRules(),
-      window.DataService.loadPricingPackages(),
-      window.DataService.loadProducts(),
-      window.DataService.loadAppSettings(),
-      window.DataService.loadCableRules(),
-      window.DataService.syncBoqPricing(),
-    ]);
+    let rules, pricing, products, settings, cableRules, approvedBoq;
+    try {
+      [rules, pricing, products, settings, cableRules, approvedBoq] = await Promise.all([
+        window.DataService.loadCalculationRules(),
+        window.DataService.loadPricingPackages(),
+        window.DataService.loadProducts(),
+        window.DataService.loadAppSettings(),
+        window.DataService.loadCableRules(),
+        window.DataService.syncBoqPricing(),
+      ]);
+    } catch (error) {
+      console.warn('[STEC] Google Sheets refresh failed; retaining the last successful data.', error);
+      return;
+    }
     this.setState(s => {
-      const next = { dbRules: rules, dbPricing: pricing, dbProducts: products, dbSettings: settings, dbCableRules: cableRules, approvedBoqLines: approvedBoq.rows, boqSources: approvedBoq.sources };
+      // A null result is an unavailable read, not an instruction to erase a working catalogue.
+      // An empty array remains valid and intentionally clears only the relevant source.
+      const next = {
+        dbRules: rules === null ? s.dbRules : rules,
+        dbPricing: pricing === null ? s.dbPricing : pricing,
+        dbProducts: products === null ? s.dbProducts : products,
+        dbSettings: settings === null ? s.dbSettings : settings,
+        dbCableRules: cableRules === null ? s.dbCableRules : cableRules,
+        approvedBoqLines: approvedBoq && Array.isArray(approvedBoq.rows) ? approvedBoq.rows : s.approvedBoqLines,
+        boqSources: approvedBoq && approvedBoq.sources ? approvedBoq.sources : s.boqSources,
+      };
       // Seed the commercial/engineering rate defaults (VAT, markup, labor, capacity/peak-sun,
       // wire rates) from Supabase, but ONLY for a brand-new project (_hasSavedSession false) —
       // an already-restored session (in-progress proposal, or an Advanced Settings value the
@@ -3589,7 +3610,9 @@ class Component extends DCLogic {
         const result = await window.DataService.syncBoqPricing();
         await new Promise(resolve => this.setState({ approvedBoqLines: result.rows, boqSources: result.sources, boqSyncing: false }, resolve));
       } catch (_) {
-        this.setState({ approvedBoqLines: [], boqSources: {}, boqSyncing: false });
+        // Retain the last validated Sheet snapshot during a short outage. It is safer than
+        // removing the client's selected components and does not prevent the next step.
+        this.setState({ boqSyncing: false });
       }
     })();
     try { await this._boqRefresh; } finally { this._boqRefresh = null; }
@@ -3602,6 +3625,7 @@ class Component extends DCLogic {
     const family = alt.equipmentPackage === 'huawei' ? 'huawei' : 'standard';
     const source = (this.state.boqSources || {})[family];
     const name = family === 'huawei' ? 'Huawei' : 'Solar Solutions Standard';
+    if (!window.DataService || !window.DataService.isConfigured()) return name + ' · Google Sheets is not connected in this local copy. Add the Supabase runtime configuration to use live Sheet prices.';
     if (!source || !source.ok) return name + ' · Pricing status is being checked automatically. Current company pricing remains available.';
     return name + ' · Pricing checked automatically · Saved proposal prices stay fixed.';
   }
@@ -4097,24 +4121,50 @@ class Component extends DCLogic {
   // Spelled-out form for the client-facing sentences below ("up to three proposal options").
   MAX_PROPOSAL_ALTERNATIVES_WORD = 'three';
 
-  // An admin-configured products row always outranks the hardcoded figure, matching every other
-  // getEffective*() hook. Falls back to the catalog price, then to "unpriced".
+  // Google Sheets-synced Products are the live component catalogue. A matching sheet model
+  // overrides the built-in fallback model, while the fallback keeps the website usable offline.
   getCatalogUnitPrice(entry, category) {
-    // The workbook is the pricing authority requested for this proposal flow. Keeping this lookup
-    // on the transcribed STEC Actual/fallback value prevents an older database seed from silently
-    // changing a BOQ line away from the supplied Excel file.
     return (entry.unitPrice != null && entry.unitPrice > 0) ? entry.unitPrice : null;
   }
+  getSyncedCatalogEntries(category) {
+    const makeId = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'component';
+    return (this.state.dbProducts || [])
+      .filter(row => row && row.active !== false && row.category === category && String(row.model || '').trim())
+      .map(row => {
+        const model = String(row.model).trim();
+        const size = Number(row.wattage_or_capacity);
+        const systems = category === 'inverter'
+          ? (/grid[\s-]?tie|on[\s-]?grid/i.test(model) ? ['ongrid'] : /hybrid/i.test(model) ? ['hybrid'] : ['hybrid', 'ongrid'])
+          : null;
+        return {
+          id: 'sheet-' + category + '-' + makeId(model),
+          brand: String(row.brand || '').trim() || 'Google Sheets',
+          model,
+          ...(category === 'panel' ? { wattage: isFinite(size) ? size : null } : {}),
+          ...(category === 'inverter' ? { ratingKw: isFinite(size) ? size : null, phase: null, systems } : {}),
+          ...(category === 'battery' ? { capacityKwh: isFinite(size) ? size : null, voltage: null } : {}),
+          unitPrice: Number(row.unit_price) > 0 ? Number(row.unit_price) : null,
+          priceSourceLabel: 'Google Sheets synced price'
+        };
+      });
+  }
+  mergeCatalog(sheetItems, fallbackItems) {
+    return sheetItems.concat(fallbackItems).filter((item, index, all) =>
+      all.findIndex(candidate => candidate.model === item.model) === index);
+  }
   getPanelCatalog() {
-    return this.PANEL_CATALOG.map(e => ({ ...e, unitPrice: this.getCatalogUnitPrice(e, 'panel') }));
+    return this.mergeCatalog(this.getSyncedCatalogEntries('panel'), this.PANEL_CATALOG.map(e => ({ ...e, unitPrice: this.getCatalogUnitPrice(e, 'panel') })));
   }
   getInverterCatalogFor(systemType) {
-    return this.INVERTER_CATALOG.filter(e => e.systems.indexOf(systemType) !== -1)
-      .map(e => ({ ...e, unitPrice: this.getCatalogUnitPrice(e, 'inverter') }));
+    return this.mergeCatalog(
+      this.getSyncedCatalogEntries('inverter').filter(e => e.systems.indexOf(systemType) !== -1),
+      this.INVERTER_CATALOG.filter(e => e.systems.indexOf(systemType) !== -1)
+        .map(e => ({ ...e, unitPrice: this.getCatalogUnitPrice(e, 'inverter') }))
+    );
   }
   getBatteryCatalogFor(systemType) {
     if (systemType !== 'hybrid') return [];
-    return this.BATTERY_CATALOG.map(e => ({ ...e, unitPrice: this.getCatalogUnitPrice(e, 'battery') }));
+    return this.mergeCatalog(this.getSyncedCatalogEntries('battery'), this.BATTERY_CATALOG.map(e => ({ ...e, unitPrice: this.getCatalogUnitPrice(e, 'battery') })));
   }
 
   pickInverter(designKwp, catalog) {
@@ -8941,7 +8991,7 @@ class Component extends DCLogic {
       panelCatalogItems: activeAlt ? catalogFilter(this.getPanelCatalog(), recommendedPanelModel).map(e => ({
         id: e.id, model: e.model, brand: e.brand,
         specLine: e.wattage != null ? this.num(e.wattage, 0) + ' Wp' : 'Wattage not specified in BOQ',
-        priceDisplay: '₱' + this.num(e.unitPrice, 0),
+        priceDisplay: e.unitPrice != null && e.unitPrice > 0 ? '₱' + this.num(e.unitPrice, 0) : 'Price pending verification',
         priceSourceLabel: e.priceSourceLabel || 'Verified workbook price',
         isRecommended: e.model === recommendedPanelModel,
         onAdd: () => this.addCatalogItem(activeAlt.key, 'panel', e)
@@ -8949,7 +8999,7 @@ class Component extends DCLogic {
       inverterCatalogItems: activeAlt ? catalogFilter(this.getInverterCatalogFor(activeAlt.systemType), recommendedInverterModel).map(e => ({
         id: e.id, model: e.model, brand: e.brand,
         specLine: [e.ratingKw != null ? this.num(e.ratingKw, 0) + ' kW' : null, e.phase || 'Phase not specified', activeAlt.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid'].filter(Boolean).join(' · '),
-        priceDisplay: '₱' + this.num(e.unitPrice, 0),
+        priceDisplay: e.unitPrice != null && e.unitPrice > 0 ? '₱' + this.num(e.unitPrice, 0) : 'Price pending verification',
         priceSourceLabel: e.priceSourceLabel || 'Verified workbook price',
         isUnpriced: e.unitPrice == null,
         priceStyle: e.unitPrice != null
@@ -8961,7 +9011,7 @@ class Component extends DCLogic {
       batteryCatalogItems: activeAlt ? catalogFilter(this.getBatteryCatalogFor(activeAlt.systemType), recommendedBatteryModel).map(e => ({
         id: e.id, model: e.model, brand: e.brand,
         specLine: [e.capacityKwh != null ? this.num(e.capacityKwh, 2) + ' kWh' : null, e.voltage || 'Voltage not specified'].filter(Boolean).join(' · '),
-        priceDisplay: '₱' + this.num(e.unitPrice, 0),
+        priceDisplay: e.unitPrice != null && e.unitPrice > 0 ? '₱' + this.num(e.unitPrice, 0) : 'Price pending verification',
         priceSourceLabel: e.priceSourceLabel || 'Verified workbook price',
         isUnpriced: e.unitPrice == null,
         priceStyle: e.unitPrice != null

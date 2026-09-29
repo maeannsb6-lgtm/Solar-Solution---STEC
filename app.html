@@ -1523,7 +1523,7 @@
             </div>
 
             <div class="fmt-card-cta">
-              <button id="preview-visual-btn" class="fmt-btn" onClick="{{ previewVisualProposal }}" aria-label="Preview the Visual Proposal — opens a preview, nothing is sent">Preview Visual Proposal</button>
+              <button id="select-visual-proposal-btn" class="fmt-btn" onClick="{{ selectVisualProposal }}" aria-label="Select the Visual Proposal format">Select Visual Proposal</button>
             </div>
           </div>
 
@@ -1568,14 +1568,12 @@
             </div>
 
             <div class="fmt-card-cta">
-              <button id="preview-comparison-btn" class="fmt-btn" onClick="{{ previewComparisonProposal }}" aria-label="Preview the Two-Option Proposal — opens a preview, nothing is sent">Preview Two-Option Proposal</button>
+              <button id="select-comparison-proposal-btn" class="fmt-btn" onClick="{{ selectComparisonProposal }}" aria-label="Select the Two-Option Proposal format">Select Two-Option Proposal</button>
             </div>
           </div>
         </div>
 
-        <!-- FINAL ACTION — deliberately separate from Preview. Previewing never generates or
-             emails anything; this is the only control on this screen that opens the final
-             document (and therefore the existing PDF/email behaviour). -->
+        <!-- FINAL ACTION — the selected format is generated directly; no preview step is shown. -->
         <div style="margin-top:24px;background:#16232F;border-radius:18px;padding:20px 26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
           <div>
             <div style="font:700 10px Inter,sans-serif;color:#8CA0B3;letter-spacing:.06em;margin-bottom:5px">SELECTED FORMAT</div>
@@ -5663,33 +5661,21 @@ class Component extends DCLogic {
   };
   chooseVisual = () => this.setState({ view: 'proposal' });
   chooseComparison = () => this.setState({ view: 'comparison' });
-  // ---- Proposal format preview (read-only) --------------------------------------------
-  // Opening a preview only sets previewFormat. `view` deliberately stays 'calculator', so
-  // nothing that keys off the preview/final views runs: no snapshot is re-stamped, no PDF is
-  // built, and maybeAutoSendProposalEmail() returns immediately at its first guard. The modal
-  // renders the SAME document markup the final page renders (see isProposalDocumentVisible).
-  openProposalPreview = (format, triggerId) => {
-    this._previewTriggerId = triggerId;
-    this.setState(s => ({
-      previewFormat: format,
-      // Capture the exact data source shown inside this preview. The confirmed document will
-      // reuse this same frozen object instead of resolving live state or an older snapshot again.
-      previewSnapshot: JSON.parse(JSON.stringify(s.snapshot || s))
-    }));
-  };
-  previewVisualProposal = () => this.openProposalPreview('visual', 'preview-visual-btn');
-  previewComparisonProposal = () => this.openProposalPreview('comparison', 'preview-comparison-btn');
-  closeProposalPreview = () => this.setState({ previewFormat: null, previewSnapshot: null });
-  // Confirms the format the client just inspected. Selection only — the final document is still
-  // opened by a separate action on the format screen.
-  useThisProposal = () => this.setState(s => ({
-    selectedProposalFormat: s.previewFormat || s.selectedProposalFormat,
-    // Promote the exact preview source to the authoritative final-document snapshot. This is
-    // the preview-to-generation handoff and prevents selected options from changing afterward.
-    snapshot: JSON.parse(JSON.stringify(s.previewSnapshot || s.snapshot || s)),
+  // ---- Proposal format selection -------------------------------------------------------
+  // Selecting a format records the same frozen source that generation will use. This replaces
+  // the old modal-preview detour: users select a format, then generate it directly.
+  selectProposalFormat = (format) => this.setState(s => ({
+    selectedProposalFormat: format === 'comparison' ? 'comparison' : 'visual',
+    snapshot: JSON.parse(JSON.stringify(s.snapshot || s)),
     previewFormat: null,
     previewSnapshot: null
   }));
+  selectVisualProposal = () => this.selectProposalFormat('visual');
+  selectComparisonProposal = () => this.selectProposalFormat('comparison');
+  // Retained as safe no-op compatibility handlers for any restored legacy session. There is no
+  // longer a UI action that can open the preview modal.
+  closeProposalPreview = () => this.setState({ previewFormat: null, previewSnapshot: null });
+  useThisProposal = () => this.selectProposalFormat(this.state.previewFormat || this.state.selectedProposalFormat || 'visual');
   // The one control that opens the final document (and therefore the existing auto-email /
   // Download PDF / Email My Proposal behaviour), using the format the client selected.
   openSelectedProposal = () => {
@@ -7073,7 +7059,8 @@ class Component extends DCLogic {
         savedSelectionAt: Date.now(),
         savedSignature: this.currentSelectionSignature({ ...s, configuredOptions }),
         savedSystemType: configuredOptions.every(o => o.systemType === configuredOptions[0].systemType) ? configuredOptions[0].systemType : 'mixed',
-        activeStep: 'recommendation',
+        // Return the user to the System Configuration proposal-options overview after saving.
+        activeStep: 'configuration',
         optionEditorOpen: false, optionEditorStep: 1, editingOptionIndex: null,
         optionDraft: { systemType: '', capacity: null, equipmentPackage: 'classic' }, selectedCapacities: [],
         activeAltKey: '', capacitySelectionNotice: '', catalogSearch: '', mobileCartOpen: false
@@ -8181,8 +8168,8 @@ class Component extends DCLogic {
       usePreviewButtonLabel: s.previewFormat === 'comparison' ? 'Use Two-Option Proposal' : 'Use Visual Proposal',
       closeProposalPreview: this.closeProposalPreview,
       useThisProposal: this.useThisProposal,
-      previewVisualProposal: this.previewVisualProposal,
-      previewComparisonProposal: this.previewComparisonProposal,
+      selectVisualProposal: this.selectVisualProposal,
+      selectComparisonProposal: this.selectComparisonProposal,
       openSelectedProposal: this.openSelectedProposal,
       chooseVisual: this.chooseVisual,
       chooseComparison: this.chooseComparison,
@@ -9425,7 +9412,7 @@ class Component extends DCLogic {
       }),
       selectedFormatLabel: s.selectedProposalFormat === 'comparison'
         ? 'Two-Option Visual Proposal'
-        : (s.selectedProposalFormat === 'visual' ? 'Visual Proposal' : 'Preview a format, then choose "Use This Proposal"'),
+        : (s.selectedProposalFormat === 'visual' ? 'Visual Proposal' : 'Select a format to continue'),
       noSelectedProposalFormat: !s.selectedProposalFormat,
       generateFinalLabel: s.selectedProposalFormat ? 'Generate Proposal →' : 'Choose a format first',
       toggleSidebar: this.toggleSidebar,

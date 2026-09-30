@@ -1711,7 +1711,19 @@
               </div>
             </sc-for>
           </div>
-          <div style="margin-top:12px;background:#FBF9F4;border:1px solid rgba(185,130,42,0.18);border-radius:10px;padding:10px 12px;font:500 11px/1.45 Inter,sans-serif;color:#667485">Each package uses its own compatible equipment and BOQ. Your Standard configuration remains unchanged.</div>
+          <div style="margin-top:12px;background:#FBF9F4;border:1px solid rgba(185,130,42,0.18);border-radius:10px;padding:10px 12px;font:500 11px/1.45 Inter,sans-serif;color:#667485">Each package uses its own compatible equipment and BOQ.</div>
+          <sc-if value="{{ showStandardCriticalLoadsChoice }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(22,35,47,0.08)">
+              <div style="font:600 10px Inter,sans-serif;color:#B9822A;letter-spacing:.08em;margin-bottom:4px">CRITICAL LOADS</div>
+              <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:4px">Include critical loads?</div>
+              <p style="margin:0 0 12px;font:400 12px/1.55 Inter,sans-serif;color:#667485">Yes includes the applicable critical or essential load configuration and uses the corresponding YES price in the BOQ. No excludes that configuration and uses the corresponding NO price.</p>
+              <div role="radiogroup" aria-label="Critical loads" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+                <sc-for list="{{ criticalLoadCards }}" as="criticalCard" hint-placeholder-count="2">
+                  <div role="radio" aria-checked="{{ criticalCard.ariaChecked }}" tabindex="0" onClick="{{ criticalCard.onClick }}" onKeyDown="{{ criticalCard.onKeyDown }}" style="{{ criticalCard.style }}"><div style="font:700 13px Inter,sans-serif;color:#16232F">{{ criticalCard.label }}</div><div style="font:500 10px/1.45 Inter,sans-serif;color:#667485;margin-top:4px">{{ criticalCard.description }}</div></div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
           <sc-if value="{{ activeAltIsHuaweiUnavailable }}" hint-placeholder-val="{{ false }}"><div style="margin-top:10px;background:#FBEAEA;border:1px solid #E8B4B4;border-radius:10px;padding:10px 12px;font:600 11px/1.45 Inter,sans-serif;color:#933333">Huawei package is not yet configured for this system size. Please use Solar Solutions Standard or select a supported Huawei configuration.</div></sc-if>
           </div>
           <sc-if value="{{ hasCapacityNotice }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:14px;font:600 11px Inter,sans-serif;color:#933333">{{ capacitySelectionNotice }}</div></sc-if>
@@ -3334,7 +3346,7 @@ class Component extends DCLogic {
     optionEditorOpen: false,
     optionEditorStep: 1,
     editingOptionIndex: null,
-    optionDraft: { systemType: '', capacity: null, equipmentPackage: 'classic' },
+    optionDraft: { systemType: '', capacity: null, equipmentPackage: 'classic', criticalLoads: null },
     deleteOptionIndex: null,
     // Per-alternative configuration, keyed by altKey(systemType, capacity) so a 6 kW cart and a
     // 10 kW cart are physically different objects and can never leak into one another — and so
@@ -3609,15 +3621,15 @@ class Component extends DCLogic {
     })();
     try { await this._boqRefresh; } finally { this._boqRefresh = null; }
   };
-  getSheetSnapshot(family, tier, systemType) {
-    return window.ApprovedBoqRuntime && window.ApprovedBoqRuntime.getScope(this.state.approvedBoqLines, family, tier, systemType);
+  getSheetSnapshot(family, tier, systemType, criticalLoads) {
+    return window.ApprovedBoqRuntime && window.ApprovedBoqRuntime.getScope(this.state.approvedBoqLines, family, tier, systemType, criticalLoads);
   }
   getBoqSourceDetail(alt) {
     if (!alt) return '';
     const family = alt.equipmentPackage === 'huawei' ? 'huawei' : 'standard';
     const source = (this.state.boqSources || {})[family];
     const name = family === 'huawei' ? 'Huawei' : 'Solar Solutions Standard';
-    if (!window.DataService || !window.DataService.isConfigured()) return name + ' · Google Sheets is not connected in this local copy. Add the Supabase runtime configuration to use live Sheet prices.';
+    if (!window.DataService || !window.DataService.isConfigured()) return name + ' · Pricing is not available in this local copy.';
     if (!source || !source.ok) return name + ' · Pricing status is being checked automatically. Current company pricing remains available.';
     return name + ' · Pricing checked automatically · Saved proposal prices stay fixed.';
   }
@@ -3890,8 +3902,8 @@ class Component extends DCLogic {
       optionEditorStep: Math.min(4, Math.max(1, Number(source.optionEditorStep) || 1)),
       editingOptionIndex: Number.isInteger(source.editingOptionIndex) ? source.editingOptionIndex : null,
       optionDraft: source.optionDraft && typeof source.optionDraft === 'object'
-        ? { systemType: source.optionDraft.systemType || '', capacity: source.optionDraft.capacity == null ? null : source.optionDraft.capacity, equipmentPackage: source.optionDraft.equipmentPackage === 'huawei' ? 'huawei' : 'classic' }
-        : { systemType: '', capacity: null, equipmentPackage: 'classic' },
+        ? { systemType: source.optionDraft.systemType || '', capacity: source.optionDraft.capacity == null ? null : source.optionDraft.capacity, equipmentPackage: source.optionDraft.equipmentPackage === 'huawei' ? 'huawei' : 'classic', criticalLoads: typeof source.optionDraft.criticalLoads === 'boolean' ? source.optionDraft.criticalLoads : null }
+        : { systemType: '', capacity: null, equipmentPackage: 'classic', criticalLoads: null },
       deleteOptionIndex: null
     };
   }
@@ -4585,7 +4597,7 @@ class Component extends DCLogic {
   // per-alternative config, NOT on top-level state, because a quantity stored globally is applied
   // to every alternative at once — stepping Option 1 to two inverters silently repriced Option 2
   // as well, which is exactly the independence the two-option flow has to guarantee.
-  emptyAltConfig() { return { mode: 'recommended', panels: [], inverters: [], batteries: [], inverterQty: null, equipmentPackage: 'classic' }; }
+  emptyAltConfig() { return { mode: 'recommended', panels: [], inverters: [], batteries: [], inverterQty: null, equipmentPackage: 'classic', criticalLoads: null }; }
   getAltConfig(key, srcState) {
     const s = srcState || this.state;
     const cur = (s.altConfigs && s.altConfigs[key]) ? s.altConfigs[key] : null;
@@ -4743,7 +4755,11 @@ class Component extends DCLogic {
         let n = 1;
         for (const item of section.items) {
           const qtySet = item[3] || (isHybrid ? item[4] : item[5]);
-          const qty = qtySet ? Number(qtySet[tierIndex] || 0) : 0;
+          // The BOQ owns the line and unit price; the client choice only selects the BOQ's YES
+          // or NO quantity for this existing line. This applies to both Standard system types.
+          const qty = item[0] === 'Critical Loads Installation' && typeof cfg.criticalLoads === 'boolean'
+            ? (cfg.criticalLoads ? 1 : 0)
+            : (qtySet ? Number(qtySet[tierIndex] || 0) : 0);
           if (qty <= 0) continue;
           lines.push(makeLine(n++, item[0], qty, item[1], item[2], 'material', item[6]));
         }
@@ -4805,7 +4821,8 @@ class Component extends DCLogic {
   buildBoq(kw, systemType, tier, srcState, inverterQtyOverride, altConfig) {
     const s = srcState || this.state;
     const sheetFamily = altConfig && altConfig.equipmentPackage === 'huawei' ? 'huawei' : 'standard';
-    const sheetSnapshot = this.getSheetSnapshot(sheetFamily, tier, systemType);
+    const criticalLoads = altConfig && altConfig.equipmentPackage !== 'huawei' ? altConfig.criticalLoads : false;
+    const sheetSnapshot = this.getSheetSnapshot(sheetFamily, tier, systemType, criticalLoads);
     if (sheetSnapshot) {
       const sheetBoq = this.buildSheetBoq(sheetSnapshot, s, altConfig || this.emptyAltConfig(), inverterQtyOverride);
       if (sheetBoq) return sheetBoq;
@@ -5875,6 +5892,7 @@ class Component extends DCLogic {
         capacity: a.capacity,
         capacityKw: a.capacityKw,
         equipmentPackage: a.equipmentPackage || 'classic',
+        criticalLoads: a.inputs && typeof a.inputs.criticalLoads === 'boolean' ? a.inputs.criticalLoads : null,
         configurationMode: a.configurationMode,
         price: a.pricing && a.pricing.finalProposalPrice,
         panels: ((a.cart && a.cart.panels) || []).map(l => [l.id, l.qty, l.unitPrice]),
@@ -5905,6 +5923,7 @@ class Component extends DCLogic {
         return {
           m: cfg.mode,
           e: cfg.equipmentPackage || 'classic',
+          c: typeof cfg.criticalLoads === 'boolean' ? cfg.criticalLoads : null,
           q: cfg.inverterQty == null ? null : cfg.inverterQty,
           p: (cfg.panels || []).map(l => [l.id, this.normalizeCartQty(l.qty)]),
           i: (cfg.inverters || []).map(l => [l.id, this.normalizeCartQty(l.qty)]),
@@ -6022,7 +6041,8 @@ class Component extends DCLogic {
         laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost,
         capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours, rate: s.rate,
         inverterQty: this.getAltConfig(alt.key, s).inverterQty,
-        equipmentPackage: this.getAltEquipmentPackage(alt.key, s)
+        equipmentPackage: this.getAltEquipmentPackage(alt.key, s),
+        criticalLoads: this.getAltConfig(alt.key, s).criticalLoads
       },
       boq: {
         verified: !!boq.verified,
@@ -6127,6 +6147,7 @@ class Component extends DCLogic {
     const payload = (s.savedAlternatives || []).map(a => ({
       systemType: a.systemType,
       equipmentPackage: a.equipmentPackage || 'classic',
+      criticalLoads: a.inputs && typeof a.inputs.criticalLoads === 'boolean' ? a.inputs.criticalLoads : null,
       systemFamily: (a.boq.engineeringBoq || {}).family,
       boqSource: (a.boq.engineeringBoq || {}).source,
       boqSnapshotVersion: (a.boq.engineeringBoq || {}).version,
@@ -6167,7 +6188,7 @@ class Component extends DCLogic {
   updateAltConfig(key, mutate) {
     this.setState(s => {
       const cur = this.getAltConfig(key, s);
-      const next = mutate({ mode: cur.mode, panels: [...(cur.panels || [])], inverters: [...(cur.inverters || [])], batteries: [...(cur.batteries || [])], inverterQty: cur.inverterQty == null ? null : cur.inverterQty, equipmentPackage: cur.equipmentPackage || 'classic' });
+      const next = mutate({ mode: cur.mode, panels: [...(cur.panels || [])], inverters: [...(cur.inverters || [])], batteries: [...(cur.batteries || [])], inverterQty: cur.inverterQty == null ? null : cur.inverterQty, equipmentPackage: cur.equipmentPackage || 'classic', criticalLoads: typeof cur.criticalLoads === 'boolean' ? cur.criticalLoads : null });
       return { altConfigs: { ...s.altConfigs, [key]: next }, acknowledgedWarningKeys: [] };
     });
   }
@@ -6210,7 +6231,15 @@ class Component extends DCLogic {
   getAltEquipmentPackage = (key, srcState) => this.getAltConfig(key, srcState).equipmentPackage || 'classic';
   setAltEquipmentPackage = (key, equipmentPackage) => key === '__draft__'
     ? this.selectDraftEquipmentPackage(equipmentPackage)
-    : this.updateAltConfig(key, cfg => ({ ...cfg, equipmentPackage: equipmentPackage === 'huawei' ? 'huawei' : 'classic' }));
+    : this.setState(s => {
+      const value = equipmentPackage === 'huawei' ? 'huawei' : 'classic';
+      const cfg = this.getAltConfig(key, s);
+      return {
+        altConfigs: { ...s.altConfigs, [key]: { ...cfg, equipmentPackage: value } },
+        optionDraft: s.optionEditorOpen ? { ...(s.optionDraft || {}), equipmentPackage: value } : s.optionDraft,
+        acknowledgedWarningKeys: [], capacitySelectionNotice: ''
+      };
+    });
 
   huaweiProfileTier(capacity, capacityKw) {
     const nominal = Number(capacity);
@@ -6960,7 +6989,7 @@ class Component extends DCLogic {
         optionEditorOpen: true,
         optionEditorStep: 1,
         editingOptionIndex: null,
-        optionDraft: { systemType, capacity, equipmentPackage: 'classic' },
+        optionDraft: { systemType, capacity, equipmentPackage: 'classic', criticalLoads: null },
         selectedFinance: systemType || s.selectedFinance,
         selectedCapacities: capacity == null ? [] : [capacity],
         activeAltKey: key,
@@ -6976,6 +7005,13 @@ class Component extends DCLogic {
   addBlankOption = () => this.startOptionEditor(false);
   addRecommendedOption = () => this.startOptionEditor(true);
   selectDraftEquipmentPackage = (equipmentPackage) => this.setState(s => ({ optionDraft: { ...(s.optionDraft || {}), equipmentPackage: equipmentPackage === 'huawei' ? 'huawei' : 'classic' }, acknowledgedWarningKeys: [], capacitySelectionNotice: '' }));
+  selectDraftCriticalLoads = (criticalLoads) => this.setState(s => {
+    const draft = s.optionDraft || {};
+    const value = criticalLoads === true;
+    const key = draft.systemType && draft.capacity != null ? this.altKey(draft.systemType, draft.capacity) : '';
+    const altConfigs = key ? { ...s.altConfigs, [key]: { ...this.getAltConfig(key, s), criticalLoads: value } } : s.altConfigs;
+    return { optionDraft: { ...draft, criticalLoads: value }, altConfigs, acknowledgedWarningKeys: [], capacitySelectionNotice: '' };
+  });
   useRecommendedForDraft = () => this.setState(s => {
     const solar = this.getSolarRecommendation(s);
     const rec = this.getRecommendedKw(s);
@@ -6984,18 +7020,18 @@ class Component extends DCLogic {
     const key = this.altKey(systemType, capacity);
     return {
       selectedFinance: systemType,
-      optionDraft: { systemType, capacity, equipmentPackage: (s.optionDraft && s.optionDraft.equipmentPackage) === 'huawei' ? 'huawei' : 'classic' },
+      optionDraft: { systemType, capacity, equipmentPackage: (s.optionDraft && s.optionDraft.equipmentPackage) === 'huawei' ? 'huawei' : 'classic', criticalLoads: s.optionDraft && typeof s.optionDraft.criticalLoads === 'boolean' ? s.optionDraft.criticalLoads : null },
       selectedCapacities: [capacity],
       activeAltKey: key,
       customKw: capacity === 'custom' && rec.calculatedRequirementKw > 0 ? rec.calculatedRequirementKw : s.customKw,
-      altConfigs: { ...s.altConfigs, [key]: { ...this.emptyAltConfig(), equipmentPackage: (s.optionDraft && s.optionDraft.equipmentPackage) === 'huawei' ? 'huawei' : 'classic' } },
+      altConfigs: { ...s.altConfigs, [key]: { ...this.emptyAltConfig(), equipmentPackage: (s.optionDraft && s.optionDraft.equipmentPackage) === 'huawei' ? 'huawei' : 'classic', criticalLoads: s.optionDraft && typeof s.optionDraft.criticalLoads === 'boolean' ? s.optionDraft.criticalLoads : null } },
       acknowledgedWarningKeys: [],
       capacitySelectionNotice: ''
     };
   });
   cancelOptionEditor = () => this.setState({
     optionEditorOpen: false, optionEditorStep: 1, editingOptionIndex: null,
-    optionDraft: { systemType: '', capacity: null, equipmentPackage: 'classic' }, selectedCapacities: [],
+    optionDraft: { systemType: '', capacity: null, equipmentPackage: 'classic', criticalLoads: null }, selectedCapacities: [],
     activeAltKey: '', capacitySelectionNotice: '', catalogSearch: '', mobileCartOpen: false
   });
   selectDraftSystemType = (systemType) => {
@@ -7008,7 +7044,7 @@ class Component extends DCLogic {
         optionDraft: { ...(s.optionDraft || {}), systemType, equipmentPackage: (s.optionDraft && s.optionDraft.equipmentPackage) || 'classic' },
         selectedCapacities: capacity == null ? [] : [capacity],
         activeAltKey: key,
-        altConfigs: key ? { ...s.altConfigs, [key]: { ...this.emptyAltConfig(), equipmentPackage: (s.optionDraft && s.optionDraft.equipmentPackage) || 'classic' } } : s.altConfigs,
+        altConfigs: key ? { ...s.altConfigs, [key]: { ...this.emptyAltConfig(), equipmentPackage: (s.optionDraft && s.optionDraft.equipmentPackage) || 'classic', criticalLoads: s.optionDraft && typeof s.optionDraft.criticalLoads === 'boolean' ? s.optionDraft.criticalLoads : null } } : s.altConfigs,
         acknowledgedWarningKeys: [],
         catalogTab: 'panel',
         capacitySelectionNotice: ''
@@ -7028,7 +7064,7 @@ class Component extends DCLogic {
         activeAltKey: key,
         customKw: capacity === 'custom' ? (rec.calculatedRequirementKw > 0 ? rec.calculatedRequirementKw : s.customKw) : s.customKw,
         zeroBillingCapacityKw: capacity === 'zero_billing' ? zero.packageCapacityKw : s.zeroBillingCapacityKw,
-        altConfigs: { ...s.altConfigs, [key]: { ...this.emptyAltConfig(), equipmentPackage: (s.optionDraft && s.optionDraft.equipmentPackage) || 'classic' } },
+        altConfigs: { ...s.altConfigs, [key]: { ...this.emptyAltConfig(), equipmentPackage: (s.optionDraft && s.optionDraft.equipmentPackage) || 'classic', criticalLoads: s.optionDraft && typeof s.optionDraft.criticalLoads === 'boolean' ? s.optionDraft.criticalLoads : null } },
         acknowledgedWarningKeys: [],
         capacitySelectionNotice: ''
       };
@@ -7037,6 +7073,7 @@ class Component extends DCLogic {
   optionEditorBack = () => this.setState(s => ({ optionEditorStep: Math.max(1, s.optionEditorStep - 1), capacitySelectionNotice: '' }));
   optionEditorNext = () => this.setState(s => {
     if (s.optionEditorStep === 1 && !(s.optionDraft && s.optionDraft.systemType)) return { capacitySelectionNotice: 'Choose On-Grid or Hybrid to continue.' };
+    if (s.optionEditorStep === 1 && s.optionDraft && s.optionDraft.equipmentPackage !== 'huawei' && typeof s.optionDraft.criticalLoads !== 'boolean') return { capacitySelectionNotice: 'Choose Yes or No for Critical Loads to continue.' };
     if (s.optionEditorStep === 2 && !(s.optionDraft && s.optionDraft.capacity != null)) return { capacitySelectionNotice: 'Choose a capacity or design target to continue.' };
     const draft = s.optionDraft || {};
     const active = draft.systemType && draft.capacity != null ? this.buildAlternative(draft.systemType, draft.capacity, s) : null;
@@ -7056,11 +7093,12 @@ class Component extends DCLogic {
         inverters: JSON.parse(JSON.stringify((option.cart && option.cart.inverters) || [])),
         batteries: option.systemType === 'hybrid' ? JSON.parse(JSON.stringify((option.cart && option.cart.batteries) || [])) : [],
         inverterQty: option.inputs ? option.inputs.inverterQty : null,
-        equipmentPackage: option.equipmentPackage === 'huawei' ? 'huawei' : 'classic'
+        equipmentPackage: option.equipmentPackage === 'huawei' ? 'huawei' : 'classic',
+        criticalLoads: option.inputs && typeof option.inputs.criticalLoads === 'boolean' ? option.inputs.criticalLoads : null
       };
       return {
         optionEditorOpen: true, optionEditorStep: 1, editingOptionIndex: index,
-        optionDraft: { systemType: option.systemType, capacity: option.capacity, equipmentPackage: option.equipmentPackage === 'huawei' ? 'huawei' : 'classic' },
+        optionDraft: { systemType: option.systemType, capacity: option.capacity, equipmentPackage: option.equipmentPackage === 'huawei' ? 'huawei' : 'classic', criticalLoads: option.inputs && typeof option.inputs.criticalLoads === 'boolean' ? option.inputs.criticalLoads : null },
         selectedFinance: option.systemType, selectedCapacities: [option.capacity],
         customKw: option.capacity === 'custom' ? option.capacityKw : s.customKw,
         zeroBillingCapacityKw: option.capacity === 'zero_billing' ? option.capacityKw : s.zeroBillingCapacityKw,
@@ -7115,7 +7153,7 @@ class Component extends DCLogic {
         // Return the user to the System Configuration proposal-options overview after saving.
         activeStep: 'configuration',
         optionEditorOpen: false, optionEditorStep: 1, editingOptionIndex: null,
-        optionDraft: { systemType: '', capacity: null, equipmentPackage: 'classic' }, selectedCapacities: [],
+        optionDraft: { systemType: '', capacity: null, equipmentPackage: 'classic', criticalLoads: null }, selectedCapacities: [],
         activeAltKey: '', capacitySelectionNotice: '', catalogSearch: '', mobileCartOpen: false
       };
     }, this.pushSavedAlternatives);
@@ -8999,7 +9037,7 @@ class Component extends DCLogic {
       // The Recommended Design summary always prices that alternative's OWN recommended package,
       // independent of any cart the client may have built.
       activeAltRecommendedPriceDisplay: activeAlt
-        ? this.num(this.buildBoq(activeAlt.capacityKw, activeAlt.systemType, (activeAlt.capacityKw === 3 || activeAlt.capacityKw === 6 || activeAlt.capacityKw === 10) ? activeAlt.capacityKw : null, s, null, this.emptyAltConfig()).finalProposalPrice, 0)
+        ? this.num(this.buildBoq(activeAlt.capacityKw, activeAlt.systemType, (activeAlt.capacityKw === 3 || activeAlt.capacityKw === 6 || activeAlt.capacityKw === 10) ? activeAlt.capacityKw : null, s, null, { ...this.emptyAltConfig(), criticalLoads: activeAltCfg.criticalLoads }).finalProposalPrice, 0)
         : '0',
       // --- catalog tabs + search (Part 7) ---
       catalogTabPanelStyle: modeBtnLight(s.catalogTab === 'panel'),
@@ -9335,6 +9373,18 @@ class Component extends DCLogic {
         const card = (pkg, title, badge, description) => ({ selected: selected === pkg, title, badge, description, selectedLabel: selected === pkg ? '✓ Selected' : 'Select package', badgeStyle: 'font:700 9px Inter,sans-serif;color:#B9822A;background:#FBF1DC;border-radius:999px;padding:4px 8px', style: selected === pkg ? 'border:2px solid #B9822A;background:#FFFCF5;border-radius:13px;padding:14px;cursor:pointer' : 'border:1px solid rgba(22,35,47,0.12);background:#fff;border-radius:13px;padding:14px;cursor:pointer', onClick: () => key && this.setAltEquipmentPackage(key, pkg), onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); if (key) this.setAltEquipmentPackage(key, pkg); } } });
         return [card('classic', 'Solar Solutions Standard', 'Flexible Brands', 'Uses the existing Solar Solutions BOQ with flexible inverter and battery options.'), card('huawei', 'Huawei Integrated', 'Huawei Ecosystem', 'Uses a dedicated Huawei system configuration with compatible inverter, LUNA battery and backup equipment.')];
       })(),
+      showStandardCriticalLoadsChoice: (activeAlt ? activeAlt.equipmentPackage : (optionDraft.equipmentPackage || 'classic')) !== 'huawei',
+      criticalLoadCards: [
+        { value: true, label: 'Yes', description: 'Include the applicable critical or essential load configuration.' },
+        { value: false, label: 'No', description: 'Do not include the critical load configuration.' }
+      ].map(card => {
+        const selected = (activeAlt ? activeAltCfg.criticalLoads : optionDraft.criticalLoads) === card.value;
+        return { ...card, ariaChecked: selected ? 'true' : 'false',
+          style: 'cursor:pointer;border-radius:11px;padding:12px 14px;border:' + (selected ? '2px solid #B9822A' : '1px solid rgba(22,35,47,0.12)') + ';background:' + (selected ? '#FFFCF5' : '#fff'),
+          onClick: () => this.selectDraftCriticalLoads(card.value),
+          onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); this.selectDraftCriticalLoads(card.value); } }
+        };
+      }),
       activeAltInverterRecommendedQty: activeAltRecommendedQty,
       activeAltInverterQtyMismatch: !!activeAlt && activeAltPkgInverter.qty !== activeAltRecommendedQty,
       activeAltInverterQtyMismatchMessage: (!!activeAlt && activeAltPkgInverter.qty !== activeAltRecommendedQty)

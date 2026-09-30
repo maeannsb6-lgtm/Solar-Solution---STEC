@@ -67,13 +67,16 @@ async function readCurrentBoqScope(
   token: string,
   spreadsheetId: string,
   boqTab: string,
-): Promise<{ systemKw: Tier; systemType: SystemType } | null> {
+  includeCriticalLoads = false,
+): Promise<{ systemKw: Tier; systemType: SystemType; criticalLoads: boolean } | null> {
   let capacityRaw: unknown;
   let typeRaw: unknown;
+  let criticalRaw: unknown = false;
   try {
-    [capacityRaw, typeRaw] = await Promise.all([
+    [capacityRaw, typeRaw, criticalRaw] = await Promise.all([
       fetchCellValue(token, spreadsheetId, boqTab, 'C2'),
       fetchCellValue(token, spreadsheetId, boqTab, 'D2'),
+      includeCriticalLoads ? fetchCellValue(token, spreadsheetId, boqTab, 'F2') : Promise.resolve(false),
     ]);
   } catch {
     return null;
@@ -82,8 +85,11 @@ async function readCurrentBoqScope(
   const tier = KNOWN_TIERS.find((t) => Number.isFinite(capacityNum) && Math.round(capacityNum) === t);
   if (!tier) return null;
   const typeText = String(typeRaw ?? '').toLowerCase();
-  if (typeText.includes('hybrid')) return { systemKw: tier, systemType: 'hybrid' };
-  if (typeText.includes('grid')) return { systemKw: tier, systemType: 'ongrid' };
+  const criticalText = String(criticalRaw ?? '').trim().toLowerCase();
+  if (includeCriticalLoads && !['yes', 'true', '1', 'no', 'false', '0'].includes(criticalText)) return null;
+  const criticalLoads = includeCriticalLoads && ['yes', 'true', '1'].includes(criticalText);
+  if (typeText.includes('hybrid')) return { systemKw: tier, systemType: 'hybrid', criticalLoads };
+  if (typeText.includes('grid')) return { systemKw: tier, systemType: 'ongrid', criticalLoads };
   return null;
 }
 import { KNOWN_EQUIPMENT_ROLES as STANDARD_ROLES, parseStandardSizingTable, parseStandardWorkbook } from './parsers/standard.ts';
@@ -137,7 +143,7 @@ async function parseSource(
       fetchTabWithMergedHeader(token, spreadsheetId, tabs.sizing, SIZING_HEADER_ROWS),
       fetchTabWithMergedHeader(token, spreadsheetId, tabs.boq, BOQ_HEADER_ROWS),
       fetchTabWithMergedHeader(token, spreadsheetId, tabs.quotation || 'Quotation', QUOTATION_HEADER_ROWS),
-      readCurrentBoqScope(token, spreadsheetId, tabs.boq),
+      readCurrentBoqScope(token, spreadsheetId, tabs.boq, true),
     ]);
     let inverterModelFormula: { cell: string; formula: string } | null = null;
     try {
@@ -368,6 +374,7 @@ Deno.serve(async (req) => {
     systemFamily: row.system_family as NormalizedLine['systemFamily'],
     systemKw: Number(row.system_kw) as NormalizedLine['systemKw'],
     systemType: row.system_type as NormalizedLine['systemType'],
+    criticalLoads: !!row.critical_loads,
     section: String(row.section), itemCode: String(row.item_code), description: String(row.description),
     quantity: Number(row.quantity), unit: row.unit == null ? null : String(row.unit),
     unitCostMaterial: Number(row.unit_cost_material), unitCostLabor: Number(row.unit_cost_labor),
@@ -412,7 +419,7 @@ Deno.serve(async (req) => {
 
   const { error: insertErr } = await admin.from('boq_approved_lines').insert(
     toInsert.map((l) => ({
-      system_family: l.systemFamily, system_kw: l.systemKw, system_type: l.systemType,
+      system_family: l.systemFamily, system_kw: l.systemKw, system_type: l.systemType, critical_loads: l.criticalLoads,
       section: l.section, item_code: l.itemCode, description: l.description,
       quantity: l.quantity, unit: l.unit, unit_cost_material: l.unitCostMaterial, unit_cost_labor: l.unitCostLabor,
       profit_rate: l.profitRate, extended_material: l.extendedMaterial, extended_labor: l.extendedLabor,

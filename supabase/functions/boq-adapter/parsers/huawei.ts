@@ -164,6 +164,7 @@ function parseItemizedTab(
         systemFamily: 'huawei',
         systemKw: tier,
         systemType,
+        criticalLoads: false,
         section: code,
         itemCode: description.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
         description,

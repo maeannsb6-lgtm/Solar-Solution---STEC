@@ -1,14 +1,14 @@
 import type { NormalizedLine, ValidationIssue } from './types.ts';
 
 const sections = ['A1', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-export const scopeKey = (kw: number, type: string) => `${kw}:${type}`;
+export const scopeKey = (kw: number, type: string, criticalLoads: boolean) => `${kw}:${type}:${criticalLoads ? 'yes' : 'no'}`;
 
 // Approve complete, priced scopes from the server-read workbook only. A problem in one
 // scope must neither approve bad prices nor prevent a different valid scope being used.
 export function automaticScopes(lines: NormalizedLine[], issues: ValidationIssue[]) {
   const groups = new Map<string, NormalizedLine[]>();
   for (const line of lines) {
-    const key = scopeKey(line.systemKw, line.systemType);
+    const key = scopeKey(line.systemKw, line.systemType, Boolean(line.criticalLoads));
     groups.set(key, [...(groups.get(key) || []), line]);
   }
   const accepted: NormalizedLine[] = [];
@@ -36,7 +36,7 @@ export function automaticScopes(lines: NormalizedLine[], issues: ValidationIssue
 
 export function snapshotRow(l: NormalizedLine) {
   return {
-    system_family: l.systemFamily, system_kw: l.systemKw, system_type: l.systemType,
+    system_family: l.systemFamily, system_kw: l.systemKw, system_type: l.systemType, critical_loads: Boolean(l.criticalLoads),
     section: l.section, item_code: l.itemCode, description: l.description,
     quantity: l.quantity, unit: l.unit, unit_cost_material: l.unitCostMaterial,
     unit_cost_labor: l.unitCostLabor, profit_rate: l.profitRate,

@@ -12,10 +12,11 @@
     return money((material + labor) * (1 + number(row.profit_rate)));
   }
 
-  function getScope(rows, family, systemKw, systemType) {
+  function getScope(rows, family, systemKw, systemType, criticalLoads) {
     if (!Array.isArray(rows)) return null;
     const scoped = rows.filter(row => row.active !== false && row.system_family === family
-      && Number(row.system_kw) === Number(systemKw) && row.system_type === systemType);
+      && Number(row.system_kw) === Number(systemKw) && row.system_type === systemType
+      && Boolean(row.critical_loads) === Boolean(criticalLoads));
     if (!scoped.length || scoped.some(row => row.needs_engineer_confirmation)) return null;
     const sections = new Set(scoped.map(row => String(row.section || '').toUpperCase()));
     if (!REQUIRED_SECTIONS.every(section => sections.has(section))) return null;
@@ -24,7 +25,7 @@
     // different approval batches would make the version provenance ambiguous and is rejected.
     if (versions.length !== 1) return null;
     const approvedAt = scoped.map(row => row.updated_at).filter(Boolean).sort().pop() || null;
-    return { family, systemKw: Number(systemKw), systemType, rows: scoped, versions, approvedAt };
+    return { family, systemKw: Number(systemKw), systemType, criticalLoads: Boolean(criticalLoads), rows: scoped, versions, approvedAt };
   }
 
   function getComponents(snapshot) {
@@ -73,6 +74,7 @@
       systemFamily: row.system_family,
       systemKw: number(row.system_kw),
       systemType: row.system_type,
+      criticalLoads: Boolean(row.critical_loads),
       section: String(row.section || '').toUpperCase(),
       itemCode: row.item_code,
       description: row.description,

@@ -47,6 +47,7 @@ export interface NormalizedLine {
   systemFamily: SystemFamily;
   systemKw: Tier;
   systemType: SystemType;
+  criticalLoads?: boolean;
   section: string;
   itemCode: string;
   description: string;

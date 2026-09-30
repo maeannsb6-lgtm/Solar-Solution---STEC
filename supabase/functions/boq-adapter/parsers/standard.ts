@@ -113,6 +113,7 @@ function buildLine(params: {
   unitCol: number;
   systemKw: Tier;
   systemType: SystemType;
+  criticalLoads: boolean;
   section: string;
   itemCode: string;
   quantity: number;
@@ -124,6 +125,7 @@ function buildLine(params: {
     systemFamily: 'standard',
     systemKw: params.systemKw,
     systemType: params.systemType,
+    criticalLoads: params.criticalLoads,
     section: params.section,
     itemCode: params.itemCode,
     description,
@@ -160,7 +162,7 @@ export interface StandardWorkbookInput {
   // "confirmed read-only mechanism" principle SIZING!AD10 already established. Section H (Major
   // Components) is unaffected — it comes from SIZING, which genuinely does carry all three tiers
   // in parallel.
-  currentBoqScope: { systemKw: Tier; systemType: SystemType } | null;
+  currentBoqScope: { systemKw: Tier; systemType: SystemType; criticalLoads?: boolean } | null;
 }
 
 export function parseStandardWorkbook(input: StandardWorkbookInput): { lines: NormalizedLine[]; issues: ValidationIssue[] } {
@@ -180,7 +182,10 @@ export function parseStandardWorkbook(input: StandardWorkbookInput): { lines: No
   const scope = input.currentBoqScope;
 
   for (const [code, rows] of sections) {
-    if (code === 'H') continue; // Major Components resolved from SIZING below, not BOQ text rows.
+    // Hybrid Major Components remain resolved from SIZING below. For the current On-Grid scope,
+    // the BOQ tab itself contains the selected panel and inverter models, so read those exact
+    // lines instead of guessing a Grid-Tied model from the catalogue.
+    if (code === 'H' && scope?.systemType !== 'ongrid') continue;
     if (!scope) continue; // Can't safely attribute a quantity to a tier without knowing the live scenario.
     // The live BOQ normally exposes one plain Qty column. The tier-specific fallback keeps the
     // parser compatible with read-only reference exports that retain Qty 3/6/10 columns.
@@ -201,6 +206,7 @@ export function parseStandardWorkbook(input: StandardWorkbookInput): { lines: No
         unitCol,
         systemKw: scope.systemKw,
         systemType: scope.systemType,
+        criticalLoads: scope.criticalLoads ?? false,
         section: code,
         itemCode: description.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
         quantity: qty,
@@ -269,6 +275,7 @@ export function parseStandardWorkbook(input: StandardWorkbookInput): { lines: No
         systemFamily: 'standard',
         systemKw: tier,
         systemType: 'hybrid',
+        criticalLoads: scope?.criticalLoads ?? false,
         section: 'H',
         itemCode: item.role,
         description: item.desc,

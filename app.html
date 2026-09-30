@@ -201,7 +201,6 @@
   .assistant-panel-header:after{content:'';position:absolute;z-index:-1;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(227,167,59,.48),transparent)}
   .assistant-avatar{position:relative;width:58px;height:58px;flex:0 0 58px;border-radius:18px;overflow:hidden;background:linear-gradient(145deg,#FFF8E6,#E7BB57);border:2px solid rgba(255,255,255,.82);box-shadow:0 8px 20px rgba(0,0,0,.22)}
   .assistant-avatar img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 13%;transform:scale(1.18);transform-origin:50% 18%}
-  .assistant-avatar-status{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;background:#52D69A;border:3px solid #142D42;box-shadow:0 0 0 2px rgba(82,214,154,.13)}
   .assistant-title-row{display:flex;align-items:center;gap:8px;min-width:0}
   .assistant-title{font:800 16px/1.2 'Plus Jakarta Sans',sans-serif;color:#fff;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .assistant-ai-badge{flex:0 0 auto;padding:3px 7px;border-radius:999px;background:rgba(227,167,59,.16);border:1px solid rgba(227,167,59,.35);color:#F5CB71;font:800 9px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
@@ -220,6 +219,9 @@
   .assistant-suggestion:hover{transform:translateY(-1px);border-color:rgba(185,130,42,.38);background:#fff;box-shadow:0 8px 20px rgba(22,35,47,.07)}
   .assistant-suggestion-arrow{width:28px;height:28px;display:grid;place-items:center;flex:0 0 28px;border-radius:9px;background:#F6EDD9;color:#9B6A16;transition:background .16s ease,color .16s ease}
   .assistant-suggestion:hover .assistant-suggestion-arrow{background:#E3A73B;color:#16232F}
+  .assistant-message-row{display:flex;align-items:flex-end;gap:8px;margin:0 0 10px}
+  .assistant-message-avatar{width:30px;height:30px;flex:0 0 30px;overflow:hidden;border:1px solid rgba(227,167,59,.38);border-radius:10px;background:#F8E4B5;box-shadow:0 4px 10px rgba(22,35,47,.08)}
+  .assistant-message-avatar img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 13%;transform:scale(1.18);transform-origin:50% 18%}
   .assistant-thinking{display:flex;align-items:center;gap:9px;width:max-content;padding:9px 12px;border:1px solid rgba(22,35,47,.07);border-radius:15px 15px 15px 5px;background:#fff;color:#7B8793;font:600 11px/1 Inter,sans-serif;box-shadow:0 5px 16px rgba(22,35,47,.05)}
   .assistant-thinking-dots{display:flex;gap:3px}
   .assistant-thinking-dots i{width:4px;height:4px;border-radius:50%;background:#D29A32;animation:assistantDot 1.2s infinite ease-in-out}
@@ -2777,11 +2779,10 @@
       <div style="display:flex;align-items:center;gap:13px;min-width:0">
         <div class="assistant-avatar" aria-hidden="true">
           <img src="assets/sol-engineer-halfbody.png" alt="" />
-          <span class="assistant-avatar-status"></span>
         </div>
         <div style="min-width:0">
           <div class="assistant-title-row">
-            <div class="assistant-title">Sol — Solar Engineer</div>
+            <div class="assistant-title">Sol Assistant</div>
             <span class="assistant-ai-badge">AI</span>
           </div>
           <div class="assistant-subtitle">Online · Ready to help with your proposal</div>
@@ -2808,7 +2809,12 @@
         </sc-for>
       </sc-if>
       <sc-for list="{{ assistantMessages }}" as="m" hint-placeholder-count="4">
-        <div style="{{ m.bubbleStyle }}">{{ m.text }}</div>
+        <div class="assistant-message-row">
+          <sc-if value="{{ m.isAssistant }}" hint-placeholder-val="{{ true }}">
+            <div class="assistant-message-avatar" aria-hidden="true"><img src="assets/sol-engineer-halfbody.png" alt="" /></div>
+          </sc-if>
+          <div style="{{ m.bubbleStyle }}">{{ m.text }}</div>
+        </div>
       </sc-for>
       <sc-if value="{{ assistantBusy }}" hint-placeholder-val="{{ false }}">
         <div class="assistant-thinking"><span>Sol is thinking</span><span class="assistant-thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
@@ -9582,8 +9588,8 @@ class Component extends DCLogic {
       assistantSuggestions: (this.ASSISTANT_SUGGESTIONS_BY_STEP[s.activeStep] || this.ASSISTANT_SUGGESTIONS_DEFAULT)
         .map(text => ({ text, onClick: () => this.askAssistant(text) })),
       assistantMessages: s.assistantMessages.map(m => ({
-        text: m.text, isUser: m.role === 'user',
-        bubbleStyle: 'display:block;width:max-content;max-width:86%;box-sizing:border-box;padding:11px 14px;font:500 12.5px Inter,sans-serif;line-height:1.55;margin-bottom:10px;white-space:pre-wrap;overflow-wrap:anywhere;' + (m.role === 'user' ? 'background:linear-gradient(135deg,#16232F,#233C50);color:#fff;margin-left:auto;border-radius:16px 16px 5px 16px;box-shadow:0 7px 18px rgba(22,35,47,.13)' : 'background:#fff;color:#253544;border:1px solid rgba(22,35,47,.07);border-radius:16px 16px 16px 5px;box-shadow:0 5px 16px rgba(22,35,47,.055)'),
+        text: m.text, isUser: m.role === 'user', isAssistant: m.role === 'assistant',
+        bubbleStyle: 'display:block;width:max-content;max-width:86%;box-sizing:border-box;padding:11px 14px;font:500 12.5px Inter,sans-serif;line-height:1.55;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;' + (m.role === 'user' ? 'background:linear-gradient(135deg,#16232F,#233C50);color:#fff;margin-left:auto;border-radius:16px 16px 5px 16px;box-shadow:0 7px 18px rgba(22,35,47,.13)' : 'background:#fff;color:#253544;border:1px solid rgba(22,35,47,.07);border-radius:16px 16px 16px 5px;box-shadow:0 5px 16px rgba(22,35,47,.055)'),
       })),
       hasAssistantMessages: s.assistantMessages.length > 0,
       noAssistantMessages: s.assistantMessages.length === 0,

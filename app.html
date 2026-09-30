@@ -8210,12 +8210,15 @@ class Component extends DCLogic {
 
     const isMobile = s.isMobile;
     const sidebarOpen = s.sidebarOpen;
+    // Collapsible on desktop; drawer behavior remains unchanged on mobile.
     const sidebarStyle = isMobile
       ? `position:fixed;top:0;left:0;height:100vh;width:270px;background:#0B1B2B;z-index:40;display:flex;flex-direction:column;transform:translateX(${sidebarOpen ? '0' : '-100%'});transition:transform .25s ease;box-shadow:12px 0 30px rgba(0,0,0,0.25)`
-      : `position:sticky;top:0;height:100vh;width:250px;flex-shrink:0;background:#0B1B2B;display:flex;flex-direction:column`;
-    // min-width/height 44px so the drawer's close control is a comfortable touch target.
-    const sidebarCloseStyle = isMobile ? 'background:none;border:none;color:#8CA0B3;font:600 20px Inter,sans-serif;cursor:pointer;line-height:1;min-width:44px;min-height:44px' : 'display:none';
-    const hamburgerStyle = isMobile ? 'background:none;border:1px solid rgba(22,35,47,0.14);border-radius:8px;color:#16232F;font:600 15px Inter,sans-serif;cursor:pointer;padding:8px 11px' : 'display:none';
+      : `position:sticky;top:0;height:100vh;width:${sidebarOpen ? '250px' : '0'};flex-basis:${sidebarOpen ? '250px' : '0'};flex-shrink:0;background:#0B1B2B;display:${sidebarOpen ? 'flex' : 'none'};flex-direction:column;overflow:hidden`;
+    // Desktop can close the panel too; the topbar hamburger restores it.
+    const sidebarCloseStyle = 'background:none;border:none;color:#8CA0B3;font:600 20px Inter,sans-serif;cursor:pointer;line-height:1;min-width:44px;min-height:44px';
+    const hamburgerStyle = (!isMobile && sidebarOpen)
+      ? 'display:none'
+      : 'background:#fff;border:1px solid rgba(22,35,47,0.14);border-radius:8px;color:#16232F;font:700 16px Inter,sans-serif;cursor:pointer;padding:8px 11px;min-width:40px;min-height:40px;box-shadow:0 4px 14px rgba(11,27,43,0.06)';
     const showSidebarBackdrop = isMobile && sidebarOpen;
 
     const stepOrder = ['client', 'energy', 'technical', 'configuration', 'finance', 'recommendation', 'generate'];

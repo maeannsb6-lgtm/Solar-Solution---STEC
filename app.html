@@ -63,8 +63,8 @@
     [data-noprint]{display:none!important}
     html,body{background:#fff!important;margin:0!important;padding:0!important}
     .pv-shell,.pv-panel,.pv-body{margin:0!important;padding:0!important;max-width:none!important;width:100%!important;box-shadow:none!important;overflow:visible!important}
-    #proposal-page{width:198mm!important;max-width:none!important;margin:0 auto!important;padding:6mm 7mm!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;transform-origin:top center!important;break-after:avoid!important;page-break-after:avoid!important}
-    #comparison-page{width:285mm!important;max-width:none!important;margin:0 auto!important;padding:6mm 8mm!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;transform-origin:top center!important;break-after:avoid!important;page-break-after:avoid!important}
+    #proposal-page{width:198mm!important;max-width:none!important;margin:0 auto!important;padding:6mm 7mm!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;transform-origin:top center!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:avoid!important;page-break-after:avoid!important}
+    #comparison-page{width:285mm!important;max-width:none!important;margin:0 auto!important;padding:6mm 8mm!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;transform-origin:top center!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:avoid!important;page-break-after:avoid!important}
     #comparison-page .comparison-grid{gap:5mm!important;padding-top:8px!important}
     #comparison-page .comparison-card{padding:10px 13px 9px!important;border-radius:10px!important;box-shadow:none!important;transform:none!important}
     #comparison-page .comparison-array{height:56px!important;margin-bottom:6px!important}
@@ -6544,16 +6544,30 @@ class Component extends DCLogic {
   setModeCustom = () => this.setState({ mode: 'custom' });
   onCustomKwChange = (e) => this.setState({ customKw: parseFloat(e.target.value) || 6 });
   fitActiveProposalForPrint = () => {
-    const format = this.activeDocumentFormat(), el = document.getElementById(this.activeDocumentElementId());
+    const format = this.activeDocumentFormat();
+    const el = document.getElementById(this.activeDocumentElementId());
     if (!el) return () => {};
-    const t = el.style.transform || '', m = el.style.marginBottom || '', mm = n => n * 96 / 25.4;
-    const scale = Math.min(1, mm(format === 'comparison' ? 285 : 198) / Math.max(el.scrollWidth,1), mm(format === 'comparison' ? 198 : 285) / Math.max(el.scrollHeight,1));
-    el.style.transformOrigin='top center'; el.style.transform='scale('+scale+')'; el.style.marginBottom=(-el.scrollHeight*(1-scale))+'px';
-    return () => { el.style.transform=t; el.style.marginBottom=m; };
+    const oldZoom = el.style.zoom || '';
+    const oldWidth = el.style.width || '';
+    const oldMargin = el.style.margin || '';
+    const mmToPx = mm => mm * 96 / 25.4;
+    // Measure the full unscaled document. Chrome paginates using layout dimensions, so zoom
+    // (not transform) is required: transform only makes it LOOK smaller after pagination.
+    el.style.zoom = '1';
+    const naturalW = Math.max(el.scrollWidth, el.getBoundingClientRect().width, 1);
+    const naturalH = Math.max(el.scrollHeight, el.getBoundingClientRect().height, 1);
+    const targetW = mmToPx(format === 'comparison' ? 285 : 198);
+    const targetH = mmToPx(format === 'comparison' ? 198 : 285);
+    const scale = Math.min(1, targetW / naturalW, targetH / naturalH) * 0.97;
+    el.style.zoom = String(scale);
+    el.style.width = (100 / scale) + '%';
+    el.style.margin = '0 auto';
+    return () => { el.style.zoom = oldZoom; el.style.width = oldWidth; el.style.margin = oldMargin; };
   };
   printProposal = () => {
     const restore=this.fitActiveProposalForPrint(), cleanup=()=>{restore();window.removeEventListener('afterprint',cleanup);};
-    window.addEventListener('afterprint',cleanup); window.print();
+    window.addEventListener('afterprint',cleanup);
+    requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
   };
   // Which proposal document is on screen. Only ever one of the two is in the DOM, whether it is
   // rendered in the preview modal or on the final page, so export/print/email always capture the
@@ -6591,7 +6605,7 @@ class Component extends DCLogic {
       const scale = Math.min((pageWidth - margin * 2) / canvas.width, (pageHeight - margin * 2) / canvas.height);
       const imgWidth = canvas.width * scale;
       const imgHeight = canvas.height * scale;
-      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', (pageWidth - imgWidth) / 2, (pageHeight - imgHeight) / 2, imgWidth, imgHeight, undefined, 'FAST');
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (pageWidth - imgWidth) / 2, (pageHeight - imgHeight) / 2, imgWidth, imgHeight, undefined, 'FAST');
       return pdf;
     });
   };

@@ -3024,10 +3024,10 @@
          never merged into one total. -->
     <sc-if value="{{ hasSavedAlternatives }}" hint-placeholder-val="{{ true }}">
     <div style="margin-top:16px;position:relative;z-index:1">
-      <div style="font:700 11px Inter,sans-serif;color:#16232F;margin-bottom:8px;letter-spacing:.04em">YOUR SAVED PROPOSAL OPTIONS · {{ savedAlternativeCount }} OPTION(S)</div>
+      <div style="font:700 11px Inter,sans-serif;color:#16232F;margin-bottom:8px;letter-spacing:.04em">INDIVIDUAL VISUAL PROPOSALS · {{ savedAlternativeCount }} OPTION(S)</div>
       <div style="{{ savedAltGridStyle }}">
         <sc-for list="{{ savedAlternativeCards }}" as="palt" hint-placeholder-count="2">
-          <div style="border:1px solid rgba(22,35,47,0.12);border-radius:12px;padding:14px 16px">
+          <div class="visual-solo-option" style="border:1px solid rgba(22,35,47,0.12);border-top:3px solid #E3A73B;border-radius:14px;padding:20px 22px;background:#fff;box-shadow:0 12px 28px -24px rgba(22,35,47,.45)">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px">
               <div>
                 <div style="font:600 9px Inter,sans-serif;color:#B9822A;letter-spacing:.05em">{{ palt.optionLabel }}</div>
@@ -9238,7 +9238,7 @@ class Component extends DCLogic {
       savedAlternativeCount: (src.savedAlternatives || []).length,
       // Sized by the number of saved options (1, 2 or 3), not by a fixed two-column assumption —
       // a third saved option used to land alone on a second row of a 2-track grid.
-      savedAltGridStyle: 'display:grid;grid-template-columns:' + (isMobile ? '1fr' : 'repeat(' + Math.max(1, Math.min(savedAltCards.length, this.MAX_PROPOSAL_ALTERNATIVES)) + ',minmax(0,1fr))') + ';gap:16px;align-items:stretch',
+      savedAltGridStyle: 'display:grid;grid-template-columns:1fr;gap:20px;align-items:stretch',
 
       // --- System Recommendation · "Review Your Information" -----------------------------------
       // Every row below is a label/value pair over values already computed elsewhere in this same

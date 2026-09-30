@@ -193,12 +193,55 @@
   .assistant-fab-tooltip strong{display:block;margin-bottom:4px;color:#16232F;font:800 15px 'Plus Jakarta Sans',sans-serif}
   .assistant-fab-tooltip span{display:block;margin-top:8px;color:#B06F10;font:700 12px Inter,sans-serif}
   .assistant-fab-tooltip:after{content:'';position:absolute;right:-9px;bottom:26px;width:17px;height:17px;background:#fff;border-top:1px solid rgba(22,35,47,.10);border-right:1px solid rgba(22,35,47,.10);transform:rotate(45deg)}
+  /* Premium Sol conversation panel. The same human portrait used by the launcher anchors the
+     open state, so the assistant keeps one clear identity instead of switching to a robot icon. */
+  #assistant-panel{width:456px!important;height:min(700px,calc(100vh - 40px))!important;right:20px!important;bottom:20px!important;border-radius:26px!important;background:#F8F7F3!important;border:1px solid rgba(255,255,255,.72)!important;box-shadow:0 30px 80px rgba(11,27,43,.24),0 8px 28px rgba(11,27,43,.12)!important}
+  .assistant-panel-header{position:relative;isolation:isolate;min-height:82px;padding:16px 18px!important;background:linear-gradient(125deg,#0B1B2B 0%,#142D42 68%,#1C3C51 100%)!important;overflow:hidden}
+  .assistant-panel-header:before{content:'';position:absolute;z-index:-1;width:190px;height:190px;right:-56px;top:-108px;border-radius:50%;background:radial-gradient(circle,rgba(227,167,59,.28),rgba(227,167,59,0) 68%)}
+  .assistant-panel-header:after{content:'';position:absolute;z-index:-1;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(227,167,59,.48),transparent)}
+  .assistant-avatar{position:relative;width:58px;height:58px;flex:0 0 58px;border-radius:18px;overflow:hidden;background:linear-gradient(145deg,#FFF8E6,#E7BB57);border:2px solid rgba(255,255,255,.82);box-shadow:0 8px 20px rgba(0,0,0,.22)}
+  .assistant-avatar img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 13%;transform:scale(1.18);transform-origin:50% 18%}
+  .assistant-avatar-status{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;background:#52D69A;border:3px solid #142D42;box-shadow:0 0 0 2px rgba(82,214,154,.13)}
+  .assistant-title-row{display:flex;align-items:center;gap:8px;min-width:0}
+  .assistant-title{font:800 16px/1.2 'Plus Jakarta Sans',sans-serif;color:#fff;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .assistant-ai-badge{flex:0 0 auto;padding:3px 7px;border-radius:999px;background:rgba(227,167,59,.16);border:1px solid rgba(227,167,59,.35);color:#F5CB71;font:800 9px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+  .assistant-subtitle{display:flex;align-items:center;gap:6px;margin-top:5px;color:#AFC0CC;font:500 11px/1.35 Inter,sans-serif}
+  .assistant-subtitle:before{content:'';width:6px;height:6px;border-radius:50%;background:#52D69A;box-shadow:0 0 0 3px rgba(82,214,154,.10)}
+  .assistant-close{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;padding:0!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:11px!important;background:rgba(255,255,255,.06)!important;color:#C6D2DA!important;font:400 22px/1 Inter,sans-serif!important;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+  .assistant-close:hover{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.22)!important;transform:translateY(-1px)}
+  .assistant-conversation{scrollbar-width:thin;scrollbar-color:rgba(22,35,47,.18) transparent;background:radial-gradient(circle at 96% 4%,rgba(227,167,59,.08),transparent 26%),linear-gradient(180deg,#FAF9F6 0%,#F5F4EF 100%)}
+  .assistant-conversation::-webkit-scrollbar{width:6px}
+  .assistant-conversation::-webkit-scrollbar-thumb{background:rgba(22,35,47,.16);border-radius:999px}
+  .assistant-welcome-card{display:flex;gap:11px;align-items:flex-start;margin:0 0 18px;padding:13px 14px;border:1px solid rgba(22,35,47,.08);border-radius:16px;background:rgba(255,255,255,.74);box-shadow:0 7px 22px rgba(22,35,47,.05)}
+  .assistant-welcome-icon{width:30px;height:30px;display:grid;place-items:center;flex:0 0 30px;border-radius:10px;background:#FBF1DC;color:#9B6A16}
+  .assistant-welcome-card p{margin:0;font:500 11.5px/1.55 Inter,sans-serif;color:#697887}
+  .assistant-quick-label{margin:0 0 9px;color:#8A96A1;font:800 9.5px/1 Inter,sans-serif;letter-spacing:.11em;text-transform:uppercase}
+  .assistant-suggestion{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px 12px 12px 14px;border:1px solid rgba(22,35,47,.09);border-radius:14px;background:rgba(255,255,255,.9);color:#233242;font:700 12px/1.4 Inter,sans-serif;margin:0 0 8px;cursor:pointer;box-shadow:0 3px 12px rgba(22,35,47,.025);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease}
+  .assistant-suggestion:hover{transform:translateY(-1px);border-color:rgba(185,130,42,.38);background:#fff;box-shadow:0 8px 20px rgba(22,35,47,.07)}
+  .assistant-suggestion-arrow{width:28px;height:28px;display:grid;place-items:center;flex:0 0 28px;border-radius:9px;background:#F6EDD9;color:#9B6A16;transition:background .16s ease,color .16s ease}
+  .assistant-suggestion:hover .assistant-suggestion-arrow{background:#E3A73B;color:#16232F}
+  .assistant-thinking{display:flex;align-items:center;gap:9px;width:max-content;padding:9px 12px;border:1px solid rgba(22,35,47,.07);border-radius:15px 15px 15px 5px;background:#fff;color:#7B8793;font:600 11px/1 Inter,sans-serif;box-shadow:0 5px 16px rgba(22,35,47,.05)}
+  .assistant-thinking-dots{display:flex;gap:3px}
+  .assistant-thinking-dots i{width:4px;height:4px;border-radius:50%;background:#D29A32;animation:assistantDot 1.2s infinite ease-in-out}
+  .assistant-thinking-dots i:nth-child(2){animation-delay:.15s}.assistant-thinking-dots i:nth-child(3){animation-delay:.3s}
+  @keyframes assistantDot{0%,60%,100%{transform:translateY(0);opacity:.42}30%{transform:translateY(-3px);opacity:1}}
+  .assistant-composer{padding:13px 14px 14px!important;border-top:1px solid rgba(22,35,47,.07)!important;background:rgba(255,255,255,.94);box-shadow:0 -12px 28px rgba(22,35,47,.035)}
+  .assistant-composer-shell{display:flex;align-items:center;gap:7px;width:100%;padding:5px 5px 5px 13px;border:1px solid rgba(22,35,47,.12);border-radius:16px;background:#F9FAF8;box-shadow:inset 0 1px 2px rgba(22,35,47,.025);transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+  .assistant-composer-shell:focus-within{border-color:rgba(185,130,42,.62);background:#fff;box-shadow:0 0 0 4px rgba(227,167,59,.11)}
+  .assistant-composer-shell input{height:40px;padding:0!important;border:0!important;outline:0!important;background:transparent;font:500 12.5px/1.4 Inter,sans-serif!important;box-shadow:none!important}
+  .assistant-composer-shell input::placeholder{color:#8E99A3}
+  .assistant-send{height:40px;display:flex;align-items:center;justify-content:center;gap:7px;min-width:80px;padding:0 13px!important;border-radius:12px!important;background:linear-gradient(135deg,#F0BD50,#D99A2D)!important;color:#16232F!important;box-shadow:0 6px 14px rgba(185,130,42,.23);transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+  .assistant-send:hover:not([disabled]){transform:translateY(-1px);filter:brightness(1.03);box-shadow:0 8px 18px rgba(185,130,42,.3)}
+  .assistant-send[disabled]{opacity:.55;cursor:not-allowed;box-shadow:none}
   @keyframes solFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   @keyframes solBubble{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
   @media (max-width:640px){
     .assistant-fab-wrap{right:10px!important;bottom:6px!important;transform:scale(.82);transform-origin:bottom right}
     .assistant-fab-tooltip{right:106px!important;bottom:58px!important;min-width:205px;max-width:225px}
-    #assistant-panel{right:0!important;left:0!important;bottom:0!important;width:100%!important;max-width:100%!important;height:88vh!important;max-height:88vh!important;border-radius:20px 20px 0 0!important}
+    #assistant-panel{right:0!important;left:0!important;bottom:0!important;width:100%!important;max-width:100%!important;height:90vh!important;height:90dvh!important;max-height:90vh!important;max-height:90dvh!important;border-radius:24px 24px 0 0!important}
+    .assistant-panel-header{min-height:74px;padding:13px 15px!important}
+    .assistant-avatar{width:50px;height:50px;flex-basis:50px;border-radius:16px}
+    .assistant-title{font-size:15px}.assistant-conversation{padding:18px 16px!important}.assistant-composer{padding:11px 11px max(12px,env(safe-area-inset-bottom))!important}
   }
   /* app-workspace's base padding (28px 40px 100px) is set inline (see the <main> tag), so a
      narrower-viewport override needs !important to win over it — same pattern already used for
@@ -2730,37 +2773,45 @@
 
   <sc-if value="{{ assistantOpen }}" hint-placeholder-val="{{ false }}">
   <div data-noprint id="assistant-panel" style="position:fixed;right:24px;bottom:24px;width:392px;max-width:calc(100vw - 32px);height:min(600px, calc(100vh - 48px));background:#fff;z-index:56;border-radius:20px;box-shadow:0 24px 60px rgba(22,35,47,0.28);display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;animation:fadeUp .25s ease">
-    <div style="background:#16232F;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0">
-      <div style="display:flex;align-items:center;gap:10px;min-width:0">
-        <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#E3A73B,#B9822A);display:flex;align-items:center;justify-content:center;flex-shrink:0">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <rect x="5" y="9" width="14" height="11" rx="3" stroke="#16232F" stroke-width="1.7"/>
-            <path d="M12 9V5" stroke="#16232F" stroke-width="1.7" stroke-linecap="round"/>
-            <circle cx="12" cy="3.5" r="1.5" fill="#16232F"/>
-            <circle cx="9" cy="14.5" r="1.4" fill="#16232F"/>
-            <circle cx="15" cy="14.5" r="1.4" fill="#16232F"/>
-            <path d="M9 17.5h6" stroke="#16232F" stroke-width="1.7" stroke-linecap="round"/>
-          </svg>
+    <div class="assistant-panel-header" style="background:#16232F;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0">
+      <div style="display:flex;align-items:center;gap:13px;min-width:0">
+        <div class="assistant-avatar" aria-hidden="true">
+          <img src="assets/sol-engineer-halfbody.png" alt="" />
+          <span class="assistant-avatar-status"></span>
         </div>
         <div style="min-width:0">
-          <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#fff">Sol — Solar Engineer</div>
-          <div style="font:400 11px Inter,sans-serif;color:#8CA0B3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Your guide for this solar proposal.</div>
+          <div class="assistant-title-row">
+            <div class="assistant-title">Sol — Solar Engineer</div>
+            <span class="assistant-ai-badge">AI</span>
+          </div>
+          <div class="assistant-subtitle">Online · Ready to help with your proposal</div>
         </div>
       </div>
-      <button onClick="{{ toggleAssistant }}" aria-label="Close assistant" style="background:none;border:none;color:#8CA0B3;font:600 20px Inter,sans-serif;cursor:pointer;line-height:1;flex-shrink:0">×</button>
+      <button class="assistant-close" onClick="{{ toggleAssistant }}" aria-label="Close assistant">×</button>
     </div>
-    <div style="flex:1;overflow-y:auto;padding:18px 20px">
+    <div class="assistant-conversation" style="flex:1;overflow-y:auto;padding:22px 20px 18px">
       <sc-if value="{{ noAssistantMessages }}" hint-placeholder-val="{{ true }}">
-        <p style="margin:0 0 14px;font:500 11px Inter,sans-serif;color:#98A3AD;line-height:1.5">Answers use your current project details only. It can't change pricing, formulas or products — that needs admin access.</p>
+        <div class="assistant-welcome-card">
+          <span class="assistant-welcome-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-2.9 7.7-7 10-4.1-2.3-7-5.5-7-10V6l7-3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.2 12l1.8 1.8 3.9-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <p>I use the details in your current project to give focused answers. Pricing, formulas and products stay protected and require admin access.</p>
+        </div>
+        <div class="assistant-quick-label">Suggested questions</div>
         <sc-for list="{{ assistantSuggestions }}" as="sug" hint-placeholder-count="4">
-          <div onClick="{{ sug.onClick }}" style="padding:11px 13px;border:1px solid rgba(22,35,47,0.1);border-radius:11px;font:600 12px Inter,sans-serif;color:#16232F;margin-bottom:8px;cursor:pointer">{{ sug.text }}</div>
+          <button class="assistant-suggestion" type="button" onClick="{{ sug.onClick }}">
+            <span>{{ sug.text }}</span>
+            <span class="assistant-suggestion-arrow" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
         </sc-for>
       </sc-if>
       <sc-for list="{{ assistantMessages }}" as="m" hint-placeholder-count="4">
         <div style="{{ m.bubbleStyle }}">{{ m.text }}</div>
       </sc-for>
       <sc-if value="{{ assistantBusy }}" hint-placeholder-val="{{ false }}">
-        <div style="font:500 12px Inter,sans-serif;color:#98A3AD">Solar Assistant is thinking…</div>
+        <div class="assistant-thinking"><span>Sol is thinking</span><span class="assistant-thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
       </sc-if>
       <sc-if value="{{ hasAssistantError }}" hint-placeholder-val="{{ false }}">
         <div style="background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:11px 13px;margin-top:4px">
@@ -2769,9 +2820,14 @@
         </div>
       </sc-if>
     </div>
-    <div style="padding:14px 16px;border-top:1px solid rgba(22,35,47,0.08);display:flex;gap:8px;flex-shrink:0">
-      <input value="{{ assistantInput }}" onChange="{{ onAssistantInputChange }}" placeholder="Ask about your solar system…" style="flex:1;min-width:0;border:1px solid rgba(22,35,47,0.14);border-radius:10px;padding:11px 12px;font:500 13px Inter,sans-serif;color:#16232F;box-sizing:border-box"></input>
-      <button onClick="{{ sendAssistantMessage }}" disabled="{{ assistantSendDisabled }}" style="background:#E3A73B;color:#16232F;font:700 12px Inter,sans-serif;border:none;border-radius:10px;padding:0 16px;cursor:pointer;flex-shrink:0">Send</button>
+    <div class="assistant-composer" style="padding:14px 16px;border-top:1px solid rgba(22,35,47,0.08);display:flex;gap:8px;flex-shrink:0">
+      <div class="assistant-composer-shell">
+        <input value="{{ assistantInput }}" onChange="{{ onAssistantInputChange }}" placeholder="Ask Sol about your solar system…" aria-label="Message Sol" style="flex:1;min-width:0;border:1px solid rgba(22,35,47,0.14);border-radius:10px;padding:11px 12px;font:500 13px Inter,sans-serif;color:#16232F;box-sizing:border-box"></input>
+        <button class="assistant-send" onClick="{{ sendAssistantMessage }}" disabled="{{ assistantSendDisabled }}" aria-label="Send message">
+          <span>Send</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4l17 8-17 8 3-8-3-8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
     </div>
   </div>
   </sc-if>
@@ -9527,7 +9583,7 @@ class Component extends DCLogic {
         .map(text => ({ text, onClick: () => this.askAssistant(text) })),
       assistantMessages: s.assistantMessages.map(m => ({
         text: m.text, isUser: m.role === 'user',
-        bubbleStyle: 'max-width:88%;padding:10px 13px;border-radius:12px;font:500 12px Inter,sans-serif;line-height:1.5;margin-bottom:8px;' + (m.role === 'user' ? 'background:#16232F;color:#fff;margin-left:auto' : 'background:#F7F5EF;color:#16232F'),
+        bubbleStyle: 'display:block;width:max-content;max-width:86%;box-sizing:border-box;padding:11px 14px;font:500 12.5px Inter,sans-serif;line-height:1.55;margin-bottom:10px;white-space:pre-wrap;overflow-wrap:anywhere;' + (m.role === 'user' ? 'background:linear-gradient(135deg,#16232F,#233C50);color:#fff;margin-left:auto;border-radius:16px 16px 5px 16px;box-shadow:0 7px 18px rgba(22,35,47,.13)' : 'background:#fff;color:#253544;border:1px solid rgba(22,35,47,.07);border-radius:16px 16px 16px 5px;box-shadow:0 5px 16px rgba(22,35,47,.055)'),
       })),
       hasAssistantMessages: s.assistantMessages.length > 0,
       noAssistantMessages: s.assistantMessages.length === 0,

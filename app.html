@@ -2115,67 +2115,6 @@
       <!-- ============ STEP 05 — FINANCIAL ANALYSIS ============ -->
       <sc-if value="{{ isStepFinanceReady }}" hint-placeholder-val="{{ false }}">
       <div id="sec-finance" data-screen-label="Financial Analysis" style="animation:fadeUp .3s ease">
-        <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:20px">Financial Analysis</div>
-        <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:20px;margin-bottom:24px">
-          <div style="background:#E8F3EC;border-radius:18px;padding:26px 28px">
-            <div style="font:700 12px Inter,sans-serif;color:#2E7D5B;margin-bottom:6px">ESTIMATED MONTHLY SAVINGS</div>
-            <div style="font:800 40px 'Plus Jakarta Sans',sans-serif;color:#215E45">₱{{ monthlySavingsDisplay }}</div>
-          </div>
-          <div style="border:1px solid rgba(22,35,47,0.1);border-radius:18px;padding:20px 22px">
-            <div style="font:600 11px Inter,sans-serif;color:#667485;margin-bottom:6px">Estimated Annual Savings</div>
-            <div style="font:800 24px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ annualSavingsDisplay }}</div>
-          </div>
-          <div style="border:1px solid rgba(22,35,47,0.1);border-radius:18px;padding:20px 22px">
-            <div style="font:600 11px Inter,sans-serif;color:#667485;margin-bottom:6px">Estimated 10-Year Savings</div>
-            <div style="font:800 24px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ tenYearSavingsDisplay }}</div>
-          </div>
-        </div>
-
-        <button type="button" onClick="{{ toggleFinanceDetails }}" aria-expanded="{{ financeDetailsOpen }}" aria-controls="financial-analysis-details" style="width:100%;min-height:48px;background:#16232F;color:#fff;border:none;border-radius:13px;padding:13px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer">
-          <span>Financial Analysis — Savings Diagram &amp; Computations</span>
-          <span style="color:#E3A73B">{{ financeDetailsToggleLabel }}</span>
-        </button>
-
-        <sc-if value="{{ financeDetailsOpen }}" hint-placeholder-val="{{ false }}">
-        <div id="financial-analysis-details">
-
-        <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-bottom:24px">
-          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px">
-            <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:18px">Before vs. After Solar</div>
-            <div style="display:flex;flex-direction:column;gap:14px">
-              <div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font:600 12px Inter,sans-serif;color:#667485">BEFORE SOLAR</span><span style="font:700 14px Inter,sans-serif;color:#16232F">₱{{ avgBillDisplay }}</span></div>
-                <div style="height:14px;border-radius:7px;background:#F0EDE5;overflow:hidden"><div style="height:100%;width:100%;background:#98A3AD"></div></div>
-              </div>
-              <div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font:600 12px Inter,sans-serif;color:#2E7D5B">AFTER SOLAR</span><span style="font:700 14px Inter,sans-serif;color:#16232F">₱{{ afterBillDisplay }}</span></div>
-                <div style="height:14px;border-radius:7px;background:#F0EDE5;overflow:hidden"><div style="height:100%;width:{{ afterBillWidthPct }}%;background:linear-gradient(90deg,#3B9C74,#2E7D5B)"></div></div>
-              </div>
-            </div>
-            <p style="margin:18px 0 0;font:400 12px Inter,sans-serif;color:#98A3AD;line-height:1.6">Actual electricity savings depend on solar production, daytime consumption, weather, system design and utility policies.</p>
-          </div>
-          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center">
-            <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:16px;align-self:flex-start">Solar Coverage</div>
-            <div style="width:140px;height:140px;border-radius:50%;background:conic-gradient(#D9A441 {{ offsetDeg }}deg, #F0EDE5 0deg);display:flex;align-items:center;justify-content:center">
-              <div style="width:106px;height:106px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center">
-                <span style="font:800 26px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ offsetPercentDisplay }}%</span>
-                <span style="font:600 10px Inter,sans-serif;color:#98A3AD">OFFSET</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:22px 26px;margin-bottom:20px">
-          <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:12px">How the Savings Estimate Is Computed</div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
-            <div style="background:#F7F8F8;border-radius:10px;padding:12px"><div style="font:600 10px Inter,sans-serif;color:#667485">MONTHLY ENERGY VALUE</div><div style="font:700 12px/1.5 Inter,sans-serif;color:#16232F;margin-top:5px">{{ monthlyProductionDisplay }} kWh × ₱{{ disclaimerRateDisplay }}/kWh</div></div>
-            <div style="background:#E8F3EC;border-radius:10px;padding:12px"><div style="font:600 10px Inter,sans-serif;color:#2E7D5B">ESTIMATED MONTHLY SAVINGS</div><div style="font:800 17px 'Plus Jakarta Sans',sans-serif;color:#215E45;margin-top:5px">₱{{ monthlySavingsDisplay }}</div></div>
-            <div style="background:#F7F8F8;border-radius:10px;padding:12px"><div style="font:600 10px Inter,sans-serif;color:#667485">ESTIMATED ANNUAL SAVINGS</div><div style="font:700 12px/1.5 Inter,sans-serif;color:#16232F;margin-top:5px">₱{{ monthlySavingsDisplay }} × 12 = ₱{{ annualSavingsDisplay }}</div></div>
-            <div style="background:#F7F8F8;border-radius:10px;padding:12px"><div style="font:600 10px Inter,sans-serif;color:#667485">ESTIMATED 10-YEAR SAVINGS</div><div style="font:700 12px/1.5 Inter,sans-serif;color:#16232F;margin-top:5px">₱{{ annualSavingsDisplay }} × 10 = ₱{{ tenYearSavingsDisplay }}</div></div>
-          </div>
-          <p style="margin:10px 0 0;font:500 10px/1.5 Inter,sans-serif;color:#8793A0">Estimates use the saved system option and current project assumptions. Actual savings may vary.</p>
-        </div>
-
         <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;margin-bottom:24px">
           <!-- READ-ONLY. System type and capacities are owned solely by System Configuration;
                Financial Analysis reports the saved selection and never mutates it. The former
@@ -2233,6 +2172,53 @@
             </div>
           </sc-if>
         </div>
+
+        <button type="button" onClick="{{ toggleFinanceDetails }}" aria-expanded="{{ financeDetailsOpen }}" aria-controls="financial-analysis-details" style="width:100%;min-height:48px;background:#16232F;color:#fff;border:none;border-radius:13px;padding:13px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer">
+          <span>Financial Analysis — Savings Diagram &amp; Computations</span>
+          <span style="color:#E3A73B">{{ financeDetailsToggleLabel }}</span>
+        </button>
+
+        <sc-if value="{{ financeDetailsOpen }}" hint-placeholder-val="{{ false }}">
+        <div id="financial-analysis-details">
+
+        <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-bottom:24px">
+          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px">
+            <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:18px">Before vs. After Solar</div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font:600 12px Inter,sans-serif;color:#667485">BEFORE SOLAR</span><span style="font:700 14px Inter,sans-serif;color:#16232F">₱{{ avgBillDisplay }}</span></div>
+                <div style="height:14px;border-radius:7px;background:#F0EDE5;overflow:hidden"><div style="height:100%;width:100%;background:#98A3AD"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font:600 12px Inter,sans-serif;color:#2E7D5B">AFTER SOLAR</span><span style="font:700 14px Inter,sans-serif;color:#16232F">₱{{ afterBillDisplay }}</span></div>
+                <div style="height:14px;border-radius:7px;background:#F0EDE5;overflow:hidden"><div style="height:100%;width:{{ afterBillWidthPct }}%;background:linear-gradient(90deg,#3B9C74,#2E7D5B)"></div></div>
+              </div>
+            </div>
+            <p style="margin:18px 0 0;font:400 12px Inter,sans-serif;color:#98A3AD;line-height:1.6">Actual electricity savings depend on solar production, daytime consumption, weather, system design and utility policies.</p>
+          </div>
+          <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center">
+            <div style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:16px;align-self:flex-start">Solar Coverage</div>
+            <div style="width:140px;height:140px;border-radius:50%;background:conic-gradient(#D9A441 {{ offsetDeg }}deg, #F0EDE5 0deg);display:flex;align-items:center;justify-content:center">
+              <div style="width:106px;height:106px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                <span style="font:800 26px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ offsetPercentDisplay }}%</span>
+                <span style="font:600 10px Inter,sans-serif;color:#98A3AD">OFFSET</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:18px;padding:22px 26px;margin-bottom:20px">
+          <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:12px">How the Savings Estimate Is Computed</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
+            <div style="background:#F7F8F8;border-radius:10px;padding:12px"><div style="font:600 10px Inter,sans-serif;color:#667485">MONTHLY ENERGY VALUE</div><div style="font:700 12px/1.5 Inter,sans-serif;color:#16232F;margin-top:5px">{{ monthlyProductionDisplay }} kWh × ₱{{ disclaimerRateDisplay }}/kWh</div></div>
+            <div style="background:#E8F3EC;border-radius:10px;padding:12px"><div style="font:600 10px Inter,sans-serif;color:#2E7D5B">ESTIMATED MONTHLY SAVINGS</div><div style="font:800 17px 'Plus Jakarta Sans',sans-serif;color:#215E45;margin-top:5px">₱{{ monthlySavingsDisplay }}</div></div>
+            <div style="background:#F7F8F8;border-radius:10px;padding:12px"><div style="font:600 10px Inter,sans-serif;color:#667485">ESTIMATED ANNUAL SAVINGS</div><div style="font:700 12px/1.5 Inter,sans-serif;color:#16232F;margin-top:5px">₱{{ monthlySavingsDisplay }} × 12 = ₱{{ annualSavingsDisplay }}</div></div>
+            <div style="background:#F7F8F8;border-radius:10px;padding:12px"><div style="font:600 10px Inter,sans-serif;color:#667485">ESTIMATED 10-YEAR SAVINGS</div><div style="font:700 12px/1.5 Inter,sans-serif;color:#16232F;margin-top:5px">₱{{ annualSavingsDisplay }} × 10 = ₱{{ tenYearSavingsDisplay }}</div></div>
+          </div>
+          <p style="margin:10px 0 0;font:500 10px/1.5 Inter,sans-serif;color:#8793A0">Estimates use the saved system option and current project assumptions. Actual savings may vary.</p>
+        </div>
+
+
         </div>
         </sc-if>
         <div style="display:flex;justify-content:flex-end">

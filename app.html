@@ -4210,44 +4210,51 @@ class Component extends DCLogic {
       { id: 'sheet-panel-jinko-560', brand: 'Jinko Solar', model: 'JINKO SOLAR JKM560N-72HL4-BDV', wattage: 560, unitPrice: 5540, priceSourceLabel: 'Google Sheets fallback price' },
       { id: 'sheet-panel-aiko-650', brand: 'Aiko Solar', model: 'Aiko Solar 650 Wp 2U Mono-Glass Module AIKO-G650-MCH72Mw', wattage: 650, unitPrice: 5250, priceSourceLabel: 'Google Sheets fallback price' },
       { id: 'sheet-panel-aiko-645', brand: 'Aiko Solar', model: 'AIKO-G645-MCH72DW-645W-Bifacial', wattage: 645, unitPrice: 6450, priceSourceLabel: 'Google Sheets fallback price' },
-      { id: 'sheet-panel-ja-630', brand: 'JA Solar', model: 'JA Solar 630W JAM66D45 LB N-Type Double Glass Bifacial', wattage: 630, unitPrice: 6000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-panel-ja-630', brand: 'JA Solar', model: 'JA Solar 630W JAM66D45 LB N-Type Double Glass Bifacial', wattage: 630, unitPrice: 5630, priceSourceLabel: 'Google Sheets fallback price' },
       { id: 'sheet-panel-ae-620', brand: 'AE Solar', model: 'AE Meteor 620 Wp N type - Bifacial Solar Module', wattage: 620, unitPrice: 6700, priceSourceLabel: 'Google Sheets fallback price' },
       { id: 'sheet-panel-dah-640', brand: 'DAH Solar', model: 'DAH 640 W Solar Bifacial', wattage: 640, unitPrice: 6500, priceSourceLabel: 'Google Sheets fallback price' },
       { id: 'sheet-panel-tcl-topcon', brand: 'TCL Solar', model: 'TCL Solar Ntype Topcon Bifacial Module', wattage: null, unitPrice: 6500, priceSourceLabel: 'Google Sheets fallback price' },
-      { id: 'sheet-panel-ae-cmd-144-580', brand: 'AE Solar', model: 'AE CMD-144 580W', wattage: 580, unitPrice: null, priceSourceLabel: pending },
-      { id: 'sheet-panel-tcl-g12r-630', brand: 'TCL Solar', model: 'TCL G12R+ 630 W', wattage: 630, unitPrice: null, priceSourceLabel: pending }
+      { id: 'sheet-panel-ae-cmd-144-580', brand: 'AE Solar', model: 'AE  CMD-144 580W', wattage: 580, unitPrice: 5500, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-panel-tcl-g12r-630', brand: 'TCL Solar', model: 'TCL G12R+- 630 W', wattage: 630, unitPrice: 5700, priceSourceLabel: 'Google Sheets fallback price' }
     ];
     if (category === 'inverter') return [
       { id: 'sheet-inv-solax-hyb-6', brand: 'SolaX', model: 'SolaX X1 HYB 6.0 LV 6kW Hybrid Inverter', ratingKw: 6, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 42000, priceSourceLabel: 'Google Sheets fallback price' },
-      { id: 'sheet-inv-deye-8', brand: 'Deye', model: 'Deye SUN-8K-SG06-LP1 8 kW Hybrid Inverter', ratingKw: 8, phase: 'Single Phase', systems: ['hybrid'], unitPrice: null, priceSourceLabel: pending },
-      { id: 'sheet-inv-deye-10-sg06', brand: 'Deye', model: 'Deye SUN-10K-SG06-LP1 10 kW Hybrid Inverter', ratingKw: 10, phase: 'Single Phase', systems: ['hybrid'], unitPrice: null, priceSourceLabel: pending },
-      { id: 'sheet-inv-deye-10-sg02', brand: 'Deye', model: 'Deye SUN-10K-SG02LP1-EU-AM2 10 kW String Inverter', ratingKw: 10, phase: 'Single Phase', systems: ['hybrid'], unitPrice: null, priceSourceLabel: pending },
-      { id: 'sheet-inv-solax-reno-8', brand: 'SolaX', model: 'SolaX X1 RENO 8.0 LV 8kW Hybrid Inverter', ratingKw: 8, phase: 'Single Phase', systems: ['hybrid'], unitPrice: null, priceSourceLabel: pending },
-      { id: 'sheet-inv-solax-lite-10', brand: 'SolaX', model: 'SolaX X1 Lite 10.0 LV 10kW Hybrid Inverter', ratingKw: 10, phase: 'Single Phase', systems: ['hybrid'], unitPrice: null, priceSourceLabel: pending },
-      { id: 'sheet-inv-solax-boost-6', brand: 'SolaX', model: 'SolaX X1 Boost 6K-G4 6 kW Grid-Tie Inverter', ratingKw: 6, phase: 'Single Phase', systems: ['ongrid'], unitPrice: null, priceSourceLabel: pending },
-      { id: 'sheet-inv-solax-smt-dual-8', brand: 'SolaX', model: 'SolaX X1 SMT G2 Dual 8.0 kW Grid-Tie Inverter', ratingKw: 8, phase: 'Single Phase', systems: ['ongrid'], unitPrice: null, priceSourceLabel: pending },
-      { id: 'sheet-inv-solax-smt-tr1-10', brand: 'SolaX', model: 'SolaX X1 SMT G2 TR1 10.0 kW Grid-Tie Inverter', ratingKw: 10, phase: 'Single Phase', systems: ['ongrid'], unitPrice: null, priceSourceLabel: pending },
-      { id: 'sheet-inv-solis-5', brand: 'Solis', model: 'SOLIS S6-EH1P5K-L-PLUS Inverter', ratingKw: 5, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 41000, priceSourceLabel: 'Google Sheets fallback price' },
-      { id: 'sheet-inv-solis-6', brand: 'Solis', model: 'SOLIS S6-EH1P6K-L-PLUS Inverter', ratingKw: 6, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 43000, priceSourceLabel: 'Google Sheets fallback price' },
-      { id: 'sheet-inv-solis-8', brand: 'Solis', model: 'SOLIS S6-EH1P8K-L-PLUS Inverter', ratingKw: 8, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 59000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-inv-deye-8', brand: 'Deye', model: 'Deye SUN-8K-SG06-LP1 8 kW Hybrid Inverter', ratingKw: 8, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 59000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-inv-deye-10-sg06', brand: 'Deye', model: 'Deye SUN-10k-SG06-LP1 10 kW Hybrid inverter', ratingKw: 10, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 74000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-inv-deye-10-sg02', brand: 'Deye', model: 'Deye SUN -10k-G02P1-EU-AM2 10 kW String Inverter', ratingKw: 10, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 32000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-inv-solax-reno-8', brand: 'SolaX', model: 'SolaX X1 RENO 8.0 LV 8kW Hybrid Inverter', ratingKw: 8, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 62000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-inv-solax-lite-10', brand: 'SolaX', model: 'SolaX X1 Lite 10.0 LV 10kW Hybrid Inverter', ratingKw: 10, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 79000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-inv-solax-boost-6', brand: 'SolaX', model: 'Solax X1 Boos 6k-G4 6 kW Grid-Tie Inverter', ratingKw: 6, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 24000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-inv-solax-smt-dual-8', brand: 'SolaX', model: 'SolaX X1 SMT G2 Dual 8.0 kW Grid-Tie Inverter', ratingKw: 8, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 29000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-inv-solax-smt-tr1-10', brand: 'SolaX', model: 'Solax X1 SMT G2 TRI 10.0 kW Grid-Tie Inverter', ratingKw: 10, phase: 'Single Phase', systems: ['ongrid'], unitPrice: 34000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-inv-solis-5', brand: 'Solis', model: 'SOLIS S6-EH1P5K-L-PLUS Inverter', ratingKw: 5, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 38000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-inv-solis-6', brand: 'Solis', model: 'SOLIS S6-EH1P6K-L-PLUS Inverter', ratingKw: 6, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 42000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-inv-solis-8', brand: 'Solis', model: 'SOLIS S6-EH1P8K-L-PLUS Inverter', ratingKw: 8, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 56000, priceSourceLabel: 'Google Sheets fallback price' },
       { id: 'sheet-inv-solis-10', brand: 'Solis', model: 'SOLIS S6-EH1P10K-L-PLUS Inverter', ratingKw: 10, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 68000, priceSourceLabel: 'Google Sheets fallback price' },
-      { id: 'sheet-inv-solis-12', brand: 'Solis', model: 'SOLIS S6-EH1P12K03-NV-YD-L Inverter', ratingKw: 12, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 82000, priceSourceLabel: 'Google Sheets fallback price' },
-      { id: 'sheet-inv-solis-16', brand: 'Solis', model: 'SOLIS S6-EH1P16K03-NV-YD-L Inverter', ratingKw: 16, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 113000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-inv-solis-12', brand: 'Solis', model: 'SOLIS S6-EH1P12K03-NV-YD-L Inverter', ratingKw: 12, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 80000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-inv-solis-16', brand: 'Solis', model: 'SOLIS S6-EH1P16K03-NV-YD-L Inverter', ratingKw: 16, phase: 'Single Phase', systems: ['hybrid'], unitPrice: 111000, priceSourceLabel: 'Google Sheets fallback price' },
       { id: 'sheet-inv-solis-30', brand: 'Solis', model: 'SOLIS S6-EH3P30K-H-LV Inverter', ratingKw: 30, phase: 'Three Phase', systems: ['hybrid'], unitPrice: 250000, priceSourceLabel: 'Google Sheets fallback price' }
     ];
     if (category === 'battery') return [
       { id: 'sheet-bat-pylontech-fidus-16', brand: 'Pylontech', model: 'Pylontech FIDUS 16 kWH 51.2 V FB-L', capacityKwh: 16, voltage: '51.2 V', unitPrice: 113000, priceSourceLabel: 'Google Sheets fallback price' },
-      { id: 'sheet-bat-dyness-dl5', brand: 'Dyness', model: 'Dyness DL5.0C (5.12 kWh) Battery', capacityKwh: 5.12, voltage: null, unitPrice: 43000, priceSourceLabel: 'Google Sheets fallback price' },
-      { id: 'sheet-bat-genix-max', brand: 'Genix Green', model: 'Genix Green ES-BOX36 MAX+ 16.08 kWh 51.2 V', capacityKwh: 16.08, voltage: '51.2 V', unitPrice: null, priceSourceLabel: pending },
-      { id: 'sheet-bat-genix-plus', brand: 'Genix Green', model: 'Genix Green ES-BOX36 Plus 10.24 kWh 51.2 V', capacityKwh: 10.24, voltage: '51.2 V', unitPrice: null, priceSourceLabel: pending },
-      { id: 'sheet-bat-solax-tp-ld53', brand: 'SolaX', model: 'SolaX TP-LD53 51.2 V, 5.3 kWh', capacityKwh: 5.3, voltage: '51.2 V', unitPrice: null, priceSourceLabel: pending },
-      { id: 'sheet-bat-solax-tb-ld160', brand: 'SolaX', model: 'SolaX TB-LD160 314 Ah', capacityKwh: null, voltage: null, unitPrice: null, priceSourceLabel: pending }
+      { id: 'sheet-bat-dyness-dl5', brand: 'Dyness', model: 'Dyness DL5.0C (5.12 kWh) Battery', capacityKwh: 5.12, voltage: null, unitPrice: 47000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-bat-genix-max', brand: 'Genix Green', model: 'Genix Green  ES-BOX36 MAX+ 16.08 kwH 51.2 V', capacityKwh: 16.08, voltage: '51.2 V', unitPrice: 95000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-bat-genix-plus', brand: 'Genix Green', model: 'Genix Green  ES-BOX36 Plus  10.24 kwH 51.2 V', capacityKwh: 10.24, voltage: '51.2 V', unitPrice: 74000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-bat-solax-tp-ld53', brand: 'SolaX', model: 'Solax  TP-LD53 51.2 V, 5.3 kWh', capacityKwh: 5.3, voltage: '51.2 V', unitPrice: 45000, priceSourceLabel: 'Google Sheets fallback price' },
+      { id: 'sheet-bat-solax-tb-ld160', brand: 'SolaX', model: 'Solax TB-LD160 314 Ah', capacityKwh: null, voltage: null, unitPrice: 104000, priceSourceLabel: 'Google Sheets fallback price' }
     ];
     return [];
   }
+  normalizeCatalogModel(value) {
+    return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  }
   mergeCatalog(sheetItems, fallbackItems) {
-    return sheetItems.concat(fallbackItems).filter((item, index, all) =>
-      all.findIndex(candidate => candidate.model === item.model) === index);
+    // Live Google Sheets/Supabase rows are authoritative. Normalize formatting so minor
+    // punctuation/case differences do not leave a duplicate stale fallback price on screen.
+    const liveKeys = new Set(sheetItems.map(item => this.normalizeCatalogModel(item.model)));
+    return sheetItems.concat(fallbackItems.filter(item =>
+      !liveKeys.has(this.normalizeCatalogModel(item.model))
+    ));
   }
   getPanelCatalog() {
     return this.mergeCatalog(this.getSyncedCatalogEntries('panel'), this.getSheetFallbackEntries('panel'));

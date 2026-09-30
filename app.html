@@ -63,8 +63,8 @@
     [data-noprint]{display:none!important}
     html,body{background:#fff!important;margin:0!important;padding:0!important}
     .pv-shell,.pv-panel,.pv-body{margin:0!important;padding:0!important;max-width:none!important;width:100%!important;box-shadow:none!important;overflow:visible!important}
-    #proposal-page{width:198mm!important;max-width:none!important;height:285mm!important;max-height:285mm!important;margin:0 auto!important;padding:6mm 7mm!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;break-after:avoid!important;page-break-after:avoid!important}
-    #comparison-page{width:285mm!important;max-width:none!important;height:198mm!important;max-height:198mm!important;margin:0 auto!important;padding:6mm 8mm!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;break-after:avoid!important;page-break-after:avoid!important}
+    #proposal-page{width:198mm!important;max-width:none!important;margin:0 auto!important;padding:6mm 7mm!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;transform-origin:top center!important;break-after:avoid!important;page-break-after:avoid!important}
+    #comparison-page{width:285mm!important;max-width:none!important;margin:0 auto!important;padding:6mm 8mm!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;transform-origin:top center!important;break-after:avoid!important;page-break-after:avoid!important}
     #comparison-page .comparison-grid{gap:5mm!important;padding-top:8px!important}
     #comparison-page .comparison-card{padding:10px 13px 9px!important;border-radius:10px!important;box-shadow:none!important;transform:none!important}
     #comparison-page .comparison-array{height:56px!important;margin-bottom:6px!important}
@@ -3024,7 +3024,7 @@
          never merged into one total. -->
     <sc-if value="{{ hasSavedAlternatives }}" hint-placeholder-val="{{ true }}">
     <div style="margin-top:16px;position:relative;z-index:1">
-      <div style="font:700 11px Inter,sans-serif;color:#16232F;margin-bottom:8px;letter-spacing:.04em">YOUR PROPOSAL OPTIONS</div>
+      <div style="font:700 11px Inter,sans-serif;color:#16232F;margin-bottom:8px;letter-spacing:.04em">YOUR SAVED PROPOSAL OPTIONS · {{ savedAlternativeCount }} OPTION(S)</div>
       <div style="{{ savedAltGridStyle }}">
         <sc-for list="{{ savedAlternativeCards }}" as="palt" hint-placeholder-count="2">
           <div style="border:1px solid rgba(22,35,47,0.12);border-radius:12px;padding:14px 16px">
@@ -6543,7 +6543,18 @@ class Component extends DCLogic {
   setModeRecommended = () => this.setState({ mode: 'recommended' });
   setModeCustom = () => this.setState({ mode: 'custom' });
   onCustomKwChange = (e) => this.setState({ customKw: parseFloat(e.target.value) || 6 });
-  printProposal = () => window.print();
+  fitActiveProposalForPrint = () => {
+    const format = this.activeDocumentFormat(), el = document.getElementById(this.activeDocumentElementId());
+    if (!el) return () => {};
+    const t = el.style.transform || '', m = el.style.marginBottom || '', mm = n => n * 96 / 25.4;
+    const scale = Math.min(1, mm(format === 'comparison' ? 285 : 198) / Math.max(el.scrollWidth,1), mm(format === 'comparison' ? 198 : 285) / Math.max(el.scrollHeight,1));
+    el.style.transformOrigin='top center'; el.style.transform='scale('+scale+')'; el.style.marginBottom=(-el.scrollHeight*(1-scale))+'px';
+    return () => { el.style.transform=t; el.style.marginBottom=m; };
+  };
+  printProposal = () => {
+    const restore=this.fitActiveProposalForPrint(), cleanup=()=>{restore();window.removeEventListener('afterprint',cleanup);};
+    window.addEventListener('afterprint',cleanup); window.print();
+  };
   // Which proposal document is on screen. Only ever one of the two is in the DOM, whether it is
   // rendered in the preview modal or on the final page, so export/print/email always capture the
   // document the user is actually looking at.
@@ -6570,7 +6581,7 @@ class Component extends DCLogic {
     const format = this.activeDocumentFormat();
     const el = document.getElementById(this.activeDocumentElementId());
     if (!el || !window.html2canvas || !window.jspdf) return Promise.reject(new Error('PDF export is not available in this browser.'));
-    return window.html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
+    return window.html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: el.scrollWidth, height: el.scrollHeight, windowWidth: el.scrollWidth, windowHeight: el.scrollHeight }).then(canvas => {
       const { jsPDF } = window.jspdf;
       const orientation = format === 'comparison' ? 'landscape' : 'portrait';
       const pdf = new jsPDF({ orientation, unit: 'pt', format: 'a4' });
@@ -9528,8 +9539,8 @@ class Component extends DCLogic {
       currentStepProgressPct: Math.round(currentStepProgressPct),
       currentStepTitle, showTopbarGenerate, showTopbarContinueReview,
       resourceLinks: ['Why Solar?', 'Products', 'FAQ'],
-      visualProposalFeatures: ['Personalized client summary', 'Recommended solar system', 'Savings and payback', 'Equipment overview', 'Investment summary'],
-      comparisonProposalFeatures: ['Side by side system comparison', 'Equipment differences', 'Investment comparison', 'Recommended package highlight'],
+      visualProposalFeatures: ['Personalized client summary', 'All saved System Configuration options', 'Per-option savings and payback', 'Equipment overview', 'Per-option investment summary'],
+      comparisonProposalFeatures: ['All saved options on one landscape page', 'Side-by-side equipment differences', 'Per-option investment and payback', 'Recommended capacity highlight'],
 
       // ---- Generate Proposal: format cards -------------------------------------------------
       // "Recommended" (Visual is the house presentation style) and "Selected" (what the client

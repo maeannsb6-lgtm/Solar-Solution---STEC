@@ -5795,12 +5795,18 @@ class Component extends DCLogic {
   // ---- Proposal format selection -------------------------------------------------------
   // Selecting a format records the same frozen source that generation will use. This replaces
   // the old modal-preview detour: users select a format, then generate it directly.
-  selectProposalFormat = (format) => this.setState(s => ({
-    selectedProposalFormat: format === 'comparison' ? 'comparison' : 'visual',
-    snapshot: JSON.parse(JSON.stringify(s.snapshot || s)),
-    previewFormat: null,
-    previewSnapshot: null
-  }));
+  selectProposalFormat = (format) => this.setState(s => {
+    // Choosing a format must never revive an older one-option snapshot.
+    const frozen = JSON.parse(JSON.stringify(s.snapshot || s));
+    const currentSaved = JSON.parse(JSON.stringify(s.savedAlternatives || []));
+    if (currentSaved.length) frozen.savedAlternatives = currentSaved;
+    return {
+      selectedProposalFormat: format === 'comparison' ? 'comparison' : 'visual',
+      snapshot: frozen,
+      previewFormat: null,
+      previewSnapshot: null
+    };
+  });
   selectVisualProposal = () => this.selectProposalFormat('visual');
   selectComparisonProposal = () => this.selectProposalFormat('comparison');
   // Retained as safe no-op compatibility handlers for any restored legacy session. There is no

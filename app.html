@@ -9831,6 +9831,120 @@ class Component extends DCLogic {
 }
 
 </script>
+<script>
+(function () {
+  const STORAGE_KEY = 'sol-assistant-position-v1';
+  let drag = null;
+  let suppressClickUntil = 0;
+
+  function getWidget() {
+    return document.querySelector('.assistant-fab-wrap');
+  }
+
+  function clampPosition(el, left, top) {
+    const margin = 8;
+    const rect = el.getBoundingClientRect();
+    return {
+      left: Math.max(margin, Math.min(left, window.innerWidth - rect.width - margin)),
+      top: Math.max(margin, Math.min(top, window.innerHeight - rect.height - margin))
+    };
+  }
+
+  function applyPosition(el, left, top, save) {
+    const p = clampPosition(el, left, top);
+    el.style.left = p.left + 'px';
+    el.style.top = p.top + 'px';
+    el.style.right = 'auto';
+    el.style.bottom = 'auto';
+    if (save) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (_) {}
+    }
+  }
+
+  function restorePosition(el) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+        applyPosition(el, saved.left, saved.top, false);
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    const el = e.target.closest && e.target.closest('.assistant-fab-wrap');
+    if (!el || e.button > 0) return;
+    const rect = el.getBoundingClientRect();
+    drag = {
+      el,
+      pointerId: e.pointerId,
+      offsetX: e.clientX - rect.left,
+      offsetY: e.clientY - rect.top,
+      startX: e.clientX,
+      startY: e.clientY,
+      moved: false
+    };
+    el.style.touchAction = 'none';
+    el.style.userSelect = 'none';
+    if (el.setPointerCapture) {
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+  }, true);
+
+  document.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 5) drag.moved = true;
+    if (!drag.moved) return;
+    e.preventDefault();
+    applyPosition(drag.el, e.clientX - drag.offsetX, e.clientY - drag.offsetY, false);
+  }, { capture: true, passive: false });
+
+  function finishDrag(e) {
+    if (!drag || (e.pointerId != null && e.pointerId !== drag.pointerId)) return;
+    if (drag.moved) {
+      applyPosition(drag.el, drag.el.getBoundingClientRect().left, drag.el.getBoundingClientRect().top, true);
+      suppressClickUntil = Date.now() + 350;
+    }
+    drag.el.style.userSelect = '';
+    drag = null;
+  }
+
+  document.addEventListener('pointerup', finishDrag, true);
+  document.addEventListener('pointercancel', finishDrag, true);
+
+  document.addEventListener('click', function (e) {
+    if (Date.now() < suppressClickUntil && e.target.closest && e.target.closest('.assistant-fab-wrap')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  const observer = new MutationObserver(function () {
+    const el = getWidget();
+    if (el && !el.dataset.solDraggableReady) {
+      el.dataset.solDraggableReady = 'true';
+      el.style.cursor = 'grab';
+      el.style.touchAction = 'none';
+      restorePosition(el);
+    }
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+
+  window.addEventListener('resize', function () {
+    const el = getWidget();
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    applyPosition(el, rect.left, rect.top, true);
+  });
+
+  const initial = getWidget();
+  if (initial) {
+    initial.dataset.solDraggableReady = 'true';
+    initial.style.cursor = 'grab';
+    initial.style.touchAction = 'none';
+    restorePosition(initial);
+  }
+})();
+</script>
 </body>
 </html>
 

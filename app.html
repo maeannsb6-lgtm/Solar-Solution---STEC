@@ -5675,6 +5675,22 @@ class Component extends DCLogic {
     const selectedTierNow = (selectedKwNow === 3 || selectedKwNow === 6 || selectedKwNow === 10) ? selectedKwNow : null;
     const matchedRule = this.getMatchedCalculationRule(this.getRecommendedKw(s).avgBill);
     const matchedPricingId = selectedTierNow ? this.getMatchedPricingPackageId(selectedTierNow) : null;
+    // Enforce a 1:1 contract between System Configuration options and generated proposal options.
+    const configuredForProposal = (s.configuredOptions || []);
+    const savedByIdentity = new Map((s.savedAlternatives || []).map(a => [
+      a.optionId || a.id || a.key || this.altKey(a.systemType, a.capacity), a
+    ]));
+    const exactProposalAlternatives = configuredForProposal.map(o => {
+      const id = o.optionId || o.id || o.key || this.altKey(o.systemType, o.capacity);
+      return savedByIdentity.get(id);
+    }).filter(Boolean);
+    if (exactProposalAlternatives.length !== configuredForProposal.length || exactProposalAlternatives.length !== (s.savedAlternatives || []).length) {
+      this.setState({
+        activeStep: 'configuration',
+        generateBlockedMessage: 'Your proposal options changed after the last save. Click Update Saved Selection so all ' + configuredForProposal.length + ' selected option(s) are included before generating.'
+      });
+      return;
+    }
     const snapshot = {
       customer: { ...s.customer },
       billLabels: [...s.billLabels],
@@ -5713,7 +5729,7 @@ class Component extends DCLogic {
       // holds if the client keeps editing afterwards.
       selectedCapacities: [...(s.selectedCapacities || [])],
       altConfigs: JSON.parse(JSON.stringify(s.altConfigs || {})),
-      savedAlternatives: JSON.parse(JSON.stringify(s.savedAlternatives || [])),
+      savedAlternatives: JSON.parse(JSON.stringify(exactProposalAlternatives)),
       savedSystemType: s.savedSystemType,
       generatedAt: Date.now(),
       id: proposalId,

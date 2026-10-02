@@ -3,6 +3,7 @@
 # variables — never commit real values. See runtime-config.example.js for the
 # local-development template.
 runtime-config.js
+dist/
 
 # Local Vercel CLI state
 .vercel

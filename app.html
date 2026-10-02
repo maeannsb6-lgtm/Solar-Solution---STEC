@@ -2,6 +2,8 @@
 <html>
 <head>
 <meta charset="utf-8">
+<title>Solar Assessment & Proposal | Solar Solutions</title>
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
 </head>
@@ -154,7 +156,16 @@
   .energy-system-card{transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
   .energy-system-card:hover{transform:translateY(-1px)}
   .energy-recommendation-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .client-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .client-fields label,#sec-client>div{min-width:0}
+  #sec-client input,#sec-client select{min-width:0;width:100%;box-sizing:border-box}
+  @media (max-width:900px){
+    #sec-client{grid-template-columns:minmax(0,1fr)!important;gap:16px!important}
+  }
   @media (max-width:640px){
+    .client-fields{grid-template-columns:minmax(0,1fr)}
+    .client-fields label{grid-column:1!important}
+    #sec-client>div{padding:22px!important}
     .energy-input-card{display:flex!important;flex-direction:column!important;padding:22px!important}
     .energy-input-header{order:1}
     .energy-bills-section{order:2}
@@ -189,15 +200,11 @@
     .option-review-grid{grid-template-columns:1fr!important}
   }
   /* Sol is a full-colour, transparent half-body portrait — never a robot button or coloured circle. */
-  .assistant-fab-wrap{width:176px;height:224px;display:flex;align-items:flex-end;justify-content:flex-end;animation:solFloat 4s ease-in-out infinite}
-  .assistant-fab{width:150px!important;height:214px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer;display:block!important;overflow:visible}
+  .assistant-fab-wrap{width:64px;height:80px;display:flex;align-items:flex-end;justify-content:flex-end;pointer-events:none}
+  .assistant-fab{width:64px!important;height:80px!important;pointer-events:auto;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer;display:block!important;overflow:visible}
   .assistant-fab:hover{transform:translateY(-3px) scale(1.015);box-shadow:none!important}
   .assistant-fab img{width:100%;height:100%;object-fit:contain;object-position:bottom center;display:block;filter:drop-shadow(0 12px 10px rgba(22,35,47,.16))}
   .assistant-fab svg,.sol-welcome{display:none!important}
-  .assistant-fab-tooltip{position:absolute!important;right:122px!important;bottom:48px!important;min-width:234px;max-width:270px;opacity:1;transform:translateY(0);padding:15px 18px!important;border:1px solid rgba(22,35,47,.10);border-radius:16px!important;background:#fff!important;color:#3A4756!important;font:500 12px/1.45 Inter,sans-serif!important;white-space:normal!important;box-shadow:0 16px 36px rgba(22,35,47,.14)!important;pointer-events:auto;animation:solBubble 5s ease-in-out infinite}
-  .assistant-fab-tooltip strong{display:block;margin-bottom:4px;color:#16232F;font:800 15px 'Plus Jakarta Sans',sans-serif}
-  .assistant-fab-tooltip span{display:block;margin-top:8px;color:#B06F10;font:700 12px Inter,sans-serif}
-  .assistant-fab-tooltip:after{content:'';position:absolute;right:-9px;bottom:26px;width:17px;height:17px;background:#fff;border-top:1px solid rgba(22,35,47,.10);border-right:1px solid rgba(22,35,47,.10);transform:rotate(45deg)}
   /* Premium Sol conversation panel. The same human portrait used by the launcher anchors the
      open state, so the assistant keeps one clear identity instead of switching to a robot icon. */
   #assistant-panel{width:456px!important;height:min(700px,calc(100vh - 40px))!important;right:20px!important;bottom:20px!important;border-radius:26px!important;background:#F8F7F3!important;border:1px solid rgba(255,255,255,.72)!important;box-shadow:0 30px 80px rgba(11,27,43,.24),0 8px 28px rgba(11,27,43,.12)!important}
@@ -243,8 +250,8 @@
   @keyframes solFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   @keyframes solBubble{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
   @media (max-width:640px){
-    .assistant-fab-wrap{right:10px!important;bottom:6px!important;transform:scale(.82);transform-origin:bottom right}
-    .assistant-fab-tooltip{right:106px!important;bottom:58px!important;min-width:205px;max-width:225px}
+    .assistant-fab-wrap{width:64px;height:80px;right:12px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;left:auto!important;top:auto!important;animation:none;transform:none}
+    .assistant-fab{width:64px!important;height:80px!important}
     #assistant-panel{right:0!important;left:0!important;bottom:0!important;width:100%!important;max-width:100%!important;height:90vh!important;height:90dvh!important;max-height:90vh!important;max-height:90dvh!important;border-radius:24px 24px 0 0!important}
     .assistant-panel-header{min-height:74px;padding:13px 15px!important}
     .assistant-avatar{width:50px;height:50px;flex-basis:50px;border-radius:16px}
@@ -296,7 +303,8 @@
   #assistant-panel{box-shadow:var(--shadow-float)!important;border:1px solid rgba(255,255,255,.14)!important}
   .assistant-fab{box-shadow:none!important}
   @media (max-width:900px){.app-sidebar{width:210px!important}.app-workspace{padding:28px 22px 100px!important}}
-  @media (max-width:640px){.app-sidebar{display:none!important}.app-topbar{position:sticky!important}.app-workspace{padding:22px 16px 92px!important}.admin-drawer{width:100vw!important}.app-workspace h1{font-size:26px!important}.app-workspace h2{font-size:21px!important}}
+  /* Drawer visibility is controlled by sidebarStyle; never override it with display:none. */
+  @media (max-width:640px){.app-topbar{position:sticky!important}.app-workspace{padding:22px 16px 92px!important}.admin-drawer{width:100vw!important}.app-workspace h1{font-size:26px!important}.app-workspace h2{font-size:21px!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -319,7 +327,7 @@
           <div style="font:600 9px Inter,sans-serif;color:#8CA0B3;letter-spacing:.12em">SOLUTIONS</div>
         </div>
       </div>
-      <button onClick="{{ toggleSidebar }}" style="{{ sidebarCloseStyle }}">×</button>
+      <button onClick="{{ toggleSidebar }}" style="{{ sidebarCloseStyle }}" aria-label="Close navigation">×</button>
     </div>
 
     <div style="flex:1;overflow-y:auto;padding:20px 14px">
@@ -333,27 +341,13 @@
         </sc-for>
       </nav>
 
-      <div style="font:700 10px Inter,sans-serif;color:#5B6B7A;letter-spacing:.1em;padding:0 10px;margin-bottom:8px">RESOURCES</div>
-      <nav style="display:flex;flex-direction:column;gap:2px;margin-bottom:26px">
-        <sc-for list="{{ resourceLinks }}" as="r" hint-placeholder-count="3">
-          <a href="#" onClick="{{ preventDefault }}" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;color:#8CA0B3;font:500 13px Inter,sans-serif;text-decoration:none">
-            <span>{{ r }}</span>
-            <span style="font:700 8px Inter,sans-serif;color:#5B6B7A;letter-spacing:.04em;border:1px solid rgba(255,255,255,0.14);padding:2px 6px;border-radius:999px">SOON</span>
-          </a>
-        </sc-for>
-      </nav>
-
       <div style="font:700 10px Inter,sans-serif;color:#5B6B7A;letter-spacing:.1em;padding:0 10px;margin-bottom:8px">ADMIN / ENGINEERING</div>
       <nav style="display:flex;flex-direction:column;gap:2px">
-        <button onClick="{{ toggleAdvanced }}" style="{{ adminNavBtnStyle }}">Advanced Settings</button>
-        <button onClick="{{ toggleAdmin }}" style="{{ adminNavBtnStyle }}">Admin / Engineering</button>
+        <sc-if value="{{ isAdminAuthenticated }}" hint-placeholder-val="{{ false }}"><button onClick="{{ toggleAdvanced }}" style="{{ adminNavBtnStyle }}">Advanced Settings</button></sc-if>
+        <button onClick="{{ toggleAdmin }}" style="{{ adminNavBtnStyle }}">Staff sign in / Engineering</button>
       </nav>
     </div>
 
-    <div style="padding:16px 14px;border-top:1px solid rgba(255,255,255,0.08)">
-      <div style="font:700 10px Inter,sans-serif;color:#5B6B7A;letter-spacing:.1em;margin-bottom:10px;padding:0 10px">NEED HELP?</div>
-      <a href="tel:+639000000000" style="display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:10px;color:#fff;font:600 12px Inter,sans-serif;text-decoration:none;background:rgba(255,255,255,0.06)">Talk to a Solar Specialist</a>
-    </div>
   </aside>
 
   <sc-if value="{{ showSidebarBackdrop }}" hint-placeholder-val="{{ false }}">
@@ -366,7 +360,7 @@
     <!-- TOPBAR -->
     <header class="app-topbar" data-noprint style="position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid rgba(22,35,47,0.08);box-sizing:border-box">
       <div style="padding:14px 28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
-        <button onClick="{{ toggleSidebar }}" style="{{ hamburgerStyle }}">☰</button>
+        <button onClick="{{ toggleSidebar }}" style="{{ hamburgerStyle }}" aria-label="Open navigation">☰</button>
         <div style="flex-shrink:0">
           <!-- "Where am I?" orientation — the brand mark is already always visible in the sidebar
                immediately to the left, so this slot is put to work as live step orientation instead
@@ -413,7 +407,7 @@
           <sc-if value="{{ hasClientTopError }}" hint-placeholder-val="{{ false }}">
             <div style="background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:12px 16px;margin-bottom:20px;font:600 13px Inter,sans-serif;color:#933333">{{ clientTopError }}</div>
           </sc-if>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="client-fields">
             <label style="display:flex;flex-direction:column;gap:6px;grid-column:span 2">
               <span style="font:600 12px Inter,sans-serif;color:#667485">Customer Name</span>
               <input name="name" value="{{ customer.name }}" onChange="{{ onCustomerChange }}" placeholder="Juan Dela Cruz" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:13px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box"></input>
@@ -426,7 +420,7 @@
               <span style="font:600 12px Inter,sans-serif;color:#667485">Property Type</span>
               <select name="propertyType" value="{{ customer.propertyType }}" onChange="{{ onCustomerChange }}" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:13px 14px;font:500 14px Inter,sans-serif;color:#16232F;background:#fff;min-height:44px;box-sizing:border-box">
                 <sc-for list="{{ propertyTypes }}" as="pt" hint-placeholder-count="3">
-                  <option value="{{ pt }}">{{ pt }}</option>
+                  <option value="{{ pt }}" label="{{ pt }}" aria-label="{{ pt }}">{{ pt }}</option>
                 </sc-for>
               </select>
             </label>
@@ -519,7 +513,7 @@
               <select value="{{ utilityProvider }}" onChange="{{ onUtilityProviderChange }}" style="border:1px solid rgba(22,35,47,0.14);border-radius:12px;padding:12px 14px;font:500 14px Inter,sans-serif;color:#16232F;background:#fff;min-height:44px;box-sizing:border-box">
                 <option value="">Select provider…</option>
                 <sc-for list="{{ utilityProviderOptions }}" as="up" hint-placeholder-count="3">
-                  <option value="{{ up }}">{{ up }}</option>
+                  <option value="{{ up }}" label="{{ up }}" aria-label="{{ up }}">{{ up }}</option>
                 </sc-for>
               </select>
               <sc-if value="{{ isOtherUtilityProvider }}" hint-placeholder-val="{{ false }}">
@@ -822,7 +816,7 @@
                 <span style="{{ techLabelStyle }}">ROOF TYPE</span>
                 <select name="roofType" value="{{ ti.roofType }}" onChange="{{ onTechChange }}" style="{{ techInputStyle }}">
                   <option value="">Select Roof Type</option>
-                  <sc-for list="{{ roofTypeOptions }}" as="rt" hint-placeholder-count="9"><option value="{{ rt }}">{{ rt }}</option></sc-for>
+                  <sc-for list="{{ roofTypeOptions }}" as="rt" hint-placeholder-count="9"><option value="{{ rt }}" label="{{ rt }}" aria-label="{{ rt }}">{{ rt }}</option></sc-for>
                 </select>
               </label>
               <sc-if value="{{ showOtherRoofType }}" hint-placeholder-val="{{ false }}">
@@ -836,7 +830,7 @@
               </label>
               <label style="display:flex;flex-direction:column;gap:6px">
                 <span style="{{ techLabelStyle }}">ROOF CONDITION</span>
-                <select name="roofCondition" value="{{ ti.roofCondition }}" onChange="{{ onTechChange }}" style="{{ techInputStyle }}"><option value="">Select Roof Condition</option><sc-for list="{{ roofConditionOptions }}" as="rc" hint-placeholder-count="6"><option value="{{ rc }}">{{ rc }}</option></sc-for></select>
+                <select name="roofCondition" value="{{ ti.roofCondition }}" onChange="{{ onTechChange }}" style="{{ techInputStyle }}"><option value="">Select Roof Condition</option><sc-for list="{{ roofConditionOptions }}" as="rc" hint-placeholder-count="6"><option value="{{ rc }}" label="{{ rc }}" aria-label="{{ rc }}">{{ rc }}</option></sc-for></select>
               </label>
             </div>
           </section>
@@ -876,7 +870,7 @@
             <div class="technical-form-grid">
               <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">MAIN BREAKER RATING</span><div class="technical-input-wrap"><input name="breakerAT" type="number" min="0" step="1" inputmode="numeric" value="{{ ti.breakerAT }}" onChange="{{ onTechChange }}" placeholder="e.g. 100" style="{{ breakerFieldStyle }}" aria-invalid="{{ breakerAriaInvalid }}"></input><span class="technical-unit">A</span></div><sc-if value="{{ hasBreakerError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ breakerError }}</span></sc-if></label>
               <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">VOLTAGE</span><input name="voltage" value="{{ ti.voltage }}" onChange="{{ onTechChange }}" placeholder="e.g. 220/230 V" style="{{ techInputStyle }}"></input><span style="font:400 11px Inter,sans-serif;color:#98A3AD">Record the measured or confirmed service voltage.</span></label>
-              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">PHASE</span><select name="phase" value="{{ ti.phase }}" onChange="{{ onTechChange }}" style="{{ phaseFieldStyle }}" aria-invalid="{{ phaseAriaInvalid }}"><option value="">Select Phase</option><sc-for list="{{ phaseOptions }}" as="ph" hint-placeholder-count="2"><option value="{{ ph }}">{{ ph }}</option></sc-for></select><sc-if value="{{ hasPhaseError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ phaseError }}</span></sc-if></label>
+              <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">PHASE</span><select name="phase" value="{{ ti.phase }}" onChange="{{ onTechChange }}" style="{{ phaseFieldStyle }}" aria-invalid="{{ phaseAriaInvalid }}"><option value="">Select Phase</option><sc-for list="{{ phaseOptions }}" as="ph" hint-placeholder-count="2"><option value="{{ ph }}" label="{{ ph }}" aria-label="{{ ph }}">{{ ph }}</option></sc-for></select><sc-if value="{{ hasPhaseError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ phaseError }}</span></sc-if></label>
               <label style="display:flex;flex-direction:column;gap:6px"><span style="{{ techLabelStyle }}">AVAILABLE BREAKER SLOTS</span><input name="breakerSpace" type="number" min="0" step="1" inputmode="numeric" value="{{ ti.breakerSpace }}" onChange="{{ onTechChange }}" placeholder="e.g. 2" style="{{ breakerSpaceFieldStyle }}" aria-invalid="{{ breakerSpaceAriaInvalid }}"></input><span style="font:400 11px Inter,sans-serif;color:#98A3AD">Number of available breaker positions in the existing panel board.</span><sc-if value="{{ hasBreakerSpaceError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ breakerSpaceError }}</span></sc-if></label>
             </div>
           </section>
@@ -2483,7 +2477,7 @@
         <sc-if value="{{ hasProductDraft }}" hint-placeholder-val="{{ false }}">
           <div style="border:1.5px solid #E3A73B;border-radius:12px;padding:14px;margin-top:12px;display:flex;flex-direction:column;gap:8px">
             <select value="{{ adminProductDraft.category }}" onChange="{{ onProductCategoryChange }}" style="border:1px solid rgba(22,35,47,0.14);border-radius:9px;padding:9px 10px;font:500 13px Inter,sans-serif">
-              <sc-for list="{{ productCategoryOptions }}" as="c" hint-placeholder-count="3"><option value="{{ c }}">{{ c }}</option></sc-for>
+              <sc-for list="{{ productCategoryOptions }}" as="c" hint-placeholder-count="3"><option value="{{ c }}" label="{{ c }}" aria-label="{{ c }}">{{ c }}</option></sc-for>
             </select>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
               <input value="{{ adminProductDraft.brand }}" onChange="{{ onProductBrandChange }}" placeholder="Brand" style="border:1px solid rgba(22,35,47,0.14);border-radius:9px;padding:9px 10px;font:500 13px Inter,sans-serif"></input>
@@ -2518,7 +2512,7 @@
         <sc-if value="{{ excelImportIsParsed }}" hint-placeholder-val="{{ false }}">
           <div style="margin-top:12px">
             <select value="{{ excelSelectedSheet }}" onChange="{{ onExcelSheetChange }}" style="border:1px solid rgba(22,35,47,0.14);border-radius:9px;padding:9px 10px;font:500 13px Inter,sans-serif;margin-bottom:10px">
-              <sc-for list="{{ excelSheetNames }}" as="sh" hint-placeholder-count="3"><option value="{{ sh }}">{{ sh }}</option></sc-for>
+              <sc-for list="{{ excelSheetNames }}" as="sh" hint-placeholder-count="3"><option value="{{ sh }}" label="{{ sh }}" aria-label="{{ sh }}">{{ sh }}</option></sc-for>
             </select>
             <div style="overflow-x:auto;border:1px solid rgba(22,35,47,0.1);border-radius:10px">
               <sc-for list="{{ excelPreviewRows }}" as="row" hint-placeholder-count="10">
@@ -2746,7 +2740,6 @@
   <sc-if value="{{ assistantClosed }}" hint-placeholder-val="{{ true }}">
   <div data-noprint class="assistant-fab-wrap" style="position:fixed;right:24px;bottom:24px;z-index:56">
     <div class="sol-welcome" style="position:absolute;right:8px;bottom:72px;background:#fff;color:#16232F;font:800 12px 'Plus Jakarta Sans',sans-serif;padding:9px 13px;border-radius:12px 12px 3px 12px;white-space:nowrap;box-shadow:0 8px 20px rgba(22,35,47,.2);border:1px solid rgba(227,167,59,.45)">Hi, I’m Sol!</div>
-    <button onClick="{{ toggleAssistant }}" aria-label="Open Sol AI assistant" class="assistant-fab-tooltip"><strong>Hi, I'm Sol!</strong>Your AI solar engineer. I can explain this recommendation, compare options, or help prepare your proposal.<span>Ask Sol a question →</span></button>
     <button onClick="{{ toggleAssistant }}" aria-label="Open Sol, your AI solar engineer" class="assistant-fab" style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#F7D982,#E3A73B);border:2px solid #fff;box-shadow:0 10px 28px rgba(185,130,42,0.4);cursor:pointer;display:flex;align-items:center;justify-content:center">
       <img src="assets/sol-engineer-halfbody.png" alt="Sol, the Solar Solutions AI engineer wearing a white hard hat" />
       <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
@@ -2908,6 +2901,7 @@
   </sc-if>
 
   <div class="pv-body">
+  <sc-if value="{{ exportError }}" hint-placeholder-val="{{ false }}"><p role="alert" data-noprint style="margin:16px;padding:14px;background:#FBEAEA;color:#933333;border-radius:10px">{{ exportError }}</p></sc-if>
 
   <sc-if value="{{ isPreviewPage }}" hint-placeholder-val="{{ false }}">
   <div data-noprint style="position:sticky;top:0;z-index:10;background:#16232F;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 16px 16px">
@@ -3130,20 +3124,10 @@
       </div>
     </div>
 
-    <!-- FOOTER CTA -->
-    <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(22,35,47,0.08);display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1">
-      <div>
-        <div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">Ready to start saving with solar?</div>
-        <div style="font:500 10px Inter,sans-serif;color:#667485;margin-top:4px;display:flex;align-items:center;gap:12px">
-          <span style="display:inline-flex;align-items:center;gap:4px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.3 2.6 3.4 4.7 6 6l2-2c.3-.3.7-.4 1-.2 1 .3 2.1.5 3.2.5.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C9.6 21 3 14.4 3 6c0-.6.4-1 1-1h3.9c.6 0 1 .4 1 1 0 1.1.2 2.2.5 3.2.1.4 0 .8-.2 1l-2 2z" stroke="#667485" stroke-width="1.5"/></svg>Schedule a free site assessment</span>
-          <span>+63 900 000 0000</span>
-          <span>hello@solarsolutions.ph</span>
-        </div>
-      </div>
-      <div style="text-align:center;flex-shrink:0">
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=https://solarsolutions.ph/contact" alt="QR code" style="width:56px;height:56px;display:block"></img>
-        <div style="font:500 7px Inter,sans-serif;color:#98A3AD;margin-top:3px;max-width:70px">Scan for system details</div>
-      </div>
+    <!-- No contact details are published until the business verifies them. -->
+    <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(22,35,47,0.08);position:relative;z-index:1">
+      <div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">Your next step</div>
+      <p style="font:500 10px/1.5 Inter,sans-serif;color:#667485;margin:4px 0 0">Keep a copy of this estimate for your site assessment and final quotation review. Equipment, installation scope and warranty terms require confirmation before approval.</p>
     </div>
     <p style="margin:12px 0 0;font:400 9px/1.5 Inter,sans-serif;color:#A9A297;position:relative;z-index:1">Estimates based on provided consumption data, configured rates and assumptions. Actual production and savings may vary with weather, shading, roof orientation and site conditions. Final design subject to technical site assessment.</p>
   </div>
@@ -3461,6 +3445,7 @@ class Component extends DCLogic {
     proposalId: '',
     emailStep: 'idle',
     emailError: '',
+    exportError: '',
     proposalEmail: '',
     // --- Automatic first-send (background, silent — never drives the manual modal's
     // emailStep/showEmailProposal). See maybeAutoSendProposal().
@@ -5184,7 +5169,7 @@ class Component extends DCLogic {
   onLaborRateChange = (e) => this.setState({ laborRatePerKwp: parseFloat(e.target.value) || 0 });
   onAcWireRateChange = (e) => this.setState({ acWireRatePerMeter: this.normalizeNonNegativeNumber(e.target.value) });
   onDcWireRateChange = (e) => this.setState({ dcWireRatePerMeter: this.normalizeNonNegativeNumber(e.target.value) });
-  toggleAdvanced = () => this.setState(s => ({ showAdvanced: !s.showAdvanced }));
+  toggleAdvanced = () => this.setState(s => ({ showAdvanced: !!s.adminSession.isAdmin && !s.showAdvanced }));
   // Opens the admin drawer. Real gating happens via adminSession.isAdmin (set only after a
   // successful Supabase Auth sign-in + admin_profiles check — see submitAdminLogin below),
   // never by this button alone. Every write the panel makes is independently re-checked by
@@ -6632,9 +6617,10 @@ class Component extends DCLogic {
     });
   };
   downloadPdf = () => {
-    this.buildProposalPdf()
+    this.setState({ exportError: '' });
+    return this.buildProposalPdf()
       .then(pdf => pdf.save((this.activeDocumentFormat() === 'comparison' ? 'solar-comparison' : 'solar-proposal') + '.pdf'))
-      .catch(() => {});
+      .catch(err => this.setState({ exportError: 'Could not download the PDF. ' + ((err && err.message) || 'Please reload and try again.') }));
   };
   // Recomputes the summary fields for email/DB using the SAME instance methods render()
   // uses (getRecommendedKw/buildCustomPackage/buildBoq), applied to the frozen
@@ -6775,12 +6761,13 @@ class Component extends DCLogic {
     //    Then attach its storage path to the row just finalized above.
     const uploadResult = await window.DataService.uploadProposalPdf(proposalId, pdfBlob);
     if (!uploadResult.ok) throw new Error('Could not upload the proposal PDF' + (uploadResult.error ? ': ' + uploadResult.error : '.'));
-    await window.DataService.recordProposalPdf(accessToken, proposalId, uploadResult.path);
+    const recorded = await window.DataService.recordProposalPdf(accessToken, proposalId, uploadResult.path);
+    if (!recorded) throw new Error('Could not attach the PDF to this proposal. Please try again.');
 
     // 3. Trigger the real send — this is the trust boundary: it never sends price/
-    //    recommendation data in the request body, only proposal_id + recipient_email, so a
+    //    recommendation data in the request body, proposal_id + recipient_email + the project access token, so a
     //    tampered browser request can't alter what the Edge Function reads back and emails.
-    const sendResult = await window.DataService.sendProposalEmail(proposalId, email);
+    const sendResult = await window.DataService.sendProposalEmail(proposalId, email, accessToken);
     if (!sendResult.ok) throw new Error(sendResult.message || 'The email could not be sent.');
   };
   // Automatically sends the FIRST quotation email once the customer reaches a preview (Visual
@@ -8248,7 +8235,7 @@ class Component extends DCLogic {
     const sidebarOpen = s.sidebarOpen;
     // Collapsible on desktop; drawer behavior remains unchanged on mobile.
     const sidebarStyle = isMobile
-      ? `position:fixed;top:0;left:0;height:100vh;width:270px;background:#0B1B2B;z-index:40;display:flex;flex-direction:column;transform:translateX(${sidebarOpen ? '0' : '-100%'});transition:transform .25s ease;box-shadow:12px 0 30px rgba(0,0,0,0.25)`
+      ? `position:fixed;top:0;left:0;height:100vh;width:270px;background:#0B1B2B;z-index:40;display:flex;flex-direction:column;visibility:${sidebarOpen ? 'visible' : 'hidden'};transform:translateX(${sidebarOpen ? '0' : '-100%'});transition:transform .25s ease;box-shadow:12px 0 30px rgba(0,0,0,0.25)`
       : `position:sticky;top:0;height:100vh;width:${sidebarOpen ? '250px' : '0'};flex-basis:${sidebarOpen ? '250px' : '0'};flex-shrink:0;background:#0B1B2B;display:${sidebarOpen ? 'flex' : 'none'};flex-direction:column;overflow:hidden`;
     // Desktop can close the panel too; the topbar hamburger restores it.
     const sidebarCloseStyle = 'background:none;border:none;color:#8CA0B3;font:600 20px Inter,sans-serif;cursor:pointer;line-height:1;min-width:44px;min-height:44px';
@@ -8659,7 +8646,7 @@ class Component extends DCLogic {
         : 'The calculated requirement exceeds the verified standard package range. A custom Commercial and Industrial system configuration is recommended.',
       whyThisSystem: solarRecommendation.why,
       previewEnergyFlowFromProfile: this.previewEnergyFlowFromProfile,
-      showAdvanced: s.showAdvanced,
+      showAdvanced: !!s.adminSession.isAdmin && s.showAdvanced,
       // Host feature flag can only RESTRICT the admin entry point (drawer + login form);
       // it never grants access on its own — a missing/undefined prop must never be read as
       // authorization. Real authorization for the admin content itself is isAdminAuthenticated
@@ -9623,7 +9610,7 @@ class Component extends DCLogic {
       closeSidebar: this.closeSidebar,
       toggleAssistant: this.toggleAssistant,
       assistantOpen: s.assistantOpen,
-      assistantClosed: !s.assistantOpen,
+      assistantClosed: !s.assistantOpen && !(s.isMobile && s.sidebarOpen) && !s.showAdmin && !s.showAdvanced && !s.previewFormat,
       assistantSuggestions: (this.ASSISTANT_SUGGESTIONS_BY_STEP[s.activeStep] || this.ASSISTANT_SUGGESTIONS_DEFAULT)
         .map(text => ({ text, onClick: () => this.askAssistant(text) })),
       assistantMessages: s.assistantMessages.map(m => ({
@@ -9674,6 +9661,7 @@ class Component extends DCLogic {
       goToReview: this.goToReview,
       goToGenerate: this.goToGenerate,
       downloadPdf: this.downloadPdf,
+      exportError: s.exportError,
       showEmailProposal: s.emailStep !== 'idle',
       emailStepIsEdit: s.emailStep === 'edit',
       emailStepIsSending: s.emailStep === 'sending',
@@ -9924,14 +9912,18 @@ class Component extends DCLogic {
     };
     el.style.touchAction = 'none';
     el.style.userSelect = 'none';
-    if (el.setPointerCapture) {
-      try { el.setPointerCapture(e.pointerId); } catch (_) {}
-    }
   }, true);
 
   document.addEventListener('pointermove', function (e) {
     if (!drag || e.pointerId !== drag.pointerId) return;
-    if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 5) drag.moved = true;
+    if (!drag.moved && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 5) {
+      drag.moved = true;
+      // Capture only an actual drag; capturing pointerdown retargets ordinary clicks
+      // to the wrapper and prevents the nested assistant button from opening.
+      if (drag.el.setPointerCapture) {
+        try { drag.el.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+    }
     if (!drag.moved) return;
     e.preventDefault();
     applyPosition(drag.el, e.clientX - drag.offsetX, e.clientY - drag.offsetY, false);
@@ -9986,4 +9978,3 @@ class Component extends DCLogic {
 </script>
 </body>
 </html>
-

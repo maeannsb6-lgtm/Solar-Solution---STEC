@@ -1,21 +1,7 @@
 // Supabase Edge Function: send-proposal-email
-//
-// Called from index.html's uploadAndSendProposal() with ONLY { proposal_id, recipient_email }.
-// It never receives price/recommendation/proposal-body fields from the browser — those are
-// looked up here, server-side, from the `proposals` row the frontend already persisted (with
-// the anon key, restricted by RLS to INSERT-only — see supabase/migrations/0001_proposal_email.sql).
-// This is the actual trust boundary: a tampered request can change *which* proposal_id is
-// requested, but not what gets emailed for it.
-//
-// Secrets used here (SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY) live ONLY in this function's
-// server-side environment (`supabase secrets set ...`) — never in frontend JS.
-//
-// Deploy: supabase functions deploy send-proposal-email
-// Required secrets:
-//   supabase secrets set RESEND_API_KEY=re_xxx
-//   supabase secrets set PROPOSAL_FROM_EMAIL="Solar Solutions <proposals@yourdomain.com>"
-// (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically to every Edge
-// Function by the Supabase runtime — no need to set them manually.)
+// The public client proves project ownership with its existing opaque access token.
+// Authorize before privileged reads, storage signing, logs or email delivery.
+// Prices and recipient are read from the saved proposal; provider secrets stay server-side.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -49,32 +35,58 @@ Deno.serve(async (req) => {
     return json({ ok: false, message: 'Email backend is not fully configured: RESEND_API_KEY is not set.' }, 501);
   }
 
-  let payload: { proposal_id?: string; recipient_email?: string };
+  let payload: { proposal_id?: unknown; recipient_email?: unknown; access_token?: unknown } | null;
   try {
     payload = await req.json();
   } catch {
     return json({ ok: false, message: 'Invalid JSON body.' }, 400);
   }
 
-  const proposalId = (payload.proposal_id || '').trim();
-  const recipientEmail = (payload.recipient_email || '').trim();
-  if (!proposalId || !recipientEmail || !EMAIL_RE.test(recipientEmail)) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return json({ ok: false, message: 'Invalid request body.' }, 400);
+  }
+  const proposalId = typeof payload.proposal_id === 'string' ? payload.proposal_id.trim() : '';
+  const recipientEmail = typeof payload.recipient_email === 'string' ? payload.recipient_email.trim() : '';
+  const accessToken = typeof payload.access_token === 'string' ? payload.access_token.trim() : '';
+  if (!proposalId || proposalId.length > 128 || !recipientEmail || recipientEmail.length > 254 || !EMAIL_RE.test(recipientEmail)) {
     return json({ ok: false, message: 'proposal_id and a valid recipient_email are required.' }, 400);
+  }
+  if (!accessToken || accessToken.length > 256) {
+    return json({ ok: false, message: 'Not authorized for this proposal.' }, 401);
   }
 
   // Service-role client: bypasses RLS, used ONLY server-side, never exposed to the browser.
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const { data: project, error: projectError } = await admin.from('projects')
+    .select('id').eq('access_token', accessToken).maybeSingle();
+  if (projectError) return json({ ok: false, message: 'Could not verify the project. Please try again.' }, 503);
+  if (!project) return json({ ok: false, message: 'Not authorized for this proposal.' }, 401);
+
+  const { data: proposal, error: proposalError } = await admin.from('proposals')
+    .select('*').eq('id', proposalId).eq('project_uuid', project.id).maybeSingle();
+  if (proposalError) return json({ ok: false, message: 'Could not verify the proposal. Please try again.' }, 503);
+  // Unknown IDs and other projects return the same response.
+  if (!proposal) return json({ ok: false, message: 'Not authorized for this proposal.' }, 403);
+  if (typeof proposal.client_email !== 'string' || proposal.client_email.trim().toLowerCase() !== recipientEmail.toLowerCase()) {
+    return json({ ok: false, message: 'Save this recipient on the proposal before sending.' }, 400);
+  }
+  // record_proposal_pdf currently accepts arbitrary paths. Never sign another proposal's
+  // object, even if the caller has written that path into their own proposal row.
+  if (!/^[a-zA-Z0-9_-]+$/.test(proposalId) || proposal.pdf_storage_path !== 'proposals/' + proposalId + '.pdf') {
+    return json({ ok: false, message: 'The proposal PDF is not ready. Please generate it again.' }, 409);
+  }
 
   // Practical abuse guard (section 23): a proposal_id is not an open invitation to relay
   // unlimited mail. Reject once a proposal has already been sent 5+ times in the last 24h.
   // This is intentionally simple (no external rate-limit service) — tighten with a Postgres
   // function + IP/device fingerprint if abuse is observed in production.
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { count: recentSendCount } = await admin
+  const { count: recentSendCount, error: rateLimitError } = await admin
     .from('proposal_email_logs')
     .select('id', { count: 'exact', head: true })
     .eq('proposal_id', proposalId)
     .gte('created_at', since);
+  if (rateLimitError) return json({ ok: false, message: 'Could not check email availability. Please try again.' }, 503);
   if ((recentSendCount || 0) >= 5) {
     return json({ ok: false, message: 'This proposal has already been emailed several times recently. Please try again later.' }, 429);
   }
@@ -82,34 +94,19 @@ Deno.serve(async (req) => {
   // Log the attempt as 'pending' before doing anything else, so there is always a record
   // even if a later step throws. project_id (legacy) is left unset here rather than passed as
   // an explicit null — proposals created via finalize_proposal() (migration 0007) never have a
-  // legacy project_id to inherit; project_uuid (backfilled below, from the proposal itself) is
+  // legacy project_id to inherit; project_uuid (verified by the ownership check above) is
   // the real linkage now. See migration 0008.
   const { data: logRow, error: logInsertErr } = await admin
     .from('proposal_email_logs')
-    .insert({ proposal_id: proposalId, recipient_email: recipientEmail, delivery_status: 'pending' })
+    .insert({ proposal_id: proposalId, project_uuid: project.id, recipient_email: proposal.client_email.trim(), delivery_status: 'pending' })
     .select()
     .single();
   if (logInsertErr) {
-    return json({ ok: false, message: 'Could not create email log entry: ' + logInsertErr.message }, 500);
+    return json({ ok: false, message: 'Could not prepare email delivery. Please try again.' }, 500);
   }
 
   const markLog = (status: 'sent' | 'failed', extra: Record<string, unknown>) =>
     admin.from('proposal_email_logs').update({ delivery_status: status, sent_at: status === 'sent' ? new Date().toISOString() : null, ...extra }).eq('id', logRow.id);
-
-  // 1. Authoritative lookup — never trusts anything about the proposal from the request body.
-  const { data: proposal, error: proposalErr } = await admin
-    .from('proposals')
-    .select('*')
-    .eq('id', proposalId)
-    .single();
-  if (proposalErr || !proposal) {
-    await markLog('failed', { failure_reason: 'Proposal not found' });
-    return json({ ok: false, message: 'Proposal not found.' }, 404);
-  }
-
-  // Backfill project_uuid on the log row now that we know it — proposal.project_uuid, not the
-  // legacy project_id, since that's what finalize_proposal() actually populates (see 0007/0008).
-  await admin.from('proposal_email_logs').update({ project_uuid: proposal.project_uuid }).eq('id', logRow.id);
 
   // 2. Signed URL for the exact PDF the frontend uploaded in Storage — never publicly
   //    accessible, expires in 7 days.
@@ -166,7 +163,7 @@ Deno.serve(async (req) => {
 
   const resendPayload: Record<string, unknown> = {
     from: FROM_EMAIL,
-    to: [recipientEmail],
+    to: [proposal.client_email.trim()],
     subject: 'Your Solar Solutions Proposal is Ready',
     html,
   };

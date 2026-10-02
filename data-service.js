@@ -94,8 +94,9 @@
       const rows = await loadApprovedBoqLines();
       return { sources, rows: (rows || []).filter(row => {
         const source = sources[row.system_family];
+        const scope = Number(row.system_kw) + ':' + row.system_type + ':' + (row.critical_loads ? 'yes' : 'no');
         return source && source.ok && source.versionId === row.config_version
-          && source.availableScopes.includes(Number(row.system_kw) + ':' + row.system_type);
+          && Array.isArray(source.availableScopes) && source.availableScopes.includes(scope);
       }) };
     })();
     try { return await pricingRefresh; } finally { pricingRefresh = null; }
@@ -247,10 +248,11 @@
     return !!data;
   }
 
-  async function sendProposalEmail(proposalId, recipientEmail) {
+  async function sendProposalEmail(proposalId, recipientEmail, accessToken) {
     if (!configured()) return { ok: false, message: 'Email backend is not configured.' };
-    const { data, error } = await client().functions.invoke('send-proposal-email', { body: { proposal_id: proposalId, recipient_email: recipientEmail } });
-    if (error) return { ok: false, message: (data && data.message) || error.message || 'The email could not be sent.' };
+    if (!accessToken) return { ok: false, message: 'Your project session is not ready. Please reload and try again.' };
+    const { data, error } = await client().functions.invoke('send-proposal-email', { body: { proposal_id: proposalId, recipient_email: recipientEmail, access_token: accessToken } });
+    if (error) return edgeFunctionError(error, data, 'The email could not be sent.');
     return data || { ok: false, message: 'No response from email service.' };
   }
 

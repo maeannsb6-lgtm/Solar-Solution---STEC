@@ -9090,8 +9090,10 @@ async function qv() {
     } = K();
     pe(oe, be, Me), xe.copy(W[oe]).lerp(W[oe + 1], be);
     let Qe = sn(te[oe], te[oe + 1], be);
-    if (s.reduced) l.position.set(...Un[L.index].cam[0]), ze.set(...Un[L.index].cam[1]), l.fov = Un[L.index].cam[2];
-    else sd(l.position, Me, camVel, .6, 7, B), sd(ze, xe, tgtVel, .5, 5, B), l.fov = sn(l.fov, Qe, bh(2.2, B));
+    // Keep the 3D camera continuously animated even when the OS requests reduced motion.
+    // Reduced-motion users still get reduced UI/CSS effects, while the landing experience
+    // remains a real interactive 3D walkthrough instead of snapping between slide-like views.
+    sd(l.position, Me, camVel, .6, 7, B), sd(ze, xe, tgtVel, .5, 5, B), l.fov = sn(l.fov, Qe, bh(2.2, B));
     l.lookAt(ze), l.updateProjectionMatrix()
   }
   l.position.copy(X[0]), ze.copy(W[0]), l.lookAt(ze);
@@ -9176,7 +9178,7 @@ async function qv() {
       $e = B.clone().sub(oe);
     fly = {
       t: 0,
-      dur: s.reduced ? .01 : be,
+      dur: be,
       t0: re.target.clone(),
       t1: oe.clone(),
       r0: Qe.length(),

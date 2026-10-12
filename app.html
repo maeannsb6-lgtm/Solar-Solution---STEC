@@ -57,6 +57,42 @@
   a:hover{color:#8F6520}
   input:focus,select:focus,textarea:focus{outline:2px solid #D9A441;outline-offset:1px}
   @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  /* A4 sheets: 794 x 1123 CSS px at 96dpi, same as exported A4 pages. */
+  .a4-visual-pages{display:flex;flex-direction:column;align-items:center;gap:26px;width:100%;margin:24px auto 32px;overflow-x:auto;padding-bottom:10px}
+  .a4-visual-page{position:relative;flex:none;box-sizing:border-box;width:794px;height:1123px;overflow:hidden;background:#fff;color:#16232F;padding:44px 46px 38px;border-left:3px solid #D7A038;box-shadow:0 18px 48px rgba(22,35,47,.14);font-family:Inter,Arial,sans-serif}
+  .a4-page-content{position:relative;transform-origin:top left}
+  .a4-header{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid #E7EBEF;padding-bottom:14px}
+  .a4-brand{display:flex;gap:11px;align-items:center}.a4-logo{display:block;width:33px;height:33px;border-radius:9px;background:linear-gradient(135deg,#E3A73B,#B9822A);flex:none}
+  .a4-brand-name{font:800 18px 'Plus Jakarta Sans',Inter,sans-serif}.a4-brand-subtitle{font:700 8px Inter,sans-serif;letter-spacing:.14em;color:#8E9CAB}
+  .a4-date{font:500 9px/1.5 Inter,sans-serif;color:#929EAC;text-align:right}
+  .a4-customer{display:flex;flex-wrap:wrap;gap:8px 19px;padding:11px 0 13px;font:500 10px Inter,sans-serif;color:#667485}.a4-customer b{color:#16232F}
+  .a4-hero{display:grid;grid-template-columns:1.03fr 1fr;gap:20px;align-items:stretch}.a4-hero-copy{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+  .a4-kicker{display:inline-block;border-radius:99px;background:#FBF1DC;color:#B9822A;padding:5px 11px;font:700 9px Inter,sans-serif;letter-spacing:.025em}
+  .a4-capacity{font:800 54px/.98 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:-2px;margin:9px 0 3px;color:#16232F}.a4-capacity small{font-size:22px;letter-spacing:0}
+  .a4-package{font:800 12px Inter,sans-serif;color:#8A6A22;letter-spacing:.03em}.a4-description{font:500 10px/1.45 Inter,sans-serif;color:#647383;margin-top:8px;max-width:325px}
+  .a4-design{font:600 9px Inter,sans-serif;color:#8A6A22;margin-top:5px}
+  .a4-savings{border:1px solid #DCE9E0;border-radius:13px;padding:11px 14px;margin-top:11px}.a4-small-label{font:700 9px Inter,sans-serif;letter-spacing:.045em;color:#2E7D5B}
+  .a4-savings-value{font:800 27px/1.15 'Plus Jakarta Sans',Inter,sans-serif;color:#215E45;margin-top:3px}.a4-savings-value small{font:600 11px Inter,sans-serif}
+  .a4-savings-foot{font:600 9px Inter,sans-serif;color:#2E7D5B;margin-top:3px}
+  .a4-photo{height:241px;overflow:hidden;border-radius:13px;background:#E7E6E1}.a4-photo img{height:100%;width:100%;display:block;object-fit:cover;object-position:center 65%}
+  .a4-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;border-top:1px solid #E4E9EC;border-bottom:1px solid #E4E9EC;padding:16px 0 13px;margin-top:15px}
+  .a4-metrics strong{display:block;font:800 15px 'Plus Jakarta Sans',Inter,sans-serif;white-space:nowrap}.a4-metrics span{display:block;font:600 8px Inter,sans-serif;color:#84909E;letter-spacing:.012em;margin-top:3px}
+  .a4-finance-row{display:grid;grid-template-columns:1.12fr 1fr;align-items:start;gap:18px;margin:15px 0 16px}.a4-section-heading{font:800 11px Inter,sans-serif;letter-spacing:.03em;margin-bottom:7px;color:#16232F}
+  .a4-system{font:500 9px/1.55 Inter,sans-serif;color:#576574;overflow-wrap:anywhere}.a4-price{border-radius:11px;background:#102637;color:#fff;padding:15px 16px}
+  .a4-price .a4-small-label{color:#9BABB7}.a4-price-value{font:800 27px/1.2 'Plus Jakarta Sans',Inter,sans-serif;margin:8px 0 11px}.a4-price-foot{border-top:1px solid rgba(255,255,255,.14);padding-top:8px;font:600 9px Inter,sans-serif;color:#BFC9D1}
+  .a4-boq-title{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #E5E9ED;border-radius:10px 10px 0 0;border-bottom:0;padding:10px 13px}
+  .a4-boq-title strong{font:800 10px Inter,sans-serif}.a4-boq-title span{font:500 8px Inter,sans-serif;color:#84909E;text-align:right}
+  .a4-boq{border:1px solid #E5E9ED;border-radius:0 0 10px 10px;overflow:hidden}.a4-boq-head,.a4-boq-row{display:grid;grid-template-columns:39px minmax(0,1fr) 112px;align-items:center}
+  .a4-boq-head{background:#102637;color:#fff;font:800 8px Inter,sans-serif;padding:9px 10px}.a4-boq-head span:last-child{text-align:right;color:#F1BE5C}
+  .a4-boq-row{padding:7px 10px;min-height:30px;box-sizing:border-box;border-bottom:1px solid #E7EBEF;gap:2px}.a4-boq-code{font:800 9px Inter,sans-serif;color:#9D6C1E}
+  .a4-boq-row b{display:block;font:800 8.5px/1.2 Inter,sans-serif;color:#16232F}.a4-boq-row small{display:block;font:500 7px/1.25 Inter,sans-serif;color:#82909D;margin-top:2px}
+  .a4-boq-amount{font:800 9px Inter,sans-serif;color:#16232F;text-align:right;white-space:nowrap}
+  .a4-boq-total{display:flex;justify-content:space-between;gap:15px;background:#102637;color:#fff;padding:10px 12px;font:800 10px Inter,sans-serif}.a4-boq-total strong{color:#F4C46C}
+  .a4-footer{position:absolute;bottom:37px;left:46px;right:46px;padding-top:13px;border-top:1px solid #E3E9ED}
+  .a4-footer-call{font:800 13px 'Plus Jakarta Sans',Inter,sans-serif}.a4-footer-action{font:500 10px Inter,sans-serif;color:#667485;margin-top:3px}
+  .a4-footer-disclaimer{font:500 8px/1.5 Inter,sans-serif;color:#9DA8B1;margin-top:12px}
+  @media screen and (max-width:820px){.a4-visual-pages{align-items:flex-start;padding-inline:12px}.a4-visual-page{box-shadow:0 9px 26px rgba(22,35,47,.12)}}
+  @media print{.a4-visual-pages{display:block!important;margin:0!important;padding:0!important;overflow:visible!important}.a4-visual-page{box-shadow:none!important;border-radius:0!important;break-after:page!important;page-break-after:always!important}.a4-visual-page:last-child{break-after:auto!important;page-break-after:auto!important}}
   #proposal-page{page:visualProposal}
   #comparison-page{page:comparisonProposal}
   @page visualProposal{size:A4 portrait;margin:6mm}
@@ -6511,68 +6547,60 @@ class Component extends DCLogic {
   // The portrait document has one client-selected configuration per PDF page.
   // Capture rendered option cards individually rather than shrinking the whole
   // (potentially multi-option) proposal into one unreadable A4 image.
+  // PDF and Print share the exact full A4 pages displayed in the preview.
   buildProposalPdf = async () => {
     const format = this.activeDocumentFormat();
     const el = document.getElementById(this.activeDocumentElementId());
-    if (!el || !window.html2canvas || !window.jspdf) throw new Error('PDF export is not available in this browser.');
+    if (!el || !window.html2canvas || !window.jspdf) throw new Error('PDF export is unavailable in this browser.');
     const { jsPDF } = window.jspdf;
     const orientation = format === 'comparison' ? 'landscape' : 'portrait';
     const pdf = new jsPDF({ orientation, unit: 'pt', format: 'a4' });
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    const margin = 18;
-    const capture = node => window.html2canvas(node, {
-      scale: 2, useCORS: true, backgroundColor: '#ffffff',
-      width: node.scrollWidth, height: node.scrollHeight,
-      windowWidth: node.scrollWidth, windowHeight: node.scrollHeight
-    });
-    const addCanvas = (canvas, newPage) => {
-      if (newPage) pdf.addPage('a4', orientation);
-      const scale = Math.min((pageWidth - margin * 2) / canvas.width, (pageHeight - margin * 2) / canvas.height);
-      const width = canvas.width * scale;
-      const height = canvas.height * scale;
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG',
-        (pageWidth - width) / 2, (pageHeight - height) / 2, width, height, undefined, 'FAST');
-    };
-
-    // Comparison remains a single A4 landscape document.
-    const optionCards = format === 'visual' ? Array.from(el.querySelectorAll('.visual-solo-option')) : [];
-    if (!optionCards.length) {
-      if (format === 'visual') throw new Error('No saved System Configuration options were found. Please save at least one option before exporting.');
-      addCanvas(await capture(el), false);
-      return pdf;
-    }
-
-    // The first two children are decorative accents; the next two contain
-    // the logo, issued date and prepared-for details shared by every option.
-    const sharedHeader = Array.from(el.children).slice(2, 4);
-    for (let i = 0; i < optionCards.length; i++) {
-      const page = document.createElement('div');
-      page.setAttribute('aria-hidden', 'true');
-      page.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;box-sizing:border-box;background:#fff;padding:34px 42px;color:#16232F;font-family:Inter,sans-serif;';
-      sharedHeader.forEach(header => page.appendChild(header.cloneNode(true)));
-      const label = document.createElement('div');
-      label.textContent = 'SOLAR SYSTEM PROPOSAL  |  OPTION ' + (i + 1) + ' OF ' + optionCards.length;
-      label.style.cssText = 'font:700 11px Inter,sans-serif;color:#B9822A;letter-spacing:.06em;margin:22px 0 10px;';
-      page.appendChild(label);
-      const option = optionCards[i].cloneNode(true);
-      option.style.margin = '0';
-      option.style.boxShadow = 'none';
-      option.style.breakInside = 'avoid';
-      page.appendChild(option);
-      const note = document.createElement('div');
-      note.textContent = 'Indicative proposal. Final specifications, quantities and pricing are subject to site assessment and confirmation.';
-      note.style.cssText = 'font:500 10px/1.5 Inter,sans-serif;color:#667485;border-top:1px solid #DCE4EA;margin-top:20px;padding-top:12px;';
-      page.appendChild(note);
-      document.body.appendChild(page);
+    const width = pdf.internal.pageSize.getWidth(), height = pdf.internal.pageSize.getHeight();
+    const pages = format === 'visual' ? Array.from(el.querySelectorAll('.a4-visual-page')) : [el];
+    if (!pages.length) throw new Error('No saved proposal options. Please save at least one System Configuration option.');
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i], content = format === 'visual' ? page.querySelector('.a4-page-content') : null;
+      let oldTransform, oldWidth;
+      if (content) {
+        oldTransform = content.style.transform;
+        oldWidth = content.style.width;
+        content.style.transform = ''; content.style.width = '';
+        const footer = page.querySelector('.a4-footer');
+        const available = footer.getBoundingClientRect().top - content.getBoundingClientRect().top - 12;
+        const required = content.getBoundingClientRect().height;
+        if (available > 0 && required > available) {
+          const ratio = Math.min(1, available / required);
+          content.style.width = (100 / ratio) + '%';
+          content.style.transform = 'scale(' + ratio + ')';
+        }
+      }
       try {
-        // Wait for browser layout before snapshotting the detached-document copy.
-        await new Promise(resolve => requestAnimationFrame(resolve));
-        addCanvas(await capture(page), i > 0);
+        await Promise.all(Array.from(page.querySelectorAll('img')).map(img =>
+          img.complete ? Promise.resolve() : new Promise(resolve => {
+            img.addEventListener('load', resolve, { once: true });
+            img.addEventListener('error', resolve, { once: true });
+            setTimeout(resolve, 6000);
+          })
+        ));
+        const canvas = await window.html2canvas(page, {
+          scale: 2, useCORS: true, backgroundColor: '#ffffff',
+          width: page.scrollWidth, height: page.scrollHeight,
+          windowWidth: Math.max(page.scrollWidth, 794), windowHeight: Math.max(page.scrollHeight, 1123)
+        });
+        if (i) pdf.addPage('a4', orientation);
+        if (format === 'visual') {
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, width, height, undefined, 'FAST');
+        } else {
+          const margin = 14, scale = Math.min((width - margin * 2) / canvas.width, (height - margin * 2) / canvas.height);
+          const w = canvas.width * scale, h = canvas.height * scale;
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (width - w) / 2, (height - h) / 2, w, h, undefined, 'FAST');
+        }
       } finally {
-        page.remove();
+        if (content) { content.style.transform = oldTransform; content.style.width = oldWidth; }
       }
     }
+    if (format === 'visual' && pdf.internal.getNumberOfPages() !== pages.length) throw new Error('A4 export failed to preserve one page per saved option.');
     return pdf;
   };
   downloadPdf = () => {
@@ -7974,6 +8002,7 @@ class Component extends DCLogic {
         equipmentPackageLabel: isHuaweiPackage ? 'Huawei Integrated' : 'Solar Solutions Standard',
         systemTypeLabel,
         capacityDisplay,
+        capacityHeroDisplay: this.num(capacityKw, capacityKw % 1 === 0 ? 0 : 1),
         // This badge describes the DESIGN MODE (standard package vs client-customised cart), not
         // the capacity recommendation. It used to read "Recommended by Solar Solutions", which on
         // a client document sat next to "3 kW" and "10 kW" and read as the company endorsing both
@@ -8060,6 +8089,7 @@ class Component extends DCLogic {
         boqSummaryRows,
         boqSections,
         showExcelBoq: boqSections.length > 0,
+        showBoqFallback: boqSections.length === 0,
         boqProjectDisplay: src.customer.project || '—',
         boqSystemTypeDisplay: a.systemType === 'hybrid' ? 'Hybrid' : 'On-Grid',
         boqBatteryCapacityDisplay: batterySpecDisplay,

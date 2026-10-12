@@ -6598,23 +6598,71 @@ class Component extends DCLogic {
   // the captured HTML), and every addPage() call re-asserts 'a4'/'landscape' explicitly —
   // jsPDF's addPage() silently falls back to portrait on some builds if the format/orientation
   // args are omitted, so they're passed every time here.
-  buildProposalPdf = () => {
+  // The portrait document has one client-selected configuration per PDF page.
+  // Capture rendered option cards individually rather than shrinking the whole
+  // (potentially multi-option) proposal into one unreadable A4 image.
+  buildProposalPdf = async () => {
     const format = this.activeDocumentFormat();
     const el = document.getElementById(this.activeDocumentElementId());
-    if (!el || !window.html2canvas || !window.jspdf) return Promise.reject(new Error('PDF export is not available in this browser.'));
-    return window.html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: el.scrollWidth, height: el.scrollHeight, windowWidth: el.scrollWidth, windowHeight: el.scrollHeight }).then(canvas => {
-      const { jsPDF } = window.jspdf;
-      const orientation = format === 'comparison' ? 'landscape' : 'portrait';
-      const pdf = new jsPDF({ orientation, unit: 'pt', format: 'a4' });
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const margin = 14;
-      const scale = Math.min((pageWidth - margin * 2) / canvas.width, (pageHeight - margin * 2) / canvas.height);
-      const imgWidth = canvas.width * scale;
-      const imgHeight = canvas.height * scale;
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (pageWidth - imgWidth) / 2, (pageHeight - imgHeight) / 2, imgWidth, imgHeight, undefined, 'FAST');
-      return pdf;
+    if (!el || !window.html2canvas || !window.jspdf) throw new Error('PDF export is not available in this browser.');
+    const { jsPDF } = window.jspdf;
+    const orientation = format === 'comparison' ? 'landscape' : 'portrait';
+    const pdf = new jsPDF({ orientation, unit: 'pt', format: 'a4' });
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const margin = 18;
+    const capture = node => window.html2canvas(node, {
+      scale: 2, useCORS: true, backgroundColor: '#ffffff',
+      width: node.scrollWidth, height: node.scrollHeight,
+      windowWidth: node.scrollWidth, windowHeight: node.scrollHeight
     });
+    const addCanvas = (canvas, newPage) => {
+      if (newPage) pdf.addPage('a4', orientation);
+      const scale = Math.min((pageWidth - margin * 2) / canvas.width, (pageHeight - margin * 2) / canvas.height);
+      const width = canvas.width * scale;
+      const height = canvas.height * scale;
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG',
+        (pageWidth - width) / 2, (pageHeight - height) / 2, width, height, undefined, 'FAST');
+    };
+
+    // Comparison remains a single A4 landscape document.
+    const optionCards = format === 'visual' ? Array.from(el.querySelectorAll('.visual-solo-option')) : [];
+    if (!optionCards.length) {
+      addCanvas(await capture(el), false);
+      return pdf;
+    }
+
+    // The first two children are decorative accents; the next two contain
+    // the logo, issued date and prepared-for details shared by every option.
+    const sharedHeader = Array.from(el.children).slice(2, 4);
+    for (let i = 0; i < optionCards.length; i++) {
+      const page = document.createElement('div');
+      page.setAttribute('aria-hidden', 'true');
+      page.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;box-sizing:border-box;background:#fff;padding:34px 42px;color:#16232F;font-family:Inter,sans-serif;';
+      sharedHeader.forEach(header => page.appendChild(header.cloneNode(true)));
+      const label = document.createElement('div');
+      label.textContent = 'SOLAR SYSTEM PROPOSAL  |  OPTION ' + (i + 1) + ' OF ' + optionCards.length;
+      label.style.cssText = 'font:700 11px Inter,sans-serif;color:#B9822A;letter-spacing:.06em;margin:22px 0 10px;';
+      page.appendChild(label);
+      const option = optionCards[i].cloneNode(true);
+      option.style.margin = '0';
+      option.style.boxShadow = 'none';
+      option.style.breakInside = 'avoid';
+      page.appendChild(option);
+      const note = document.createElement('div');
+      note.textContent = 'Indicative proposal. Final specifications, quantities and pricing are subject to site assessment and confirmation.';
+      note.style.cssText = 'font:500 10px/1.5 Inter,sans-serif;color:#667485;border-top:1px solid #DCE4EA;margin-top:20px;padding-top:12px;';
+      page.appendChild(note);
+      document.body.appendChild(page);
+      try {
+        // Wait for browser layout before snapshotting the detached-document copy.
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        addCanvas(await capture(page), i > 0);
+      } finally {
+        page.remove();
+      }
+    }
+    return pdf;
   };
   downloadPdf = () => {
     this.setState({ exportError: '' });

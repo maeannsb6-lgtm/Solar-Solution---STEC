@@ -496,7 +496,11 @@
               <p style="margin:8px 0 0;font:400 11px Inter,sans-serif;color:#98A3AD">Drag the pin to the exact building/roof location — the address above updates automatically.</p>
             </sc-if>
             <sc-if value="{{ mapsUnavailable }}" hint-placeholder-val="{{ true }}">
-              <div style="background:#FAF8F3;border:1px dashed rgba(22,35,47,0.14);border-radius:14px;padding:16px;font:500 12px Inter,sans-serif;color:#667485">Map preview isn't available right now — you can still type the address above and continue. Your entry is saved either way.</div>
+              <div style="background:#FAF8F3;border:1px dashed rgba(22,35,47,0.14);border-radius:14px;padding:16px;font:500 12px Inter,sans-serif;color:#667485">
+                <sc-if value="{{ mapsAuthError }}" hint-placeholder-val="{{ false }}">Google Maps could not authorize this website. The site administrator should verify the browser API key, billing, enabled APIs, and allowed website domains.</sc-if>
+                <sc-if value="{{ mapsNoAuthError }}" hint-placeholder-val="{{ true }}">Map preview isn't available right now. You can still type the address above and continue.</sc-if>
+                Your saved location details will remain available.
+              </div>
             </sc-if>
 
             <sc-if value="{{ hasLocationCoords }}" hint-placeholder-val="{{ false }}">
@@ -3461,6 +3465,7 @@ class Component extends DCLogic {
 
     // --- Property/installation location (Client Information section) ---
     mapsAvailable: false,   // true once the Google Maps SDK has actually loaded
+    mapsAuthError: false,
     geoLocationBusy: false,
     geoLocationError: '',
   };
@@ -3492,6 +3497,7 @@ class Component extends DCLogic {
     this.initGoogleMaps();
   }
   componentWillUnmount() {
+    if (this._mapsAuthFailureHandler) window.removeEventListener('stec-maps-auth-failure', this._mapsAuthFailureHandler);
     clearInterval(this._boqTimer);
     if (this._sheetFocusHandler) window.removeEventListener('focus', this._sheetFocusHandler);
     if (this.handleResize) window.removeEventListener('resize', this.handleResize);
@@ -3689,7 +3695,17 @@ class Component extends DCLogic {
   // this only ever flips mapsAvailable on success; it never blocks anything on failure.
   initGoogleMaps = () => {
     if (!window.STECMaps) return;
-    window.STECMaps.load().then((ok) => { if (ok) this.setState({ mapsAvailable: true }); });
+    this._mapsAuthFailureHandler = () => {
+      this._map = null;
+      this._marker = null;
+      this._geocoder = null;
+      this._autocomplete = null;
+      this.setState({ mapsAvailable: false, mapsAuthError: true });
+    };
+    window.addEventListener('stec-maps-auth-failure', this._mapsAuthFailureHandler);
+    window.STECMaps.load().then(ok => {
+      if (ok && !window.STECMaps.hasAuthFailed()) this.setState({ mapsAvailable: true, mapsAuthError: false });
+    });
   };
   // Creates the map/marker/autocomplete exactly once (guarded by this._map) against the
   // #stec-location-map / #stec-location-search DOM nodes rendered by the client-info sc-if
@@ -8487,6 +8503,8 @@ class Component extends DCLogic {
       // --- Property / installation location ---
       mapsAvailable: s.mapsAvailable,
       mapsUnavailable: !s.mapsAvailable,
+      mapsAuthError: !!s.mapsAuthError,
+      mapsNoAuthError: !s.mapsAuthError,
       geoLocationError: s.geoLocationError,
       useCurrentLocation: this.useCurrentLocation,
       useCurrentLocationLabel: s.geoLocationBusy ? 'Locating…' : 'Use My Current Location',

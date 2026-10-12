@@ -6571,10 +6571,31 @@ class Component extends DCLogic {
     el.style.margin = '0 auto';
     return () => { el.style.zoom = oldZoom; el.style.width = oldWidth; el.style.margin = oldMargin; };
   };
+  // Printing opens the exact same A4 PDF used by Download PDF, rather than
+  // trying to paginate the full scrollable proposal through browser CSS.
   printProposal = () => {
-    const restore=this.fitActiveProposalForPrint(), cleanup=()=>{restore();window.removeEventListener('afterprint',cleanup);};
-    window.addEventListener('afterprint',cleanup);
-    requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+    this.setState({ exportError: '' });
+    // Open synchronously from the click so popup blockers do not reject it
+    // while the PDF's image captures are running.
+    const preview = window.open('', '_blank');
+    if (!preview) {
+      this.setState({ exportError: 'Please allow pop-ups for this site to print the A4 proposal.' });
+      return;
+    }
+    preview.document.title = 'Preparing A4 proposal for printing';
+    preview.document.body.textContent = 'Preparing your A4 proposal. The PDF will open shortly.';
+    this.buildProposalPdf().then(pdf => {
+      // PDF print dialog is requested by the PDF itself. This guarantees
+      // identical page counts, order, orientation and size to Download PDF.
+      pdf.autoPrint();
+      const blobUrl = URL.createObjectURL(pdf.output('blob'));
+      preview.location.replace(blobUrl);
+      // Keep blob alive while the viewer loads and prints.
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 120000);
+    }).catch(err => {
+      preview.close();
+      this.setState({ exportError: 'Could not prepare the print document. ' + ((err && err.message) || 'Please try again.') });
+    });
   };
   // Which proposal document is on screen. Only ever one of the two is in the DOM, whether it is
   // rendered in the preview modal or on the final page, so export/print/email always capture the
@@ -6628,6 +6649,7 @@ class Component extends DCLogic {
     // Comparison remains a single A4 landscape document.
     const optionCards = format === 'visual' ? Array.from(el.querySelectorAll('.visual-solo-option')) : [];
     if (!optionCards.length) {
+      if (format === 'visual') throw new Error('No saved System Configuration options were found. Please save at least one option before exporting.');
       addCanvas(await capture(el), false);
       return pdf;
     }

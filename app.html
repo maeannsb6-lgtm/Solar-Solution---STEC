@@ -2928,208 +2928,97 @@
        the page measured 1084px and overflowed the viewport horizontally at every width below that
        (1024, 768 and 390 all scrolled sideways), because max-width:100% caps the content box only
        and the padding is added on top of it. -->
-  <div id="proposal-page" style="width:794px;max-width:100%;box-sizing:border-box;margin:24px auto;background:#fff;border-radius:6px;box-shadow:0 24px 60px rgba(22,35,47,0.18);padding:34px 42px;position:relative;overflow:hidden">
-    <div style="position:absolute;top:0;right:0;width:280px;height:280px;background:repeating-linear-gradient(135deg, rgba(227,167,59,0.07) 0 2px, transparent 2px 15px);pointer-events:none"></div>
-    <div style="position:absolute;bottom:0;left:0;width:3px;height:100%;background:linear-gradient(180deg,#E3A73B,#2E7D5B)"></div>
 
-    <!-- HEADER -->
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1">
-      <div style="display:flex;align-items:center;gap:10px">
-        <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#E3A73B,#B9822A);flex-shrink:0"></div>
-        <div>
-          <div style="font:800 17px 'Plus Jakarta Sans',sans-serif;color:#16232F">Solar Solutions</div>
-          <div style="font:600 9px Inter,sans-serif;color:#98A3AD;letter-spacing:.08em">RENEWABLE ENERGY SOLUTIONS</div>
-        </div>
-      </div>
-      <div style="text-align:right">
-        <div style="font:500 10px Inter,sans-serif;color:#98A3AD">Issued {{ currentDateDisplay }} · Valid until {{ validityDisplay }}</div>
-      </div>
-    </div>
-    <div style="display:flex;gap:26px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(22,35,47,0.08);font:500 11px Inter,sans-serif;color:#667485">
-      <span><b style="color:#16232F">Prepared for:</b> {{ customerNameDisplay }}</span>
-      <span><b style="color:#16232F">Property:</b> {{ propertyTypeDisplay }}</span>
-      <span><b style="color:#16232F">Location:</b> {{ propertyLocationDisplay }}</span>
-    </div>
-
-    <!-- HERO -->
-    <div style="display:grid;grid-template-columns:0.95fr 1.25fr;gap:26px;margin-top:20px;align-items:stretch;position:relative;z-index:1">
-      <div style="display:flex;flex-direction:column;justify-content:space-between">
-        <div>
-          <div style="display:inline-block;background:#FBF1DC;color:#B9822A;font:700 9px Inter,sans-serif;padding:5px 10px;border-radius:999px;margin-bottom:12px;letter-spacing:.05em">{{ docHeroBadgeLabel }}</div>
-          <div style="display:flex;align-items:baseline;gap:6px">
-            <span style="font:800 60px/1 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ docSystemSizeDisplay }}</span>
-            <span style="font:800 20px 'Plus Jakarta Sans',sans-serif;color:#16232F">kW</span>
+  <!-- Full client-facing A4 visual proposals. One saved option equals one complete page.
+       Screen, Download PDF, Print and email all use these exact same sheets. -->
+  <div id="proposal-page" class="a4-visual-pages">
+    <sc-for list="{{ savedAlternativeCards }}" as="palt" hint-placeholder-count="2">
+      <section class="a4-visual-page" aria-label="{{ palt.optionLabel }} full portrait proposal">
+        <div class="a4-page-content">
+          <header class="a4-header">
+            <div class="a4-brand"><span class="a4-logo"></span><div>
+              <div class="a4-brand-name">Solar Solutions</div>
+              <div class="a4-brand-subtitle">CLIENT SOLAR PROPOSAL</div>
+            </div></div>
+            <div class="a4-date"><div>{{ palt.optionLabel }}</div><div>Issued {{ currentDateDisplay }} · Valid until {{ validityDisplay }}</div></div>
+          </header>
+          <div class="a4-customer">
+            <span><b>Prepared for:</b> {{ customerNameDisplay }}</span>
+            <span><b>Property:</b> {{ propertyTypeDisplay }}</span>
+            <span><b>Location:</b> {{ propertyLocationDisplay }}</span>
           </div>
-          <div style="font:700 12px Inter,sans-serif;color:#8A6A22;letter-spacing:.06em;margin-top:2px">{{ packageTypeLabel }}</div>
-          <div style="font:500 10px Inter,sans-serif;color:#98A3AD;margin-top:5px;line-height:1.5">{{ docHeroSubline }}</div>
-          <div style="margin-top:10px;font:700 12px Inter,sans-serif;color:#16232F">Up to {{ offsetPercentDisplay }}% estimated electricity offset</div>
-        </div>
-        <div style="margin-top:16px;background:#fff;border:1px solid rgba(46,125,91,0.18);border-radius:16px;padding:16px 18px;box-shadow:0 10px 24px -12px rgba(46,125,91,0.35);position:relative;z-index:2">
-          <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px">
-            <span style="width:18px;height:18px;border-radius:5px;background:#E8F3EC;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M12 2v6M12 16v6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M2 12h6M16 12h6M4.9 19.1l4.2-4.2M14.9 9.1l4.2-4.2" stroke="#2E7D5B" stroke-width="2" stroke-linecap="round"/></svg>
-            </span>
-            <div style="font:700 10px Inter,sans-serif;color:#2E7D5B;letter-spacing:.03em">ESTIMATED MONTHLY SAVINGS</div>
-          </div>
-          <div style="font:800 28px 'Plus Jakarta Sans',sans-serif;color:#215E45;line-height:1.15">₱{{ monthlySavingsDisplay }}<span style="font:600 12px Inter,sans-serif;color:#2E7D5B">/mo</span></div>
-          <div style="font:600 11px Inter,sans-serif;color:#2E7D5B">₱{{ annualSavingsDisplay }} estimated annual savings</div>
-        </div>
-      </div>
-      <div style="position:relative;height:230px;border-radius:18px;overflow:hidden;box-shadow:0 16px 32px -10px rgba(22,35,47,0.35);background:#F7F5EF">
-        <img src="https://images.unsplash.com/photo-1745187946672-2c1d8cf26a2b?w=1400&amp;q=80&amp;auto=format&amp;fit=crop" alt="Representative solar home installation" style="width:100%;height:100%;object-fit:cover;object-position:center 65%;display:block"></img>
-      </div>
-    </div>
-
-    <!-- ENERGY PROFILE STRIP -->
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px;padding:14px 0;border-top:1px solid rgba(22,35,47,0.08);border-bottom:1px solid rgba(22,35,47,0.08);position:relative;z-index:1">
-      <sc-for list="{{ proposalMetrics }}" as="m" hint-placeholder-count="4">
-        <div style="display:flex;align-items:center;gap:10px">
-          <span style="width:30px;height:30px;border-radius:50%;background:#FAF8F3;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{ m.icon }}</span>
-          <div><div style="font:800 16px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ m.value }}</div><div style="font:500 9px Inter,sans-serif;color:#98A3AD">{{ m.label }}</div></div>
-        </div>
-      </sc-for>
-    </div>
-
-    <!-- INCLUSIONS + FINANCIAL -->
-    <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:20px;margin-top:16px;position:relative;z-index:1">
-      <div>
-        <div style="font:700 11px Inter,sans-serif;color:#16232F;margin-bottom:8px;letter-spacing:.04em">YOUR SOLAR PACKAGE INCLUDES</div>
-        <sc-for list="{{ inclusionsList }}" as="item" hint-placeholder-count="6">
-          <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:6px">
-            <span style="color:#2E7D5B;font:700 12px Inter,sans-serif;flex-shrink:0">✓</span>
-            <span style="font:500 12px Inter,sans-serif;color:#3A4756;line-height:1.4">{{ item }}</span>
-          </div>
-        </sc-for>
-      </div>
-      <div style="background:#0B1B2B;border-radius:14px;padding:16px 18px;position:relative;overflow:hidden;box-shadow:0 10px 24px -14px rgba(11,27,43,0.6)">
-        <div style="position:absolute;inset:0;background-image:repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 9px);pointer-events:none"></div>
-        <div style="position:relative;font:700 10px Inter,sans-serif;color:#8CA0B3;letter-spacing:.04em;margin-bottom:10px">ESTIMATED SOLAR INVESTMENT</div>
-        <div style="position:relative;font:800 30px 'Plus Jakarta Sans',sans-serif;color:#fff;margin-bottom:12px">₱{{ selectedCostDisplay }}</div>
-        <div style="position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid rgba(255,255,255,0.12);padding-top:10px">
-          <div><div style="font:600 9px Inter,sans-serif;color:#8CA0B3">ANNUAL SAVINGS</div><div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#fff">₱{{ annualSavingsDisplay }}</div></div>
-          <div><div style="font:600 9px Inter,sans-serif;color:#8CA0B3">PAYBACK</div><div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#fff">{{ selectedPaybackYearsDisplay }} yrs</div></div>
-        </div>
-        <div style="position:relative;font:400 9px Inter,sans-serif;color:#6C7C8C;margin-top:10px;font-style:italic">Subject to final site assessment and confirmed equipment selection.</div>
-      </div>
-    </div>
-
-    <!-- SAVED PROPOSAL OPTIONS — one block per saved alternative (1 to 3), each with its own
-         component list, wire lines, investment and payback. They are alternatives, so they are
-         never merged into one total. -->
-    <sc-if value="{{ hasSavedAlternatives }}" hint-placeholder-val="{{ true }}">
-    <div style="margin-top:16px;position:relative;z-index:1">
-      <div style="font:700 11px Inter,sans-serif;color:#16232F;margin-bottom:8px;letter-spacing:.04em">INDIVIDUAL VISUAL PROPOSALS · {{ savedAlternativeCount }} OPTION(S)</div>
-      <div style="{{ savedAltGridStyle }}">
-        <sc-for list="{{ savedAlternativeCards }}" as="palt" hint-placeholder-count="2">
-          <div class="visual-solo-option" style="border:1px solid rgba(22,35,47,0.12);border-top:3px solid #E3A73B;border-radius:14px;padding:20px 22px;background:#fff;box-shadow:0 12px 28px -24px rgba(22,35,47,.45)">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <div class="a4-hero">
+            <div class="a4-hero-copy">
               <div>
-                <div style="font:600 9px Inter,sans-serif;color:#B9822A;letter-spacing:.05em">{{ palt.optionLabel }}</div>
-                <div style="font:700 14px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ palt.capacityDisplay }} · {{ palt.systemTypeLabel }}</div><div style="font:600 11px Inter,sans-serif;color:#B9822A;margin-top:3px">{{ palt.equipmentPackageLabel }}</div>
+                <div class="a4-kicker">CLIENT-SELECTED SYSTEM · {{ palt.optionNumberLabel }}</div>
+                <div class="a4-capacity">{{ palt.capacityHeroDisplay }} <small>kW</small></div>
+                <div class="a4-package">{{ palt.systemTypeLabel }} SOLAR PACKAGE</div>
+                <div class="a4-description">A configured solar solution based on your selected option and current energy profile.</div>
+                <div class="a4-design">{{ palt.designLabel }}</div>
               </div>
-              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
-                <sc-if value="{{ palt.showRecommendedCapacityBadge }}" hint-placeholder-val="{{ false }}">
-                  <span style="{{ palt.recommendedCapacityBadgeStyle }}">{{ palt.recommendedCapacityBadge }}</span>
-                </sc-if>
-                <span style="{{ palt.designBadgeStyle }}">{{ palt.designLabel }}</span>
+              <div class="a4-savings">
+                <div class="a4-small-label">ESTIMATED MONTHLY SAVINGS</div>
+                <div class="a4-savings-value">₱{{ palt.monthlySavingsDisplay }}<small>/mo</small></div>
+                <div class="a4-savings-foot">₱{{ palt.annualSavingsDisplay }} estimated annual savings</div>
               </div>
             </div>
-            <div style="display:flex;flex-direction:column;gap:3px;font:500 10px Inter,sans-serif;color:#3A4756;margin-bottom:8px">
+            <div class="a4-photo">
+              <img src="https://images.unsplash.com/photo-1745187946672-2c1d8cf26a2b?w=1400&amp;q=80&amp;auto=format&amp;fit=crop" alt="Representative rooftop solar installation" crossorigin="anonymous">
+            </div>
+          </div>
+          <div class="a4-metrics">
+            <div><strong>₱{{ avgBillDisplay }}</strong><span>CURRENT MONTHLY BILL</span></div>
+            <div><strong>{{ palt.monthlyGenerationDisplay }} kWh</strong><span>EST. MONTHLY GENERATION</span></div>
+            <div><strong>{{ palt.offsetDisplay }}%</strong><span>EST. ELECTRICITY OFFSET</span></div>
+            <div><strong>{{ palt.paybackDisplay }} yrs</strong><span>EST. PAYBACK</span></div>
+          </div>
+          <div class="a4-finance-row">
+            <div class="a4-system">
+              <div class="a4-section-heading">SYSTEM OVERVIEW</div>
               <div>Panels · {{ palt.panelLine }}</div>
-              <sc-for list="{{ palt.inverterLines }}" as="pil" hint-placeholder-count="1"><div>Inverter · {{ pil }}</div></sc-for>
-              <sc-for list="{{ palt.batteryLines }}" as="pbl" hint-placeholder-count="1"><div>Battery · {{ pbl }}</div></sc-for>
-              <div>{{ palt.acWireLine }}</div>
-              <div>{{ palt.dcWireLine }}</div>
-              <div>{{ palt.criticalLoadLine }}</div>
+              <sc-for list="{{ palt.inverterLines }}" as="inv" hint-placeholder-count="1"><div>Inverter · {{ inv }}</div></sc-for>
+              <sc-for list="{{ palt.batteryLines }}" as="bat" hint-placeholder-count="1"><div>Battery · {{ bat }}</div></sc-for>
             </div>
-            <!-- Client-facing BOQ summary. The complete frozen line-item BOQ remains in state for
-                 calculations and audit use, but generated proposals show category totals only. -->
-            <div style="font:500 8px/1.45 Inter,sans-serif;color:#667485;margin:2px 0 7px">Read-only category summary. Internal unit costs and detailed line items are not displayed.</div>
-            <div style="border:1px solid #DCE4EA;border-radius:10px;overflow:hidden;margin-bottom:8px">
-              <div style="display:grid;grid-template-columns:44px minmax(0,1fr) 104px;align-items:center;background:#102637;color:#fff;font:700 7px Inter,sans-serif;letter-spacing:.03em">
-                <span style="padding:7px 6px;text-align:center">ITEM</span>
-                <span style="padding:7px 6px">DESCRIPTION</span>
-                <span style="padding:7px 6px;text-align:right;color:#F3C86A">AMOUNT (PHP)</span>
-              </div>
-              <sc-for list="{{ palt.boqSections }}" as="psec" hint-placeholder-count="8">
-                <div style="display:grid;grid-template-columns:44px minmax(0,1fr) 104px;align-items:center;background:#fff;border-bottom:1px solid #E7ECF0">
-                  <span style="padding:8px 6px;text-align:center;font:800 8px Inter,sans-serif;color:#8A6119">{{ psec.code }}</span>
-                  <span style="padding:7px 6px;min-width:0"><b style="display:block;font:800 8px 'Plus Jakarta Sans',sans-serif;color:#102637">{{ psec.title }}</b><small style="display:block;margin-top:2px;font:500 7px/1.35 Inter,sans-serif;color:#71808D">{{ psec.summary }}</small></span>
-                  <span style="padding:8px 6px;text-align:right;font:800 9px Inter,sans-serif;color:#102637">{{ psec.subtotalDisplay }}</span>
+            <div class="a4-price">
+              <div class="a4-small-label">ESTIMATED PROJECT INVESTMENT</div>
+              <div class="a4-price-value">₱{{ palt.investmentDisplay }}</div>
+              <div class="a4-price-foot">Savings ₱{{ palt.monthlySavingsDisplay }}/mo · Payback {{ palt.paybackDisplay }} yrs</div>
+            </div>
+          </div>
+          <div class="a4-boq-title">
+            <strong>PROJECT INVESTMENT SUMMARY</strong>
+            <span>Category summary · detailed BOQ is in System Configuration</span>
+          </div>
+          <div class="a4-boq">
+            <div class="a4-boq-head"><span>#</span><span>WORK CATEGORY</span><span>AMOUNT (PHP)</span></div>
+            <sc-if value="{{ palt.showExcelBoq }}" hint-placeholder-val="{{ true }}">
+              <sc-for list="{{ palt.boqSections }}" as="sec" hint-placeholder-count="8">
+                <div class="a4-boq-row">
+                  <span class="a4-boq-code">{{ sec.code }}</span>
+                  <span><b>{{ sec.title }}</b><small>{{ sec.summary }}</small></span>
+                  <span class="a4-boq-amount">{{ sec.subtotalDisplay }}</span>
                 </div>
               </sc-for>
-              <div style="display:grid;grid-template-columns:minmax(0,1fr) 116px;align-items:center;background:#102637;color:#fff">
-                <span style="padding:9px 8px;font:800 8px 'Plus Jakarta Sans',sans-serif">TOTAL PROJECT INVESTMENT</span>
-                <span style="padding:9px 8px;text-align:right;font:800 10px 'Plus Jakarta Sans',sans-serif;color:#F3C86A">₱{{ palt.finalPriceDisplay }}</span>
-              </div>
-            </div>
-            <div style="border-top:1px solid rgba(22,35,47,0.08);padding-top:8px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-              <div><div style="font:600 8px Inter,sans-serif;color:#667485">INVESTMENT</div><div style="font:800 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ palt.investmentDisplay }}</div></div>
-              <div><div style="font:600 8px Inter,sans-serif;color:#667485">MONTHLY SAVINGS</div><div style="font:800 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">₱{{ palt.monthlySavingsDisplay }}</div></div>
-              <div><div style="font:600 8px Inter,sans-serif;color:#667485">PAYBACK</div><div style="font:800 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">{{ palt.paybackDisplay }} yrs</div></div>
-            </div>
+            </sc-if>
+            <sc-if value="{{ palt.showBoqFallback }}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{ palt.boqSummaryRows }}" as="sec" hint-placeholder-count="8">
+                <div class="a4-boq-row">
+                  <span class="a4-boq-code">•</span>
+                  <span><b>{{ sec.label }}</b></span>
+                  <span class="a4-boq-amount">{{ sec.amountDisplay }}</span>
+                </div>
+              </sc-for>
+            </sc-if>
+            <div class="a4-boq-total"><span>TOTAL PROJECT INVESTMENT</span><strong>₱{{ palt.finalPriceDisplay }}</strong></div>
           </div>
-        </sc-for>
-      </div>
-      <sc-if value="{{ showAlternativeComparison }}" hint-placeholder-val="{{ false }}">
-        <div style="margin-top:12px;overflow-x:auto">
-          <table style="width:100%;border-collapse:collapse;font:500 10px Inter,sans-serif">
-            <thead><tr>
-              <th style="text-align:left;padding:6px 8px;border-bottom:1px solid rgba(22,35,47,0.12);color:#98A3AD;font:600 9px Inter,sans-serif">Comparison</th>
-              <sc-for list="{{ savedAlternativeCards }}" as="hcol" hint-placeholder-count="2">
-                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid rgba(22,35,47,0.12);color:#16232F;font:700 9px Inter,sans-serif">{{ hcol.optionLabel }}</th>
-              </sc-for>
-            </tr></thead>
-            <tbody>
-              <!-- One cell per saved option, so this table has 2 or 3 value columns to match the
-                   header above rather than a hardcoded pair. -->
-              <sc-for list="{{ alternativeComparisonRows }}" as="crow" hint-placeholder-count="5">
-                <tr>
-                  <td style="padding:6px 8px;border-bottom:1px solid rgba(22,35,47,0.06);color:#667485">{{ crow.feature }}</td>
-                  <sc-for list="{{ crow.values }}" as="cval" hint-placeholder-count="2">
-                    <td style="padding:6px 8px;border-bottom:1px solid rgba(22,35,47,0.06);color:#16232F">{{ cval }}</td>
-                  </sc-for>
-                </tr>
-              </sc-for>
-            </tbody>
-          </table>
         </div>
-      </sc-if>
-    </div>
-    </sc-if>
-
-    <!-- BEFORE/AFTER + WARRANTY -->
-    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:20px;margin-top:16px;position:relative;z-index:1">
-      <div>
-        <div style="font:700 11px Inter,sans-serif;color:#16232F;margin-bottom:8px;letter-spacing:.04em">BEFORE VS. AFTER SOLAR</div>
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
-          <span style="width:66px;font:600 10px Inter,sans-serif;color:#667485;flex-shrink:0">BEFORE</span>
-          <div style="flex:1;height:14px;border-radius:7px;background:#F0EDE5;overflow:hidden"><div style="height:100%;width:100%;background:#98A3AD"></div></div>
-          <span style="width:64px;text-align:right;font:700 12px Inter,sans-serif;color:#16232F">₱{{ avgBillDisplay }}</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:10px">
-          <span style="width:66px;font:600 10px Inter,sans-serif;color:#2E7D5B;flex-shrink:0">AFTER</span>
-          <div style="flex:1;height:14px;border-radius:7px;background:#F0EDE5;overflow:hidden"><div style="height:100%;width:{{ afterBillWidthPct }}%;background:linear-gradient(90deg,#3B9C74,#2E7D5B)"></div></div>
-          <span style="width:64px;text-align:right;font:700 12px Inter,sans-serif;color:#16232F">₱{{ afterBillDisplay }}</span>
-        </div>
-      </div>
-      <div>
-        <div style="font:700 11px Inter,sans-serif;color:#16232F;margin-bottom:8px;letter-spacing:.04em">WARRANTY</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font:500 10px Inter,sans-serif;color:#667485">
-          <div><b style="color:#16232F">Panels</b> · 12/30 yrs</div>
-          <div><b style="color:#16232F">Inverter</b> · 10 yrs</div>
-          <div><b style="color:#16232F">Battery</b> · 10 yrs</div>
-          <div><b style="color:#16232F">Install</b> · Workmanship</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- No contact details are published until the business verifies them. -->
-    <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(22,35,47,0.08);position:relative;z-index:1">
-      <div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#16232F">Your next step</div>
-      <p style="font:500 10px/1.5 Inter,sans-serif;color:#667485;margin:4px 0 0">Keep a copy of this estimate for your site assessment and final quotation review. Equipment, installation scope and warranty terms require confirmation before approval.</p>
-    </div>
-    <p style="margin:12px 0 0;font:400 9px/1.5 Inter,sans-serif;color:#A9A297;position:relative;z-index:1">Estimates based on provided consumption data, configured rates and assumptions. Actual production and savings may vary with weather, shading, roof orientation and site conditions. Final design subject to technical site assessment.</p>
+        <footer class="a4-footer">
+          <div class="a4-footer-call">Ready to start saving with solar?</div>
+          <div class="a4-footer-action">Arrange a site assessment and final quotation review.</div>
+          <div class="a4-footer-disclaimer">Estimates are based on the supplied energy profile, selected equipment, configured rates and assumptions. Actual generation, savings, installation scope and warranties require confirmation through technical site assessment.</div>
+        </footer>
+      </section>
+    </sc-for>
   </div>
   </sc-if>
 

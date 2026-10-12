@@ -10,19 +10,31 @@
 // fall back to manual address entry.
 (function () {
   var loadPromise = null;
+  var authFailed = false;
+
+  // Google calls this global callback when a browser Maps key is rejected
+  // (e.g. referrer restrictions, disabled billing, or API not enabled).
+  // Script.onload alone is NOT proof of a usable map.
+  var previousAuthFailure = window.gm_authFailure;
+  window.gm_authFailure = function () {
+    authFailed = true;
+    window.dispatchEvent(new Event('stec-maps-auth-failure'));
+    if (typeof previousAuthFailure === 'function') previousAuthFailure();
+  };
 
   function load() {
+    if (authFailed) return Promise.resolve(false);
     if (loadPromise) return loadPromise;
     var key = window.STEC_GOOGLE_MAPS_API_KEY;
     if (!key) { loadPromise = Promise.resolve(false); return loadPromise; }
     if (window.google && window.google.maps && window.google.maps.places) {
-      loadPromise = Promise.resolve(true);
+      loadPromise = Promise.resolve(!authFailed);
       return loadPromise;
     }
     loadPromise = new Promise(function (resolve) {
       var existing = document.getElementById('stec-google-maps-sdk');
       if (existing) {
-        existing.addEventListener('load', function () { resolve(!!(window.google && window.google.maps)); });
+        existing.addEventListener('load', function () { resolve(!authFailed && !!(window.google && window.google.maps)); });
         existing.addEventListener('error', function () { resolve(false); });
         return;
       }
@@ -41,6 +53,7 @@
   window.STECMaps = {
     load: load,
     isConfigured: function () { return !!window.STEC_GOOGLE_MAPS_API_KEY; },
+    hasAuthFailed: function () { return authFailed; },
   };
 })();
 

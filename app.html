@@ -236,11 +236,23 @@
     .option-review-grid{grid-template-columns:1fr!important}
   }
   /* Sol is a full-colour, transparent half-body portrait — never a robot button or coloured circle. */
-  .assistant-fab-wrap{width:64px;height:80px;display:flex;align-items:flex-end;justify-content:flex-end;pointer-events:none}
-  .assistant-fab{width:64px!important;height:80px!important;pointer-events:auto;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer;display:block!important;overflow:visible}
+  .assistant-fab-wrap{width:128px;height:160px;display:flex;align-items:flex-end;justify-content:flex-end;pointer-events:none;isolation:isolate}
+  .assistant-fab{width:128px!important;height:160px!important;touch-action:none;pointer-events:auto;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer;display:block!important;overflow:visible}
   .assistant-fab:hover{transform:translateY(-3px) scale(1.015);box-shadow:none!important}
   .assistant-fab img{width:100%;height:100%;object-fit:contain;object-position:bottom center;display:block;filter:drop-shadow(0 12px 10px rgba(22,35,47,.16))}
-  .assistant-fab svg,.sol-welcome{display:none!important}
+  .assistant-fab svg{display:none!important}
+  .sol-welcome{display:flex!important;flex-direction:column;align-items:flex-start;gap:5px;position:absolute;right:calc(100% - 8px);bottom:51px;box-sizing:border-box;width:270px;max-width:calc(100vw - 156px);padding:15px 18px;border:1px solid rgba(227,167,59,.5)!important;border-radius:17px 17px 5px 17px;background:#fff!important;color:#16232F;text-align:left;white-space:normal;pointer-events:auto;touch-action:none;cursor:grab;box-shadow:0 14px 36px rgba(22,35,47,.20);z-index:2;animation:solIntroPop .45s both}
+  .sol-welcome strong{font:800 14px/1.3 'Plus Jakarta Sans',Inter,sans-serif;color:#16232F}
+  .sol-welcome span{font:500 11px/1.5 Inter,sans-serif;color:#536574}
+  .sol-welcome em{font:800 10px Inter,sans-serif;color:#9D6C1E;font-style:normal;margin-top:4px}
+  .sol-welcome:hover,.sol-welcome:focus-visible{border-color:#D7A038!important;box-shadow:0 17px 42px rgba(22,35,47,.25)}
+  .sol-dock-left .sol-welcome{right:auto;left:calc(100% - 8px);border-radius:17px 17px 17px 5px}
+  .sol-dock-top .sol-welcome{bottom:auto;top:18px}
+  .assistant-fab-wrap.sol-is-dragging .sol-welcome{animation:none!important;cursor:grabbing}
+  @keyframes solIntroPop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .assistant-panel-header{cursor:grab;touch-action:none}
+  #assistant-panel.sol-is-dragging .assistant-panel-header{cursor:grabbing}
+  .assistant-close{cursor:pointer;touch-action:manipulation}
   /* Premium Sol conversation panel. The same human portrait used by the launcher anchors the
      open state, so the assistant keeps one clear identity instead of switching to a robot icon. */
   #assistant-panel{width:456px!important;height:min(700px,calc(100vh - 40px))!important;right:20px!important;bottom:20px!important;border-radius:26px!important;background:#F8F7F3!important;border:1px solid rgba(255,255,255,.72)!important;box-shadow:0 30px 80px rgba(11,27,43,.24),0 8px 28px rgba(11,27,43,.12)!important}
@@ -286,9 +298,12 @@
   @keyframes solFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   @keyframes solBubble{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
   @media (max-width:640px){
-    .assistant-fab-wrap{width:64px;height:80px;right:12px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;left:auto!important;top:auto!important;animation:none;transform:none}
-    .assistant-fab{width:64px!important;height:80px!important}
-    #assistant-panel{right:0!important;left:0!important;bottom:0!important;width:100%!important;max-width:100%!important;height:90vh!important;height:90dvh!important;max-height:90vh!important;max-height:90dvh!important;border-radius:24px 24px 0 0!important}
+    .assistant-fab-wrap{width:102px;height:130px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));left:auto;top:auto;animation:none;transform:none}
+    .assistant-fab{width:102px!important;height:130px!important}
+    .sol-welcome{width:220px;max-width:calc(100vw - 122px);padding:12px 14px;bottom:39px}
+    .sol-welcome strong{font-size:13px}
+    .sol-welcome span{font-size:10.5px}
+    #assistant-panel{right:12px!important;left:auto!important;bottom:12px!important;width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;height:min(670px,calc(100dvh - 24px))!important;max-height:calc(100dvh - 24px)!important;border-radius:22px!important}
     .assistant-panel-header{min-height:74px;padding:13px 15px!important}
     .assistant-avatar{width:50px;height:50px;flex-basis:50px;border-radius:16px}
     .assistant-title{font-size:15px}.assistant-conversation{padding:18px 16px!important}.assistant-composer{padding:11px 11px max(12px,env(safe-area-inset-bottom))!important}
@@ -2779,7 +2794,11 @@
        + Gemini, project-context-only, cannot modify pricing/formulas/products. -->
   <sc-if value="{{ assistantClosed }}" hint-placeholder-val="{{ true }}">
   <div data-noprint class="assistant-fab-wrap" style="position:fixed;right:24px;bottom:24px;z-index:56">
-    <div class="sol-welcome" style="position:absolute;right:8px;bottom:72px;background:#fff;color:#16232F;font:800 12px 'Plus Jakarta Sans',sans-serif;padding:9px 13px;border-radius:12px 12px 3px 12px;white-space:nowrap;box-shadow:0 8px 20px rgba(22,35,47,.2);border:1px solid rgba(227,167,59,.45)">Hi, I’m Sol!</div>
+    <button type="button" class="sol-welcome" onClick="{{ toggleAssistant }}" aria-label="Meet Sol, your AI Solar Engineer Assistant. Open chat.">
+      <strong>Hi! I'm Sol, your solar engineer.</strong>
+      <span>I'm here to help you explore solar options and answer questions about your proposal.</span>
+      <em>Chat with me →</em>
+    </button>
     <button onClick="{{ toggleAssistant }}" aria-label="Open Sol, your AI solar engineer" class="assistant-fab" style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#F7D982,#E3A73B);border:2px solid #fff;box-shadow:0 10px 28px rgba(185,130,42,0.4);cursor:pointer;display:flex;align-items:center;justify-content:center">
       <img src="assets/sol-engineer-halfbody.png" alt="Sol, the Solar Solutions AI engineer wearing a white hard hat" />
       <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
@@ -9867,120 +9886,125 @@ class Component extends DCLogic {
 </script>
 <script>
 (function () {
-  const STORAGE_KEY = 'sol-assistant-position-v1';
+  'use strict';
+  const STORAGE_PREFIX = 'sol-assistant-position-v2-';
   let drag = null;
   let suppressClickUntil = 0;
+  const avatar = () => document.querySelector('.assistant-fab-wrap');
+  const chat = () => document.getElementById('assistant-panel');
+  const isAvatar = el => el && el.classList.contains('assistant-fab-wrap');
+  const keyFor = el => STORAGE_PREFIX + (isAvatar(el) ? 'avatar' : 'chat');
 
-  function getWidget() {
-    return document.querySelector('.assistant-fab-wrap');
-  }
-
-  function clampPosition(el, left, top) {
-    const margin = 8;
-    const rect = el.getBoundingClientRect();
+  function clamp(el, x, y) {
+    const w = el.offsetWidth || el.getBoundingClientRect().width;
+    const h = el.offsetHeight || el.getBoundingClientRect().height;
     return {
-      left: Math.max(margin, Math.min(left, window.innerWidth - rect.width - margin)),
-      top: Math.max(margin, Math.min(top, window.innerHeight - rect.height - margin))
+      left: Math.max(8, Math.min(x, Math.max(8, window.innerWidth - w - 8))),
+      top: Math.max(8, Math.min(y, Math.max(8, window.innerHeight - h - 8)))
     };
   }
-
-  function applyPosition(el, left, top, save) {
-    const p = clampPosition(el, left, top);
-    el.style.left = p.left + 'px';
-    el.style.top = p.top + 'px';
-    el.style.right = 'auto';
-    el.style.bottom = 'auto';
+  function updateBubble(el) {
+    if (!isAvatar(el)) return;
+    const rect = el.getBoundingClientRect();
+    const bubble = el.querySelector('.sol-welcome');
+    const bubbleWidth = bubble ? bubble.offsetWidth : 270;
+    el.classList.toggle('sol-dock-left', rect.left < bubbleWidth + 16);
+    el.classList.toggle('sol-dock-top', rect.top < 110);
+  }
+  function place(el, x, y, save) {
+    const p = clamp(el, x, y);
+    // Inline-important positions override mobile dock CSS only while dragging.
+    el.style.setProperty('left', p.left + 'px', 'important');
+    el.style.setProperty('top', p.top + 'px', 'important');
+    el.style.setProperty('right', 'auto', 'important');
+    el.style.setProperty('bottom', 'auto', 'important');
+    updateBubble(el);
     if (save) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (_) {}
+      try { localStorage.setItem(keyFor(el), JSON.stringify(p)); } catch (_) {}
     }
   }
-
-  function restorePosition(el) {
+  function savedPosition(el) {
+    if (!el) return null;
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
-        applyPosition(el, saved.left, saved.top, false);
+      let p = JSON.parse(localStorage.getItem(keyFor(el)) || 'null');
+      if ((!p || !Number.isFinite(p.left) || !Number.isFinite(p.top)) && isAvatar(el)) {
+        p = JSON.parse(localStorage.getItem('sol-assistant-position-v1') || 'null');
       }
-    } catch (_) {}
+      return p && Number.isFinite(p.left) && Number.isFinite(p.top) ? p : null;
+    } catch (_) { return null; }
   }
-
+  function init(el) {
+    if (!el || el.dataset.solPositionReady === 'true') return;
+    el.dataset.solPositionReady = 'true';
+    const existing = savedPosition(el);
+    if (existing) { place(el, existing.left, existing.top, false); return; }
+    if (isAvatar(el)) {
+      place(el, window.innerWidth - el.offsetWidth - 20,
+        window.innerHeight - el.offsetHeight - 20, false);
+    } else {
+      const a = avatar();
+      const p = savedPosition(a);
+      const w = el.offsetWidth, h = el.offsetHeight;
+      const x = p && p.left < window.innerWidth/2 ? p.left : window.innerWidth - w - 20;
+      const y = p ? p.top - h + 65 : window.innerHeight - h - 20;
+      place(el, x, y, false);
+    }
+  }
+  function sync() { init(avatar()); init(chat()); }
   document.addEventListener('pointerdown', function (e) {
-    const el = e.target.closest && e.target.closest('.assistant-fab-wrap');
-    if (!el || e.button > 0) return;
-    const rect = el.getBoundingClientRect();
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const handle = e.target.closest && e.target.closest('.assistant-fab, .sol-welcome, .assistant-panel-header');
+    if (!handle) return;
+    if (handle.classList.contains('assistant-panel-header') &&
+        e.target.closest('button,a,input,textarea,select')) return;
+    const el = handle.closest('.assistant-fab-wrap') || handle.closest('#assistant-panel');
+    if (!el) return;
+    init(el);
+    const box = el.getBoundingClientRect();
     drag = {
-      el,
-      pointerId: e.pointerId,
-      offsetX: e.clientX - rect.left,
-      offsetY: e.clientY - rect.top,
-      startX: e.clientX,
-      startY: e.clientY,
-      moved: false
+      el, pointerId:e.pointerId, startX:e.clientX, startY:e.clientY,
+      offsetX:e.clientX-box.left, offsetY:e.clientY-box.top, moved:false
     };
-    el.style.touchAction = 'none';
-    el.style.userSelect = 'none';
   }, true);
-
-  document.addEventListener('pointermove', function (e) {
-    if (!drag || e.pointerId !== drag.pointerId) return;
-    if (!drag.moved && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 5) {
-      drag.moved = true;
-      // Capture only an actual drag; capturing pointerdown retargets ordinary clicks
-      // to the wrapper and prevents the nested assistant button from opening.
-      if (drag.el.setPointerCapture) {
-        try { drag.el.setPointerCapture(e.pointerId); } catch (_) {}
-      }
+  document.addEventListener('pointermove', function(e) {
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    if (!drag.moved && Math.hypot(e.clientX-drag.startX, e.clientY-drag.startY) > 7) {
+      drag.moved=true;
+      drag.el.classList.add('sol-is-dragging');
     }
     if (!drag.moved) return;
     e.preventDefault();
-    applyPosition(drag.el, e.clientX - drag.offsetX, e.clientY - drag.offsetY, false);
-  }, { capture: true, passive: false });
-
-  function finishDrag(e) {
+    place(drag.el, e.clientX-drag.offsetX, e.clientY-drag.offsetY, false);
+  }, { capture:true, passive:false });
+  function finish(e) {
     if (!drag || (e.pointerId != null && e.pointerId !== drag.pointerId)) return;
     if (drag.moved) {
-      applyPosition(drag.el, drag.el.getBoundingClientRect().left, drag.el.getBoundingClientRect().top, true);
-      suppressClickUntil = Date.now() + 350;
+      const rect=drag.el.getBoundingClientRect();
+      place(drag.el, rect.left, rect.top, true);
+      suppressClickUntil=Date.now()+400;
     }
-    drag.el.style.userSelect = '';
-    drag = null;
+    drag.el.classList.remove('sol-is-dragging');
+    drag=null;
   }
-
-  document.addEventListener('pointerup', finishDrag, true);
-  document.addEventListener('pointercancel', finishDrag, true);
-
-  document.addEventListener('click', function (e) {
-    if (Date.now() < suppressClickUntil && e.target.closest && e.target.closest('.assistant-fab-wrap')) {
+  document.addEventListener('pointerup', finish, true);
+  document.addEventListener('pointercancel', finish, true);
+  document.addEventListener('click', function(e) {
+    if(Date.now()<suppressClickUntil && e.target.closest &&
+       e.target.closest('.assistant-fab, .sol-welcome, .assistant-panel-header')) {
       e.preventDefault();
       e.stopImmediatePropagation();
     }
   }, true);
-
-  const observer = new MutationObserver(function () {
-    const el = getWidget();
-    if (el && !el.dataset.solDraggableReady) {
-      el.dataset.solDraggableReady = 'true';
-      el.style.cursor = 'grab';
-      el.style.touchAction = 'none';
-      restorePosition(el);
+  const observer=new MutationObserver(sync);
+  observer.observe(document.documentElement, {childList:true, subtree:true});
+  addEventListener('resize', function() {
+    for (const el of [avatar(), chat()]) {
+      if (!el) continue;
+      const rect=el.getBoundingClientRect();
+      place(el, rect.left, rect.top, true);
     }
   });
-  observer.observe(document.documentElement, { childList: true, subtree: true });
-
-  window.addEventListener('resize', function () {
-    const el = getWidget();
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    applyPosition(el, rect.left, rect.top, true);
-  });
-
-  const initial = getWidget();
-  if (initial) {
-    initial.dataset.solDraggableReady = 'true';
-    initial.style.cursor = 'grab';
-    initial.style.touchAction = 'none';
-    restorePosition(initial);
-  }
+  sync();
 })();
 </script>
 </body>

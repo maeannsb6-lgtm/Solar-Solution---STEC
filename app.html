@@ -3531,6 +3531,7 @@ class Component extends DCLogic {
     this._mapsUnmounted = true;
     if (this._mapsAuthFailureHandler) window.removeEventListener('stec-maps-auth-failure', this._mapsAuthFailureHandler);
     if (this._fallbackMap) this._fallbackMap.remove();
+    if (this._manualLocationObserver) this._manualLocationObserver.disconnect();
     clearInterval(this._boqTimer);
     if (this._sheetFocusHandler) window.removeEventListener('focus', this._sheetFocusHandler);
     if (this.handleResize) window.removeEventListener('resize', this.handleResize);
@@ -3545,7 +3546,10 @@ class Component extends DCLogic {
     // (same pattern as the two calls above) so it catches both "SDK finished loading" and
     // "user navigated to the client step" without needing a dedicated effect system.
     if (this.state.mapsAvailable && this.state.activeStep === 'client') this.mountLocationMap();
-    if (this.state.fallbackMapAvailable && this.state.activeStep === 'client') this.mountFallbackLocationMap();
+    if (this.state.fallbackMapAvailable && this.state.activeStep === 'client') {
+      this.mountFallbackLocationMap();
+      this.restoreManualLocationInput();
+    }
     const location = this.state.customer;
     if (this.state.activeStep === 'client' && typeof location.locationLat === 'number' && typeof location.locationLng === 'number'
       && (location.locationLat !== prevState.customer.locationLat || location.locationLng !== prevState.customer.locationLng)) {
@@ -3777,6 +3781,23 @@ class Component extends DCLogic {
     this._fallbackLoadPromise.then(ok => {
       if (!this._mapsUnmounted) this.setState({ fallbackMapAvailable: ok, mapsLoading: false });
     });
+  };
+  restoreManualLocationInput = () => {
+    const input = document.getElementById('stec-location-search');
+    if (!input) return;
+    if (this._manualLocationInput !== input && typeof MutationObserver !== 'undefined') {
+      if (this._manualLocationObserver) this._manualLocationObserver.disconnect();
+      this._manualLocationInput = input;
+      this._manualLocationObserver = new MutationObserver(() => this.restoreManualLocationInput());
+      this._manualLocationObserver.observe(input, { attributes: true, attributeFilter: ['disabled', 'class', 'placeholder'] });
+    }
+    if (!input.disabled && !input.classList.contains('gm-err-autocomplete')) return;
+    // A rejected Google Places key disables this field and replaces its placeholder.
+    // The alternate map keeps the address as normal editable text.
+    input.disabled = false;
+    input.classList.remove('gm-err-autocomplete', 'pac-target-input');
+    input.style.removeProperty('background-image');
+    if (input.placeholder === 'Oops! Something went wrong.') input.placeholder = 'Quezon City, Philippines';
   };
   // Creates the map/marker/autocomplete exactly once (guarded by this._map) against the
   // #stec-location-map / #stec-location-search DOM nodes rendered by the client-info sc-if

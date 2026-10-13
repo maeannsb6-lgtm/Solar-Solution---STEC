@@ -11,6 +11,16 @@ function locationApp() {
   const events = {};
   const windowEvents = {};
   const mapElement = {};
+  const addressClasses = new Set(['pac-target-input', 'gm-err-autocomplete']);
+  const addressInput = {
+    disabled: true,
+    placeholder: 'Oops! Something went wrong.',
+    classList: {
+      contains: name => addressClasses.has(name),
+      remove: (...names) => names.forEach(name => addressClasses.delete(name)),
+    },
+    style: { removeProperty() {} },
+  };
   const map = {
     setView(center, zoom) { this.center = center; this.zoom = zoom; return this; },
     on(name, handler) { events[name] = handler; return this; },
@@ -33,10 +43,10 @@ function locationApp() {
     }
   }
   const window = { L, addEventListener(name, handler) { windowEvents[name] = handler; } };
-  const document = { getElementById: id => id === 'stec-location-fallback-map' ? mapElement : null };
+  const document = { getElementById: id => id === 'stec-location-fallback-map' ? mapElement : id === 'stec-location-search' ? addressInput : null };
   const context = { DCLogic, L, window, document, console, setTimeout, clearTimeout };
   vm.runInNewContext(code + '\nglobalThis.App = Component;', context);
-  return { app: new context.App({}), map, marker, events, window, windowEvents };
+  return { app: new context.App({}), map, marker, events, window, windowEvents, addressInput };
 }
 
 test('location pin remains draggable and saves coordinates without an authorized Google map', async () => {
@@ -73,7 +83,7 @@ test('saved coordinates position the fallback pin on load', async () => {
 });
 
 test('a Google authorization failure switches to the interactive pin', async () => {
-  const { app, window, windowEvents } = locationApp();
+  const { app, window, windowEvents, addressInput } = locationApp();
   window.STECMaps = { load: async () => true, hasAuthFailed: () => false };
   app.initGoogleMaps();
   await Promise.resolve();
@@ -85,4 +95,8 @@ test('a Google authorization failure switches to the interactive pin', async () 
   assert.equal(app.state.mapsAvailable, false);
   assert.equal(app.state.fallbackMapAvailable, true);
   assert.equal(app.state.mapsLoading, false);
+  app.restoreManualLocationInput();
+  assert.equal(addressInput.disabled, false);
+  assert.equal(addressInput.placeholder, 'Quezon City, Philippines');
+  assert.equal(addressInput.classList.contains('gm-err-autocomplete'), false);
 });

@@ -541,6 +541,13 @@
               <div id="stec-location-map" style="width:100%;height:280px;border-radius:14px;border:1px solid rgba(22,35,47,0.12);box-sizing:border-box"></div>
               <p style="margin:8px 0 0;font:400 11px Inter,sans-serif;color:#98A3AD">Drag the pin to the exact building/roof location — the address above updates automatically.</p>
             </sc-if>
+            <sc-if value="{{ fallbackMapAvailable }}" hint-placeholder-val="{{ false }}">
+              <div id="stec-location-fallback-map" style="width:100%;height:280px;border-radius:14px;border:1px solid rgba(22,35,47,0.12);box-sizing:border-box;overflow:hidden"></div>
+              <p style="margin:8px 0 0;font:400 11px Inter,sans-serif;color:#667485">Tap the map or drag the pin to the exact building/roof. Enter the address above separately.</p>
+            </sc-if>
+            <sc-if value="{{ mapsLoading }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#FAF8F3;border:1px dashed rgba(22,35,47,0.14);border-radius:14px;padding:16px;font:500 12px Inter,sans-serif;color:#667485">Loading the location map…</div>
+            </sc-if>
             <sc-if value="{{ mapsUnavailable }}" hint-placeholder-val="{{ true }}">
               <div style="background:#FAF8F3;border:1px dashed rgba(22,35,47,0.14);border-radius:14px;padding:16px;font:500 12px Inter,sans-serif;color:#667485">
                 <sc-if value="{{ mapsAuthError }}" hint-placeholder-val="{{ false }}">Google Maps could not authorize this website. The site administrator should verify the browser API key, billing, enabled APIs, and allowed website domains.</sc-if>
@@ -3486,7 +3493,9 @@ class Component extends DCLogic {
     assistantError: null,
 
     // --- Property/installation location (Client Information section) ---
-    mapsAvailable: false,   // true once the Google Maps SDK has actually loaded
+    mapsAvailable: false,   // Google map is ready
+    fallbackMapAvailable: false,
+    mapsLoading: true,
     mapsAuthError: false,
     geoLocationBusy: false,
     geoLocationError: '',
@@ -3519,7 +3528,9 @@ class Component extends DCLogic {
     this.initGoogleMaps();
   }
   componentWillUnmount() {
+    this._mapsUnmounted = true;
     if (this._mapsAuthFailureHandler) window.removeEventListener('stec-maps-auth-failure', this._mapsAuthFailureHandler);
+    if (this._fallbackMap) this._fallbackMap.remove();
     clearInterval(this._boqTimer);
     if (this._sheetFocusHandler) window.removeEventListener('focus', this._sheetFocusHandler);
     if (this.handleResize) window.removeEventListener('resize', this.handleResize);
@@ -3527,13 +3538,21 @@ class Component extends DCLogic {
     if (this._previewKeyHandler) document.removeEventListener('keydown', this._previewKeyHandler);
     if (this._previewModalOpen) document.body.style.overflow = this._previewBodyOverflow || '';
   }
-  componentDidUpdate() {
+  componentDidUpdate(prevProps, prevState) {
     this.persistSession();
     this.debouncedCloudAutosave();
     // Idempotent — mountLocationMap() no-ops once this._map exists. Runs on every update
     // (same pattern as the two calls above) so it catches both "SDK finished loading" and
     // "user navigated to the client step" without needing a dedicated effect system.
     if (this.state.mapsAvailable && this.state.activeStep === 'client') this.mountLocationMap();
+    if (this.state.fallbackMapAvailable && this.state.activeStep === 'client') this.mountFallbackLocationMap();
+    const location = this.state.customer;
+    if (this.state.activeStep === 'client' && typeof location.locationLat === 'number' && typeof location.locationLng === 'number'
+      && (location.locationLat !== prevState.customer.locationLat || location.locationLng !== prevState.customer.locationLng)) {
+      const lat = location.locationLat, lng = location.locationLng;
+      if (this._map && this._marker) { this._map.setCenter({ lat, lng }); this._map.setZoom(18); this._marker.setPosition({ lat, lng }); }
+      if (this._fallbackMap && this._fallbackMarker) { this._fallbackMap.setView([lat, lng], 18); this._fallbackMarker.setLatLng([lat, lng]); }
+    }
     // Change 3 — idempotent per proposalId, same "runs every update, no-ops once done" shape as
     // mountLocationMap() above. Fires only once the preview DOM (#proposal-page/#comparison-page)
     // actually exists, since componentDidUpdate runs after the view change has already committed.
@@ -3712,21 +3731,51 @@ class Component extends DCLogic {
   // ---------------------------------------------------------------------
   // Property / installation location (Client Information)
   // ---------------------------------------------------------------------
-  // Best-effort SDK load — resolves to false (never throws/rejects) on a missing key or any
-  // failure, per google-maps-loader.js. Client Information must keep working either way, so
-  // this only ever flips mapsAvailable on success; it never blocks anything on failure.
+  // Use Google Maps when authorized. A rejected/missing browser key still leaves an interactive
+  // pin available through the OpenStreetMap fallback; neither provider blocks the wizard.
   initGoogleMaps = () => {
-    if (!window.STECMaps) return;
+    this._mapsUnmounted = false;
+    if (!window.STECMaps) { this.loadFallbackMap(); return; }
     this._mapsAuthFailureHandler = () => {
       this._map = null;
       this._marker = null;
       this._geocoder = null;
       this._autocomplete = null;
-      this.setState({ mapsAvailable: false, mapsAuthError: true });
+      this.setState({ mapsAvailable: false, mapsAuthError: true, mapsLoading: true });
+      this.loadFallbackMap();
     };
     window.addEventListener('stec-maps-auth-failure', this._mapsAuthFailureHandler);
     window.STECMaps.load().then(ok => {
-      if (ok && !window.STECMaps.hasAuthFailed()) this.setState({ mapsAvailable: true, mapsAuthError: false });
+      if (this._mapsUnmounted) return;
+      const authFailed = typeof window.STECMaps.hasAuthFailed === 'function' && window.STECMaps.hasAuthFailed();
+      if (ok && !authFailed) this.setState({ mapsAvailable: true, mapsAuthError: false, mapsLoading: false });
+      else this.loadFallbackMap();
+    });
+  };
+  loadFallbackMap = () => {
+    if (!this._fallbackLoadPromise) {
+      this._fallbackLoadPromise = new Promise(resolve => {
+        if (window.L) { resolve(true); return; }
+        if (!document.getElementById('stec-leaflet-css')) {
+          const css = document.createElement('link');
+          css.id = 'stec-leaflet-css';
+          css.rel = 'stylesheet';
+          css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+          css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+          css.crossOrigin = 'anonymous';
+          document.head.appendChild(css);
+        }
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+        script.crossOrigin = 'anonymous';
+        script.onload = () => resolve(!!window.L);
+        script.onerror = () => resolve(false);
+        document.head.appendChild(script);
+      });
+    }
+    this._fallbackLoadPromise.then(ok => {
+      if (!this._mapsUnmounted) this.setState({ fallbackMapAvailable: ok, mapsLoading: false });
     });
   };
   // Creates the map/marker/autocomplete exactly once (guarded by this._map) against the
@@ -3764,9 +3813,11 @@ class Component extends DCLogic {
     }
   };
   mountLocationMap = () => {
-    if (this._map || !window.google || !window.google.maps) return;
+    if (!window.google || !window.google.maps) return;
     const mapEl = document.getElementById('stec-location-map');
     if (!mapEl) return;
+    if (this._map && this._mapEl === mapEl) return;
+    this._mapEl = mapEl;
     const c = this.state.customer;
     const hasCoords = typeof c.locationLat === 'number' && typeof c.locationLng === 'number';
     const center = hasCoords ? { lat: c.locationLat, lng: c.locationLng } : { lat: 14.5995, lng: 120.9842 }; // Metro Manila default when nothing saved yet
@@ -3786,6 +3837,30 @@ class Component extends DCLogic {
         this.applySelectedPlace(place);
       });
     }
+  };
+  mountFallbackLocationMap = () => {
+    if (!window.L) return;
+    const mapEl = document.getElementById('stec-location-fallback-map');
+    if (!mapEl || (this._fallbackMap && this._fallbackMapEl === mapEl)) return;
+    if (this._fallbackMap) this._fallbackMap.remove();
+    this._fallbackMapEl = mapEl;
+    const c = this.state.customer;
+    const hasCoords = typeof c.locationLat === 'number' && typeof c.locationLng === 'number';
+    const center = hasCoords ? [c.locationLat, c.locationLng] : [14.5995, 120.9842];
+    this._fallbackMap = L.map(mapEl, { scrollWheelZoom: false }).setView(center, hasCoords ? 18 : 11);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(this._fallbackMap);
+    this._fallbackMarker = L.marker(center, { draggable: true }).addTo(this._fallbackMap);
+    this._fallbackMarker.on('dragend', () => {
+      const pos = this._fallbackMarker.getLatLng();
+      this.handleMarkerMoved(pos.lat, pos.lng);
+    });
+    this._fallbackMap.on('click', e => {
+      this._fallbackMarker.setLatLng(e.latlng);
+      this.handleMarkerMoved(e.latlng.lat, e.latlng.lng);
+    });
   };
   applySelectedPlace = (place) => {
     const lat = place.geometry.location.lat();
@@ -3814,6 +3889,7 @@ class Component extends DCLogic {
         const lat = pos.coords.latitude, lng = pos.coords.longitude;
         this.setState({ geoLocationBusy: false });
         if (this._map && this._marker) { this._map.setCenter({ lat, lng }); this._map.setZoom(18); this._marker.setPosition({ lat, lng }); }
+        if (this._fallbackMap && this._fallbackMarker) { this._fallbackMap.setView([lat, lng], 18); this._fallbackMarker.setLatLng([lat, lng]); }
         this.handleMarkerMoved(lat, lng);
       },
       (err) => {
@@ -8524,7 +8600,9 @@ class Component extends DCLogic {
 
       // --- Property / installation location ---
       mapsAvailable: s.mapsAvailable,
-      mapsUnavailable: !s.mapsAvailable,
+      fallbackMapAvailable: s.fallbackMapAvailable,
+      mapsLoading: s.mapsLoading,
+      mapsUnavailable: !s.mapsAvailable && !s.fallbackMapAvailable && !s.mapsLoading,
       mapsAuthError: !!s.mapsAuthError,
       mapsNoAuthError: !s.mapsAuthError,
       geoLocationError: s.geoLocationError,

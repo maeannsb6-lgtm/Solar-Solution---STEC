@@ -5982,6 +5982,11 @@ function Dd(i) {
         emissive: 16763280,
         emissiveIntensity: 0
       }),
+      electricalRoom: e({
+        color: 0x71838f,
+        roughness: .88,
+        metalness: 0
+      }),
       doorLeaf: e({
         color: 5979432,
         roughness: .5
@@ -6861,7 +6866,7 @@ var Be = (() => {
     }
   })(),
   ge = {
-    wallX: wt.xHalf,
+    wallX: wt.xHalf - .52,
     meter: {
       z: 3.25,
       y: 1.6,
@@ -6876,13 +6881,6 @@ var Be = (() => {
       h: .6,
       d: .12
     },
-    isolator: {
-      z: 1.45,
-      y: 2.3,
-      w: .2,
-      h: .3,
-      d: .16
-    },
     inverter: {
       z: .7,
       y: 1.75,
@@ -6892,17 +6890,10 @@ var Be = (() => {
     },
     battery: {
       z: -.35,
-      y: .06,
+      y: .52,
       w: .6,
       h: 1.2,
       d: .25
-    },
-    gateway: {
-      z: -.35,
-      y: 1.9,
-      w: .18,
-      h: .14,
-      d: .05
     },
     backup: {
       z: -1.35,
@@ -6911,26 +6902,19 @@ var Be = (() => {
       h: .5,
       d: .11
     },
-    ev: {
-      z: -2.8,
-      y: 1.2,
-      w: .3,
-      h: .45,
-      d: .13
-    },
     trunkY: 2.75,
-    trunkZ: [-2.9, 2.45],
+    trunkZ: [-1.43, 2.45],
     trunkD: .07,
     trunkH: .1,
     dcX: wt.xHalf + .12,
-    acX: wt.xHalf + .035,
+    acX: wt.xHalf - .49,
     jbox: {
       x: 5.75,
       lift: .08
     },
     weatherheadY: 5
   };
-ge.jbox.s = (ge.isolator.z - ge.jbox.lift * kt.sin) / kt.cos;
+ge.jbox.s = (ge.inverter.z + .15 - ge.jbox.lift * kt.sin) / kt.cos;
 var pt = {
   lot: {
     x0: -14,
@@ -7090,9 +7074,22 @@ function zd(i) {
     ];
   for (let y of [-1, 1]) {
     let R = y < 0 ? Od : [],
-      I = ps(f, jn, l(R).map(F => F.map(([L, z]) => [L, z])));
+      // A framed cutaway exposes the recessed electrical room on the east facade.
+      // The equipment remains inside the wall line, while its status stays legible
+      // from the exterior equipment camera and during the walk-through.
+      H = y > 0 ? [Gl(-1.85, .52, 3.6, 3.15)] : [],
+      I = ps(f, jn, [...l(R).map(F => F.map(([L, z]) => [L, z])), ...H]);
     I.rotateY(-Math.PI / 2), I.translate(y > 0 ? Ue.xHalf : -Ue.xHalf + jn, 0, 0), e.add(je(Zn(I, 1.9), i.render))
   }
+  // Display case: matte back wall, recessed sill and a restrained architectural frame.
+  // Leaving the front open preserves visibility at every orbit angle.
+  let roomMid = (-1.85 + 3.6) / 2,
+    roomWidth = 3.6 + 1.85,
+    roomHeight = 3.15 - .52;
+  e.add(Re(.045, roomHeight, roomWidth, i.electricalRoom, ge.wallX - .035, .52 + roomHeight / 2, roomMid));
+  e.add(Re(.72, .055, roomWidth + .08, i.slab, Ue.xHalf - .36, .52, roomMid));
+  for (let z of [-1.85, 3.6]) e.add(Re(.065, roomHeight + .08, .055, i.windowFrame, Ue.xHalf + .015, .52 + roomHeight / 2, z));
+  for (let height of [.52, 3.15]) e.add(Re(.065, .055, roomWidth + .08, i.windowFrame, Ue.xHalf + .015, height, roomMid));
   e.add(Re(2 * Ue.xHalf - 2 * jn - .01, .25, 2 * Ue.zHalf - 2 * jn - .01, i.slab, 0, Ue.upperFFL - .125, 0));
   let g = Ue.upperFFL - .1,
     x = .2,
@@ -7557,28 +7554,18 @@ function Gd(i) {
     let ce = Je.getPointAt(G);
     t.add(je(vt(.035, ze - .007, .035, ce.x, (ze - .007) / 2, ce.z), i.rubber))
   }
-  let q = ge.isolator.z,
+  let q = ge.inverter.z + .15,
     J = ge.dcX,
     pe = kt.under(q),
     Le = Gv(V.x + .15, V.s, V.lift),
     Ee = kt.xHalf + .15,
-    Fe = ge.isolator.y + ge.isolator.h / 2,
-    nt = rn([Le, new D(Ee, Le.y, Le.z), new D(Ee, pe - .2, Le.z), new D(J, pe - .2, q), new D(J, Fe, q)], .1);
+    Fe = ge.inverter.y + ge.inverter.h / 2,
+    nt = rn([Le, new D(Ee, Le.y, Le.z), new D(Ee, pe - .2, Le.z), new D(J, pe - .2, q), new D(J, Fe + .2, q), new D(ge.wallX + .1, Fe, q)], .1);
   e.add(on(nt, .025, i.conduit, 12, 12));
   for (let G of [6, 6.3]) t.add(je(vt(.05, V.lift - .025, .06, G, (V.lift - .025) / 2, V.s), i.steel));
   let ne = [];
   for (let G = Fe + .45; G < pe - .45; G += 1) ne.push(G);
-  ne.forEach(G => e.add(je(vt(.15, .025, .07, ge.wallX + .075, G, q), i.steel)));
-  let le = ge.inverter,
-    he = le.y + le.h / 2,
-    ue = ge.isolator.y - ge.isolator.h / 2,
-    re = rn([
-      [J, ue, q],
-      [J, he + .035, q],
-      [J, he + .035, le.z + .15],
-      [J, he, le.z + .15]
-    ], .03);
-  e.add(on(re, .02, i.conduit, 30, 10));
+  ne.forEach(G => e.add(je(vt(.15, .025, .07, wt.xHalf + .075, G, q), i.steel)));
   let Ie = new St;
   Ie.name = "design-overlay", Ie.visible = !1, t.add(Ie);
   let Ce = (G, ce, we, me, U, fe) => {
@@ -7644,7 +7631,7 @@ function Gd(i) {
   let He = [(G => {
       let ce = G.getSpacedPoints(60).map(we => we.clone().applyQuaternion(Vd).add(t.position));
       return new ii(ce)
-    })(Je), nt, re],
+    })(Je), nt],
     _e = e.children.filter(G => G.isMesh);
   return {
     group: e,
@@ -7987,11 +7974,11 @@ function Yd(i) {
         [pt.pole.x, 120]
       ]) e.add(on(Wd(new D(V, S + .12, pt.pole.z + N), new D(K, S + .12, pt.pole.z + N), .5), .008, i.cable, 2, 5));
   let w = ge.meter,
-    A = new D(ge.wallX + .26, ge.weatherheadY + .2, w.z),
+    A = new D(wt.xHalf + .26, ge.weatherheadY + .2, w.z),
     C = new D(pt.pole.x - .78, pt.pole.h - 2.05, pt.pole.z - .05),
     v = Wd(C, A, .32);
-  e.add(on(v, .011, i.cable, 6, 6)), e.add(Re(.26, .04, .05, i.steel, ge.wallX + .13, A.y, w.z)), e.add(je(new Ot(.035, .035, .06, 12).translate(A.x, A.y + .02, A.z), i.insulator));
-  let E = ge.wallX + w.d / 2,
+  e.add(on(v, .011, i.cable, 6, 6)), e.add(Re(.26, .04, .05, i.steel, wt.xHalf + .13, A.y, w.z)), e.add(je(new Ot(.035, .035, .06, 12).translate(A.x, A.y + .02, A.z), i.insulator));
+  let E = wt.xHalf + w.d / 2,
     y = ge.weatherheadY,
     R = rn([A, new D(A.x - .02, A.y - .28, A.z), new D(E + .06, y - .02, w.z), new D(E + .035, y + .1, w.z)], .08);
   e.add(on(R, .011, i.cable, 30, 6));
@@ -8290,24 +8277,10 @@ function qd(i) {
       d: y.d,
       body: i.enclosureGrey,
       cover: i.enclosureWhite,
-      label: ["MAIN DISTRIBUTION", "AC \xB7 230 V", "Isolate before servicing"],
+      label: ["MAIN PANEL BOARD"],
+      labelSize: [.34, .08],
       labelAt: [0, .18]
     }), R.add(Re(.012, y.h * .7, .012, i.steel, -y.w / 2 + .02, 0, y.d + .004)), R.add(Re(.02, .05, .012, i.enclosureDark, y.w / 2 - .04, 0, y.d + .008)), Yl(R, i, y.w, y.h, y.d, 3), t.anchors.db = new D(ge.wallX + y.d, y.y, y.z)
-  } {
-    let y = ge.isolator,
-      R = xs(e, y.z, y.y);
-    Co(R, i, {
-      w: y.w,
-      h: y.h,
-      d: y.d,
-      body: i.enclosureGrey,
-      label: ["DC ISOLATOR", "PV array"],
-      labelSize: [.12, .05],
-      labelAt: [0, -.1],
-      screws: !1
-    }), R.add(Re(.11, .11, .006, i.plasticYellow, 0, .03, y.d + .006));
-    let I = new St;
-    I.add(je(Zl(.03, .02, 20).rotateX(Math.PI / 2), i.plasticRed)), I.add(Re(.09, .022, .02, i.plasticRed, 0, 0, .018)), I.position.set(0, .03, y.d + .018), I.rotation.z = Math.PI / 2, R.add(I), t.isolatorKnob = I, t.anchors.isolator = new D(ge.wallX + y.d, y.y, y.z)
   } {
     let y = ge.inverter,
       R = xs(e, y.z, y.y);
@@ -8332,7 +8305,7 @@ function qd(i) {
     })), Yl(R, i, y.w - .1, y.h, y.d, 5, .011), R.add(Re(.05, .03, .05, i.enclosureDark, .14, -y.h / 2 - .015, y.d * .55)), t.leds.inverter = F, t.leds.inverterScreen = I.material, t.anchors.inverter = new D(ge.wallX + y.d, y.y, y.z)
   } {
     let y = ge.battery,
-      R = wt.xHalf + wt.plinthProud,
+      R = ge.wallX,
       I = new St;
     I.position.set(R + y.d / 2, y.y, y.z), I.rotation.y = Math.PI / 2, e.add(I);
     let F = .52,
@@ -8357,20 +8330,12 @@ function qd(i) {
       });
       te.push(V), I.add(V)
     }
-    for (let N of [-.2, .2]) e.add(Re(y.w > 0 ? R - ge.wallX : .1, .04, .04, i.steel, (ge.wallX + R) / 2, y.y + 1, y.z - N));
+    for (let N of [-.2, .2]) e.add(Re(.08, .04, .04, i.steel, R - .04, y.y + 1, y.z - N));
     t.battery = {
       segs: te,
       segOn: X,
       segOff: W
     }, t.anchors.battery = new D(R + y.d, y.y + .7, y.z)
-  } {
-    let y = ge.gateway,
-      R = xs(e, y.z, y.y);
-    R.add(Re(y.w, y.h, y.d, i.enclosureWhite, 0, 0, y.d / 2));
-    let I = i.ledBlue.clone();
-    ft(I), R.add(Re(.012, .012, .004, I, .06, .03, y.d + .002, {
-      cast: !1
-    })), R.add(je(Zl(.004, .12), i.enclosureDark).translateX(-.07).translateY(y.h / 2 + .06).translateZ(y.d / 2)), t.leds.gateway = I, t.anchors.gateway = new D(ge.wallX + y.d, y.y, y.z)
   } {
     let y = ge.backup,
       R = xs(e, y.z, y.y);
@@ -8383,18 +8348,6 @@ function qd(i) {
       label: ["ESSENTIAL LOADS", "Backup circuits"],
       labelAt: [0, .14]
     }), Yl(R, i, y.w, y.h, y.d, 2), t.anchors.backup = new D(ge.wallX + y.d, y.y, y.z)
-  } {
-    let y = ge.ev,
-      R = xs(e, y.z, y.y);
-    R.add(Re(y.w, y.h, y.d, i.enclosureDark, 0, 0, y.d / 2)), R.add(Re(y.w - .02, y.h - .02, .006, i.screen, 0, 0, y.d + .003));
-    let I = i.ledGreen.clone();
-    ft(I);
-    let F = je(new Zs(.04, .004, 8, 32), I, {
-      cast: !1
-    });
-    F.position.set(0, .08, y.d + .008), R.add(F), R.add(Re(.07, .1, .07, i.enclosureDark, y.w / 2 + .08, -.05, .05));
-    let L = je(new Zs(.13, .013, 8, 40, Math.PI * 1.7), i.cable);
-    L.position.set(0, -y.h / 2 - .13, .05), L.rotation.z = Math.PI * .65, R.add(L), t.leds.ev = I, t.anchors.ev = new D(ge.wallX + y.d, y.y, y.z)
   } {
     let [y, R] = ge.trunkZ, I = R - y;
     e.add(Re(ge.trunkD, ge.trunkH, I, i.enclosureWhite, ge.wallX + ge.trunkD / 2, ge.trunkY, (y + R) / 2)), e.add(Re(.004, ge.trunkH * .7, I - .02, i.enclosureGrey, ge.wallX + ge.trunkD + .002, ge.trunkY, (y + R) / 2, {
@@ -8418,29 +8371,26 @@ function qd(i) {
     h = c.y + c.h / 2,
     d = r(o.z - .15, a),
     u = r(c.z, h),
-    f = r(ge.ev.z, ge.ev.y + ge.ev.h / 2),
     g = r(ge.backup.z, ge.backup.y + ge.backup.h / 2);
-  e.add(on(rn([
-    [ge.wallX + .025, ge.gateway.y + ge.gateway.h / 2, ge.gateway.z],
-    [ge.wallX + .025, n + .005, ge.gateway.z]
-  ]), .005, i.cable, 20, 6));
   let x = ge.meter,
     m = rn([
       [ge.wallX + .06, x.y, x.z - x.w / 2],
       [ge.wallX + .06, x.y, c.z + c.w / 2]
     ]);
   e.add(on(m, .02, i.conduit, 20, 10));
-  let p = ge.wallX + x.d / 2,
+  let p = wt.xHalf + x.d / 2,
     M = ge.weatherheadY,
     T = rn([
-      [p, x.y + x.h / 2, x.z],
+      [ge.wallX + .1, x.y + x.h / 2, x.z],
+      [ge.wallX + .1, 2.65, x.z],
+      [p, 2.65, x.z],
       [p, M, x.z]
     ]);
   e.add(on(T, .03, i.conduitGrey, 6, 12)), e.add(je(new Ot(.05, .04, .1, 16).translate(p, M + .06, x.z), i.conduitGrey));
-  for (let y of [2.5, 3.8, 4.7]) e.add(Re(.12, .025, .08, i.steel, ge.wallX + .06, y, x.z));
+  for (let y of [3.8, 4.7]) e.add(Re(.12, .025, .08, i.steel, wt.xHalf + .06, y, x.z));
   let S = ge.battery,
     w = S.y + S.h,
-    A = wt.xHalf + wt.plinthProud + S.d / 2,
+    A = ge.wallX + S.d / 2,
     C = rn([
       [ge.wallX + .1, l, o.z - .1],
       [ge.wallX + .1, 1.33, o.z - .1],
@@ -8457,7 +8407,7 @@ function qd(i) {
       let R = new Ui;
       return y.forEach(I => R.add(I)), R
     };
-  return t.routes.ac = [d, v(o.z - .15, c.z), ql(u)], t.routes.ev = [u, v(c.z, ge.ev.z), ql(f)], t.routes.backup = [v(c.z, ge.backup.z), ql(g)], t.routes.battery = [C], t.routes.gridWall = [ql(T), rn([
+  return t.routes.ac = [d, v(o.z - .15, c.z), ql(u)], t.routes.backup = [v(c.z, ge.backup.z), ql(g)], t.routes.battery = [C], t.routes.gridWall = [ql(T), rn([
     [ge.wallX + .06, x.y, x.z - x.w / 2],
     [ge.wallX + .06, x.y, c.z + c.w / 2]
   ])], t.group = e, t
@@ -8801,25 +8751,13 @@ Your solar system should be too.`,
       [mt.wallX + 1.9, 2.05, mt.inverter.z - .75],
       [mt.wallX + .12, mt.inverter.y, mt.inverter.z]
     ],
-    isolator: [
-      [mt.wallX + 1.5, 2.5, mt.isolator.z - .55],
-      [mt.wallX + .1, mt.isolator.y, mt.isolator.z]
-    ],
     battery: [
       [mt.wallX + 2.3, 1.55, mt.battery.z - 1.05],
       [mt.wallX + .3, .75, mt.battery.z]
     ],
-    gateway: [
-      [mt.wallX + 1.1, 2.05, mt.gateway.z - .35],
-      [mt.wallX + .05, mt.gateway.y, mt.gateway.z]
-    ],
     backup: [
       [mt.wallX + 1.7, 1.95, mt.backup.z - .6],
       [mt.wallX + .08, mt.backup.y, mt.backup.z]
-    ],
-    ev: [
-      [mt.wallX + 1.7, 1.45, mt.ev.z - .6],
-      [mt.wallX + .08, mt.ev.y - .1, mt.ev.z]
     ],
     meter: [
       [mt.wallX + 1.6, 1.85, mt.meter.z + .6],
@@ -9125,7 +9063,9 @@ async function qv() {
       be = L.local;
     w.forEach((gn, Fn) => gn.classList.toggle("active", Fn === B)), A.textContent = `${String(B+1).padStart(2,"0")} / ${N}`, C.style.height = L.scroll * 100 + "%", v.style.opacity = B === 0 ? 1 : 0, B !== le && (le = B, he && (he.textContent = w[B]?.querySelector("h1,h2")?.textContent || "")), lh.target = Ie ? 11 : s.reduced ? oe.hour : Fe(), lh.v = lh.v === null || s.reduced ? lh.target : lh.v + (lh.target - lh.v) * bh(4.5, lh.dt), p.setHour(lh.v), t.toneMappingExposure = p.exposureFor(p.state.daylight);
     let Qe = Un.findIndex(gn => gn.install);
-    ne = B < Qe ? 0 : B === Qe ? be : 1, g.setInstall(ne);
+    // The completed rooftop system is present from the first chapter. The
+    // installation chapter now showcases its details instead of assembling it.
+    ne = B < Qe ? 0 : B === Qe ? be : 1, g.setInstall(1);
     let $e = !!oe.design;
     if (g.overlay.visible = $e, E.textContent = oe.status || "", E.classList.toggle("show", !!oe.status), oe.metric && y) {
       let gn = ["\u20B14,150", "\u20B14,480", "\u20B14,820"];
@@ -9142,7 +9082,7 @@ async function qv() {
       speed: oe.battery === "discharge" ? .1 : .14
     }), M.setActive("grid", B < 2);
     let qi = ut || Mt ? 1.6 : .05;
-    m.leds.inverter.emissiveIntensity = qi, m.leds.inverterScreen.emissiveIntensity = ut || Mt ? .9 : 0, m.leds.meter.emissiveIntensity = Kn ? .04 : 1.2, m.leds.meterScreen.emissiveIntensity = Kn ? .05 : .7, m.leds.gateway.emissiveIntensity = 1.1, m.isolatorKnob.rotation.z = ne > .9 ? Math.PI / 2 : 0;
+    m.leds.inverter.emissiveIntensity = qi, m.leds.inverterScreen.emissiveIntensity = ut || Mt ? .9 : 0, m.leds.meter.emissiveIntensity = Kn ? .04 : 1.2, m.leds.meterScreen.emissiveIntensity = Kn ? .05 : .7;
     let Jn = .5;
     oe.battery === "charge" ? Jn = sn(B < 9 ? .25 : .5, .82, B === 9 ? be : 1) : oe.battery === "hold" ? Jn = .82 : oe.battery === "discharge" && (Jn = sn(.78, .32, be));
     let jl = Math.round(Jn * 5);
@@ -9277,16 +9217,8 @@ async function qv() {
       },
       tag: "DC wiring",
       title: "Roof junction box",
-      text: "Transitions the PV string cables into protected conduit running down to the isolator.",
+      text: "Transitions the PV string cables into protected conduit running down to the inverter.",
       specs: ["Weatherproof enclosure", "UV-rated PV cable entry", "Sealed roof penetration"]
-    }, {
-      key: "isolator",
-      label: "DC isolator",
-      anchor: () => wa(ge.isolator, .2),
-      tag: "Safety",
-      title: "DC isolator",
-      text: "Lets the solar array be safely disconnected from the inverter for maintenance or emergencies.",
-      specs: ["Lockable rotary switch", "Rated for PV string voltage", "Mounted beside the inverter"]
     }, {
       key: "inverter",
       label: "Inverter",
@@ -9295,14 +9227,6 @@ async function qv() {
       title: "Hybrid inverter",
       text: "Converts DC electricity from the array and battery into AC electricity for the property.",
       specs: ["8 kW hybrid \xB7 230 V AC", "PV, battery & grid ports", "Status display & LED indicators"]
-    }, {
-      key: "gateway",
-      label: "Monitoring",
-      anchor: () => wa(ge.gateway, .14),
-      tag: "Monitoring",
-      title: "Monitoring gateway",
-      text: "Collects production, storage and consumption data so the system can be tracked remotely.",
-      specs: ["Wi-Fi / LAN communications", "Live and historical energy data"]
     }, {
       key: "battery",
       label: "Battery",
@@ -9320,14 +9244,6 @@ async function qv() {
       text: "Groups the selected circuits that stay powered from the battery during an outage.",
       specs: ["Backup-supplied circuits", "Separate from general loads"]
     }, {
-      key: "ev",
-      label: "EV charger",
-      anchor: () => wa(ge.ev, .3),
-      tag: "Future ready",
-      title: "EV charger (optional)",
-      text: "A wall charger can use solar energy to charge an electric vehicle during the day.",
-      specs: ["Wall-mounted with cable holster", "Can be scheduled for solar hours"]
-    }, {
       key: "meter",
       label: "Meter",
       anchor: () => wa(ge.meter, .3),
@@ -9337,10 +9253,10 @@ async function qv() {
       specs: ["Import & export registers", "Utility-owned service point"]
     }, {
       key: "db",
-      label: "Distribution board",
+      label: "Main Panel Board",
       anchor: () => wa(ge.db, .38),
       tag: "Distribution",
-      title: "Main distribution board",
+      title: "Main Panel Board",
       text: "Distributes AC electricity to the circuits throughout the property.",
       specs: ["230 V AC circuits", "Breakers & surge protection"]
     }, {

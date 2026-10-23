@@ -7,6 +7,9 @@ const { execFileSync } = require('node:child_process');
 // assets here only after checking their callers. Legacy exports remain in Git.
 const PUBLIC_FILES = [
   'index.html', 'app.html', 'support.js', 'runtime-config.js',
+  'solar-package-preview.css', 'solar-package-preview.js', 'walkthrough-engine.js',
+  'client-monitoring-ui.js', 'client-monitoring.css',
+  'privacy.html', 'terms.html', 'legal.css',
   'supabase-client.js', 'approved-boq-runtime.js', 'data-service.js',
   'google-maps-loader.js', 'assets/sol-engineer-halfbody.png',
 ];

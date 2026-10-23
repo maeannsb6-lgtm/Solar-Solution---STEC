@@ -486,6 +486,7 @@
         <div style="background:#fff;border:1px solid rgba(22,35,47,0.08);border-radius:20px;padding:36px;box-shadow:0 1px 2px rgba(22,35,47,0.04)">
           <div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:6px">Tell us about the property</div>
           <p style="margin:0 0 24px;font:400 14px Inter,sans-serif;color:#667485">We'll use this information to prepare the solar recommendation and proposal.</p>
+          <p style="margin:-12px 0 24px;font:500 12px/1.7 Inter,sans-serif;color:#667485"><a href="./privacy.html" target="_blank" rel="noopener" style="color:#80601C;text-underline-offset:3px">Privacy Policy</a><span aria-hidden="true"> · </span><a href="./terms.html" target="_blank" rel="noopener" style="color:#80601C;text-underline-offset:3px">Portal Terms</a><span style="font-weight:400"> (open in a new tab)</span></p>
           <sc-if value="{{ hasClientTopError }}" hint-placeholder-val="{{ false }}">
             <div style="background:#FBEAEA;border:1px solid #E8B4B4;border-radius:12px;padding:12px 16px;margin-bottom:20px;font:600 13px Inter,sans-serif;color:#933333">{{ clientTopError }}</div>
           </sc-if>
@@ -2421,25 +2422,66 @@
         <button onClick="{{ adminLogout }}" style="background:#F0EDE5;color:#3A4756;font:700 11px Inter,sans-serif;border:none;border-radius:8px;padding:8px 13px;cursor:pointer">Log out</button>
       </div>
       <div role="tablist" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px;padding:6px;background:#ECEDEB;border-radius:12px">
-        <button onClick="{{ setAdminTabOverview }}" style="{{ adminTabBtnStyle(isAdminTabOverview) }}">Overview</button>
-        <button onClick="{{ setAdminTabRules }}" style="{{ adminTabBtnStyle(isAdminTabRules) }}">Recommendation Rules</button>
-        <button onClick="{{ setAdminTabPricing }}" style="{{ adminTabBtnStyle(isAdminTabPricing) }}">Pricing Packages</button>
-        <button onClick="{{ setAdminTabProducts }}" style="{{ adminTabBtnStyle(isAdminTabProducts) }}">Products</button>
-        <button onClick="{{ setAdminTabExcel }}" style="{{ adminTabBtnStyle(isAdminTabExcel) }}">Excel Import</button>
-        <button onClick="{{ setAdminTabSheets }}" style="{{ adminTabBtnStyle(isAdminTabSheets) }}">Google Sheets</button>
-        <button onClick="{{ setAdminTabBoq }}" style="{{ adminTabBtnStyle(isAdminTabBoq) }}">BOQ Snapshots</button>
-        <button onClick="{{ setAdminTabAudit }}" style="{{ adminTabBtnStyle(isAdminTabAudit) }}">Audit Log</button>
+        <button onClick="{{ setAdminTabOverview }}" aria-pressed="{{ isAdminTabOverview }}" style="{{ adminTabBtnStyle(isAdminTabOverview) }}">Overview</button>
+        <button onClick="{{ setAdminTabMonitoring }}" aria-pressed="{{ isAdminTabMonitoring }}" style="{{ adminTabBtnStyle(isAdminTabMonitoring) }}">Clients &amp; Proposals</button>
+        <button onClick="{{ setAdminTabRules }}" aria-pressed="{{ isAdminTabRules }}" style="{{ adminTabBtnStyle(isAdminTabRules) }}">Recommendation Rules</button>
+        <button onClick="{{ setAdminTabPricing }}" aria-pressed="{{ isAdminTabPricing }}" style="{{ adminTabBtnStyle(isAdminTabPricing) }}">Pricing Packages</button>
+        <button onClick="{{ setAdminTabProducts }}" aria-pressed="{{ isAdminTabProducts }}" style="{{ adminTabBtnStyle(isAdminTabProducts) }}">Products</button>
+        <button onClick="{{ setAdminTabExcel }}" aria-pressed="{{ isAdminTabExcel }}" style="{{ adminTabBtnStyle(isAdminTabExcel) }}">Excel Import</button>
+        <button onClick="{{ setAdminTabSheets }}" aria-pressed="{{ isAdminTabSheets }}" style="{{ adminTabBtnStyle(isAdminTabSheets) }}">Google Sheets</button>
+        <button onClick="{{ setAdminTabBoq }}" aria-pressed="{{ isAdminTabBoq }}" style="{{ adminTabBtnStyle(isAdminTabBoq) }}">BOQ Snapshots</button>
+        <button onClick="{{ setAdminTabAudit }}" aria-pressed="{{ isAdminTabAudit }}" style="{{ adminTabBtnStyle(isAdminTabAudit) }}">Audit Log</button>
       </div>
 
       <sc-if value="{{ hasAdminMessage }}" hint-placeholder-val="{{ false }}">
         <p style="margin:0 0 14px;font:600 12px Inter,sans-serif;color:#933333;background:#FBEAEA;border:1px solid #E8B4B4;border-radius:10px;padding:10px 14px">{{ adminMessage }}</p>
       </sc-if>
 
+      <sc-if value="{{ isAdminTabMonitoring }}" hint-placeholder-val="{{ false }}">
+      <section aria-label="Client and proposal monitoring">
+        <div class="monitoring-head">
+          <div><h2>Clients &amp; proposals</h2><p>Follow each assessment, generated proposal, email delivery and Google archive in one place.</p></div>
+          <div class="monitoring-actions"><button onClick="{{ refreshMonitoring }}" disabled="{{ monitoringBusy }}">Refresh records</button><button class="primary" onClick="{{ retryMonitoring }}" disabled="{{ monitoringBusy }}">Retry queued saves</button></div>
+        </div>
+        <div class="monitoring-connection" role="status">
+          <strong>{{ monitoringConnectionTitle }}</strong><p>{{ monitoringConnectionMessage }}</p>
+          <div class="monitoring-actions">
+            <sc-if value="{{ monitoringSheetUrl }}" hint-placeholder-val="{{ false }}"><a href="{{ monitoringSheetUrl }}" target="_blank" rel="noopener noreferrer">Open Google Sheet ↗</a></sc-if>
+            <sc-if value="{{ monitoringFolderUrl }}" hint-placeholder-val="{{ false }}"><a href="{{ monitoringFolderUrl }}" target="_blank" rel="noopener noreferrer">Open proposal folder ↗</a></sc-if>
+            <sc-if value="{{ monitoringCanInitialize }}" hint-placeholder-val="{{ false }}"><button class="gold" onClick="{{ initializeMonitoring }}" disabled="{{ monitoringBusy }}">Set up monitoring sheet</button></sc-if>
+          </div>
+        </div>
+        <div class="monitoring-stats" aria-label="Summary of loaded records">
+          <div class="monitoring-stat">CLIENT ASSESSMENTS<strong>{{ monitoringClientCount }}</strong></div>
+          <div class="monitoring-stat">GENERATED PROPOSALS<strong>{{ monitoringProposalCount }}</strong></div>
+          <div class="monitoring-stat">EMAILS SENT<strong>{{ monitoringSentCount }}</strong></div>
+          <div class="monitoring-stat">NEEDS ATTENTION<strong>{{ monitoringAttentionCount }}</strong></div>
+        </div>
+        <div class="monitoring-records">
+          <div class="monitoring-records-head"><div><strong>Latest activity</strong><p>{{ monitoringLoadedMessage }} Figures above summarize the loaded records.</p></div><input class="monitoring-search" type="search" aria-label="Search loaded client and proposal records" placeholder="Search loaded client records" value="{{ monitoringSearch }}" onChange="{{ onMonitoringSearchChange }}"></input></div>
+          <sc-if value="{{ hasMonitoringRows }}" hint-placeholder-val="{{ false }}">
+          <div class="monitoring-table-scroll"><table class="monitoring-table"><thead><tr><th scope="col">Client / assessment</th><th scope="col">Progress</th><th scope="col">Proposal</th><th scope="col">Email</th><th scope="col">Google archive</th><th scope="col">Updated</th></tr></thead><tbody>
+            <sc-for list="{{ monitoringRows }}" as="record" hint-placeholder-count="0"><tr>
+              <td><strong>{{ record.clientDisplay }}</strong><div>{{ record.emailDisplay }}</div><small>{{ record.projectDisplay }}</small></td>
+              <td><strong>{{ record.stageDisplay }}</strong><small>{{ record.stepDisplay }}</small></td>
+              <td><strong>{{ record.proposalDisplay }}</strong><div>{{ record.systemDisplay }}</div><small>{{ record.totalDisplay }}</small></td>
+              <td><strong>{{ record.emailStatusDisplay }}</strong><small>{{ record.emailTimeDisplay }}</small></td>
+              <td><span class="{{ record.statusClass }}">{{ record.syncDisplay }}</span><sc-if value="{{ record.hasDriveUrl }}" hint-placeholder-val="{{ false }}"><div><a href="{{ record.driveUrl }}" target="_blank" rel="noopener noreferrer">View proposal PDF ↗</a></div></sc-if><sc-if value="{{ record.hasIssue }}" hint-placeholder-val="{{ false }}"><details><summary>View issue</summary><div>{{ record.issue }}</div></details></sc-if></td>
+              <td>{{ record.updatedDisplay }}<small>Google: {{ record.syncedDisplay }}</small></td>
+            </tr></sc-for>
+          </tbody></table></div>
+          </sc-if>
+          <sc-if value="{{ !hasMonitoringRows }}" hint-placeholder-val="{{ true }}"><div class="monitoring-empty">{{ monitoringEmptyMessage }}</div></sc-if>
+          <sc-if value="{{ monitoringHasMore }}" hint-placeholder-val="{{ false }}"><div class="monitoring-actions" style="justify-content:center;padding:18px"><button onClick="{{ loadMoreMonitoring }}" disabled="{{ monitoringBusy }}">Load more records</button></div></sc-if>
+        </div>
+      </section>
+      </sc-if>
+
       <!-- Overview: a visual summary of the existing backend data only. -->
       <sc-if value="{{ isAdminTabOverview }}" hint-placeholder-val="{{ true }}">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:18px;flex-wrap:wrap">
           <div><div style="font:800 22px 'Plus Jakarta Sans',sans-serif;color:#16232F">Engineering Overview</div><p style="margin:5px 0 0;font:500 13px/1.5 Inter,sans-serif;color:#667485">Live controls for verified packages, equipment data, and recommendation rules.</p></div>
-          <button onClick="{{ setAdminTabPricing }}" style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 14px;cursor:pointer">Manage pricing packages</button>
+          <button onClick="{{ setAdminTabPricing }}" aria-pressed="{{ isAdminTabPricing }}" style="background:#16232F;color:#fff;font:700 12px Inter,sans-serif;border:none;border-radius:9px;padding:10px 14px;cursor:pointer">Manage pricing packages</button>
         </div>
         <div style="display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;margin-bottom:22px">
           <div style="background:#16232F;border-radius:14px;padding:17px;color:#fff"><div style="font:600 10px Inter,sans-serif;letter-spacing:.08em;color:#BFC8D1">PACKAGE PRICING</div><div style="font:800 25px 'Plus Jakarta Sans',sans-serif;margin-top:8px">{{ adminOverviewPackageCount }}</div><div style="font:500 11px Inter,sans-serif;color:#C6D0D9;margin-top:4px">verified package records</div></div>
@@ -2912,7 +2954,7 @@
       </sc-if>
 
       <sc-if value="{{ emailStepIsSending }}" hint-placeholder-val="{{ false }}">
-        <p style="margin:0;font:500 13px Inter,sans-serif;color:#667485">Sending to {{ proposalEmail }}?</p>
+        <p style="margin:0;font:500 13px Inter,sans-serif;color:#667485">Sending to {{ proposalEmail }}…</p>
       </sc-if>
 
       <sc-if value="{{ emailStepIsSent }}" hint-placeholder-val="{{ false }}">
@@ -2937,7 +2979,7 @@
       </sc-if>
 
       <sc-if value="{{ emailStepIsSetupRequired }}" hint-placeholder-val="{{ false }}">
-        <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:12px;padding:14px 16px;margin-bottom:16px;font:500 13px Inter,sans-serif;color:#8A6A22;line-height:1.5">Email delivery isn't connected yet ? this feature needs a Supabase project and email provider to be configured (see supabase/functions/send-proposal-email). Your proposal is still ready to download in the meantime.</div>
+        <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:12px;padding:14px 16px;margin-bottom:16px;font:500 13px Inter,sans-serif;color:#8A6A22;line-height:1.5">Email delivery is not available on this preview yet. You can download your complete proposal below and contact STEC for a copy.</div>
         <div style="display:flex;flex-direction:column;gap:8px">
           <button onClick="{{ downloadPdf }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Download PDF</button>
           <button onClick="{{ cancelEmailProposal }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Close</button>
@@ -3189,6 +3231,13 @@
 
   </div>
 
+  <sc-if value="{{ isPreviewPage }}" hint-placeholder-val="{{ false }}">
+  <section class="proposal-email-finish" data-noprint aria-label="Email your completed solar proposal">
+    <div><p class="eyebrow">YOUR NEXT STEP</p><h2>Your solar proposal, in your inbox.</h2><p>Keep a PDF copy of the options you selected, with their equipment details and investment summary.</p><p class="proposal-delivery-status" role="status">{{ proposalDeliveryMessage }}</p><p class="proposal-delivery-status" role="status">{{ proposalArchiveMessage }}</p></div>
+    <button onClick="{{ openEmailProposal }}" disabled="{{ proposalEmailBusy }}">{{ proposalEmailButtonLabel }}</button>
+  </section>
+  </sc-if>
+
   <sc-if value="{{ isPreviewModal }}" hint-placeholder-val="{{ false }}">
   <div class="pv-foot" data-noprint>
     <button class="pv-btn pv-btn-ghost" onClick="{{ closeProposalPreview }}">Close</button>
@@ -3235,6 +3284,8 @@
 <script src="./supabase-client.js"></script>
 <script src="./approved-boq-runtime.js"></script>
 <script src="./data-service.js"></script>
+<script src="./client-monitoring-ui.js"></script>
+<link rel="stylesheet" href="./client-monitoring.css">
 <script src="./google-maps-loader.js"></script>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
@@ -3446,6 +3497,16 @@ class Component extends DCLogic {
     adminPricingList: [],
     adminProductsList: [],
     adminAuditLogs: [],
+    monitoringStatus: null,
+    monitoringRecords: [],
+    monitoringTotal: 0,
+    monitoringHasMore: false,
+    monitoringNextOffset: 0,
+    monitoringBusy: false,
+    monitoringSearch: '',
+    monitoringError: '',
+    proposalArchiveStatus: 'idle',
+    proposalArchiveMessage: '',
     adminRuleDraft: null,
     adminPricingDraft: null,
     adminProductDraft: null,
@@ -3561,6 +3622,7 @@ class Component extends DCLogic {
     // mountLocationMap() above. Fires only once the preview DOM (#proposal-page/#comparison-page)
     // actually exists, since componentDidUpdate runs after the view change has already committed.
     this.maybeAutoSendProposal();
+    this.maybeArchiveGeneratedProposal();
     // Proposal preview modal: scroll lock / Escape / focus handling. No-ops unless the modal's
     // open state actually changed on this tick.
     this.syncProposalPreviewModal();
@@ -5279,8 +5341,78 @@ class Component extends DCLogic {
     this.loadSheetsStatus();
     this.loadSheetsHistory();
     this.loadBoqStatusAll();
+    this.refreshMonitoring();
   };
   setAdminTab = (tab) => () => this.setState({ adminTab: tab, adminMessage: '', adminRuleDraft: null, adminPricingDraft: null, adminProductDraft: null });
+
+  refreshMonitoring = () => this.fetchMonitoring(false);
+  loadMoreMonitoring = () => this.fetchMonitoring(true);
+  fetchMonitoring = async (append = false) => {
+    const service = window.DataService;
+    if (!this.state.adminSession.isAdmin || !service || !service.isConfigured()) return;
+    if (typeof service.monitoringStatus !== 'function' || typeof service.adminListMonitoring !== 'function') return;
+    this.setState({ monitoringBusy: true, monitoringError: '' });
+    try {
+      const offset = append ? this.state.monitoringNextOffset : 0;
+      const [status, records] = await Promise.all([service.monitoringStatus(), service.adminListMonitoring(100, offset)]);
+      if (!this.state.adminSession.isAdmin) return;
+      const incoming = records.ok && Array.isArray(records.data) ? records.data : [];
+      const combined = append ? [...this.state.monitoringRecords, ...incoming] : incoming;
+      const seen = new Set();
+      const unique = combined.filter(record => { const key = record.id || record.record_key; if (key && seen.has(key)) return false; seen.add(key); return true; });
+      this.setState({ monitoringStatus: status,
+        monitoringRecords: records.ok ? unique : append ? this.state.monitoringRecords : [],
+        monitoringTotal: Number.isFinite(records.total) ? records.total : unique.length,
+        monitoringHasMore: !!records.hasMore, monitoringNextOffset: records.nextOffset || 0,
+        monitoringError: records.ok ? '' : records.message || 'Monitoring records could not be loaded.' });
+    } catch (_) {
+      if (this.state.adminSession.isAdmin) this.setState({ monitoringError: 'Monitoring could not be reached. Please refresh again.' });
+    } finally { this.setState({ monitoringBusy: false }); }
+  };
+  retryMonitoring = async () => {
+    if (!this.state.adminSession.isAdmin || this.state.monitoringBusy || !window.DataService?.monitoringRetry) return;
+    this.setState({ monitoringBusy: true, monitoringError: '' });
+    try {
+      const result = await window.DataService.monitoringRetry(10);
+      this.setState({ monitoringError: result.ok ? '' : result.message || 'Google saving is not connected yet.' });
+    } catch (_) { this.setState({ monitoringError: 'Queued saves could not be retried. Please try again.' }); }
+    finally { this.setState({ monitoringBusy: false }); }
+    await this.refreshMonitoring();
+  };
+  initializeMonitoring = async () => {
+    if (!this.state.adminSession.isAdmin || this.state.monitoringBusy || !window.DataService?.monitoringInitialize) return;
+    this.setState({ monitoringBusy: true, monitoringError: '' });
+    try {
+      const result = await window.DataService.monitoringInitialize();
+      this.setState({ monitoringError: result.ok ? '' : result.message || 'The monitoring sheet could not be set up.' });
+    } catch (_) { this.setState({ monitoringError: 'Google setup could not be reached. Please try again.' }); }
+    finally { this.setState({ monitoringBusy: false }); }
+    await this.refreshMonitoring();
+  };
+  onMonitoringSearchChange = event => this.setState({ monitoringSearch: event.target.value });
+  monitoringValues = () => {
+    const allowed = !!this.state.adminSession.isAdmin;
+    const helper = window.STECMonitoringUI;
+    const status = allowed ? this.state.monitoringStatus : null;
+    const records = allowed ? this.state.monitoringRecords : [];
+    const rows = helper ? helper.rows(records, this.state.monitoringSearch) : [];
+    const counts = helper ? helper.summary(records) : {};
+    return {
+      monitoringRows: rows, hasMonitoringRows: rows.length > 0,
+      monitoringHasMore: allowed && this.state.monitoringHasMore,
+      monitoringLoadedMessage: 'Showing ' + records.length + ' of ' + (this.state.monitoringTotal || records.length) + ' tracking records.',
+      monitoringClientCount: counts.clients || 0, monitoringProposalCount: counts.proposals || 0,
+      monitoringSentCount: counts.emailsSent || 0, monitoringAttentionCount: counts.attention || 0,
+      monitoringSheetUrl: helper && allowed ? helper.googleUrl(status?.spreadsheetUrl) : '',
+      monitoringFolderUrl: helper && allowed ? helper.googleUrl(status?.folderUrl) : '',
+      monitoringCanInitialize: allowed && !!status && !status.connected,
+      monitoringConnectionTitle: status?.connected ? 'Google monitoring connected' : 'Google monitoring setup',
+      monitoringConnectionMessage: this.state.monitoringError || status?.message
+        || (this.state.monitoringBusy ? 'Checking your Google connection…' : 'Refresh to check the monitoring connection.'),
+      monitoringEmptyMessage: this.state.monitoringBusy ? 'Loading client and proposal records…'
+        : this.state.monitoringError || (this.state.monitoringSearch ? 'No records match your search.' : 'Assessment and proposal activity will appear here when saved.')
+    };
+  };
 
   // --- Google Sheets sync (Engineering Control Center -> Google Sheets tab) ---------------
   // Supabase stays canonical: nothing here changes a live table until sheetsApplyDecisions()
@@ -5835,8 +5967,23 @@ class Component extends DCLogic {
       });
     }
   };
-  chooseVisual = () => this.setState({ view: 'proposal' });
-  chooseComparison = () => this.setState({ view: 'comparison' });
+  openProposalDocument = (format) => {
+    const source = this.state.snapshot;
+    if (!source || !this.state.proposalId) return;
+    const baseId = source.documentBaseId || this.state.proposalId;
+    const baseFormat = source.documentBaseFormat || format;
+    const id = format === baseFormat ? baseId : baseId + (format === 'comparison' ? '-C' : '-V');
+    const changed = id !== this.state.proposalId;
+    // A changed layout has its own immutable PDF record. Viewing another layout
+    // does not automatically send another email; its explicit Email action can.
+    if (changed) this._autoEmailTriggeredFor = id;
+    this.setState({ view: format === 'comparison' ? 'comparison' : 'proposal', previewFormat: null,
+      proposalId: id, snapshot: { ...source, id, documentBaseId: baseId, documentBaseFormat: baseFormat, documentFormat: format },
+      ...(changed ? { emailStep: 'idle', autoEmailStatus: 'idle', autoEmailSentTo: '', proposalArchiveStatus: 'idle', proposalArchiveMessage: '' } : {})
+    });
+  };
+  chooseVisual = () => this.openProposalDocument('visual');
+  chooseComparison = () => this.openProposalDocument('comparison');
   // ---- Proposal format selection -------------------------------------------------------
   // Selecting a format records the same frozen source that generation will use. This replaces
   // the old modal-preview detour: users select a format, then generate it directly.
@@ -5863,7 +6010,7 @@ class Component extends DCLogic {
   openSelectedProposal = () => {
     const f = this.state.selectedProposalFormat;
     if (!f) return;
-    this.setState({ previewFormat: null, view: f === 'comparison' ? 'comparison' : 'proposal' });
+    this.openProposalDocument(f === 'comparison' ? 'comparison' : 'visual');
   };
   // Modal side effects: background scroll lock, Escape-to-close, focus into the dialog on open
   // and back onto the triggering Preview button on close. Idempotent — safe to call on every
@@ -6831,7 +6978,9 @@ class Component extends DCLogic {
   // rather than unknowingly triggering a second send. A failed or not-yet-attempted auto-send
   // (no email on file yet, etc.) falls through to the normal manual 'edit' flow, unchanged.
   openEmailProposal = () => this.setState(s => (
-    s.autoEmailStatus === 'sent'
+    s.autoEmailStatus === 'sending'
+      ? { emailStep: 'sending', emailError: '' }
+      : s.autoEmailStatus === 'sent'
       ? { emailStep: 'sent', emailError: '', proposalEmail: s.autoEmailSentTo || s.proposalEmail }
       : { emailStep: 'edit', emailError: '', proposalEmail: s.proposalEmail || s.customer.email || '' }
   ));
@@ -6848,18 +6997,41 @@ class Component extends DCLogic {
       this.setState({ emailError: 'Enter a valid email address.' });
       return;
     }
+    const sendingId = this.state.proposalId;
     this.setState({ emailStep: 'sending', emailError: '' });
-    this.buildProposalPdf()
-      .then(pdf => pdf.output('blob'))
-      .then(pdfBlob => this.uploadAndSendProposal(pdfBlob, email))
-      .then(() => this.setState({ emailStep: 'sent' }))
-      .catch(err => this.setState({ emailStep: 'failed', emailError: (err && err.message) || 'Something went wrong while sending. Please try again.' }));
+    this.getProposalPdfBlob()
+      .then(pdfBlob => this.uploadAndSendProposal(pdfBlob, email, true))
+      .then(() => { if (this.state.proposalId === sendingId) this.setState({ emailStep: 'sent', autoEmailStatus: 'sent', autoEmailSentTo: email }); })
+      .catch(err => { if (this.state.proposalId === sendingId) this.setState({ emailStep: 'failed', emailError: (err && err.message) || 'Something went wrong while sending. Please try again.' }); });
   };
   // Every Supabase call below goes through window.DataService (supabase-client.js +
   // data-service.js) — no raw fetch()/REST URLs here, so this is the only place in
   // index.html that talks to proposal storage/DB/email, per the "small service layer,
   // not scattered calls" requirement.
-  uploadAndSendProposal = async (pdfBlob, email) => {
+  getProposalPdfBlob = () => {
+    const key = this.state.proposalId + ':' + this.activeDocumentFormat();
+    if (this._proposalPdfBlob?.key === key) return this._proposalPdfBlob.promise;
+    const promise = this.buildProposalPdf().then(pdf => {
+      if (key !== this.state.proposalId + ':' + this.activeDocumentFormat()) throw new Error('Your proposal layout changed. Please email the current document.');
+      return pdf.output('blob');
+    }).catch(error => {
+      if (this._proposalPdfBlob?.promise === promise) this._proposalPdfBlob = null;
+      throw error;
+    });
+    this._proposalPdfBlob = { key, promise };
+    return promise;
+  };
+  saveProposalDocument = (pdfBlob, email) => {
+    const key = this.state.proposalId + ':' + this.activeDocumentFormat() + ':' + email;
+    if (this._proposalSave?.key === key) return this._proposalSave.promise;
+    const promise = this.persistProposalDocument(pdfBlob, email).catch(error => {
+      if (this._proposalSave?.promise === promise) this._proposalSave = null;
+      throw error;
+    });
+    this._proposalSave = { key, promise };
+    return promise;
+  };
+  persistProposalDocument = async (pdfBlob, email) => {
     const proposalId = this.state.proposalId;
     const accessToken = this.state.supabaseAccessToken;
     if (!accessToken) throw new Error('Your session is still connecting — please wait a moment and try again.');
@@ -6885,12 +7057,31 @@ class Component extends DCLogic {
     if (!uploadResult.ok) throw new Error('Could not upload the proposal PDF' + (uploadResult.error ? ': ' + uploadResult.error : '.'));
     const recorded = await window.DataService.recordProposalPdf(accessToken, proposalId, uploadResult.path);
     if (!recorded) throw new Error('Could not attach the PDF to this proposal. Please try again.');
+    if (this.state.proposalId === proposalId) this.setState({ proposalArchiveStatus: 'saved', proposalArchiveMessage: 'Your proposal is saved with your assessment.' });
+    return { proposalId, accessToken };
+  };
+  uploadAndSendProposal = async (pdfBlob, email, allowResend = false) => {
+    const { proposalId, accessToken } = await this.saveProposalDocument(pdfBlob, email);
 
     // 3. Trigger the real send — this is the trust boundary: it never sends price/
     //    recommendation data in the request body, proposal_id + recipient_email + the project access token, so a
     //    tampered browser request can't alter what the Edge Function reads back and emails.
-    const sendResult = await window.DataService.sendProposalEmail(proposalId, email, accessToken);
+    const sendResult = allowResend
+      ? await window.DataService.sendProposalEmail(proposalId, email, accessToken, { resend: true })
+      : await window.DataService.sendProposalEmail(proposalId, email, accessToken);
     if (!sendResult.ok) throw new Error(sendResult.message || 'The email could not be sent.');
+  };
+  maybeArchiveGeneratedProposal = () => {
+    const s = this.state;
+    if (!['proposal', 'comparison'].includes(s.view) || !s.proposalId || !s.supabaseAccessToken) return;
+    if (!window.DataService?.isConfigured() || this._archiveTriggeredFor === s.proposalId) return;
+    this._archiveTriggeredFor = s.proposalId;
+    this.setState({ proposalArchiveStatus: 'saving', proposalArchiveMessage: 'Saving your generated proposal…' });
+    setTimeout(() => {
+      this.getProposalPdfBlob()
+        .then(blob => this.saveProposalDocument(blob, (s.proposalEmail || s.customer.email || '').trim()))
+        .catch(() => { if (this.state.proposalId === s.proposalId) this.setState({ proposalArchiveStatus: 'failed', proposalArchiveMessage: 'Your proposal is ready. Email or download it to keep a copy.' }); });
+    }, 300);
   };
   // Automatically sends the FIRST quotation email once the customer reaches a preview (Visual
   // or Comparison view) with a valid email already on file — finalize_proposal() has already
@@ -6926,11 +7117,10 @@ class Component extends DCLogic {
     // painted before html2canvas captures it — the manual "Send Proposal" button has natural
     // human delay for this; firing on the same tick as the view switching in does not.
     setTimeout(() => {
-      this.buildProposalPdf()
-        .then(pdf => pdf.output('blob'))
+      this.getProposalPdfBlob()
         .then(pdfBlob => this.uploadAndSendProposal(pdfBlob, email))
-        .then(() => this.setState({ autoEmailStatus: 'sent', autoEmailSentTo: email }))
-        .catch(() => this.setState({ autoEmailStatus: 'failed' })); // silent — manual "Email My Proposal" is the visible retry path
+        .then(() => { if (this.state.proposalId === s.proposalId) this.setState(current => ({ autoEmailStatus: 'sent', autoEmailSentTo: email, ...(current.emailStep === 'sending' ? { emailStep: 'sent' } : {}) })); })
+        .catch(() => { if (this.state.proposalId === s.proposalId) this.setState(current => ({ autoEmailStatus: 'failed', ...(current.emailStep === 'sending' ? { emailStep: 'failed', emailError: 'The email could not be sent. Please try again.' } : {}) })); }); // manual email is the visible retry path
     }, 300);
   };
   cancelEmailProposal = () => this.setState({ emailStep: 'idle', emailError: '' });
@@ -8803,6 +8993,7 @@ class Component extends DCLogic {
       // --- Admin tabs ---
       adminTab: s.adminTab,
       isAdminTabOverview: s.adminTab === 'overview',
+      isAdminTabMonitoring: s.adminTab === 'monitoring',
       isAdminTabRules: s.adminTab === 'rules',
       isAdminTabPricing: s.adminTab === 'pricing',
       isAdminTabProducts: s.adminTab === 'products',
@@ -8811,6 +9002,15 @@ class Component extends DCLogic {
       isAdminTabSheets: s.adminTab === 'sheets',
       isAdminTabBoq: s.adminTab === 'boq',
       setAdminTabOverview: this.setAdminTab('overview'),
+      setAdminTabMonitoring: this.setAdminTab('monitoring'),
+      monitoringBusy: s.monitoringBusy,
+      monitoringSearch: s.monitoringSearch,
+      onMonitoringSearchChange: this.onMonitoringSearchChange,
+      refreshMonitoring: this.refreshMonitoring,
+      loadMoreMonitoring: this.loadMoreMonitoring,
+      retryMonitoring: this.retryMonitoring,
+      initializeMonitoring: this.initializeMonitoring,
+      ...this.monitoringValues(),
       setAdminTabRules: this.setAdminTab('rules'),
       setAdminTabPricing: this.setAdminTab('pricing'),
       setAdminTabProducts: this.setAdminTab('products'),
@@ -9804,6 +10004,14 @@ class Component extends DCLogic {
       emailStepIsFailed: s.emailStep === 'failed',
       emailStepIsSetupRequired: s.emailStep === 'setup_required',
       proposalEmail: s.proposalEmail,
+      proposalDeliveryMessage: s.autoEmailStatus === 'sent' || s.emailStep === 'sent'
+        ? 'Proposal sent to ' + (s.autoEmailSentTo || s.proposalEmail || s.customer.email) + '.'
+        : s.autoEmailStatus === 'sending' || s.emailStep === 'sending'
+          ? 'Your proposal email is being sent…'
+          : 'Confirm your email address to receive this proposal.',
+      proposalEmailButtonLabel: s.autoEmailStatus === 'sent' || s.emailStep === 'sent' ? 'View email delivery' : 'Email my proposal',
+      proposalEmailBusy: s.autoEmailStatus === 'sending' || s.emailStep === 'sending',
+      proposalArchiveMessage: s.proposalArchiveMessage,
       proposalIdDisplay: s.proposalId || '—',
       emailError: s.emailError,
       hasEmailError: !!s.emailError,

@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
     return json({ ok: false, message: 'Email backend is not fully configured: RESEND_API_KEY is not set.' }, 501);
   }
 
-  let payload: { proposal_id?: unknown; recipient_email?: unknown; access_token?: unknown } | null;
+  let payload: { proposal_id?: unknown; recipient_email?: unknown; access_token?: unknown; resend?: unknown } | null;
   try {
     payload = await req.json();
   } catch {
@@ -69,6 +69,17 @@ Deno.serve(async (req) => {
   if (!proposal) return json({ ok: false, message: 'Not authorized for this proposal.' }, 403);
   if (typeof proposal.client_email !== 'string' || proposal.client_email.trim().toLowerCase() !== recipientEmail.toLowerCase()) {
     return json({ ok: false, message: 'Save this recipient on the proposal before sending.' }, 400);
+  }
+  if (payload.resend !== true) {
+    // Automatic preview delivery survives a reload. Only an explicit manual resend opts out.
+    // Escape ILIKE wildcards so email addresses containing % or _ remain literal addresses.
+    const savedRecipient = proposal.client_email.trim().replace(/[\\%_]/g, '\\$&');
+    const { data: alreadySent, error: sentLookupError } = await admin.from('proposal_email_logs')
+      .select('id').eq('proposal_id', proposalId).eq('project_uuid', project.id)
+      .eq('delivery_status', 'sent').ilike('recipient_email', savedRecipient)
+      .order('created_at', { ascending: false }).limit(1).maybeSingle();
+    if (sentLookupError) return json({ ok: false, message: 'Could not check previous email delivery. Please try again.' }, 503);
+    if (alreadySent) return json({ ok: true, already_sent: true, message: 'This proposal has already been emailed to this recipient.' });
   }
   // record_proposal_pdf currently accepts arbitrary paths. Never sign another proposal's
   // object, even if the caller has written that path into their own proposal row.
@@ -105,8 +116,18 @@ Deno.serve(async (req) => {
     return json({ ok: false, message: 'Could not prepare email delivery. Please try again.' }, 500);
   }
 
-  const markLog = (status: 'sent' | 'failed', extra: Record<string, unknown>) =>
-    admin.from('proposal_email_logs').update({ delivery_status: status, sent_at: status === 'sent' ? new Date().toISOString() : null, ...extra }).eq('id', logRow.id);
+  const markLog = async (status: 'sent' | 'failed', extra: Record<string, unknown>) => {
+    await admin.from('proposal_email_logs').update({ delivery_status: status, sent_at: status === 'sent' ? new Date().toISOString() : null, ...extra }).eq('id', logRow.id);
+    // The database trigger queued this state durably. Wake the worker without coupling email
+    // delivery to Google availability: retrying monitoring must never send this email again.
+    const secret = Deno.env.get('MONITORING_WORKER_SECRET');
+    if (!secret) return;
+    try {
+      await fetch(SUPABASE_URL + '/functions/v1/client-monitoring', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-monitoring-secret': secret },
+        body: JSON.stringify({ mode: 'worker', limit: 5 }), signal: AbortSignal.timeout(12000) });
+    } catch { /* Automatic scheduler retries the saved outbox. Email result stays unchanged. */ }
+  };
 
   // 2. Signed URL for the exact PDF the frontend uploaded in Storage — never publicly
   //    accessible, expires in 7 days.

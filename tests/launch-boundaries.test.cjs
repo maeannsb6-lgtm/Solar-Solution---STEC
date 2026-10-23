@@ -73,7 +73,8 @@ test('deployment includes every literal local browser asset and excludes interna
     for(const match of source.matchAll(/(?:src|href)=["']([^"'#]+)["']/g)) {
       const ref=match[1];
       if(/^(https?:|data:|tel:|mailto:|\{)/.test(ref))continue;
-      assert(PUBLIC_FILES.includes(ref.replace(/^\.\//,'')),page+' references unpublished asset '+ref);
+      const assetPath=ref.replace(/[?#].*$/,'').replace(/^\.\//,'');
+      assert(PUBLIC_FILES.includes(assetPath),page+' references unpublished asset '+ref);
     }
   }
   assert(!PUBLIC_FILES.some(f=>/backup|Standalone|\.dc\.html|\.sql|\.ts$|\.xlsx|^supabase\/|^uploads\/|^graphify-out\//.test(f)));

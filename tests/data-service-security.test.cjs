@@ -62,3 +62,13 @@ test('email requires the current project token and preserves structured errors',
   assert.equal(invocation.body.access_token,'test-project-token');
   assert.equal(result.message,'Not authorized for this proposal.');
 });
+test('email automatic calls preserve the three-argument body; only explicit manual options request resend',async()=>{
+  const calls=[];
+  const service=load({functions:{invoke:async(name,args)=>{calls.push({name,...args});return {data:{ok:false}};}}});
+  await service.sendProposalEmail('P1','client@example.test','test-project-token');
+  assert.equal(calls.at(-1).body.resend,undefined);
+  await service.sendProposalEmail('P1','client@example.test','test-project-token',{resend:true});
+  assert.equal(calls.at(-1).body.resend,true);
+  await service.sendProposalEmail('P1','client@example.test','test-project-token',{resend:false});
+  assert.equal(calls.at(-1).body.resend,undefined);
+});

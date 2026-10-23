@@ -16,12 +16,14 @@ function setup(options = {}) {
       const filters = {};
       let operation = 'read';
       const query = {
-        select(){return query;}, eq(k,v){filters[k]=v;return query;}, gte(){return query;},
+        select(){return query;}, eq(k,v){filters[k]=v;return query;}, ilike(k,v){filters[k]=v;return query;}, order(){return query;}, limit(){return query;},gte(){return query;},
         insert(row){effects.push(['insert',table,row]);operation='insert';return query;},
         update(row){effects.push(['update',table,row]);operation='update';return query;},
         maybeSingle: async () => table === 'projects'
           ? {data:filters.access_token === 'valid-token' ? {id:'project-a'} : null,error:options.projectError}
-          : {data:filters.id === proposal.id && filters.project_uuid === proposal.project_uuid ? proposal : null,error:options.proposalError},
+          : table === 'proposal_email_logs'
+            ? {data:options.alreadySent && filters.proposal_id===proposal.id && filters.project_uuid===proposal.project_uuid && filters.delivery_status==='sent' && filters.recipient_email.toLowerCase()===proposal.client_email.trim().replace(/[\\%_]/g,'\\$&').toLowerCase() ? {id:'prior-sent'} : null,error:options.sentLookupError}
+            : {data:filters.id === proposal.id && filters.project_uuid === proposal.project_uuid ? proposal : null,error:options.proposalError},
         single: async () => ({data:{id:'log-1'},error:options.insertError}),
         then(resolve,reject){return Promise.resolve(operation === 'read'
           ? {count:options.count || 0,error:options.rateError} : {}).then(resolve,reject);}
@@ -35,9 +37,16 @@ function setup(options = {}) {
   };
   let handler;
   vm.runInNewContext(code, {
-    createClient:()=>admin, Response, console, Uint8Array, btoa,
-    Deno:{env:{get:()=> 'test-only'}, serve:fn=>{handler=fn;}},
-    fetch:async (url,args)=>{effects.push(['email',JSON.parse(args.body)]);return new Response('{"id":"sent-1"}');}
+    createClient:()=>admin, Response, console, Uint8Array, btoa, AbortSignal,
+    Deno:{env:{get:k=> k==='MONITORING_WORKER_SECRET' ? options.monitorSecret : 'test-only'}, serve:fn=>{handler=fn;}},
+    fetch:async (url,args)=>{
+      if(url.includes('/client-monitoring')){
+        effects.push(['monitoring',JSON.parse(args.body)]);
+        if(options.monitorFailure)throw new Error('Google offline');
+        return new Response('{"ok":false,"queued":true}',{status:503});
+      }
+      effects.push(['email',JSON.parse(args.body)]);return new Response('{"id":"sent-1"}');
+    }
   });
   return { effects, call:async (payload,method='POST') => handler(new Request('https://example.test/email',{
     method, ...(method === 'POST' ? {body:JSON.stringify(payload)} : {})
@@ -56,6 +65,7 @@ test('reject missing/invalid token, foreign proposal, malformed input and unsafe
     [valid,{proposal:{pdf_storage_path:null}},409],
     [valid,{projectError:{message:'db detail'}},503],
     [valid,{proposalError:{message:'db detail'}},503],
+    [valid,{sentLookupError:{message:'db detail'}},503],
     [valid,{rateError:{message:'db detail'}},503],
     [valid,{count:5},429]
   ];
@@ -81,4 +91,40 @@ test('GET is rejected and OPTIONS does not access storage or send mail',async()=
   assert.equal((await s.call(null,'GET')).status,405);
   assert.equal((await s.call(null,'OPTIONS')).status,200);
   assert.deepEqual(s.effects,[]);
+});
+test('Google monitoring outage after successful email never changes delivery success or resends',async()=>{
+  const s=setup({monitorSecret:'worker-only',monitorFailure:true});
+  const response=await s.call(valid);
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).ok,true);
+  assert.equal(s.effects.filter(e=>e[0]==='email').length,1);
+  assert.equal(s.effects.filter(e=>e[0]==='monitoring').length,1);
+  assert.equal(s.effects.find(e=>e[0]==='monitoring')[1].mode,'worker');
+  assert.equal(s.effects.filter(e=>e[0]==='update').at(-1)[2].delivery_status,'sent');
+});
+test('automatic delivery after reload returns already_sent without another log or provider call',async()=>{
+  const s=setup({alreadySent:true,count:5});
+  const response=await s.call(valid);
+  assert.equal(response.status,200);
+  const result=await response.json();assert.equal(result.ok,true);assert.equal(result.already_sent,true);
+  assert.deepEqual(s.effects,[]);
+  const foreign=setup({alreadySent:true});
+  assert.equal((await foreign.call({...valid,access_token:'other-token'})).status,401);
+  assert.deepEqual(foreign.effects,[]);
+});
+test('explicit manual resend still proves ownership, saves its recipient and obeys rate limits',async()=>{
+  const s=setup({alreadySent:true});
+  assert.equal((await s.call({...valid,resend:true})).status,200);
+  assert.equal(s.effects.filter(e=>e[0]==='email').length,1);
+  assert.equal(s.effects.filter(e=>e[0]==='insert').length,1);
+  for(const [payload,options,status] of [
+    [{...valid,resend:true},{alreadySent:true,count:5},429],
+    [{...valid,resend:true,access_token:'other-token'},{alreadySent:true},401],
+    [{...valid,resend:true,recipient_email:'other@example.test'},{alreadySent:true},400],
+  ]){
+    const guarded=setup(options);assert.equal((await guarded.call(payload)).status,status);assert.deepEqual(guarded.effects,[]);
+  }
+  const nonBoolean=setup({alreadySent:true});
+  assert.equal((await (await nonBoolean.call({...valid,resend:'true'})).json()).already_sent,true);
+  assert.deepEqual(nonBoolean.effects,[]);
 });

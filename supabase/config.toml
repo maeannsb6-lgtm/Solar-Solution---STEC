@@ -55,3 +55,10 @@ enabled = true
 # The browser uses a publishable key, which is not a JWT.
 verify_jwt = false
 entrypoint = "./functions/boq-adapter/index.ts"
+
+# Project-token public mode, verified admin modes, and dedicated scheduler secret are checked
+# inside the function. Never expose the Google/OAuth credential in runtime-config.js.
+[functions.client-monitoring]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/client-monitoring/index.ts"

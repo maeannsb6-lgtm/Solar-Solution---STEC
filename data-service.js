@@ -136,6 +136,7 @@
     if (!configured() || !accessToken) return false;
     const { data, error } = await client().rpc('save_project_progress', { p_access_token: accessToken, p_progress: progressObj });
     if (error) { console.warn('[DataService] saveProgress failed', error.message); return false; }
+    if (data) queueMonitoring(accessToken);
     return !!data;
   }
 
@@ -147,6 +148,7 @@
       p_config: parts.config || {}, p_recommendation: parts.recommendation || {},
     });
     if (error) { console.warn('[DataService] finalizeProject failed', error.message); return false; }
+    if (data) queueMonitoring(accessToken);
     return !!data;
   }
 
@@ -233,6 +235,7 @@
     });
     if (error) { console.warn('[DataService] finalizeProposal failed', error.message); return { ok: false, error: error.message }; }
     const row = data && data[0];
+    queueMonitoring(accessToken, proposal.id);
     return { ok: true, proposalNumber: row ? row.proposal_number : null };
   }
 
@@ -245,14 +248,50 @@
       p_access_token: accessToken, p_proposal_id: proposalId, p_pdf_storage_path: pdfStoragePath,
     });
     if (error) { console.warn('[DataService] recordProposalPdf failed', error.message); return false; }
+    if (data) queueMonitoring(accessToken, proposalId);
     return !!data;
   }
 
-  async function sendProposalEmail(proposalId, recipientEmail, accessToken) {
+  // The SQL outbox is authoritative. A browser wake-up makes normal saves immediate, while
+  // the server scheduler retries after the page closes. No Google secret/client list is public.
+  let monitoringWork = null;
+  let monitoringWake = null;
+  function queueMonitoring(accessToken, proposalId) {
+    monitoringWake = { accessToken, proposalId };
+    if (monitoringWork) return;
+    monitoringWork = Promise.resolve().then(async () => {
+      while (monitoringWake) {
+        const next = monitoringWake;
+        monitoringWake = null;
+        await syncProjectMonitoring(next.accessToken, next.proposalId);
+      }
+    }).catch(() => {}).finally(() => { monitoringWork = null; });
+  }
+  async function monitoringInvoke(body) {
+    if (!configured()) return { ok: false, configured: false, connected: false, queued: true, code: 'MONITORING_SETUP_REQUIRED', message: 'Cloud monitoring is not connected yet.' };
+    try {
+      const { data, error } = await client().functions.invoke('client-monitoring', { body });
+      if (error) return edgeFunctionError(error, data, 'Saved records are queued for monitoring retry.');
+      return data || { ok: false, queued: true, message: 'Monitoring will retry.' };
+    } catch (_) { return { ok: false, queued: true, code: 'MONITORING_UNAVAILABLE', message: 'Saved records are queued for monitoring retry.' }; }
+  }
+  const syncProjectMonitoring = (accessToken, proposalId) => !accessToken
+    ? Promise.resolve({ ok: false, code: 'SESSION_REQUIRED', message: 'Your assessment session is required.' })
+    : monitoringInvoke({ mode: 'sync', access_token: accessToken, ...(proposalId ? { proposal_id: proposalId } : {}) });
+  const monitoringStatus = () => monitoringInvoke({ mode: 'status' });
+  const monitoringInitialize = () => monitoringInvoke({ mode: 'initialize' });
+  const monitoringRetry = (limit) => monitoringInvoke({ mode: 'retry', limit: limit || 10 });
+  async function adminListMonitoring(limit, offset) {
+    const result = await monitoringInvoke({ mode: 'list', limit: limit || 100, offset: offset || 0 });
+    return { ...result, data: Array.isArray(result.data) ? result.data : [] };
+  }
+
+  async function sendProposalEmail(proposalId, recipientEmail, accessToken, options) {
     if (!configured()) return { ok: false, message: 'Email backend is not configured.' };
     if (!accessToken) return { ok: false, message: 'Your project session is not ready. Please reload and try again.' };
-    const { data, error } = await client().functions.invoke('send-proposal-email', { body: { proposal_id: proposalId, recipient_email: recipientEmail, access_token: accessToken } });
+    const { data, error } = await client().functions.invoke('send-proposal-email', { body: { proposal_id: proposalId, recipient_email: recipientEmail, access_token: accessToken, ...(options && options.resend === true ? { resend: true } : {}) } });
     if (error) return edgeFunctionError(error, data, 'The email could not be sent.');
+    if (data && data.ok) queueMonitoring(accessToken, proposalId);
     return data || { ok: false, message: 'No response from email service.' };
   }
 
@@ -450,6 +489,7 @@
     ensureProject, saveProgress, finalizeProject, saveProposalAlternatives,
     uploadProjectFile, uploadProposalPdf, uploadExcelImportFile,
     finalizeProposal, recordProposalPdf, sendProposalEmail, askAssistant, fetchAssistantHistory,
+    syncProjectMonitoring, monitoringStatus, monitoringInitialize, monitoringRetry, adminListMonitoring,
     adminSignIn, adminSignOut, getAdminSession, onAdminAuthStateChange,
     adminRules, adminPricing, adminProducts, adminCableRules, adminListAuditLogs, adminImportRows,
     sheetsSyncStatus, sheetsSyncPreview, sheetsSyncApply, adminListSheetSyncChanges,

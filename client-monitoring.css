@@ -1,0 +1,39 @@
+.monitoring-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.admin-drawer [role=tablist] button{border:0;border-radius:8px;background:transparent;color:#647281;font:600 11px/1.4 Inter,sans-serif;min-height:36px;padding:9px 12px;cursor:pointer;transition:background .2s,color .2s}
+.admin-drawer [role=tablist] button:hover{background:#fff;color:#16232f}
+.admin-drawer [role=tablist] button[aria-pressed=true]{background:#16232f;color:#fff;box-shadow:0 2px 5px #16232f14}
+.admin-drawer [role=tablist] button:focus-visible{outline:2px solid #b9822a;outline-offset:2px}
+.monitoring-head h2{font:800 24px/1.25 'Plus Jakarta Sans',sans-serif;color:#16232f;margin:0 0 7px}
+.monitoring-head p{font:400 13px/1.7 Inter,sans-serif;color:#667485;max-width:620px;margin:0}
+.monitoring-actions{display:flex;flex-wrap:wrap;gap:8px}
+.monitoring-actions button,.monitoring-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;box-sizing:border-box;padding:10px 14px;border-radius:9px;border:1px solid #c7cfd4;background:#fff;color:#16232f;font:700 11px/1.4 Inter,sans-serif;text-decoration:none;cursor:pointer}
+.monitoring-actions .primary{background:#16232f;color:#fff;border-color:#16232f}
+.monitoring-actions .gold{background:#e3a73b;border-color:#e3a73b;color:#16232f}
+.monitoring-actions button:disabled{opacity:.55;cursor:wait}
+.monitoring-actions button:focus-visible,.monitoring-actions a:focus-visible,.monitoring-search:focus-visible{outline:3px solid #b9822a;outline-offset:3px}
+.monitoring-connection{padding:15px 18px;background:#fff;border:1px solid #d9dfe3;border-radius:12px;margin:0 0 18px;font:500 12px/1.7 Inter,sans-serif;color:#526373}
+.monitoring-connection strong{display:block;color:#16232f;font-weight:700;margin-bottom:3px}
+.monitoring-connection p{margin:0 0 10px}
+.monitoring-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.monitoring-stat{padding:17px;background:#fff;border:1px solid #dde2e5;border-radius:13px;font:600 10px/1.5 Inter,sans-serif;color:#667485}
+.monitoring-stat strong{display:block;font:800 28px/1.3 'Plus Jakarta Sans',sans-serif;color:#16232f;margin-top:8px}
+.monitoring-stat:first-child{background:#16232f;color:#c2cdd6;border-color:#16232f}.monitoring-stat:first-child strong{color:#fff}
+.monitoring-stat:last-child{background:#fbf6ea;border-color:#e3c997}
+.monitoring-records{background:#fff;border:1px solid #dde2e5;border-radius:14px;overflow:hidden}
+.monitoring-records-head{padding:18px 20px;border-bottom:1px solid #e6e9eb;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.monitoring-records-head strong{font:700 14px Inter,sans-serif;color:#16232f}.monitoring-records-head p{font:400 11px/1.5 Inter,sans-serif;color:#667485;margin:5px 0 0}
+.monitoring-search{padding:11px 13px;border:1px solid #c7cfd4;border-radius:8px;font:400 12px Inter,sans-serif;min-width:220px;color:#16232f;background:#fafbfc}
+.monitoring-table-scroll{overflow:auto}.monitoring-table{width:100%;border-collapse:collapse;min-width:940px;font:400 11px/1.65 Inter,sans-serif;color:#526373;text-align:left}
+.monitoring-table th{background:#f5f7f8;color:#667485;letter-spacing:.05em;text-transform:uppercase;font-size:9px;padding:13px 17px;white-space:nowrap}
+.monitoring-table td{vertical-align:top;padding:15px 17px;border-top:1px solid #edf0f2;max-width:260px;overflow-wrap:anywhere}
+.monitoring-table strong{display:block;color:#16232f;font-weight:700}.monitoring-table small{display:block;font-size:10px;color:#8793a0;margin-top:3px}
+.monitoring-table a{color:#8a5b0c;font-weight:700;text-underline-offset:3px}.monitoring-table details{margin-top:7px;color:#a34b26;max-width:240px}.monitoring-table summary{cursor:pointer}
+.monitoring-badge{display:inline-block;padding:3px 7px;background:#f2f1ec;color:#667485;border-radius:5px;font:600 10px/1.5 Inter,sans-serif;white-space:nowrap}
+.monitoring-badge.saved{background:#e8f3ec;color:#276c50}.monitoring-badge.attention{background:#fbeaea;color:#933333}
+.monitoring-empty{padding:38px 22px;text-align:center;color:#667485;font:400 13px/1.7 Inter,sans-serif}
+.proposal-email-finish{box-sizing:border-box;width:100%;max-width:1000px;margin:25px auto 36px;background:#162d3e;color:#f7f4ec;border:1px solid #496171;border-radius:16px;padding:27px 30px;display:flex;align-items:center;justify-content:space-between;gap:24px;font-family:Inter,sans-serif}
+.proposal-email-finish h2{font:700 23px/1.3 'Plus Jakarta Sans',sans-serif;margin:0 0 8px;color:#fff}.proposal-email-finish p{font-size:12px;line-height:1.7;color:#c0cfd8;margin:0;max-width:550px}
+.proposal-email-finish .eyebrow{font-size:9px;letter-spacing:.12em;color:#e9be6d;margin-bottom:9px}.proposal-email-finish button{flex-shrink:0;padding:14px 20px;background:#e3a73b;color:#16232f;border:0;border-radius:9px;font:700 12px/1.5 Inter,sans-serif;cursor:pointer;min-height:46px}
+.proposal-email-finish .proposal-delivery-status{margin-top:8px;color:#ecd5a2;font-size:11px}
+.proposal-email-finish button:disabled{opacity:.65;cursor:wait}
+@media(max-width:760px){.monitoring-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.proposal-email-finish{margin:18px 0 25px;padding:23px 20px;flex-direction:column;align-items:stretch}.proposal-email-finish h2{font-size:21px}.proposal-email-finish button{width:100%}.monitoring-search{min-width:0;width:100%}}

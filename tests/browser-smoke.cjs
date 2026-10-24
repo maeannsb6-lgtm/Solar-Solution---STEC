@@ -97,6 +97,7 @@ async function checkViewport(name, viewport, origin) {
       return {rgba:[...rgba],beforeErrors,error:gl.getError(),framebufferBound:!!gl.getParameter(gl.FRAMEBUFFER_BINDING)};
     });
     console.log('STEC_GRAPHICS '+JSON.stringify({viewport:name,...restoredPixel,graphicsMessages}));
+    assert.deepEqual(restoredPixel.beforeErrors,[],'restoration does not delete handles from a different context');
     assert.equal(restoredPixel.error,0,'restored framebuffer can be read');
     assert(restoredPixel.rgba[3]>0 && restoredPixel.rgba.slice(0,3).some(channel=>channel>0),'restored scene renders a nonblank pixel');
 

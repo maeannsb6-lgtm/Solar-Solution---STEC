@@ -4571,6 +4571,12 @@ async function qv() {
     contextLost = true;
     cancelAnimationFrame(me);
     re.autoRotate = false;
+    // Release old-context handles before the renderer switches to its restored context.
+    p.setEnvSize(r().envSize);
+    p.sun.shadow.map?.dispose();
+    p.sun.shadow.map = null;
+    c.renderTarget1.dispose();
+    c.renderTarget2.dispose();
     e.dataset.graphicsState = 'lost';
     window.dispatchEvent(new CustomEvent('stec:house-error'));
     Po("The 3D graphics connection was interrupted. Restoring the view; the full story is still available below.");
@@ -4578,12 +4584,7 @@ async function qv() {
     if (!contextLost) return;
     try {
       // The renderer restores buffers/materials; regenerate GPU-only environment maps.
-      p.setEnvSize(r().envSize);
-      p.sun.shadow.map?.dispose();
-      p.sun.shadow.map = null;
       t.shadowMap.needsUpdate = true;
-      c.renderTarget1.dispose();
-      c.renderTarget2.dispose();
       renderSize.width = 0;
       U.last = performance.now();
       h();

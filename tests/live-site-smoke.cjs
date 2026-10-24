@@ -335,7 +335,10 @@ async function appFlow(name, viewport) {
       while(true) {
         const response=await fetch(ORIGIN+'/app.html',{headers:{'Cache-Control':'no-cache'}});
         const html=await response.text();
-        if(response.ok&&html.includes('aria-describedby="{{ clientPhoneErrorDescriptionId }}"'))break;
+        if(response.ok&&html.includes('aria-describedby="{{ clientPhoneErrorDescriptionId }}"')) {
+          const landing=await fetch(ORIGIN+'/',{headers:{'Cache-Control':'no-cache'}});
+          if(landing.ok&&(await landing.text()).includes("e.dataset.graphicsState = 'ready'"))break;
+        }
         if(Date.now()>end)throw new Error('Production has not served the contact accessibility update');
         await new Promise(resolve=>setTimeout(resolve,5000));
       }

@@ -70,6 +70,10 @@ async function checkViewport(name, viewport, origin) {
       return !current.rotating && !current.utilityOpen && current.focus === 'house';
     });
 
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert(overflow <= 2, name + ': no horizontal document overflow (' + overflow + 'px)');
+    assert.deepEqual(errors, [], name + ': no uncaught browser exceptions');
+    await page.screenshot({ path: path.join(output, name + '.png') });
     const houseId = await canvas.getAttribute('data-house-id');
     await page.evaluate(() => window.__qa.renderer.forceContextLoss());
     await page.waitForFunction(() => document.getElementById('world').dataset.graphicsState === 'lost');
@@ -85,10 +89,14 @@ async function checkViewport(name, viewport, origin) {
     assert.equal(await page.evaluate(() => window.__qa.renderer.getContext().isContextLost()), false);
     await page.evaluate(() => window.__qa.tick(1/60));
 
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    assert(overflow <= 2, name + ': no horizontal document overflow (' + overflow + 'px)');
-    assert.deepEqual(errors, [], name + ': no uncaught browser exceptions');
-    await page.screenshot({ path: path.join(output, name + '.png') });
+    const restoredPixel = await page.evaluate(() => {
+      const gl = window.__qa.renderer.getContext(), rgba = new Uint8Array(4);
+      gl.readPixels(Math.floor(gl.drawingBufferWidth/2),Math.floor(gl.drawingBufferHeight/2),1,1,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
+      return {rgba:[...rgba],error:gl.getError()};
+    });
+    assert.equal(restoredPixel.error,0,'restored framebuffer can be read');
+    assert(restoredPixel.rgba[3]>0 && restoredPixel.rgba.slice(0,3).some(channel=>channel>0),'restored scene renders a nonblank pixel');
+
     results.push({ viewport: name, status: 'passed', packages: [3, 6, 10], controls: ['utility room', 'wiring', 'rotation', 'reset', 'graphics recovery'], overflow });
   } catch (error) {
     results.push({ viewport: name, status: 'failed', message: error.message, browserErrors: errors });

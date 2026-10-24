@@ -19,7 +19,7 @@ concurrency:
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Check out source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -33,3 +33,19 @@ jobs:
         run: node --test tests/*.test.cjs
       - name: Build public assets with no production credentials
         run: node build-static.cjs
+      - name: Install browser test runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/stec-browser" --no-package-lock --no-audit --no-fund playwright@1.64.1
+          "$RUNNER_TEMP/stec-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify desktop and mobile 3D interactions
+        env:
+          NODE_PATH: ${{ runner.temp }}/stec-browser/node_modules
+        run: node tests/browser-smoke.cjs
+      - name: Save browser evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-evidence
+          path: artifacts/browser/
+          if-no-files-found: ignore
+          retention-days: 7

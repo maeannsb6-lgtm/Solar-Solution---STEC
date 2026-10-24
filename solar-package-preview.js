@@ -248,8 +248,22 @@
     if (viewDescription) viewDescription.textContent = descriptions[focus] || descriptions.house;
   }
 
+  // A deliberate scene action must work even if scrolling/focus changed before
+  // the scroll observer could activate the explorer.
+  function activateHouse() {
+    if (!engine) return false;
+    if (!state.active) {
+      state.active = true;
+      document.body.classList.remove('package-closing');
+      document.body.classList.add('package-configuring');
+      section.classList.add('configuring');
+      engine.setActive(true);
+    }
+    return true;
+  }
+
   function focusHouse(focus) {
-    if (!engine) return;
+    if (!activateHouse()) return;
     stopRotation();
     if (focus === 'equipment' || focus === 'wiring') {
       setTransparent(true);
@@ -280,7 +294,7 @@
     engine.applyPackage(state.kw, state.basis);
     engine.setActive(state.active);
     engine.setTransparent?.(state.transparent);
-    if (state.active) { engine.focus('house'); markHouseFocus('house'); }
+    if (state.active) { engine.focus(state.focus); markHouseFocus(state.focus); }
     announceApplied();
   }
 
@@ -319,14 +333,14 @@
   focusButtons.forEach(button => button.addEventListener('click', () => {
     focusHouse(button.dataset.houseFocus);
   }));
-  applyButton?.addEventListener('click', () => applySelection(true));
+  applyButton?.addEventListener('click', () => { if (activateHouse()) applySelection(true); });
   rotateButton?.addEventListener('click', () => {
-    if (!engine) return;
+    if (!activateHouse()) return;
     setRotating(!state.rotating);
     engine.rotate(state.rotating);
   });
   resetButton?.addEventListener('click', () => {
-    if (!engine) return;
+    if (!activateHouse()) return;
     stopRotation();
     setTransparent(false);
     engine.setTransparent?.(false);
@@ -335,7 +349,7 @@
     announceApplied();
   });
   transparentButton?.addEventListener('click', () => {
-    if (!engine) return;
+    if (!activateHouse()) return;
     stopRotation();
     setTransparent(!state.transparent);
     engine.setTransparent?.(state.transparent);
@@ -366,6 +380,7 @@
     engine = null;
     state.ready = false;
     state.error = true;
+    setRotating(false);
     section.classList.remove('house-ready');
     sceneButtons.forEach(button => { button.disabled = true; });
     setStatus('The interactive house is unavailable on this device. Compare all three options and their PDF quantities here.');

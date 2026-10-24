@@ -70,11 +70,26 @@ async function checkViewport(name, viewport, origin) {
       return !current.rotating && !current.utilityOpen && current.focus === 'house';
     });
 
+    const houseId = await canvas.getAttribute('data-house-id');
+    await page.evaluate(() => window.__qa.renderer.forceContextLoss());
+    await page.waitForFunction(() => document.getElementById('world').dataset.graphicsState === 'lost');
+    assert.equal(await page.locator('#package-transparency').isDisabled(), true);
+    await page.evaluate(() => window.__qa.renderer.forceContextRestore());
+    await page.waitForFunction(() => document.getElementById('world').dataset.graphicsState === 'ready', null, { timeout: 45000 });
+    await page.waitForFunction(() => document.querySelector('#solar-packages.house-ready'));
+    assert.equal(await canvas.getAttribute('data-house-id'), houseId, 'restoration reuses the same house');
+    assert.equal((await state(page)).kw, 10, 'restoration preserves package selection');
+    assert.equal(await page.locator('#package-transparency').isDisabled(), false);
+    await page.locator('#package-transparency').click();
+    await page.waitForFunction(() => window.STECHousePreview.getState().utilityOpen);
+    assert.equal(await page.evaluate(() => window.__qa.renderer.getContext().isContextLost()), false);
+    await page.evaluate(() => window.__qa.tick(1/60));
+
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert(overflow <= 2, name + ': no horizontal document overflow (' + overflow + 'px)');
     assert.deepEqual(errors, [], name + ': no uncaught browser exceptions');
     await page.screenshot({ path: path.join(output, name + '.png') });
-    results.push({ viewport: name, status: 'passed', packages: [3, 6, 10], controls: ['utility room', 'wiring', 'rotation', 'reset'], overflow });
+    results.push({ viewport: name, status: 'passed', packages: [3, 6, 10], controls: ['utility room', 'wiring', 'rotation', 'reset', 'graphics recovery'], overflow });
   } catch (error) {
     results.push({ viewport: name, status: 'failed', message: error.message, browserErrors: errors });
     await page.screenshot({ path: path.join(output, name + '-failure.png') }).catch(() => {});

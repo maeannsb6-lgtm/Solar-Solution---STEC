@@ -25,6 +25,7 @@ async function check(page, name, action) {
     report.results.push({name,status:'failed',error:clean(error.message),screenshot:file,
       visibleButtons:await page.locator('button:visible').allTextContents().catch(()=>[]),
       alerts:await page.locator('[role=alert]:visible').allTextContents().catch(()=>[]),
+      scene:await page.evaluate(()=>({state:window.STECHousePreview?.getState(),graphics:document.getElementById('world')?.dataset.graphicsState,body:document.body.className,explorer:document.getElementById('solar-packages')?.getBoundingClientRect().toJSON(),closing:document.getElementById('start-with-stec')?.getBoundingClientRect().toJSON()})).catch(()=>null),
       visibleText:(await page.locator('body').innerText().catch(()=>'' )).slice(0,6000)});
     console.log('STEC_RESULT '+JSON.stringify(report.results.at(-1)));
     return false;
@@ -116,7 +117,7 @@ async function publicSite(name, viewport) {
       const response=await page.goto(ORIGIN+'/',{waitUntil:'domcontentloaded'});
       assert.equal(response.status(),200);
       await page.locator('#solar-packages').waitFor({state:'visible',timeout:60000});
-      await page.waitForFunction(()=>document.querySelector('.loading.done'),null,{timeout:120000});
+      await page.waitForFunction(()=>document.getElementById('world')?.dataset.graphicsState==='ready',null,{timeout:120000});
       await shot(page,name+'-homepage');
       assert(await overflow(page)<=2,'Horizontal document overflow');
       const links=await page.locator('a[href]').evaluateAll(nodes=>nodes.map(a=>a.href));
@@ -158,6 +159,7 @@ async function publicSite(name, viewport) {
       await page.locator('#package-reset').focus(); await page.keyboard.press('Enter');
       await page.waitForFunction(()=>{const s=window.STECHousePreview.getState();return !s.rotating&&!s.utilityOpen&&s.focus==='house';});
       report.pages.push({viewport:name,route:'/',stage:'3d-keyboard-controls',state:await page.evaluate(()=>window.STECHousePreview.getState())});
+      assert.equal(await page.locator('#world').getAttribute('data-graphics-state'),'ready');
       await shot(page,name+'-3d-controls');
       
     });

@@ -3965,12 +3965,22 @@ async function qv() {
     l.updateProjectionMatrix();
   }
 
+  let renderSize = { width: 0, height: 0, ratio: 0, composer: null };
   function h() {
-    let B = innerWidth,
-      oe = innerHeight,
-      be = Math.max(.85, Math.min(o(), devicePixelRatio || 1) * s.scale);
-    t.setPixelRatio(be), t.setSize(B, oe, !1), l.aspect = B / oe;
-    updateFraming(); c && (c.setPixelRatio(be), c.setSize(B, oe))
+    const width = innerWidth, height = innerHeight;
+    const ratio = Math.max(.85, Math.min(o(), devicePixelRatio || 1) * s.scale);
+    const changed = renderSize.width !== width || renderSize.height !== height || renderSize.ratio !== ratio;
+    if (changed) {
+      if (renderSize.ratio !== ratio) t.setPixelRatio(ratio);
+      t.setSize(width, height, false);
+    }
+    l.aspect = width / height;
+    updateFraming();
+    if (c && (changed || renderSize.composer !== c)) {
+      c.setPixelRatio(ratio);
+      c.setSize(width, height);
+    }
+    renderSize = { width, height, ratio, composer: c };
   }
   i.set(.12, "Building materials"), await Yi();
   let d = Id(t.capabilities.getMaxAnisotropy()),
@@ -4530,11 +4540,14 @@ async function qv() {
   t.domElement.addEventListener('pointercancel',()=>{housePointer=null;});
   let previousScroll=scrollY;
   addEventListener('scroll',()=>{if(!packageStageActive&&!returningToStory&&Ie&&Math.abs(scrollY-previousScroll)>2)Ze(false);previousScroll=scrollY;},{passive:true});
+  e.dataset.graphicsState = 'ready';
   window.dispatchEvent(new CustomEvent('stec:house-ready'));
 
   let Se = new URLSearchParams(location.search).get("qa") === "1";
 
+  let contextLost = false;
   function Te(B = performance.now()) {
+    if (contextLost) return;
     me = requestAnimationFrame(Te);
     let oe = Math.min(.05, (B - U.last) / 1e3);
     U.last = B, ie(oe)
@@ -4553,9 +4566,38 @@ async function qv() {
     scrollToChapter: (B, oe = 0) => {
       scrollTo(0, R[B] + w[B].offsetHeight * oe)
     }
-  }, ie(1 / 60)) : me = requestAnimationFrame(Te), t.domElement.addEventListener("webglcontextlost", B => {
-    B.preventDefault(), cancelAnimationFrame(me), Po("The 3D view lost its graphics connection. Reload the page to restore it \u2014 the full story is still below.")
-  }, !1), addEventListener("pagehide", event => {
+  }, ie(1 / 60)) : me = requestAnimationFrame(Te), t.domElement.addEventListener("webglcontextlost", event => {
+    event.preventDefault();
+    contextLost = true;
+    cancelAnimationFrame(me);
+    re.autoRotate = false;
+    e.dataset.graphicsState = 'lost';
+    window.dispatchEvent(new CustomEvent('stec:house-error'));
+    Po("The 3D graphics connection was interrupted. Restoring the view; the full story is still available below.");
+  }, false), t.domElement.addEventListener("webglcontextrestored", () => {
+    if (!contextLost) return;
+    try {
+      // The renderer restores buffers/materials; regenerate GPU-only environment maps.
+      p.setEnvSize(r().envSize);
+      p.sun.shadow.map?.dispose();
+      p.sun.shadow.map = null;
+      t.shadowMap.needsUpdate = true;
+      c.renderTarget1.dispose();
+      c.renderTarget2.dispose();
+      renderSize.width = 0;
+      U.last = performance.now();
+      h();
+      ie(0);
+      contextLost = false;
+      e.dataset.graphicsState = 'ready';
+      window.dispatchEvent(new CustomEvent('stec:house-ready'));
+      if (!Se) me = requestAnimationFrame(Te);
+      Po("The 3D view is restored. You can continue exploring.");
+    } catch (error) {
+      console.error("3D graphics restoration failed:", error);
+      Po("The 3D view could not be restored. Reload the page to try again; the full story is still available below.");
+    }
+  }, false), addEventListener("pagehide", event => {
     cancelAnimationFrame(me);
     if(event.persisted)return;
     re.dispose(), p.dispose(), Pd(), t.dispose()

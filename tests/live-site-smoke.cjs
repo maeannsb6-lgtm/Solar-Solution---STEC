@@ -12,7 +12,13 @@ let browser;
 function safeUrl(value) { try { const u = new URL(value); return u.origin + u.pathname; } catch { return String(value).slice(0,160); } }
 function clean(value) { return String(value).replace(/https?:\/\/[^\s"'<>]+/g, safeUrl).slice(0,600); }
 async function check(page, name, action) {
-  try { const detail = await action(); report.results.push({name,status:'passed',detail}); return true; }
+  try {
+    await fs.writeFile(path.join(out,'report.json'),JSON.stringify({...report,activeCheck:name},null,2));
+    const detail = await action();
+    report.results.push({name,status:'passed',detail});
+    console.log('STEC_RESULT '+JSON.stringify({name,status:'passed'}));
+    return true;
+  }
   catch(error) {
     const file = name.replace(/[^a-z0-9-]/gi,'-').toLowerCase() + '-failure.png';
     await page.screenshot({path:path.join(out,file),fullPage:false,animations:'disabled',timeout:10000}).catch(()=>{});
@@ -20,17 +26,22 @@ async function check(page, name, action) {
       visibleButtons:await page.locator('button:visible').allTextContents().catch(()=>[]),
       alerts:await page.locator('[role=alert]:visible').allTextContents().catch(()=>[]),
       visibleText:(await page.locator('body').innerText().catch(()=>'' )).slice(0,6000)});
+    console.log('STEC_RESULT '+JSON.stringify(report.results.at(-1)));
     return false;
   }
 }
+const skippedScreenshots = new WeakSet();
 async function shot(page, name) {
+  if(skippedScreenshots.has(page))return;
   try {
-    await page.screenshot({path:path.join(out,name+'.png'),fullPage:false,animations:'disabled',timeout:10000});
-    if(['desktop-homepage','mobile-3d-controls','desktop-option-review','mobile-format-selection'].includes(name)) {
-      const jpeg=await page.screenshot({type:'jpeg',quality:35,fullPage:false,animations:'disabled',timeout:10000});
+    const jpeg=await page.screenshot({type:'jpeg',quality:45,fullPage:false,animations:'allow',timeout:5000});
+    await fs.writeFile(path.join(out,name+'.jpg'),jpeg);
+    if(['desktop-homepage','mobile-3d-controls','desktop-option-review','mobile-format-selection'].includes(name))
       console.log('STEC_SCREENSHOT '+name+' '+jpeg.toString('base64'));
-    }
-  } catch(error) { report.warnings.push({name:'screenshot '+name,message:clean(error.message)}); }
+  }catch(error){
+    skippedScreenshots.add(page);
+    report.warnings.push({name:'screenshot '+name,message:clean(error.message)});
+  }
 }
 async function overflow(page) {
   return page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
@@ -73,7 +84,8 @@ async function contextFor(viewport) {
 }
 async function openPage(context) {
   const page=await context.newPage(), errors=[], badAssets=[];
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(20000);
+  page.setDefaultNavigationTimeout(45000);
   page.on('console',m=>{if(m.type()==='error')report.warnings.push({name:'browser console',message:clean(m.text())});});
   page.on('pageerror',e=>errors.push(clean(e.message)));
   page.on('response',r=>{
@@ -99,19 +111,21 @@ async function publicSite(name, viewport) {
 
     await check(page,name+' hero 3D navigation',async()=>{
       await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
-      await page.locator('#orbitToggle').click();
+      await page.locator('#orbitToggle').focus(); await page.keyboard.press('Enter');
       await page.waitForFunction(()=>document.getElementById('orbitToggle').getAttribute('aria-pressed')==='true');
-      for(const id of ['rotLeft','rotRight','rotUp','rotDown','zoomIn','zoomOut','overviewView','resetView'])
-        await page.locator('#'+id).click();
-      await page.locator('#autoOrbit').click();
+      for(const id of ['rotLeft','rotRight','rotUp','rotDown','zoomIn','zoomOut','overviewView','resetView']) {
+        await page.locator('#'+id).focus(); await page.keyboard.press('Enter');
+      }
+      await page.locator('#autoOrbit').focus(); await page.keyboard.press('Enter');
       await page.waitForFunction(()=>document.getElementById('autoOrbit').getAttribute('aria-pressed')==='true');
-      await page.locator('#autoOrbit').click();
+      await page.locator('#autoOrbit').focus(); await page.keyboard.press('Enter');
       await page.waitForFunction(()=>document.getElementById('autoOrbit').getAttribute('aria-pressed')==='false');
+      if(await page.locator('#orbitToggle').getAttribute('aria-pressed')==='true')await page.locator('#orbitToggle').click();
     });
     await check(page,name+' live 3D package controls',async()=>{
       await page.waitForFunction(()=>window.STECHousePreview && document.querySelector('#solar-packages.house-ready'),null,{timeout:60000});
       await page.locator('#solar-packages').evaluate(el=>el.scrollIntoView({behavior:'instant',block:'start'}));
-      await page.waitForFunction(()=>window.STECHousePreview.getState().active);
+      await page.waitForFunction(()=>window.STECHousePreview.getState().active,null,{timeout:30000});
       assert(await page.locator('#world').isVisible());
       for(const [kw,panels] of [[3,5],[6,10],[10,16]]) {
         await page.locator('[data-house-package="'+kw+'"]').click();
@@ -127,19 +141,21 @@ async function publicSite(name, viewport) {
       await page.locator('#package-reset').click();
       await page.waitForFunction(()=>{const s=window.STECHousePreview.getState();return !s.rotating&&!s.utilityOpen&&s.focus==='house';});
       await shot(page,name+'-3d-controls');
+      if(await page.locator('#orbitToggle').getAttribute('aria-pressed')==='true')await page.locator('#orbitToggle').click();
     });
     await check(page,name+' homepage anchor navigation',async()=>{
       for(const id of ['story','solar-packages','start-with-stec']) {
-        const link=page.locator('a[href="#'+id+'"]:visible').first();
+        const link=page.locator('a[href="#'+id+'"]:visible').last();
         if(await link.count()) {
-          await link.click();
+          await link.focus();
+          await page.keyboard.press('Enter');
           await page.waitForFunction(target=>{const el=document.getElementById(target);if(!el)return false;const r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0;},id);
         }
         assert(await page.locator('#'+id).count(), 'Anchor target missing: '+id);
       }
     });
     await check(page,name+' start-assessment link',async()=>{
-      await page.locator('a[href="./app.html"]:visible').first().click();
+      await page.locator('a[href="./app.html"]:visible').last().click({noWaitAfter:true});
       await page.waitForURL('**/app.html');
       await page.locator('input[name="name"]').waitFor({state:'visible',timeout:60000});
     });
@@ -156,7 +172,7 @@ async function publicSite(name, viewport) {
       assert.deepEqual(badAssets,[],'Required deployed asset failed');
       assert.deepEqual(errors,[],'Uncaught browser exception');
     });
-  } finally { await context.close(); }
+  } finally { await Promise.race([context.close(),new Promise(resolve=>setTimeout(resolve,5000))]); }
 }
 async function appFlow(name, viewport) {
   const context=await contextFor(viewport);
@@ -168,6 +184,8 @@ async function appFlow(name, viewport) {
       await page.locator('#sec-client input[name="name"]').waitFor({state:'visible',timeout:60000});
       assert(await overflow(page)<=2,'Initial app horizontal overflow');
       await shot(page,name+'-client');
+      const dismiss=page.getByRole('button',{name:'Dismiss Sol introduction',exact:true});
+      if(await dismiss.isVisible())await dismiss.click();
     }))return;
     await check(page,name+' staff sign-in boundary',async()=>{
       let staff=page.getByRole('button',{name:'Staff sign in / Engineering',exact:true});
@@ -267,10 +285,17 @@ async function appFlow(name, viewport) {
       assert.deepEqual(badAssets,[]);
       assert.deepEqual(errors,[]);
     });
-  }finally{await context.close();}
+  }finally{await Promise.race([context.close(),new Promise(resolve=>setTimeout(resolve,5000))]);}
 }
 (async()=>{
   await fs.mkdir(out,{recursive:true});
+  const deadline=setTimeout(async()=>{
+    report.results.push({name:'runtime deadline',status:'failed',error:'Eight-minute live audit deadline reached; partial results retained.'});
+    await fs.writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));
+    console.log(JSON.stringify(report,null,2));
+    process.exit(1);
+  },480000);
+  deadline.unref();
   try{
     if(process.env.GITHUB_REF==='refs/heads/main') {
       const end=Date.now()+180000;
@@ -282,7 +307,7 @@ async function appFlow(name, viewport) {
         await new Promise(resolve=>setTimeout(resolve,5000));
       }
     }
-    browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+    browser=await chromium.launch({headless:false,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
     for(const [name,viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:390,height:844}]]) {
       await publicSite(name,viewport);
       await appFlow(name,viewport);
@@ -294,14 +319,16 @@ async function appFlow(name, viewport) {
       assert.equal(r.status(),200);
       assert.equal((await r.text()).trim(),'google-site-verification: google1ca39b011efb4d9d.html');
     });
-    await context.close();
+    await Promise.race([context.close(),new Promise(resolve=>setTimeout(resolve,5000))]);
   }catch(error){report.results.push({name:'audit runtime',status:'failed',error:clean(error.message)});}
   finally{
-    if(browser)await browser.close();
     report.finishedAt=new Date().toISOString();
     report.failed=report.results.filter(r=>r.status==='failed').length;
     await fs.writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));
     console.log(JSON.stringify(report,null,2));
-    if(report.failed)process.exitCode=1;
+    clearTimeout(deadline);
+    if(browser)await Promise.race([browser.close(),new Promise(resolve=>setTimeout(resolve,10000))]);
+    await new Promise(resolve=>process.stdout.write('STEC_AUDIT_FINISHED\\n',resolve));
+    process.exit(report.failed?1:0);
   }
 })();

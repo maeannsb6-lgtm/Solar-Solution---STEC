@@ -37,7 +37,8 @@ jobs:
       - name: Navigate deployed desktop and mobile website
         env:
           NODE_PATH: ${{ runner.temp }}/stec-live/node_modules
-        run: node tests/live-site-smoke.cjs
+        timeout-minutes: 9
+        run: xvfb-run -a node tests/live-site-smoke.cjs
       - name: Save live screenshots and report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

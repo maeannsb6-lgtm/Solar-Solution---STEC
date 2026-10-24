@@ -43,6 +43,17 @@ async function shot(page, name) {
     report.warnings.push({name:'screenshot '+name,message:clean(error.message)});
   }
 }
+async function clickPackage(page,kw) {
+  const selector='[data-house-package="'+kw+'"]';
+  await page.locator(selector).evaluate(el=>el.scrollIntoView({behavior:'instant',block:'center'}));
+  const point=await page.evaluate(selector=>{
+    const el=document.querySelector(selector),r=el.getBoundingClientRect();
+    const x=r.left+r.width/2,y=r.top+r.height/2,hit=document.elementFromPoint(x,y);
+    return {x,y,hit:hit===el||el.contains(hit)};
+  },selector);
+  assert(point.hit,'Package button is obscured: '+kw);
+  await page.mouse.click(point.x,point.y);
+}
 async function overflow(page) {
   return page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
 }
@@ -90,6 +101,8 @@ async function openPage(context) {
   page.on('pageerror',e=>errors.push(clean(e.message)));
   page.on('response',r=>{
     const u=new URL(r.url());
+    if(r.status()>=400 && (u.hostname.endsWith('.supabase.co')||u.hostname.endsWith('.googleapis.com')))
+      report.warnings.push({name:'external HTTP '+r.status(),message:safeUrl(r.url())});
     if(u.origin===ORIGIN && r.status()>=400 && /\.(js|css|png|webp)$/.test(u.pathname))
       badAssets.push({url:safeUrl(r.url()),status:r.status()});
   });
@@ -132,7 +145,7 @@ async function publicSite(name, viewport) {
       await page.waitForFunction(()=>window.STECHousePreview.getState().active,null,{timeout:30000});
       assert(await page.locator('#world').isVisible());
       for(const [kw,panels] of [[3,5],[6,10],[10,16]]) {
-        await page.locator('[data-house-package="'+kw+'"]').click();
+        await clickPackage(page,kw);
         await page.waitForFunction(x=>{const s=window.STECHousePreview.getState();return s.kw===x.kw&&s.panelCount===x.panels;},{kw,panels});
         assert.equal(await page.locator('[data-house-package="'+kw+'"]').getAttribute('aria-pressed'),'true');
       }
@@ -188,6 +201,8 @@ async function appFlow(name, viewport) {
       await page.locator('#sec-client input[name="name"]').waitFor({state:'visible',timeout:60000});
       assert(await overflow(page)<=2,'Initial app horizontal overflow');
       await shot(page,name+'-client');
+      await page.waitForFunction(()=>{const a=document.getElementById('stec-location-search');return a&&!a.disabled&&document.querySelector('#stec-location-fallback-map .leaflet-pane');},null,{timeout:30000});
+      report.pages.push({viewport:name,route:'/app.html',stage:'location-fallback',addressEnabled:true,interactiveFallbackMap:true});
       const dismiss=page.getByRole('button',{name:'Dismiss Sol introduction',exact:true});
       if(await dismiss.isVisible())await dismiss.click();
     }))return;
@@ -272,6 +287,7 @@ async function appFlow(name, viewport) {
       await page.getByRole('button',{name:'Next: Review Option →',exact:true}).click();
       await page.getByRole('button',{name:'Save & Continue to Proposal',exact:true}).waitFor({state:'visible',timeout:30000});
       await shot(page,name+'-option-review');
+      report.pages.push({viewport:name,route:'/app.html',stage:'option-review',text:(await page.locator('#sec-configuration').innerText()).slice(0,6000)});
       await page.getByRole('button',{name:'Save & Continue to Proposal',exact:true}).click();
       await page.getByRole('button',{name:'+ Add Recommended Option',exact:true}).waitFor({state:'visible',timeout:30000});
       await page.getByRole('button',{name:'Continue →',exact:true}).click();

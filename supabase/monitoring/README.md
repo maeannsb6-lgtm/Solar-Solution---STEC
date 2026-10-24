@@ -5,7 +5,7 @@ and proposal records to one private `Monitoring` tab, and archives the exact sav
 PDF in the owner's Google Drive folder. No client list, Google credential or service-role
 key is returned to public visitors.
 
-## Current state
+## Recorded deployment and verification history
 
 Database capture and the `client-monitoring` function were deployed to the verified active
 `Solar Solutions v2` project (`yntqntptdxbqddcwxhgs`) on 2026-10-22. Migration
@@ -31,10 +31,20 @@ Live verification found 109 unique records in Sheets (80 assessments and 29 prop
 have no original PDF uploaded in private storage: their metadata is visible as `PDF pending`
 and their archive work remains queued. No replacement PDF or email was fabricated.
 
-**Production authorization is still pending.** The OAuth app is currently Testing;
-Google disables Publish app until its Branding configuration is complete. Public STEC
-homepage and privacy-policy details have been requested from the owner. Testing grants
-expire after seven days; do not describe this grant as permanent production authorization.
+**Authorization follow-up (2026-10-24):** The owner's Google Cloud screenshot now shows
+**In production**, and Search Console reported ownership verified for the deployed homepage.
+Google Cloud Branding still displays a homepage-ownership finding. These observations do not
+confirm that the stored OAuth refresh token is currently valid: the earlier live checks
+above are dated 2026-10-23, and a grant originally issued in Testing must not be assumed durable.
+Production status and brand verification are separate; Google's limited personal-use exception
+may apply, while public distribution requires the relevant verification.
+
+See [STEC status and repair guide](../../STEC_NEXT_STEPS.md) for the exact remaining actions,
+OAuth Playground renewal procedure, server secret names, ownership review, missing original
+PDF recovery, and acceptance checks. The current UI is **Admin → Clients & Proposals**.
+Its **Set up monitoring sheet** button uses an existing server credential; it does not start
+a browser OAuth consent flow. The frontend has no Google OAuth callback/Connect flow.
+
 Do not report a live Google connection, successful delivery or completed sync until the
 function verifies authorization and a real record appears in both destinations.
 

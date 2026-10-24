@@ -30,7 +30,8 @@ async function state(page) {
 async function checkViewport(name, viewport, origin) {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
   const page = await context.newPage();
-  const errors = [];
+  const errors = [], graphicsMessages=[];
+  page.on('console',message=>{if(['error','warning'].includes(message.type()) && /WebGL|GL_|shader|framebuffer|THREE/.test(message.text()))graphicsMessages.push(message.text().slice(0,1200));});
   page.on('pageerror', error => errors.push(error.message));
   try {
     await page.goto(origin + '/?qa=1', { waitUntil: 'domcontentloaded' });
@@ -74,7 +75,33 @@ async function checkViewport(name, viewport, origin) {
     assert(overflow <= 2, name + ': no horizontal document overflow (' + overflow + 'px)');
     assert.deepEqual(errors, [], name + ': no uncaught browser exceptions');
     await page.screenshot({ path: path.join(output, name + '.png') });
-    results.push({ viewport: name, status: 'passed', packages: [3, 6, 10], controls: ['utility room', 'wiring', 'rotation', 'reset'], overflow });
+    const houseId = await canvas.getAttribute('data-house-id');
+    await page.evaluate(() => window.__qa.renderer.forceContextLoss());
+    await page.waitForFunction(() => document.getElementById('world').dataset.graphicsState === 'lost');
+    assert.equal(await page.locator('#package-transparency').isDisabled(), true);
+    await page.evaluate(() => window.__qa.renderer.forceContextRestore());
+    await page.waitForFunction(() => document.getElementById('world').dataset.graphicsState === 'ready', null, { timeout: 45000 });
+    await page.waitForFunction(() => document.querySelector('#solar-packages.house-ready'));
+    assert.equal(await canvas.getAttribute('data-house-id'), houseId, 'restoration reuses the same house');
+    assert.equal((await state(page)).kw, 10, 'restoration preserves package selection');
+    assert.equal(await page.locator('#package-transparency').isDisabled(), false);
+    await page.locator('#package-transparency').click();
+    await page.waitForFunction(() => window.STECHousePreview.getState().utilityOpen);
+    assert.equal(await page.evaluate(() => window.__qa.renderer.getContext().isContextLost()), false);
+    await page.evaluate(() => window.__qa.tick(1/60));
+
+    const restoredPixel = await page.evaluate(() => {
+      const gl = window.__qa.renderer.getContext(), rgba = new Uint8Array(4), beforeErrors=[];
+      for(let i=0;i<16;i++){const e=gl.getError();if(!e)break;beforeErrors.push(e);}
+      gl.readPixels(Math.floor(gl.drawingBufferWidth/2),Math.floor(gl.drawingBufferHeight/2),1,1,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
+      return {rgba:[...rgba],beforeErrors,error:gl.getError(),framebufferBound:!!gl.getParameter(gl.FRAMEBUFFER_BINDING)};
+    });
+    console.log('STEC_GRAPHICS '+JSON.stringify({viewport:name,...restoredPixel,graphicsMessages}));
+    assert.deepEqual(restoredPixel.beforeErrors,[],'restoration does not delete handles from a different context');
+    assert.equal(restoredPixel.error,0,'restored framebuffer can be read');
+    assert(restoredPixel.rgba[3]>0 && restoredPixel.rgba.slice(0,3).some(channel=>channel>0),'restored scene renders a nonblank pixel');
+
+    results.push({ viewport: name, status: 'passed', packages: [3, 6, 10], controls: ['utility room', 'wiring', 'rotation', 'reset', 'graphics recovery'], overflow });
   } catch (error) {
     results.push({ viewport: name, status: 'failed', message: error.message, browserErrors: errors });
     await page.screenshot({ path: path.join(output, name + '-failure.png') }).catch(() => {});

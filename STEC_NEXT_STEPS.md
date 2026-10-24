@@ -1,5 +1,7 @@
 # STEC: status, natitirang ayusin, at paraan ng pag-aayos
 
+**25 October live UI update:** basahin muna ang [live audit, fixes at remaining steps](STEC_LIVE_AUDIT.md). May 3D recovery retest at bagong Google Maps/BOQ findings. Ang 24 October backend evidence sa ibaba ay hiwalay sa UI audit.
+
 Audit: 2026-10-24. Site: https://solar-solutions-ph.vercel.app/  
 Google Cloud project: `solar-solution-506903`. Repository: `maeannsb6-lgtm/Solar-Solution---STEC`.
 

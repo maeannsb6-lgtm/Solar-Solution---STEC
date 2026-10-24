@@ -614,3 +614,31 @@ test('delayed or unavailable 3D leaves all three package details usable', () => 
   app.packageButtons[0].emit('click');
   assert.match(app.ids['package-explanation'].textContent, /3 kW inverter/);
 });
+
+test('explicit explorer actions activate the scene before invoking gated engine controls', () => {
+  for (const action of ['package-auto-rotate', 'package-reset', 'package-transparency', 'package-apply']) {
+    const app = interfaceHarness();
+    app.ids[action].emit('click');
+    assert.equal(app.current.active, true, action);
+    assert(app.body.classList.contains('package-configuring'), action);
+  }
+  const app = interfaceHarness();
+  app.focusButtons.find(button => button.dataset.houseFocus === 'wiring').emit('click');
+  assert.equal(app.current.active, true);
+  assert.equal(app.current.focus, 'wiring');
+  assert.equal(app.current.transparent, true);
+});
+
+test('graphics recovery retains the selected package and view', () => {
+  const app = interfaceHarness();
+  app.enter();
+  app.packageButtons[2].emit('click');
+  app.focusButtons.find(button => button.dataset.houseFocus === 'wiring').emit('click');
+  app.window.emit('stec:house-error');
+  assert.equal(app.ids['package-transparency'].disabled, true);
+  app.connect();
+  assert.deepEqual(app.current.selected, [10, 'electrical']);
+  assert.equal(app.current.focus, 'wiring');
+  assert.equal(app.current.transparent, true);
+  assert.equal(app.ids['package-transparency'].disabled, false);
+});

@@ -1,0 +1,37 @@
+name: Verify live assessment link
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/live-navigation.yml'
+      - 'tests/live-assessment-link.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  navigation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/stec-browser" --no-package-lock --no-audit --no-fund playwright@1.64.1
+          "$RUNNER_TEMP/stec-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Follow production CTA
+        timeout-minutes: 4
+        env:
+          NODE_PATH: ${{ runner.temp }}/stec-browser/node_modules
+        run: xvfb-run -a node tests/live-assessment-link.cjs
+      - name: Save navigation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: live-navigation-evidence
+          path: artifacts/live-navigation/
+          retention-days: 7

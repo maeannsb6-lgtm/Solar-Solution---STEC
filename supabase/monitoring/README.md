@@ -31,22 +31,33 @@ Live verification found 109 unique records in Sheets (80 assessments and 29 prop
 have no original PDF uploaded in private storage: their metadata is visible as `PDF pending`
 and their archive work remains queued. No replacement PDF or email was fabricated.
 
-**Authorization follow-up (2026-10-24):** The owner's Google Cloud screenshot now shows
-**In production**, and Search Console reported ownership verified for the deployed homepage.
-Google Cloud Branding still displays a homepage-ownership finding. These observations do not
-confirm that the stored OAuth refresh token is currently valid: the earlier live checks
-above are dated 2026-10-23, and a grant originally issued in Testing must not be assumed durable.
-Production status and brand verification are separate; Google's limited personal-use exception
-may apply, while public distribution requires the relevant verification.
+**Live re-verification (2026-10-24, 15:30 UTC):** Deployed monitoring version 6 and the
+Google helper exactly match repository source. Safe replay of one existing assessment and
+one existing proposal succeeded: HTTP 200, Google connected, two records synced, unchanged
+business-data digests/versions, and the same Drive PDF ID. The batch also reported one
+existing missing-PDF job queued; it was not an auth failure. Monitoring remains at 109
+records: 91 synced and 18 `PDF_PENDING`. The five-minute scheduler and recent successful
+invocations were verified. No new client/proposal was created and no email was sent.
 
-See [STEC status and repair guide](../../STEC_NEXT_STEPS.md) for the exact remaining actions,
-OAuth Playground renewal procedure, server secret names, ownership review, missing original
-PDF recovery, and acceptance checks. The current UI is **Admin → Clients & Proposals**.
-Its **Set up monitoring sheet** button uses an existing server credential; it does not start
-a browser OAuth consent flow. The frontend has no Google OAuth callback/Connect flow.
+The Cloud screenshot shows **In production**, with Search Console ownership verified.
+Cloud Branding still has a homepage-ownership finding, separate from the working credential.
+Do not rotate working credentials merely to clear that warning. Current access does not
+prove permanent token validity or completed public OAuth verification.
 
-Do not report a live Google connection, successful delivery or completed sync until the
-function verifies authorization and a real record appears in both destinations.
+The owner does not know where the 18 original PDFs are and they may no longer exist.
+Storage contains 11 linked originals and two unrelated retry-test fixtures; no matching
+original was found for those 18 proposals. Saved snapshots are not original PDF bytes;
+missing documents remain visible as pending.
+
+Applied migration `20261024153934_pin_record_proposal_pdf_search_path` pins the PDF-recording
+RPC to qualified tables and an empty search path without changing its token authorization
+or grants. Live rollback tests passed for table shadowing, missing token, valid owner and
+foreign-project isolation. The mutable-search-path advisor finding cleared.
+
+See [STEC status and repair guide](../../STEC_NEXT_STEPS.md) for verified results,
+remaining dependencies, missing-original manifest and conditional repair steps.
+The actual UI is **Admin → Clients & Proposals**. **Set up monitoring sheet** uses an
+existing server credential; the frontend has no Google OAuth Connect/callback flow.
 
 Owner-provided folder: `1JkQ-N2I1qUexZFNqhzE2U9U-hDYvq7jO`.
 This folder ID is not a credential. It is the default server-side destination.

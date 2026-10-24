@@ -13,8 +13,35 @@ Google Cloud project: `solar-solution-506903`. Repository: `maeannsb6-lgtm/Solar
 | 3D browser coverage | CI tests desktop/mobile landing package previews for 3/6/10 kW, panel counts, utility room, wiring focus, rotation, reset, overflow, and uncaught exceptions. Hindi pa ito kumpletong live assessment-to-proposal walkthrough test. |
 | Website ownership | Ipinakita ng Search Console screenshot ng owner ang “Ownership auto verified” gamit ang HTML file. Panatilihin ang `google1ca39b011efb4d9d.html`. |
 | OAuth Branding | Ang Google Cloud screenshot ay may homepage ownership finding pa rin. Hiwalay ito sa Search Console verification at sa kasalukuyang bisa ng server credential. |
-| Google monitoring ngayon | Hindi muling na-verify sa authenticated live backend sa audit na ito. Historical results below are dated evidence, not today's connection status. |
+| Google monitoring ngayon | **Verified live 2026-10-24 15:30 UTC:** existing assessment/proposal replay passed, same Drive ID, unchanged business data. |
 | Mga file sa office laptop | Hindi naa-access mula rito ang hindi na-push na local changes. Ang GitHub branch audit ay hindi patunay na na-upload na lahat ng file sa office laptop. |
+
+## Live backend verification: natapos noong 2026-10-24
+
+**Gumagana ang Google connection ngayon.** Na-check sa active project `yntqntptdxbqddcwxhgs`, hindi lang sa build o screenshots.
+
+- Scheduled responses at 15:05–15:20 UTC: HTTP 200, `connected: true`. Ang transient `GOOGLE_UNAVAILABLE` at 15:00 UTC ay gumaling sa retries.
+- Safe replay request **391**, 15:30 UTC (23:30 Pilipinas): isang existing assessment at isang existing proposal ang muling na-sync sa Google.
+- Result: HTTP 200, `configured: true`, `connected: true`, `synced: 2`. May `failed: 1` / `queued: true` dahil may due na existing missing-original-PDF record sa batch; hindi ito authorization failure.
+- Business-data digests at versions: unchanged. Existing Drive PDF ID: unchanged. Monitoring records: **109 total, 91 synced, 18 PDF_PENDING**. Walang bagong client/proposal o email.
+- Deployed `client-monitoring` version 6 at shared Google helper: eksaktong kapareho ng repository sources. Dumaan ang proposal replay sa existing PDF identity/checksum reconciliation at fixed Sheet-row update.
+- Active ang iisang `stec-client-monitoring` job, schedule `*/5 * * * *`; recent runs succeeded.
+- Storage: 11 linked original proposal PDFs at dalawang unlinked old `RETRY-TEST` fixtures. Walang matching original para sa 18 missing records.
+
+### Naayos: PDF-recording RPC
+
+Applied migration: `20261024153934_pin_record_proposal_pdf_search_path.sql`.
+
+Ang `public.record_proposal_pdf(text,text,text)` ay gumagamit na ng fully qualified `public.projects` at `public.proposals` at empty `search_path`. Pareho ang existing token/project ownership checks, return type, owner at grants.
+
+Live SQL regression passed: temporary-table shadowing refused, missing token refused, valid owner accepted, foreign project refused. Rolled back ang fixtures at proposal/outbox writes. Nawala ang `function_search_path_mutable` advisor finding. Hindi ito claim na cleared ang lahat ng advisor notices: intentional token-gated RPC/RLS notices at the existing Auth leaked-password-protection setting are separate.
+
+### Natitirang external dependencies
+
+1. **18 originals:** hindi alam ng owner kung nasaan o maaaring wala na. May saved snapshots, pero hindi iyon ang original PDF bytes. Nananatiling pending ang archive.
+2. **Google Branding:** hiwalay na Google-side review; hindi nito pinipigilan ang currently verified owner-account integration. Public OAuth distribution still needs the applicable review.
+3. **Future credential validity:** valid ngayon; hindi pangakong walang future expiry/revocation. Huwag palitan ang working credential dahil lang may Branding warning. Renew only when needed.
+4. **Physical-device UI / office files:** local automation is unavailable. CI covers documented 3D preview controls, hindi lahat ng live private-app pages o unpushed office files.
 
 ## Unang gawin: tingnan ang tunay na connection status
 
@@ -27,7 +54,7 @@ Google Cloud project: `solar-solution-506903`. Repository: `maeannsb6-lgtm/Solar
 
 **Mahalagang paglilinaw:** Walang Google OAuth “Connect” / consent callback flow sa kasalukuyang frontend. Ang **Set up monitoring sheet** ay gumagamit ng Google credential na naka-save na sa server. Hindi magbubukas ng Google consent ang button na iyon. Kailangang hiwalay na makuha at ma-store ang refresh token kung kailangan ng reauthorization.
 
-## 1. OAuth access: kailangang i-check / i-renew kapag expired
+## 1. OAuth access: valid ngayon; i-renew lamang kung kailangan
 
 Para sa kasalukuyang **My Drive** destination, kailangan ng Google user OAuth account na puwedeng mag-edit ng sheet at magdagdag sa proposal folder. May built-in guard ang code: hindi puwedeng ipalit lang ang service account sa ordinaryong My Drive folder.
 
@@ -84,7 +111,7 @@ References: [Google homepage ownership remediation](https://support.google.com/c
 
 ## 3. Mga lumang PDF na pending: kailangan ng original file
 
-Ang committed 2026-10-23 monitoring report ay nagtala ng **18 older proposals** na walang original PDF sa private storage. Historical count ito; i-refresh ang staff panel para sa current list.
+Ang live 2026-10-24 audit ay nag-confirm ng **18 older proposals** na walang original PDF. Hindi alam ng owner kung nasaan ang originals o maaaring wala na. May saved snapshots, pero hindi recovered originals ang mga reconstructed copies.
 
 1. Hanapin ang records na may `PDF_PENDING` / “PDF pending” sa **Clients & Proposals**.
 2. I-match ang proposal number/ID sa orihinal na PDF sa office laptop, downloads, email archive, o backup.
@@ -129,6 +156,33 @@ Preserved ang mga branch/PR na ito. Kailangan ng hiwalay na review/port kung may
 
 Para sa office laptop, i-check ang `git status` at `git diff`; i-commit at i-push ang intended source files sa sariling branch kung may unpushed work. Huwag isama ang private keys, Google client secrets, tokens, o local runtime credentials.
 
+## Manifest: 18 missing original PDFs
+
+Identifiers only; walang client names, emails, tokens o PDF contents.
+
+| Proposal number | Proposal ID | Created (UTC date) |
+| --- | --- | --- |
+| SPG-2026-0001 | `SPG-MTCOJSF2-5GE7` | 2026-08-28 |
+| SPG-2026-0002 | `SPG-MTCOLK65-GN8R` | 2026-08-28 |
+| SPG-2026-0005 | `SPG-MTCOMT17-DUZ5` | 2026-08-28 |
+| SPG-2026-0008 | `SPG-MTCP782A-X50P` | 2026-08-28 |
+| SPG-2026-0023 | `SPG-MTLBGILK-1X2L` | 2026-09-03 |
+| SPG-2026-0024 | `SPG-MTLBMZE4-RQX4` | 2026-09-03 |
+| SPG-2026-0025 | `SPG-MTMDDUAY-889K` | 2026-09-04 |
+| SPG-2026-0027 | `SPG-MTMDFN44-6PN4` | 2026-09-04 |
+| SPG-2026-0029 | `SPG-MTMHUGA4-EIK5` | 2026-09-04 |
+| SPG-2026-0030 | `SPG-MTMHXEC6-X4FA` | 2026-09-04 |
+| SPG-2026-0034 | `SPG-MTQWJOPV-DCJE` | 2026-09-07 |
+| SPG-2026-0035 | `SPG-MTQWN0SS-OI20` | 2026-09-07 |
+| SPG-2026-0036 | `SPG-MTRZVHWO-QGR8` | 2026-09-08 |
+| SPG-2026-0038 | `SPG-MTS07LEG-EVUZ` | 2026-09-08 |
+| SPG-2026-0041 | `SPG-MTTTLL0L-HO5Y` | 2026-09-09 |
+| SPG-2026-0048 | `SPG-MTWIHUP6-6I8U` | 2026-09-11 |
+| SPG-2026-0058 | `SPG-MU0MQMUC-4WDX` | 2026-09-14 |
+| SPG-2026-0061 | `SPG-MU0S0M48-NWG1` | 2026-09-14 |
+
+May saved snapshot ang bawat isa. Kung may makitang original sa email/office backup, gamitin ang restore workflow sa section 3. Ang paggawa ng reconstructed copy ay hiwalay na document-version decision; hindi nito naaayos ang missing-original archive.
+
 ## Limitasyon ng audit na ito
 
-GitHub access worked. Local shell/browser automation repeatedly failed with `MXC launcher / CreateProcessSecurityEnvironment` and Node kernel exits. Dahil dito, walang fresh private account consent, server secret update, live database mutation, o authenticated end-to-end Drive verification sa audit na ito. Ang committed setup report at CI results ay malinaw na hiwalay sa live verification na kailangang matapos.
+GitHub at Supabase connectors worked. Live replay, SQL regression at applied migration are recorded above. Local shell/browser automation still failed with `MXC launcher / CreateProcessSecurityEnvironment` and Node kernel exits. Walang fresh Google consent o credential rotation; hindi kailangan para pumasa ang current connection test. Ang missing originals at future Google review/reauthorization ay hindi maitatapos sa simpleng code push.

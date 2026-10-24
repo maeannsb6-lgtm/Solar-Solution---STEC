@@ -103,6 +103,7 @@ async function publicSite(name, viewport) {
       const response=await page.goto(ORIGIN+'/',{waitUntil:'domcontentloaded'});
       assert.equal(response.status(),200);
       await page.locator('#solar-packages').waitFor({state:'visible',timeout:60000});
+      await page.waitForFunction(()=>document.querySelector('.loading.done'),null,{timeout:120000});
       await shot(page,name+'-homepage');
       assert(await overflow(page)<=2,'Horizontal document overflow');
       const links=await page.locator('a[href]').evaluateAll(nodes=>nodes.map(a=>a.href));
@@ -120,7 +121,10 @@ async function publicSite(name, viewport) {
       await page.waitForFunction(()=>document.getElementById('autoOrbit').getAttribute('aria-pressed')==='true');
       await page.locator('#autoOrbit').focus(); await page.keyboard.press('Enter');
       await page.waitForFunction(()=>document.getElementById('autoOrbit').getAttribute('aria-pressed')==='false');
-      if(await page.locator('#orbitToggle').getAttribute('aria-pressed')==='true')await page.locator('#orbitToggle').click();
+      if(await page.locator('#orbitToggle').getAttribute('aria-pressed')==='true') {
+        await page.locator('#orbitToggle').focus(); await page.keyboard.press('Enter');
+        await page.waitForFunction(()=>document.getElementById('orbitToggle').getAttribute('aria-pressed')==='false');
+      }
     });
     await check(page,name+' live 3D package controls',async()=>{
       await page.waitForFunction(()=>window.STECHousePreview && document.querySelector('#solar-packages.house-ready'),null,{timeout:60000});
@@ -141,7 +145,7 @@ async function publicSite(name, viewport) {
       await page.locator('#package-reset').click();
       await page.waitForFunction(()=>{const s=window.STECHousePreview.getState();return !s.rotating&&!s.utilityOpen&&s.focus==='house';});
       await shot(page,name+'-3d-controls');
-      if(await page.locator('#orbitToggle').getAttribute('aria-pressed')==='true')await page.locator('#orbitToggle').click();
+      
     });
     await check(page,name+' homepage anchor navigation',async()=>{
       for(const id of ['story','solar-packages','start-with-stec']) {
@@ -201,6 +205,8 @@ async function appFlow(name, viewport) {
     });
     await page.goto(ORIGIN+'/app.html',{waitUntil:'domcontentloaded'});
     await page.locator('#sec-client').waitFor({state:'visible',timeout:60000});
+    const dismiss=page.getByRole('button',{name:'Dismiss Sol introduction',exact:true});
+    await dismiss.waitFor({state:'visible',timeout:10000}).then(()=>dismiss.click()).catch(()=>{});
     if(!await check(page,name+' required contact validation',async()=>{
       await page.getByRole('button',{name:'Continue to Energy Profile →',exact:true}).click();
       await page.getByText('Enter a valid 11-digit mobile number.',{exact:true}).waitFor({state:'visible'});
@@ -261,6 +267,8 @@ async function appFlow(name, viewport) {
       await page.getByRole('button',{name:'Next: Configure Components →',exact:true}).click();
       const acknowledge=page.getByRole('button',{name:'I understand — continue',exact:true});
       if(await acknowledge.isVisible())await acknowledge.click();
+      const intro=page.getByRole('button',{name:'Dismiss Sol introduction',exact:true});
+      if(await intro.isVisible())await intro.click();
       await page.getByRole('button',{name:'Next: Review Option →',exact:true}).click();
       await page.getByRole('button',{name:'Save & Continue to Proposal',exact:true}).waitFor({state:'visible',timeout:30000});
       await shot(page,name+'-option-review');
@@ -276,6 +284,12 @@ async function appFlow(name, viewport) {
       await page.locator('#sec-generate').waitFor({state:'visible'});
       await page.locator('#select-visual-proposal-btn').click();
       await page.locator('#select-comparison-proposal-btn').click();
+      const launch=page.getByRole('button',{name:'Open Sol, your AI solar engineer',exact:true});
+      if(await launch.isVisible()) {
+        await launch.click();
+        const close=page.getByRole('button',{name:'Close assistant',exact:true});
+        await close.waitFor({state:'visible'});await close.click();
+      }
       await shot(page,name+'-format-selection');
       report.pages.push({viewport:name,route:'/app.html',stage:'format-selection',
         buttons:await page.locator('#sec-generate button:visible').allTextContents()});

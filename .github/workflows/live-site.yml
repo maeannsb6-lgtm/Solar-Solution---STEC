@@ -2,7 +2,7 @@ name: Audit live STEC website
 
 on:
   push:
-    branches: [main, codex/live-site-audit]
+    branches: [main]
     paths:
       - '.github/workflows/live-site.yml'
       - 'tests/live-site-smoke.cjs'

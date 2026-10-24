@@ -5,9 +5,13 @@ Petsa: 25 October 2026, Pilipinas.
 
 ## Kasalukuyang resulta
 
-**Hinihintay ang live retest ng 3D recovery fix.** Ang huling production audit bago ang fix ay may **29 passed / 2 failed** sa 31 checks. Parehong package-3D checks ang failed; nagpakita rin ang desktop ng graphics-connection-loss notice. Hindi ito all-pass result.
+**Pinakahuling full production run: 30 passed / 1 failed sa 31 checks.** Pumasa na ang hero at package 3D controls sa desktop at mobile, kasama ang 3/6/10 kW choices, utility room, wiring, rotation at reset. Pumasa rin ang form-to-proposal-format flow sa parehong layout. Ang natitirang failed check ay desktop pointer click sa closing “Start assessment” link: nag-timeout ang browser sa paghintay na stable ang target. May hiwalay na focused keyboard-navigation retest; nasa evidence section ang resulta. Hindi ito all-pass pointer/physical-device claim.
 
-Ang assessment flow sa desktop at mobile ay umabot sa pagpili ng proposal format: contact validation, energy input, optional technical inspection, configuration, finance at recommendation. Gumagana ang interactive fallback location map at manual address field. Pumasa ang public navigation, Privacy Policy, Terms at verification-file check.
+Ang huling production audit bago ang recovery fix ay **29 passed / 2 failed** sa 31 checks. Parehong package-3D checks ang failed at may desktop graphics-loss notice; naka-link sa ibaba ang original evidence.
+
+Ang assessment flow sa desktop at mobile ay umabot sa pagpili ng proposal format: contact validation, energy input, optional technical inspection, configuration, finance at recommendation. Gumagana ang interactive fallback location map at manual address field. Hindi pa nito pinatutunayan ang tunay na final PDF/email delivery.
+
+**Code validation:** [Verify STEC sa main](https://github.com/maeannsb6-lgtm/Solar-Solution---STEC/actions/runs/40119943894) passed: **96 tests**, build, desktop/mobile 3D interactions at forced graphics recovery. Pagkatapos ng restoration, parehong may nonblank rendered pixel at walang WebGL errors. May hiwalay na nonfatal Three.js shadow-mode deprecation warning.
 
 ## Mga naayos sa main
 
@@ -19,11 +23,11 @@ Ang assessment flow sa desktop at mobile ay umabot sa pagpili ng proposal format
 
 ## 3D recovery fix
 
-[PR #14](https://github.com/maeannsb6-lgtm/Solar-Solution---STEC/pull/14):
+[PR #14](https://github.com/maeannsb6-lgtm/Solar-Solution---STEC/pull/14), merged at deployed sa main commit `2ea8655a070498c68f0a72b7519872ad8fcdf53a`:
 
 - Ina-activate muna ng explicit scene controls ang explorer; hindi na nakadepende lang sa timing ng scroll observer.
 - Dini-disable ang scene controls habang lost ang graphics context.
-- Sa restoration, nire-regenerate ang GPU-only environment maps at render targets, sinusubukang mag-render, saka ibinabalik ang controls at iisang animation loop. Napapanatili ang napiling package/view.
+- Nililinis ang old-context GPU handles habang lost pa ang context. Sa restoration, sinusubukang mag-render bago ibalik ang controls at iisang animation loop. Napapanatili ang napiling package/view.
 - Hindi na nire-resize ang canvas/composer kapag hindi naman nagbago ang size o render ratio.
 - May regression tests para sa activation, restoration/failure at unchanged-size handling. May browser test na sadyang naglo-lose/nagre-restore ng WebGL context.
 
@@ -70,5 +74,9 @@ Authorized engineer: i-check ang source workbook at BOQ sync/approval para sa ek
 ## Ebidensiya at rerun
 
 Bago ang 3D recovery fix: [live run 40115216640](https://github.com/maeannsb6-lgtm/Solar-Solution---STEC/actions/runs/40115216640), [screenshots/report artifact](https://github.com/maeannsb6-lgtm/Solar-Solution---STEC/actions/runs/40115216640/artifacts/12568416521). Artifact retention: seven days.
+
+Pagkatapos ng 3D fix: [full live run 40119943828](https://github.com/maeannsb6-lgtm/Solar-Solution---STEC/actions/runs/40119943828), [report/screenshots](https://github.com/maeannsb6-lgtm/Solar-Solution---STEC/actions/runs/40119943828/artifacts/12570697308).
+
+**Focused desktop link retest: passed.** Na-activate ang production closing CTA gamit ang keyboard at bumukas ang `/app.html` na may visible client-name field. Naka-block ang backend writes sa test na ito. [Run 40121555991](https://github.com/maeannsb6-lgtm/Solar-Solution---STEC/actions/runs/40121555991), [navigation evidence](https://github.com/maeannsb6-lgtm/Solar-Solution---STEC/actions/runs/40121555991/artifacts/12571526500). Hiwalay ito sa full run; hindi nito ginagawang passed ang dating pointer-click timeout.
 
 GitHub Actions → **Audit live STEC website** → **Run workflow** on main. Buksan ang `live-site-evidence` artifact para sa `report.json` at captured images. Huwag mag-paste ng credentials sa runner o chat.

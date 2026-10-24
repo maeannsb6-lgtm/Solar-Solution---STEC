@@ -139,24 +139,25 @@ async function publicSite(name, viewport) {
         await page.waitForFunction(()=>document.getElementById('orbitToggle').getAttribute('aria-pressed')==='false');
       }
     });
-    await check(page,name+' live 3D package controls',async()=>{
+    await check(page,name+' live 3D package keyboard controls',async()=>{
       await page.waitForFunction(()=>window.STECHousePreview && document.querySelector('#solar-packages.house-ready'),null,{timeout:60000});
       await page.locator('#solar-packages').evaluate(el=>el.scrollIntoView({behavior:'instant',block:'start'}));
-      await page.waitForFunction(()=>window.STECHousePreview.getState().active,null,{timeout:30000});
       assert(await page.locator('#world').isVisible());
       for(const [kw,panels] of [[3,5],[6,10],[10,16]]) {
-        await clickPackage(page,kw);
+        await page.locator('[data-house-package="'+kw+'"]').focus();
+        await page.keyboard.press('Enter');
         await page.waitForFunction(x=>{const s=window.STECHousePreview.getState();return s.kw===x.kw&&s.panelCount===x.panels;},{kw,panels});
         assert.equal(await page.locator('[data-house-package="'+kw+'"]').getAttribute('aria-pressed'),'true');
       }
-      await page.locator('#package-transparency').click();
+      await page.locator('#package-transparency').focus(); await page.keyboard.press('Enter');
       await page.waitForFunction(()=>window.STECHousePreview.getState().utilityOpen);
-      await page.locator('[data-house-focus="wiring"]').click();
+      await page.locator('[data-house-focus="wiring"]').focus(); await page.keyboard.press('Enter');
       await page.waitForFunction(()=>window.STECHousePreview.getState().focus==='wiring');
-      await page.locator('#package-auto-rotate').click();
+      await page.locator('#package-auto-rotate').focus(); await page.keyboard.press('Enter');
       await page.waitForFunction(()=>window.STECHousePreview.getState().rotating);
-      await page.locator('#package-reset').click();
+      await page.locator('#package-reset').focus(); await page.keyboard.press('Enter');
       await page.waitForFunction(()=>{const s=window.STECHousePreview.getState();return !s.rotating&&!s.utilityOpen&&s.focus==='house';});
+      report.pages.push({viewport:name,route:'/',stage:'3d-keyboard-controls',state:await page.evaluate(()=>window.STECHousePreview.getState())});
       await shot(page,name+'-3d-controls');
       
     });

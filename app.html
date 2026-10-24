@@ -513,16 +513,16 @@
             </label>
             <label style="display:flex;flex-direction:column;gap:6px">
               <span style="font:600 12px Inter,sans-serif;color:#667485">Contact Number *</span>
-              <input id="client-field-phone" name="phone" value="{{ customer.phone }}" onChange="{{ onCustomerChange }}" placeholder="09xx xxx xxxx" style="{{ clientPhoneFieldStyle }}"></input>
+              <input id="client-field-phone" aria-required="true" aria-invalid="{{ hasClientPhoneError }}" aria-describedby="{{ clientPhoneErrorDescriptionId }}" name="phone" value="{{ customer.phone }}" onChange="{{ onCustomerChange }}" placeholder="09xx xxx xxxx" style="{{ clientPhoneFieldStyle }}"></input>
               <sc-if value="{{ hasClientPhoneError }}" hint-placeholder-val="{{ false }}">
-                <span style="font:600 11px Inter,sans-serif;color:#933333">{{ clientPhoneError }}</span>
+                <span id="client-phone-error" role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ clientPhoneError }}</span>
               </sc-if>
             </label>
             <label style="display:flex;flex-direction:column;gap:6px">
               <span style="font:600 12px Inter,sans-serif;color:#667485">Email Address *</span>
-              <input id="client-field-email" type="email" name="email" value="{{ customer.email }}" onChange="{{ onCustomerChange }}" placeholder="juan@email.com" style="{{ clientEmailFieldStyle }}"></input>
+              <input id="client-field-email" aria-required="true" aria-invalid="{{ hasClientEmailError }}" aria-describedby="{{ clientEmailErrorDescriptionId }}" type="email" name="email" value="{{ customer.email }}" onChange="{{ onCustomerChange }}" placeholder="juan@email.com" style="{{ clientEmailFieldStyle }}"></input>
               <sc-if value="{{ hasClientEmailError }}" hint-placeholder-val="{{ false }}">
-                <span style="font:600 11px Inter,sans-serif;color:#933333">{{ clientEmailError }}</span>
+                <span id="client-email-error" role="alert" style="font:600 11px Inter,sans-serif;color:#933333">{{ clientEmailError }}</span>
               </sc-if>
             </label>
           </div>
@@ -8789,9 +8789,11 @@ class Component extends DCLogic {
       hasClientTopError: !!s.clientTopError,
       clientTopError: s.clientTopError,
       hasClientPhoneError: !!s.clientErrors.phone,
+      clientPhoneErrorDescriptionId: s.clientErrors.phone ? 'client-phone-error' : '',
       clientPhoneError: s.clientErrors.phone || '',
       clientPhoneFieldStyle: 'border:1px solid ' + (s.clientErrors.phone ? '#C0504D' : 'rgba(22,35,47,0.14)') + ';border-radius:12px;padding:13px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box',
       hasClientEmailError: !!s.clientErrors.email,
+      clientEmailErrorDescriptionId: s.clientErrors.email ? 'client-email-error' : '',
       clientEmailError: s.clientErrors.email || '',
       clientEmailFieldStyle: 'border:1px solid ' + (s.clientErrors.email ? '#C0504D' : 'rgba(22,35,47,0.14)') + ';border-radius:12px;padding:13px 14px;font:500 14px Inter,sans-serif;color:#16232F;min-height:44px;box-sizing:border-box',
       // Change 4: "Save & Return to Review" whenever this step was reached via a Review Edit

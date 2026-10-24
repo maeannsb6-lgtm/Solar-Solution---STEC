@@ -7,7 +7,7 @@ const ORIGIN = 'https://solar-solutions-ph.vercel.app';
 const out = path.resolve('artifacts/live-site');
 const report = { origin: ORIGIN, startedAt: new Date().toISOString(),
   scope: 'Live public frontend in remote Chromium; writes isolated. No logged-in admin, email delivery or Google consent tested.',
-  results: [], interceptedWrites: {}, pages: [] };
+  results: [], interceptedWrites: {}, pages: [], warnings: [] };
 let browser;
 function safeUrl(value) { try { const u = new URL(value); return u.origin + u.pathname; } catch { return String(value).slice(0,160); } }
 function clean(value) { return String(value).replace(/https?:\/\/[^\s"'<>]+/g, safeUrl).slice(0,600); }
@@ -15,15 +15,22 @@ async function check(page, name, action) {
   try { const detail = await action(); report.results.push({name,status:'passed',detail}); return true; }
   catch(error) {
     const file = name.replace(/[^a-z0-9-]/gi,'-').toLowerCase() + '-failure.png';
-    await page.screenshot({path:path.join(out,file),fullPage:true}).catch(()=>{});
+    await page.screenshot({path:path.join(out,file),fullPage:false,animations:'disabled',timeout:10000}).catch(()=>{});
     report.results.push({name,status:'failed',error:clean(error.message),screenshot:file,
       visibleButtons:await page.locator('button:visible').allTextContents().catch(()=>[]),
-      alerts:await page.locator('[role=alert]:visible').allTextContents().catch(()=>[])});
+      alerts:await page.locator('[role=alert]:visible').allTextContents().catch(()=>[]),
+      visibleText:(await page.locator('body').innerText().catch(()=>'' )).slice(0,6000)});
     return false;
   }
 }
 async function shot(page, name) {
-  await page.screenshot({path:path.join(out,name+'.png'),fullPage:true});
+  try {
+    await page.screenshot({path:path.join(out,name+'.png'),fullPage:false,animations:'disabled',timeout:10000});
+    if(['desktop-homepage','mobile-3d-controls','desktop-option-review','mobile-format-selection'].includes(name)) {
+      const jpeg=await page.screenshot({type:'jpeg',quality:35,fullPage:false,animations:'disabled',timeout:10000});
+      console.log('STEC_SCREENSHOT '+name+' '+jpeg.toString('base64'));
+    }
+  } catch(error) { report.warnings.push({name:'screenshot '+name,message:clean(error.message)}); }
 }
 async function overflow(page) {
   return page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
@@ -66,6 +73,8 @@ async function contextFor(viewport) {
 }
 async function openPage(context) {
   const page=await context.newPage(), errors=[], badAssets=[];
+  page.setDefaultTimeout(15000);
+  page.on('console',m=>{if(m.type()==='error')report.warnings.push({name:'browser console',message:clean(m.text())});});
   page.on('pageerror',e=>errors.push(clean(e.message)));
   page.on('response',r=>{
     const u=new URL(r.url());
@@ -88,6 +97,17 @@ async function publicSite(name, viewport) {
       report.pages.push({viewport:name,route:'/',title:await page.title(),links:links.filter(h=>h.startsWith(ORIGIN))});
     })) return;
 
+    await check(page,name+' hero 3D navigation',async()=>{
+      await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+      await page.locator('#orbitToggle').click();
+      await page.waitForFunction(()=>document.getElementById('orbitToggle').getAttribute('aria-pressed')==='true');
+      for(const id of ['rotLeft','rotRight','rotUp','rotDown','zoomIn','zoomOut','overviewView','resetView'])
+        await page.locator('#'+id).click();
+      await page.locator('#autoOrbit').click();
+      await page.waitForFunction(()=>document.getElementById('autoOrbit').getAttribute('aria-pressed')==='true');
+      await page.locator('#autoOrbit').click();
+      await page.waitForFunction(()=>document.getElementById('autoOrbit').getAttribute('aria-pressed')==='false');
+    });
     await check(page,name+' live 3D package controls',async()=>{
       await page.waitForFunction(()=>window.STECHousePreview && document.querySelector('#solar-packages.house-ready'),null,{timeout:60000});
       await page.locator('#solar-packages').evaluate(el=>el.scrollIntoView({behavior:'instant',block:'start'}));
@@ -165,13 +185,21 @@ async function appFlow(name, viewport) {
     await page.locator('#sec-client').waitFor({state:'visible',timeout:60000});
     if(!await check(page,name+' required contact validation',async()=>{
       await page.getByRole('button',{name:'Continue to Energy Profile →',exact:true}).click();
-      assert.equal(await page.locator('#client-field-phone').getAttribute('aria-invalid'),'true');
-      assert.equal(await page.locator('#client-field-email').getAttribute('aria-invalid'),'true');
+      await page.getByText('Enter a valid 11-digit mobile number.',{exact:true}).waitFor({state:'visible'});
+      await page.waitForFunction(()=>{const t=document.querySelector('#sec-client').innerText;return /Email is required\.|Enter a valid email address\./.test(t);});
+      if(process.env.GITHUB_REF==='refs/heads/main') {
+        assert.equal(await page.locator('#client-field-phone').getAttribute('aria-invalid'),'true');
+        assert.equal(await page.locator('#client-field-email').getAttribute('aria-invalid'),'true');
+      }
       await page.locator('#client-field-phone').fill('123');
       await page.locator('#client-field-email').fill('invalid');
       await page.getByRole('button',{name:'Continue to Energy Profile →',exact:true}).click();
-      assert.equal(await page.locator('#client-field-phone').getAttribute('aria-invalid'),'true');
-      assert.equal(await page.locator('#client-field-email').getAttribute('aria-invalid'),'true');
+      await page.getByText('Enter a valid 11-digit mobile number.',{exact:true}).waitFor({state:'visible'});
+      await page.waitForFunction(()=>{const t=document.querySelector('#sec-client').innerText;return /Email is required\.|Enter a valid email address\./.test(t);});
+      if(process.env.GITHUB_REF==='refs/heads/main') {
+        assert.equal(await page.locator('#client-field-phone').getAttribute('aria-invalid'),'true');
+        assert.equal(await page.locator('#client-field-email').getAttribute('aria-invalid'),'true');
+      }
       await shot(page,name+'-contact-validation');
     }))return;
     if(!await check(page,name+' client to energy',async()=>{
@@ -179,11 +207,13 @@ async function appFlow(name, viewport) {
       await page.locator('input[name="project"]').fill('Automated test - not saved');
       await page.locator('#client-field-phone').fill('09000000000');
       await page.locator('#client-field-email').fill('stec-live-audit@example.invalid');
+      await page.locator('#client-field-email').press('Tab');
       await page.getByRole('button',{name:'Continue to Energy Profile →',exact:true}).click();
       await page.locator('#sec-energy').waitFor({state:'visible',timeout:15000});
       const bills=page.locator('#sec-energy input[type="number"][data-index]');
       assert(await bills.count()>0,'Monthly-bill controls missing');
       for(let i=0;i<await bills.count();i++)await bills.nth(i).fill('4000');
+      await bills.last().press('Tab');
       const load=page.locator('input[aria-describedby="backup-load-help backup-load-error"]:visible');
       if(await load.count())await load.fill('2');
       await shot(page,name+'-energy');
@@ -205,6 +235,33 @@ async function appFlow(name, viewport) {
       report.pages.push({viewport:name,route:'/app.html',stage:'configuration-editor',
         text:(await page.locator('#sec-configuration').innerText()).slice(0,5000),
         buttons:await page.locator('#sec-configuration button:visible').allTextContents()});
+      const critical=page.getByRole('radiogroup',{name:'Critical loads',exact:true});
+      if(await critical.isVisible())await critical.getByRole('radio',{name:/^No\b/}).click();
+      await page.getByRole('button',{name:'Next: Choose Capacity →',exact:true}).click();
+      const useRecommended=page.getByRole('button',{name:'Use Recommended System',exact:true});
+      if(await useRecommended.isVisible())await useRecommended.click();
+      await page.getByRole('button',{name:'Next: Configure Components →',exact:true}).click();
+      const acknowledge=page.getByRole('button',{name:'I understand — continue',exact:true});
+      if(await acknowledge.isVisible())await acknowledge.click();
+      await page.getByRole('button',{name:'Next: Review Option →',exact:true}).click();
+      await page.getByRole('button',{name:'Save & Continue to Proposal',exact:true}).waitFor({state:'visible',timeout:30000});
+      await shot(page,name+'-option-review');
+      await page.getByRole('button',{name:'Save & Continue to Proposal',exact:true}).click();
+      await page.getByRole('button',{name:'+ Add Recommended Option',exact:true}).waitFor({state:'visible',timeout:30000});
+      await page.getByRole('button',{name:'Continue →',exact:true}).click();
+      await page.locator('#sec-finance').waitFor({state:'visible'});
+      await shot(page,name+'-finance');
+      await page.getByRole('button',{name:'Continue to Recommendation & Final Review →',exact:true}).click();
+      await page.locator('#sec-recommendation').waitFor({state:'visible'});
+      await shot(page,name+'-recommendation');
+      await page.locator('#sec-recommendation').getByRole('button',{name:'Generate Proposal →',exact:true}).first().click();
+      await page.locator('#sec-generate').waitFor({state:'visible'});
+      await page.locator('#select-visual-proposal-btn').click();
+      await page.locator('#select-comparison-proposal-btn').click();
+      await shot(page,name+'-format-selection');
+      report.pages.push({viewport:name,route:'/app.html',stage:'format-selection',
+        buttons:await page.locator('#sec-generate button:visible').allTextContents()});
+
     });
     await check(page,name+' app assets and JavaScript',async()=>{
       assert.deepEqual(badAssets,[]);
@@ -215,6 +272,16 @@ async function appFlow(name, viewport) {
 (async()=>{
   await fs.mkdir(out,{recursive:true});
   try{
+    if(process.env.GITHUB_REF==='refs/heads/main') {
+      const end=Date.now()+180000;
+      while(true) {
+        const response=await fetch(ORIGIN+'/app.html',{headers:{'Cache-Control':'no-cache'}});
+        const html=await response.text();
+        if(response.ok&&html.includes('aria-describedby="{{ clientPhoneErrorDescriptionId }}"'))break;
+        if(Date.now()>end)throw new Error('Production has not served the contact accessibility update');
+        await new Promise(resolve=>setTimeout(resolve,5000));
+      }
+    }
     browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
     for(const [name,viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:390,height:844}]]) {
       await publicSite(name,viewport);

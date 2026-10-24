@@ -28,6 +28,8 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+      - name: Check audit syntax
+        run: node --check tests/live-site-smoke.cjs
       - name: Install Chromium runtime
         run: |
           npm install --prefix "$RUNNER_TEMP/stec-live" --no-package-lock --no-audit --no-fund playwright@1.64.1

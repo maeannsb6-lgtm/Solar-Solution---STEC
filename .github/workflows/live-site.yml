@@ -1,0 +1,49 @@
+name: Audit live STEC website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/live-site.yml'
+      - 'tests/live-site-smoke.cjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-stec-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out audit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Use Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Check audit syntax
+        run: node --check tests/live-site-smoke.cjs
+      - name: Install Chromium runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/stec-live" --no-package-lock --no-audit --no-fund playwright@1.64.1
+          "$RUNNER_TEMP/stec-live/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Navigate deployed desktop and mobile website
+        env:
+          NODE_PATH: ${{ runner.temp }}/stec-live/node_modules
+        timeout-minutes: 9
+        run: xvfb-run -a node tests/live-site-smoke.cjs
+      - name: Save live screenshots and report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: live-site-evidence
+          path: artifacts/live-site/
+          if-no-files-found: error
+          retention-days: 7

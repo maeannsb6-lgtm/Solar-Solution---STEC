@@ -22,29 +22,46 @@
     if (typeof previousAuthFailure === 'function') previousAuthFailure();
   };
 
+  function ready() {
+    var maps = window.google && window.google.maps;
+    return !authFailed && !!(maps && typeof maps.Map === 'function'
+      && typeof maps.Marker === 'function' && typeof maps.Geocoder === 'function'
+      && maps.places && typeof maps.places.Autocomplete === 'function');
+  }
   function load() {
     if (authFailed) return Promise.resolve(false);
     if (loadPromise) return loadPromise;
     var key = window.STEC_GOOGLE_MAPS_API_KEY;
-    if (!key) { loadPromise = Promise.resolve(false); return loadPromise; }
-    if (window.google && window.google.maps && window.google.maps.places) {
-      loadPromise = Promise.resolve(!authFailed);
-      return loadPromise;
-    }
+    if (!key) return (loadPromise = Promise.resolve(false));
+    if (ready()) return (loadPromise = Promise.resolve(true));
     loadPromise = new Promise(function (resolve) {
+      var settled = false;
+      var timeout;
+      function finish(ok) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        window.removeEventListener('stec-maps-auth-failure', fail);
+        resolve(ok);
+      }
+      function fail() { finish(false); }
+      // loading=async requires the SDK callback; script.onload may run before Map exists.
+      window.__stecMapsReady = function () { finish(ready()); };
+      window.addEventListener('stec-maps-auth-failure', fail);
+      timeout = setTimeout(fail, 12000);
       var existing = document.getElementById('stec-google-maps-sdk');
       if (existing) {
-        existing.addEventListener('load', function () { resolve(!authFailed && !!(window.google && window.google.maps)); });
-        existing.addEventListener('error', function () { resolve(false); });
+        existing.addEventListener('error', fail, { once: true });
+        if (ready()) finish(true);
         return;
       }
       var script = document.createElement('script');
       script.id = 'stec-google-maps-sdk';
-      script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&libraries=places&loading=async';
+      script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key)
+        + '&libraries=places&loading=async&callback=__stecMapsReady';
       script.async = true;
       script.defer = true;
-      script.onload = function () { resolve(!!(window.google && window.google.maps)); };
-      script.onerror = function () { resolve(false); };
+      script.onerror = fail;
       document.head.appendChild(script);
     });
     return loadPromise;

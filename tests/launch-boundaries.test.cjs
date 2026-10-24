@@ -85,3 +85,11 @@ test('deployment includes every literal local browser asset and excludes interna
     assert.deepEqual(actual,[...PUBLIC_FILES].sort());
   }
 });
+
+test('dynamically injected browser scripts are published',()=>{
+  for(const file of PUBLIC_FILES.filter(f=>f.endsWith('.js') && f !== 'runtime-config.js')) {
+    const source=fs.readFileSync(path.join(root,file),'utf8');
+    for(const match of source.matchAll(/\.src\s*=\s*['"]\.\/([^'"]+\.js)['"]/g))
+      assert(PUBLIC_FILES.includes(match[1]),file+' injects unpublished script '+match[1]);
+  }
+});

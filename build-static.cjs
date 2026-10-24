@@ -12,7 +12,9 @@ const PUBLIC_FILES = [
   'privacy.html', 'terms.html', 'legal.css',
   'google1ca39b011efb4d9d.html',
   'supabase-client.js', 'approved-boq-runtime.js', 'data-service.js',
-  'google-maps-loader.js', 'assets/sol-engineer-halfbody.png',
+  'google-maps-loader.js', 'navigation-standard.js', 'roof-age-advisory.js',
+  'recommendation-visual-cleanup.js', 'sidebar-proposal-review-cleanup.js',
+  'assets/sol-engineer-halfbody.png',
 ];
 function build(root = __dirname) {
   execFileSync(process.execPath, [path.join(root, 'generate-runtime-config.cjs')], { stdio: 'inherit' });

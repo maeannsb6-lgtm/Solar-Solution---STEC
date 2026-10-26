@@ -7031,7 +7031,7 @@ class Component extends DCLogic {
       .then(pdfBlob => this.uploadAndSendProposal(pdfBlob, email, true))
       .then(() => { if (this.state.proposalId === sendingId) this.setState({ emailStep: 'sent', autoEmailStatus: 'sent', autoEmailSentTo: email }); })
       .catch(err => { if (this.state.proposalId === sendingId) this.setState({
-        emailStep: err && err.code === 'SENDER_DOMAIN_NOT_VERIFIED' ? 'setup_required' : 'failed',
+        emailStep: err && ['SENDER_DOMAIN_NOT_VERIFIED', 'EMAIL_SENDER_SETUP_REQUIRED'].includes(err.code) ? 'setup_required' : 'failed',
         emailError: (err && err.message) || 'Something went wrong while sending. Please try again.'
       }); });
   };

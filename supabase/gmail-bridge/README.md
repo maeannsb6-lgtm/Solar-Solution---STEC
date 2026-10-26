@@ -4,13 +4,13 @@ This optional zero-new-subscription-cost transport uses Google Apps Script + Mai
 
 ## One-time Google account authorization (account owner required)
 1. Open https://script.google.com using the **business Gmail sender account**.
-2. Create a new project and paste `supabase/gmail-bridge/Code.gs`.
+2. Create a new project and paste `supabase/gmail-bridge/Code.gs`. In **Project Settings**, turn on **Show appsscript.json manifest file in editor**, then copy `supabase/gmail-bridge/appsscript.json` as the manifest. The manifest requests only sending-email and script-property storage permissions.
 3. In **Project Settings → Script properties**, add `SOLAR_EMAIL_SHARED_SECRET` containing a securely generated random value of at least 32 characters. Do not paste that secret into GitHub or frontend HTML.
 4. Deploy → New deployment → Web app. **Execute as: Me.** Access: **Anyone** (requests are independently authenticated by the shared secret). Authorize the requested Google permissions.
 5. Copy the web app **/exec** URL and set these **Supabase Edge Function secrets** for Solar Solutions v2:
    - `GOOGLE_EMAIL_SCRIPT_URL` = web app URL (`https://script.google.com/macros/s/.../exec`)
    - `GOOGLE_EMAIL_SCRIPT_SECRET` = same 32+-character secret.
-6. Redeploy the `send-proposal-email` Edge Function on Supabase with JWT verification enabled. Send one consented test proposal to an external recipient and inspect `proposal_email_logs`.
+6. Ask the maintainer to deploy the already-tested `send-proposal-email` Edge Function from `main` to Supabase with JWT verification enabled. Verify the saved function source is Gmail-backed (not the old Resend implementation). Send one consented test proposal to an external recipient and inspect `proposal_email_logs`.
 
 ## Operations and limitations
 - No individual recipient preregistration. A valid external address can receive email.

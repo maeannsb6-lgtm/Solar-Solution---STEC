@@ -74,7 +74,7 @@ test('email and archive reuse the same PDF capture and persisted file', async ()
 test('a changed document layout gets its own PDF identity and does not trigger another automatic email', () => {
   const { instance: a } = app();
   Object.assign(a.state, { proposalId: 'P1', snapshot: { id: 'P1' }, selectedProposalFormat: 'visual' });
-  a.openSelectedProposal(); assert.equal(a.state.proposalId, 'P1');
+  a.openProposalDocument('visual'); assert.equal(a.state.proposalId, 'P1');
   a.chooseComparison(); assert.equal(a.state.proposalId, 'P1-C');
   assert.equal(a.state.snapshot.documentFormat, 'comparison');
   assert.equal(a._autoEmailTriggeredFor, 'P1-C');

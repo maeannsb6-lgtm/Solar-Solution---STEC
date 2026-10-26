@@ -3601,6 +3601,14 @@ class Component extends DCLogic {
     if (this._previewModalOpen) document.body.style.overflow = this._previewBodyOverflow || '';
   }
   componentDidUpdate(prevProps, prevState) {
+    const enteredGenerate = this.state.view === 'calculator' && this.state.activeStep === 'generate'
+      && (prevState.activeStep !== 'generate' || prevState.view !== 'calculator');
+    const openedDocument = this.state.view !== prevState.view
+      && (this.state.view === 'proposal' || this.state.view === 'comparison');
+    if (enteredGenerate || openedDocument) {
+      const scroller = document.scrollingElement || document.documentElement;
+      if (scroller && scroller.scrollTo) scroller.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
     this.persistSession();
     this.debouncedCloudAutosave();
     // Idempotent — mountLocationMap() no-ops once this._map exists. Runs on every update
@@ -5790,7 +5798,8 @@ class Component extends DCLogic {
     this._excelWorkbook = null;
     this.setState({ excelImportStep: 'idle', excelSheetNames: [], excelPreviewRows: [], excelImportMessage: '' });
   };
-  generateProposal = () => {
+  generateProposal = (format) => {
+    const documentFormat = format === 'visual' || format === 'comparison' ? format : null;
     const s = this.state;
     // Change 2 — final revalidation immediately before generation, even though Client
     // Information already gated forward navigation. Protects against stale/incomplete project
@@ -5832,7 +5841,8 @@ class Component extends DCLogic {
       selectedFinance: s.selectedFinance, vatRatePct: s.vatRatePct, markupRatePct: s.markupRatePct,
       laborRatePerKwp: s.laborRatePerKwp, batteryLaborCost: s.batteryLaborCost,
       capacityFactor: s.capacityFactor, peakSunHours: s.peakSunHours, technicalInspection: s.technicalInspection,
-      selectedCapacities: s.selectedCapacities, altConfigs: s.altConfigs, savedAlternatives: s.savedAlternatives,
+      selectedCapacities: s.selectedCapacities, altConfigs: s.altConfigs,
+      configuredOptions: s.configuredOptions, savedAlternatives: s.savedAlternatives,
     });
     const isSameGeneration = !!(this._lastProposalInputFingerprint === inputFingerprint && this._lastProposalId);
     const proposalId = isSameGeneration
@@ -5874,7 +5884,6 @@ class Component extends DCLogic {
       bills: [...s.bills],
       rate: s.rate,
       manualDailyKwh: s.manualDailyKwh,
-      dailyKwhInputValue: useManual ? s.manualDailyKwh : (dailyKwhAuto > 0 ? dailyKwhAuto.toFixed(1) : ''),
       loadUsage: s.loadUsage,
       utilityProvider: s.utilityProvider,
       otherUtilityProvider: s.otherUtilityProvider,
@@ -5910,17 +5919,22 @@ class Component extends DCLogic {
       savedSystemType: s.savedSystemType,
       generatedAt: Date.now(),
       id: proposalId,
+      ...(isSameGeneration && s.snapshot && s.snapshot.documentBaseFormat ? {
+        documentBaseId: s.snapshot.documentBaseId || proposalId,
+        documentBaseFormat: s.snapshot.documentBaseFormat
+      } : {}),
       ruleId: matchedRule ? matchedRule.id : null,
       pricingPackageId: matchedPricingId
     };
-    // A newly generated proposal starts with no format chosen and no preview open — the client
-    // picks a format on the Generate step, after previewing it.
+    // Freeze the current saved selection before opening the chosen document. Legacy Generate
+    // controls can still prepare the snapshot and let the client choose a format afterwards.
     this.setState(s2 => ({
       activeStep: 'generate', snapshot, proposalId, comparisonPackageIds: [6, 10],
-      previewFormat: null, selectedProposalFormat: null,
+      previewFormat: null, previewSnapshot: null, selectedProposalFormat: documentFormat,
+      generateBlockedMessage: '',
       proposalEmail: s2.proposalEmail || s2.customer.email || '',
       ...(isSameGeneration ? {} : { autoEmailStatus: 'idle', autoEmailSentTo: '' }),
-    }));
+    }), () => { if (documentFormat) this.openProposalDocument(documentFormat); });
 
     // Best-effort normalization into client_information/energy_profiles/technical_inspections/
     // system_configurations/system_recommendations (section 12/9) — never blocks proposal
@@ -5985,19 +5999,12 @@ class Component extends DCLogic {
   chooseVisual = () => this.openProposalDocument('visual');
   chooseComparison = () => this.openProposalDocument('comparison');
   // ---- Proposal format selection -------------------------------------------------------
-  // Selecting a format records the same frozen source that generation will use. This replaces
-  // the old modal-preview detour: users select a format, then generate it directly.
-  selectProposalFormat = (format) => this.setState(s => {
-    // Choosing a format must never revive an older one-option snapshot.
-    const frozen = JSON.parse(JSON.stringify(s.snapshot || s));
-    const currentSaved = JSON.parse(JSON.stringify(s.savedAlternatives || []));
-    if (currentSaved.length) frozen.savedAlternatives = currentSaved;
-    return {
+  // Format selection changes only presentation. The final action validates and freezes all
+  // current project inputs together, so an older snapshot cannot supply stale client details.
+  selectProposalFormat = (format) => this.setState({
       selectedProposalFormat: format === 'comparison' ? 'comparison' : 'visual',
-      snapshot: frozen,
       previewFormat: null,
       previewSnapshot: null
-    };
   });
   selectVisualProposal = () => this.selectProposalFormat('visual');
   selectComparisonProposal = () => this.selectProposalFormat('comparison');
@@ -6010,7 +6017,7 @@ class Component extends DCLogic {
   openSelectedProposal = () => {
     const f = this.state.selectedProposalFormat;
     if (!f) return;
-    this.openProposalDocument(f === 'comparison' ? 'comparison' : 'visual');
+    this.generateProposal(f === 'comparison' ? 'comparison' : 'visual');
   };
   // Modal side effects: background scroll lock, Escape-to-close, focus into the dialog on open
   // and back onto the triggering Preview button on close. Idempotent — safe to call on every
@@ -6865,11 +6872,27 @@ class Component extends DCLogic {
             setTimeout(resolve, 6000);
           })
         ));
-        const canvas = await window.html2canvas(page, {
+        const captureOptions = {
           scale: 2, useCORS: true, backgroundColor: '#ffffff',
-          width: page.scrollWidth, height: page.scrollHeight,
-          windowWidth: Math.max(page.scrollWidth, 794), windowHeight: Math.max(page.scrollHeight, 1123)
-        });
+          windowWidth: format === 'comparison' ? 1200 : Math.max(page.scrollWidth, 794),
+          windowHeight: Math.max(page.scrollHeight, 1123)
+        };
+        if (format === 'visual') {
+          captureOptions.width = page.scrollWidth;
+          captureOptions.height = page.scrollHeight;
+        } else {
+          // The phone view stacks options for reading. Reflow only the capture clone to the
+          // landscape document width, then let html2canvas measure its full resulting height.
+          // Using the phone's narrow bounds here crops the side-by-side PDF after reflow.
+          captureOptions.onclone = (clonedDocument) => {
+            const comparison = clonedDocument.getElementById('comparison-page');
+            if (!comparison) return;
+            comparison.style.setProperty('width', '1123px', 'important');
+            comparison.style.setProperty('max-width', 'none', 'important');
+            comparison.style.setProperty('margin', '0', 'important');
+          };
+        }
+        const canvas = await window.html2canvas(page, captureOptions);
         if (i) pdf.addPage('a4', orientation);
         if (format === 'visual') {
           pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, width, height, undefined, 'FAST');
@@ -8834,6 +8857,7 @@ class Component extends DCLogic {
       rate: s.rate,
       onRateChange: this.onRateChange,
       manualDailyKwh: s.manualDailyKwh,
+      dailyKwhInputValue: useManual ? src.manualDailyKwh : (dailyKwhAuto > 0 ? dailyKwhAuto.toFixed(1) : ''),
       onManualDailyChange: this.onManualDailyChange,
       dailySourceLabel, dailySourceColor, dailySourceBg,
       showValidation: !hasEnoughData,
@@ -9916,7 +9940,7 @@ class Component extends DCLogic {
       visualHeadlineLabel: savedAltCards.length ? savedAltCards[0].capacityDisplay : this.num(selectedKw, selectedKw % 1 === 0 ? 0 : 1) + ' kW',
       comparisonCardDescription: savedAltCards.length > 1
         ? 'Presents the ' + savedAltCards.map(c => c.capacityDisplay).join(' and ') + ' options you saved side by side, each with its own savings, payback and project details.'
-        : 'Presents your saved proposal options side by side, each with its own savings, payback and project details. Save a second option in System Configuration to use this format.',
+        : 'Presents your saved option with its own equipment, savings, payback and project details. Save more options in System Configuration to compare them side by side.',
       // The miniature is a picture of the CLIENT'S OWN saved alternatives — same list, same order
       // and same frozen prices the Two-Option document renders (see comparisonPackages). Nothing
       // here is a decorative 3/6/10 placeholder, and this screen never re-picks packages.

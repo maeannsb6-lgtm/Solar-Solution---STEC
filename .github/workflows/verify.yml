@@ -41,6 +41,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/stec-browser/node_modules
         run: node tests/browser-smoke.cjs
+      - name: Verify proposal generation and PDF downloads on desktop and mobile
+        env:
+          NODE_PATH: ${{ runner.temp }}/stec-browser/node_modules
+        run: node tests/proposal-browser-smoke.cjs
       - name: Save browser evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

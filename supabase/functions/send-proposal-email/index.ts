@@ -26,13 +26,18 @@ Deno.serve(async (req) => {
 
   const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
   const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-  const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
-  const FROM_EMAIL = Deno.env.get('PROPOSAL_FROM_EMAIL') || 'Solar Solutions <onboarding@resend.dev>';
-
-  if (!RESEND_API_KEY) {
-    // Honest setup-required response — never fakes success when the email provider secret
-    // hasn't been configured yet.
-    return json({ ok: false, message: 'Email backend is not fully configured: RESEND_API_KEY is not set.' }, 501);
+  // Free Gmail transport. The authenticated Apps Script executes only for its owner;
+  // this Supabase function remains the authorization, rate-limit, and PDF trust boundary.
+  // Keep both secrets exclusively in Supabase Edge Function secrets, never browser JS.
+  const GOOGLE_SCRIPT_URL = (Deno.env.get('GOOGLE_EMAIL_SCRIPT_URL') || '').trim();
+  const GOOGLE_SCRIPT_SECRET = Deno.env.get('GOOGLE_EMAIL_SCRIPT_SECRET') || '';
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(GOOGLE_SCRIPT_URL)
+      || GOOGLE_SCRIPT_SECRET.length < 32) {
+    return json({
+      ok: false,
+      code: 'EMAIL_SENDER_SETUP_REQUIRED',
+      message: 'Email delivery is not active yet. Please download your proposal PDF while Solar Solutions finishes Gmail authorization.',
+    }, 503);
   }
 
   let payload: { proposal_id?: unknown; recipient_email?: unknown; access_token?: unknown; resend?: unknown } | null;
@@ -182,48 +187,55 @@ Deno.serve(async (req) => {
       </div>
     </div>`;
 
-  const resendPayload: Record<string, unknown> = {
-    from: FROM_EMAIL,
-    to: [proposal.client_email.trim()],
+  // Exactly one client recipient. The server—not the public website—builds the
+  // message, supplies the PDF, and authenticates to the Google Apps Script bridge.
+  // The bridge deduplicates automatic delivery; explicit manual resend has its own ID.
+  const bridgeBody: Record<string, unknown> = {
+    shared_secret: GOOGLE_SCRIPT_SECRET,
+    delivery_key: payload.resend === true ? 'manual:' + logRow.id : 'auto:' + proposalId + ':' + proposal.client_email.trim().toLowerCase(),
+    recipient: proposal.client_email.trim(),
     subject: 'Your Solar Solutions Proposal is Ready',
     html,
+    text: 'Your Solar Solutions proposal is ready. View it securely: ' + signedUrlData.signedUrl,
   };
   if (attachmentBase64) {
-    resendPayload.attachments = [{ filename: 'solar-proposal-' + proposalId + '.pdf', content: attachmentBase64 }];
+    bridgeBody.attachment_base64 = attachmentBase64;
+    bridgeBody.attachment_name = 'solar-proposal-' + proposalId + '.pdf';
   }
 
-  let resendJson: { id?: string; message?: string } = {};
-  let resendOk = false;
+  let bridgeResponse: { ok?: boolean; code?: string; message?: string; id?: string; already_sent?: boolean } = {};
   try {
-    const resendResp = await fetch('https://api.resend.com/emails', {
+    const response = await fetch(GOOGLE_SCRIPT_URL, {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify(resendPayload),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bridgeBody),
+      signal: AbortSignal.timeout(30000),
     });
-    resendJson = await resendResp.json().catch(() => ({}));
-    resendOk = resendResp.ok;
-  } catch (err) {
-    resendJson = { message: err instanceof Error ? err.message : 'Network error calling email provider.' };
-    resendOk = false;
+    bridgeResponse = await response.json().catch(() => ({}));
+    if (!response.ok) bridgeResponse = { ok: false, code: 'GMAIL_BRIDGE_HTTP_ERROR' };
+  } catch {
+    bridgeResponse = { ok: false, code: 'GMAIL_BRIDGE_UNREACHABLE' };
   }
 
-  if (!resendOk) {
-    const providerReason = resendJson.message || 'Email provider rejected the request.';
-    await markLog('failed', { failure_reason: providerReason });
-    // Resend's onboarding@resend.dev sender is limited to the account owner's address.
-    // A real client must see setup guidance rather than retry a configuration failure.
-    if (/you can only send testing emails|please verify a domain/i.test(providerReason)) {
-      return json({
-        ok: false,
-        code: 'SENDER_DOMAIN_NOT_VERIFIED',
-        message: 'Email delivery to other recipients is not configured yet. Solar Solutions must verify its sending domain. Please download your proposal PDF for now.',
-      }, 503);
-    }
-    return json({ ok: false, message: 'The email could not be sent. Please try again.' }, 502);
+  if (bridgeResponse.ok !== true) {
+    // Avoid returning private credential/provider internals to the public customer.
+    const quota = bridgeResponse.code === 'DAILY_EMAIL_QUOTA_EXCEEDED';
+    const setup = bridgeResponse.code === 'BRIDGE_NOT_CONFIGURED';
+    await markLog('failed', { failure_reason: 'Gmail bridge: ' + (bridgeResponse.code || 'UNKNOWN_ERROR') });
+    return json({
+      ok: false,
+      code: quota ? 'EMAIL_DAILY_QUOTA_REACHED' : setup ? 'EMAIL_SENDER_SETUP_REQUIRED' : 'EMAIL_DELIVERY_FAILED',
+      message: quota
+        ? 'Today’s email limit has been reached. Please download the proposal PDF and try again later.'
+        : setup
+        ? 'Email delivery is not active yet. Please download the proposal PDF.'
+        : 'Email delivery could not be confirmed. Please download your proposal PDF or contact Solar Solutions.',
+    }, quota ? 429 : 503);
   }
 
-  await markLog('sent', { provider_message_id: resendJson.id || null, failure_reason: null });
-  return json({ ok: true, message: 'Sent', provider_message_id: resendJson.id || null });
+  await markLog('sent', { provider_message_id: bridgeResponse.id || null, failure_reason: null });
+  return json({ ok: true, message: bridgeResponse.already_sent ? 'Already sent' : 'Sent',
+    already_sent: bridgeResponse.already_sent === true, provider_message_id: bridgeResponse.id || null });
 });
 
 function escapeHtml(str: string): string {

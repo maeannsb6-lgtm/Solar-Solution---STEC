@@ -38,14 +38,14 @@ function setup(options = {}) {
   let handler;
   vm.runInNewContext(code, {
     createClient:()=>admin, Response, console, Uint8Array, btoa, AbortSignal,
-    Deno:{env:{get:k=> k==='MONITORING_WORKER_SECRET' ? options.monitorSecret : 'test-only'}, serve:fn=>{handler=fn;}},
+    Deno:{env:{get:k=> k==='MONITORING_WORKER_SECRET' ? options.monitorSecret : k==='GOOGLE_EMAIL_SCRIPT_URL' ? (options.noGmailConfig ? '' : 'https://script.google.com/macros/s/ABC123/exec') : k==='GOOGLE_EMAIL_SCRIPT_SECRET' ? (options.noGmailConfig ? '' : 'example-placeholder-long-enough-for-unit-testing') : 'test-only'}, serve:fn=>{handler=fn;}},
     fetch:async (url,args)=>{
       if(url.includes('/client-monitoring')){
         effects.push(['monitoring',JSON.parse(args.body)]);
         if(options.monitorFailure)throw new Error('Google offline');
         return new Response('{"ok":false,"queued":true}',{status:503});
       }
-      effects.push(['email',JSON.parse(args.body)]);if (options.providerError) return new Response(JSON.stringify({message:options.providerError}),{status:403});return new Response('{"id":"sent-1"}');
+      effects.push(['email',JSON.parse(args.body)]);if(options.providerError)return new Response(JSON.stringify({ok:false,code:options.providerError}));return new Response('{"ok":true,"id":"sent-1"}');
     }
   });
   return { effects, call:async (payload,method='POST') => handler(new Request('https://example.test/email',{
@@ -82,7 +82,11 @@ test('authorized request signs only its PDF and sends only the saved recipient',
   assert.equal((await response.json()).ok,true);
   assert.deepEqual(s.effects.filter(e=>e[0]==='sign').map(e=>e[1]),['proposals/P1.pdf']);
   const mail=s.effects.find(e=>e[0]==='email')[1];
-  assert.deepEqual(mail.to,['client@example.test']);
+  assert.equal(mail.recipient, 'client@example.test');
+  assert.equal(mail.subject, 'Your Solar Solutions Proposal is Ready');
+  assert.match(mail.delivery_key, /^auto:P1:client@example\.test$/);
+  assert.ok(mail.shared_secret.length >= 32, 'Secret stays in the server-to-server request');
+  assert.equal(mail.attachment_name, 'solar-proposal-P1.pdf');
   assert.match(mail.html,/&lt;Client&gt;/);
   assert.equal(s.effects.find(e=>e[0]==='insert')[2].project_uuid,'project-a');
 });
@@ -129,16 +133,20 @@ test('explicit manual resend still proves ownership, saves its recipient and obe
   assert.deepEqual(nonBoolean.effects,[]);
 });
 
-test('Resend testing-domain restriction surfaces actionable guidance and logs a failed delivery', async () => {
-  const s = setup({providerError:'You can only send testing emails to your own email address (verified@example.test). To send emails to other recipients, please verify a domain at resend.com/domains, and change the from address.'});
-  const response = await s.call(valid);
-  assert.equal(response.status,503);
-  const result = await response.json();
-  assert.equal(result.ok,false);
-  assert.equal(result.code,'SENDER_DOMAIN_NOT_VERIFIED');
-  assert.match(result.message,/verify its sending domain/i);
-  assert.match(result.message,/download your proposal PDF/i);
-  assert.doesNotMatch(result.message,/verified@example.test/);
+
+test('Gmail quota error is logged and actionable',async()=>{
+  const s=setup({providerError:'DAILY_EMAIL_QUOTA_EXCEEDED'});
+  const res=await s.call(valid);
+  assert.equal(res.status,429);
+  const result=await res.json();
+  assert.equal(result.code,'EMAIL_DAILY_QUOTA_REACHED');
   assert.equal(s.effects.filter(e=>e[0]==='email').length,1);
   assert.equal(s.effects.filter(e=>e[0]==='update').at(-1)[2].delivery_status,'failed');
+});
+test('missing Gmail account setup safely disables delivery',async()=>{
+  const s=setup({noGmailConfig:true});
+  const res=await s.call(valid);
+  assert.equal(res.status,503);
+  assert.equal((await res.json()).code,'EMAIL_SENDER_SETUP_REQUIRED');
+  assert.deepEqual(s.effects,[]);
 });

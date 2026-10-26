@@ -159,6 +159,16 @@ export async function validateProposalPdf(pdf: Blob): Promise<Uint8Array> {
   if (!/^%PDF-\d\.\d/.test(header) || !/%%EOF[\x00\x09\x0A\x0C\x0D\x20]*$/.test(tail)) throw new MonitoringError('PDF_INCOMPLETE', 'The saved proposal PDF is incomplete. Generate the PDF again before archiving.');
   return bytes;
 }
+export function proposalDriveFilename(row: Record<string, any>): string {
+  // Lead with client name for alphabetical Drive navigation, preserving the proposal number.
+  // Control characters, separators, and reserved filename punctuation are replaced.
+  const client = String(row.client_name || '').normalize('NFKC')
+    .replace(/[\\/<>:"|?*\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ').replace(/^\.+|\.+$/g, '').trim().slice(0, 80);
+  const number = String(row.proposal_number || row.proposal_id || 'unknown')
+    .replace(/[^\p{L}\p{N}._-]/gu, '_').slice(0, 72);
+  return (client || 'Client') + ' - STEC-' + number + '.pdf';
+}
 export async function saveProposalInDrive(c: MonitoringConfig, token: string, row: Record<string, any>, pdf: Blob): Promise<string> {
   const id = row.drive_file_id;
   if (!/^[\w-]+$/.test(id || '')) throw new MonitoringError('DRIVE_ID', 'The proposal file has no reserved identifier.');
@@ -182,7 +192,7 @@ export async function saveProposalInDrive(c: MonitoringConfig, token: string, ro
     return 'https://drive.google.com/file/d/' + id + '/view';
   }
   if (lookup.status !== 404) throw new MonitoringError('DRIVE_LOOKUP', 'Could not verify the reserved proposal file.');
-  const metadata = { id, name: 'STEC-' + String(row.proposal_number || row.proposal_id).replace(/[^\w.-]/g, '_') + '.pdf', parents: [c.folderId], mimeType: 'application/pdf', appProperties: { stecRecord: row.record_key } };
+  const metadata = { id, name: proposalDriveFilename(row), parents: [c.folderId], mimeType: 'application/pdf', appProperties: { stecRecord: row.record_key } };
   const response = await google(token, 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id', {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Upload-Content-Type': 'application/pdf', 'X-Upload-Content-Length': String(pdf.size) }, body: JSON.stringify(metadata),
   });

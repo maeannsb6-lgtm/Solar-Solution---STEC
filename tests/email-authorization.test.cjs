@@ -38,7 +38,7 @@ function setup(options = {}) {
   let handler;
   vm.runInNewContext(code, {
     createClient:()=>admin, Response, console, Uint8Array, btoa, AbortSignal,
-    Deno:{env:{get:k=> k==='MONITORING_WORKER_SECRET' ? options.monitorSecret : 'test-only'}, serve:fn=>{handler=fn;}},
+    Deno:{env:{get:k=> k==='MONITORING_WORKER_SECRET' ? options.monitorSecret : k==='PROPOSAL_FROM_EMAIL' ? (options.fromEmail === undefined ? 'Solar Solutions <proposals@example.test>' : options.fromEmail) : 'test-only'}, serve:fn=>{handler=fn;}},
     fetch:async (url,args)=>{
       if(url.includes('/client-monitoring')){
         effects.push(['monitoring',JSON.parse(args.body)]);
@@ -141,4 +141,24 @@ test('Resend testing-domain restriction surfaces actionable guidance and logs a 
   assert.doesNotMatch(result.message,/verified@example.test/);
   assert.equal(s.effects.filter(e=>e[0]==='email').length,1);
   assert.equal(s.effects.filter(e=>e[0]==='update').at(-1)[2].delivery_status,'failed');
+});
+
+test('sandbox sender blocks commercial delivery before provider and delivery log writes', async () => {
+  for (const fromEmail of [null, 'Solar Solutions <onboarding@resend.dev>']) {
+    const s = setup({fromEmail});
+    const response = await s.call(valid);
+    assert.equal(response.status,503);
+    const result = await response.json();
+    assert.equal(result.code,'SENDER_DOMAIN_NOT_VERIFIED');
+    assert.match(result.message,/download your proposal PDF/i);
+    assert.deepEqual(s.effects,[]);
+  }
+  const unauthorized=setup({fromEmail:null});
+  assert.equal((await unauthorized.call({...valid,access_token:'wrong-token'})).status,401);
+});
+
+test('proposal email UI presents downloadable fallback instead of retrying an unverified sender', () => {
+  const html=fs.readFileSync(path.join(__dirname,'../app.html'),'utf8');
+  assert.match(html,/err && err\.code === 'SENDER_DOMAIN_NOT_VERIFIED' \? 'setup_required' : 'failed'/);
+  assert.match(html,/Email delivery is temporarily unavailable while Solar Solutions completes setup/);
 });

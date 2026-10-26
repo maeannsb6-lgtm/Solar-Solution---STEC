@@ -168,7 +168,7 @@ Deno.serve(async (req) => {
     <div style="font-family:Inter,Arial,sans-serif;background:#F7F5EF;padding:32px">
       <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden">
         <div style="background:#0B1B2B;padding:28px 32px">
-          <div style="color:#E3A73B;font:700 11px Inter,Arial,sans-serif;letter-spacing:.1em">STEC SOLAR SOLUTIONS</div>
+          <div style="color:#E3A73B;font:700 11px Inter,Arial,sans-serif;letter-spacing:.1em">SOLAR SOLUTIONS PH</div>
           <div style="color:#fff;font:800 20px 'Plus Jakarta Sans',Arial,sans-serif;margin-top:6px">Your Solar Proposal is Ready</div>
         </div>
         <div style="padding:28px 32px">

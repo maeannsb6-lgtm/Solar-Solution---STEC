@@ -2979,7 +2979,7 @@
       </sc-if>
 
       <sc-if value="{{ emailStepIsSetupRequired }}" hint-placeholder-val="{{ false }}">
-        <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:12px;padding:14px 16px;margin-bottom:16px;font:500 13px Inter,sans-serif;color:#8A6A22;line-height:1.5">Email delivery is not available on this preview yet. You can download your complete proposal below and contact STEC for a copy.</div>
+        <div style="background:#FBF1DC;border:1px solid rgba(185,130,42,0.2);border-radius:12px;padding:14px 16px;margin-bottom:16px;font:500 13px Inter,sans-serif;color:#8A6A22;line-height:1.5">Email delivery is temporarily unavailable while Solar Solutions completes setup. Please download your proposal PDF below. You can still keep a copy of the complete document.</div>
         <div style="display:flex;flex-direction:column;gap:8px">
           <button onClick="{{ downloadPdf }}" style="width:100%;background:#F0EDE5;color:#3A4756;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Download PDF</button>
           <button onClick="{{ cancelEmailProposal }}" style="width:100%;background:#16232F;color:#fff;font:700 13px Inter,sans-serif;border:none;border-radius:11px;padding:12px 0;cursor:pointer">Close</button>
@@ -7030,7 +7030,10 @@ class Component extends DCLogic {
     this.getProposalPdfBlob()
       .then(pdfBlob => this.uploadAndSendProposal(pdfBlob, email, true))
       .then(() => { if (this.state.proposalId === sendingId) this.setState({ emailStep: 'sent', autoEmailStatus: 'sent', autoEmailSentTo: email }); })
-      .catch(err => { if (this.state.proposalId === sendingId) this.setState({ emailStep: 'failed', emailError: (err && err.message) || 'Something went wrong while sending. Please try again.' }); });
+      .catch(err => { if (this.state.proposalId === sendingId) this.setState({
+        emailStep: err && err.code === 'SENDER_DOMAIN_NOT_VERIFIED' ? 'setup_required' : 'failed',
+        emailError: (err && err.message) || 'Something went wrong while sending. Please try again.'
+      }); });
   };
   // Every Supabase call below goes through window.DataService (supabase-client.js +
   // data-service.js) — no raw fetch()/REST URLs here, so this is the only place in
@@ -7097,7 +7100,11 @@ class Component extends DCLogic {
     const sendResult = allowResend
       ? await window.DataService.sendProposalEmail(proposalId, email, accessToken, { resend: true })
       : await window.DataService.sendProposalEmail(proposalId, email, accessToken);
-    if (!sendResult.ok) throw new Error(sendResult.message || 'The email could not be sent.');
+    if (!sendResult.ok) {
+      const error = new Error(sendResult.message || 'The email could not be sent.');
+      error.code = sendResult.code || 'PROPOSAL_EMAIL_FAILED';
+      throw error;
+    }
   };
   maybeArchiveGeneratedProposal = () => {
     const s = this.state;

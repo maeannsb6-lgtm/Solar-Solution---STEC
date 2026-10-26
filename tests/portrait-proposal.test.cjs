@@ -188,6 +188,24 @@ test('comparison preview captures one landscape page even when portrait pages ex
   assert.deepEqual(captured.map(item => item.element), [comparison]);
 });
 
+test('a phone comparison export reflows the clone without cropping to phone dimensions', async () => {
+  const { app, captured, comparison } = exportFixture(3);
+  app.state.view = 'comparison';
+  comparison.scrollWidth = 390;
+  comparison.scrollHeight = 2400;
+  await app.buildProposalPdf();
+  const options = captured[0].options;
+  assert(options.windowWidth > 1123, 'the capture viewport must accommodate the full landscape document');
+  assert.equal(options.width, undefined, 'capture width follows the reflowed document');
+  assert.equal(options.height, undefined, 'capture height follows all reflowed options');
+  const styles = {};
+  const clone = { style: { setProperty: (name, value) => { styles[name] = value; } } };
+  options.onclone({ getElementById: id => id === 'comparison-page' ? clone : null });
+  assert.equal(styles.width, '1123px');
+  assert.equal(styles['max-width'], 'none');
+  assert.equal(comparison.scrollWidth, 390, 'export never changes the live phone view');
+});
+
 test('export with no rendered proposal rejects rather than returning an empty PDF', async () => {
   const { app, document } = exportFixture(0);
   document.getElementById = () => null;

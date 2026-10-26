@@ -164,7 +164,7 @@ export function proposalDriveFilename(row: Record<string, any>): string {
   // Control characters, separators, and reserved filename punctuation are replaced.
   const client = String(row.client_name || '').normalize('NFKC')
     .replace(/[\\/<>:"|?*\u0000-\u001f\u007f]/g, ' ')
-    .replace(/\s+/g, ' ').replace(/^\.+|\.+$/g, '').trim().slice(0, 80);
+    .replace(/\s+/g, ' ').trim().replace(/^[.\s]+|[.\s]+$/g, '').slice(0, 80);
   const number = String(row.proposal_number || row.proposal_id || 'unknown')
     .replace(/[^\p{L}\p{N}._-]/gu, '_').slice(0, 72);
   return (client || 'Client') + ' - STEC-' + number + '.pdf';

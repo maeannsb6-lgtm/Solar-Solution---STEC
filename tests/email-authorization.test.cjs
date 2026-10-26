@@ -45,7 +45,7 @@ function setup(options = {}) {
         if(options.monitorFailure)throw new Error('Google offline');
         return new Response('{"ok":false,"queued":true}',{status:503});
       }
-      effects.push(['email',JSON.parse(args.body)]);return new Response('{"id":"sent-1"}');
+      effects.push(['email',JSON.parse(args.body)]);if (options.providerError) return new Response(JSON.stringify({message:options.providerError}),{status:403});return new Response('{"id":"sent-1"}');
     }
   });
   return { effects, call:async (payload,method='POST') => handler(new Request('https://example.test/email',{
@@ -127,4 +127,18 @@ test('explicit manual resend still proves ownership, saves its recipient and obe
   const nonBoolean=setup({alreadySent:true});
   assert.equal((await (await nonBoolean.call({...valid,resend:'true'})).json()).already_sent,true);
   assert.deepEqual(nonBoolean.effects,[]);
+});
+
+test('Resend testing-domain restriction surfaces actionable guidance and logs a failed delivery', async () => {
+  const s = setup({providerError:'You can only send testing emails to your own email address (verified@example.test). To send emails to other recipients, please verify a domain at resend.com/domains, and change the from address.'});
+  const response = await s.call(valid);
+  assert.equal(response.status,503);
+  const result = await response.json();
+  assert.equal(result.ok,false);
+  assert.equal(result.code,'SENDER_DOMAIN_NOT_VERIFIED');
+  assert.match(result.message,/verify its sending domain/i);
+  assert.match(result.message,/download your proposal PDF/i);
+  assert.doesNotMatch(result.message,/verified@example.test/);
+  assert.equal(s.effects.filter(e=>e[0]==='email').length,1);
+  assert.equal(s.effects.filter(e=>e[0]==='update').at(-1)[2].delivery_status,'failed');
 });

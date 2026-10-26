@@ -13,7 +13,7 @@ function driveMetadata(overrides={}) { return {id:'reserved-1',mimeType:'applica
 function helper(fetch) {
   const code = stripTypeScriptTypes(fs.readFileSync(path.join(root, 'supabase/functions/_shared/google-monitoring.ts'), 'utf8').replace(/^import [^\n]+\n/gm,'').replace(/^export /gm, ''));
   const ctx = { fetch, createHash, console, Response, URLSearchParams, TextEncoder, TextDecoder, Uint8Array, btoa, atob, crypto: require('node:crypto').webcrypto, AbortSignal, Deno: { env: { get: () => undefined } } };
-  vm.runInNewContext(code + '\nglobalThis.api={monitoringConfig,missingMonitoringConfig,monitoringGoogleToken,monitoringValues,prepareMonitoringDestination,createMonitoringSpreadsheet,styleMonitoringSpreadsheet,writeMonitoringRow,reserveDriveId,saveProposalInDrive,monitoringMd5,validateProposalPdf};',ctx);
+  vm.runInNewContext(code + '\nglobalThis.api={monitoringConfig,missingMonitoringConfig,monitoringGoogleToken,monitoringValues,prepareMonitoringDestination,createMonitoringSpreadsheet,styleMonitoringSpreadsheet,writeMonitoringRow,reserveDriveId,saveProposalInDrive,proposalDriveFilename,monitoringMd5,validateProposalPdf};',ctx);
   return ctx.api;
 }
 const configuration = { sheetId:'sheet-1', folderId:'folder-1', tab:'Monitoring', clientId:'oauth-client',clientSecret:'server-only',refreshToken:'server-only' };
@@ -253,4 +253,11 @@ test('browser monitoring carries project ownership, saves survive monitor failur
   assert.equal(calls.at(-1).body.access_token,undefined);
   await window.DataService.adminListMonitoring(50,100);
   assert.equal(calls.at(-1).body.limit,50);assert.equal(calls.at(-1).body.offset,100);
+});
+
+test('Drive names start with sanitized client and retain the unique proposal number',()=>{
+ const h=helper(()=>{});
+ assert.equal(h.proposalDriveFilename({client_name:'Juan Dela Cruz',proposal_number:'SPG-2026-0072'}),'Juan Dela Cruz - STEC-SPG-2026-0072.pdf');
+ assert.equal(h.proposalDriveFilename({client_name:' ../Ana/Marie\\\\Test:?',proposal_number:'SPG-2026-0073'}),'Ana Marie Test - STEC-SPG-2026-0073.pdf');
+ assert.equal(h.proposalDriveFilename({client_name:'',proposal_number:'SPG-2026-0074'}),'Client - STEC-SPG-2026-0074.pdf');
 });

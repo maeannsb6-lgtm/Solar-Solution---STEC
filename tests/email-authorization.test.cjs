@@ -82,7 +82,11 @@ test('authorized request signs only its PDF and sends only the saved recipient',
   assert.equal((await response.json()).ok,true);
   assert.deepEqual(s.effects.filter(e=>e[0]==='sign').map(e=>e[1]),['proposals/P1.pdf']);
   const mail=s.effects.find(e=>e[0]==='email')[1];
-  assert.deepEqual(mail.to,['client@example.test']);
+  assert.equal(mail.recipient, 'client@example.test');
+  assert.equal(mail.subject, 'Your Solar Solutions Proposal is Ready');
+  assert.match(mail.delivery_key, /^auto:P1:client@example\.test$/);
+  assert.ok(mail.shared_secret.length >= 32, 'Secret stays in the server-to-server request');
+  assert.equal(mail.attachment_name, 'solar-proposal-P1.pdf');
   assert.match(mail.html,/&lt;Client&gt;/);
   assert.equal(s.effects.find(e=>e[0]==='insert')[2].project_uuid,'project-a');
 });

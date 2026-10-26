@@ -76,7 +76,7 @@
   .a4-savings-foot{font:600 9px Inter,sans-serif;color:#2E7D5B;margin-top:3px}
   .a4-photo{height:241px;overflow:hidden;border-radius:13px;background:#E7E6E1}.a4-photo img{height:100%;width:100%;display:block;object-fit:cover;object-position:center 65%}
   .a4-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;border-top:1px solid #E4E9EC;border-bottom:1px solid #E4E9EC;padding:16px 0 13px;margin-top:15px}
-  .a4-metrics strong{display:block;font:800 15px 'Plus Jakarta Sans',Inter,sans-serif;white-space:nowrap}.a4-metrics span{display:block;font:600 8px Inter,sans-serif;color:#84909E;letter-spacing:.012em;margin-top:3px}
+  .a4-metrics strong{display:block;font:800 15px 'Plus Jakarta Sans',Inter,sans-serif;white-space:nowrap}.a4-metrics>div>span{display:block;font:600 8px Inter,sans-serif;color:#84909E;letter-spacing:.012em;margin-top:3px}
   .a4-finance-row{display:grid;grid-template-columns:1.12fr 1fr;align-items:start;gap:18px;margin:15px 0 16px}.a4-section-heading{font:800 11px Inter,sans-serif;letter-spacing:.03em;margin-bottom:7px;color:#16232F}
   .a4-system{font:500 9px/1.55 Inter,sans-serif;color:#576574;overflow-wrap:anywhere}.a4-price{border-radius:11px;background:#102637;color:#fff;padding:15px 16px}
   .a4-price .a4-small-label{color:#9BABB7}.a4-price-value{font:800 27px/1.2 'Plus Jakarta Sans',Inter,sans-serif;margin:8px 0 11px}.a4-price-foot{border-top:1px solid rgba(255,255,255,.14);padding-top:8px;font:600 9px Inter,sans-serif;color:#BFC9D1}
@@ -3160,7 +3160,7 @@
     <!-- ================= 3D PACKAGE COMPARISON BOARD ================= -->
     <div style="margin-top:16px;position:relative;z-index:1">
       <div style="font:800 17px 'Plus Jakarta Sans',sans-serif;color:#16232F;margin-bottom:3px">Your Solar Options</div>
-      <p style="margin:0 0 4px;font:400 10px Inter,sans-serif;color:#667485">Compare two verified systems based on your current energy use.</p>
+      <p style="margin:0 0 4px;font:400 10px Inter,sans-serif;color:#667485">Review your saved solar options based on your current energy use.</p>
       <sc-if value="{{ showCustomRequirementNote }}" hint-placeholder-val="{{ false }}">
         <p style="margin:0 0 6px;font:400 10px Inter,sans-serif;color:#8A6A22">Your calculated requirement is {{ recommendedSizeDisplay }} kW. Verified package options are shown below for comparison.</p>
       </sc-if>

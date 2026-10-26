@@ -22,6 +22,13 @@ const server = http.createServer(async (req, res) => {
       return res.writeHead(200, { 'Content-Type': 'text/javascript' }).end('window.STEC_GOOGLE_MAPS_API_KEY="";window.STEC_SUPABASE_URL="";window.STEC_SUPABASE_ANON_KEY="";');
     }
     const data = await fs.readFile(file);
+    if (pathname === '/supabase-client.js') {
+      // app.html includes public deployment defaults after runtime-config.js.
+      // Clear them at the real client initialization boundary for this isolated
+      // local server, so no backend connection or auto-archive is attempted.
+      return res.writeHead(200, { 'Content-Type': 'text/javascript' }).end(
+        'window.STEC_SUPABASE_URL="";window.STEC_SUPABASE_ANON_KEY="";\n' + data.toString('utf8'));
+    }
     res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' }).end(data);
   } catch { res.writeHead(404).end(); }
 });

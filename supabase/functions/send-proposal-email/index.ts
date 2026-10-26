@@ -81,6 +81,17 @@ Deno.serve(async (req) => {
     if (sentLookupError) return json({ ok: false, message: 'Could not check previous email delivery. Please try again.' }, 503);
     if (alreadySent) return json({ ok: true, already_sent: true, message: 'This proposal has already been emailed to this recipient.' });
   }
+  // The shared Resend sandbox sender can only deliver to the Resend account owner.
+  // Once a domain is verified, set PROPOSAL_FROM_EMAIL to that domain's address.
+  // Fail before logging or calling Resend so clients do not waste retries.
+  if (/@resend\.dev\b/i.test(FROM_EMAIL)) {
+    return json({
+      ok: false,
+      code: 'SENDER_DOMAIN_NOT_VERIFIED',
+      message: 'Email delivery is not available yet. Please download your proposal PDF while Solar Solutions completes email activation.',
+    }, 503);
+  }
+
   // record_proposal_pdf currently accepts arbitrary paths. Never sign another proposal's
   // object, even if the caller has written that path into their own proposal row.
   if (!/^[a-zA-Z0-9_-]+$/.test(proposalId) || proposal.pdf_storage_path !== 'proposals/' + proposalId + '.pdf') {

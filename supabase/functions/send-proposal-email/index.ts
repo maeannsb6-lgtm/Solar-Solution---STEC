@@ -208,7 +208,17 @@ Deno.serve(async (req) => {
   }
 
   if (!resendOk) {
-    await markLog('failed', { failure_reason: resendJson.message || 'Email provider rejected the request.' });
+    const providerReason = resendJson.message || 'Email provider rejected the request.';
+    await markLog('failed', { failure_reason: providerReason });
+    // Resend's onboarding@resend.dev sender is limited to the account owner's address.
+    // A real client must see setup guidance rather than retry a configuration failure.
+    if (/you can only send testing emails|please verify a domain/i.test(providerReason)) {
+      return json({
+        ok: false,
+        code: 'SENDER_DOMAIN_NOT_VERIFIED',
+        message: 'Email delivery to other recipients is not configured yet. Solar Solutions must verify its sending domain. Please download your proposal PDF for now.',
+      }, 503);
+    }
     return json({ ok: false, message: 'The email could not be sent. Please try again.' }, 502);
   }
 

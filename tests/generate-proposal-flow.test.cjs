@@ -9,7 +9,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'app.html'), 'utf8');
 const code = html.match(/<script type="text\/x-dc" data-dc-script>([\s\S]*?)<\/script>/)[1];
 const clone = value => JSON.parse(JSON.stringify(value));
 
-function createApp({ deferredState = false } = {}) {
+function createApp({ deferredState = false, document = {} } = {}) {
   const pending = [];
   class DCLogic {
     setState(update, done) {
@@ -22,7 +22,7 @@ function createApp({ deferredState = false } = {}) {
     }
   }
   const context = {
-    DCLogic, console, document: {}, setTimeout, clearTimeout,
+    DCLogic, console, document, setTimeout, clearTimeout,
     window: {
       DataService: { isConfigured: () => false },
       ApprovedBoqRuntime: require('../approved-boq-runtime.js'),
@@ -57,6 +57,23 @@ function readyApp(count = 3, appOptions) {
   app.state.savedSignature = app.currentSelectionSignature(app.state);
   return app;
 }
+
+test('DC runtime updates reveal the format heading without requiring previous state', () => {
+  const scrolls = [];
+  const app = readyApp(3, { document: { scrollingElement: { scrollTo: value => scrolls.push(value) } } });
+  for (const method of ['persistSession', 'debouncedCloudAutosave', 'maybeAutoSendProposal',
+    'maybeArchiveGeneratedProposal', 'syncProposalPreviewModal', 'scrollToPendingTarget']) app[method] = () => {};
+  app.goToGenerate();
+  assert.doesNotThrow(() => app.componentDidUpdate({}));
+  assert.equal(scrolls.length, 1);
+  assert.equal(scrolls[0].top, 0);
+  app.selectVisualProposal(); app.componentDidUpdate({});
+  assert.equal(scrolls.length, 1, 'selecting a format must preserve the reading position');
+  app.openSelectedProposal(); app.componentDidUpdate({});
+  assert.equal(scrolls.length, 2, 'the final document opens at the top');
+  app.componentDidUpdate({});
+  assert.equal(scrolls.length, 2, 'unrelated updates must not keep resetting scroll');
+});
 
 for (const manualDailyKwh of ['', '18.5']) {
   test(`generation builds a snapshot with ${manualDailyKwh ? 'manual' : 'automatic'} daily consumption`, () => {

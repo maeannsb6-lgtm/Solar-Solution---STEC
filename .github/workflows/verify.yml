@@ -37,14 +37,14 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/stec-browser" --no-package-lock --no-audit --no-fund playwright@1.64.1
           "$RUNNER_TEMP/stec-browser/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Verify desktop and mobile 3D interactions
-        env:
-          NODE_PATH: ${{ runner.temp }}/stec-browser/node_modules
-        run: node tests/browser-smoke.cjs
       - name: Verify proposal generation and PDF downloads on desktop and mobile
         env:
           NODE_PATH: ${{ runner.temp }}/stec-browser/node_modules
         run: node tests/proposal-browser-smoke.cjs
+      - name: Verify desktop and mobile 3D interactions
+        env:
+          NODE_PATH: ${{ runner.temp }}/stec-browser/node_modules
+        run: node tests/browser-smoke.cjs
       - name: Save browser evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

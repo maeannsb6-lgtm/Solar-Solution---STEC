@@ -3600,7 +3600,11 @@ class Component extends DCLogic {
     if (this._previewKeyHandler) document.removeEventListener('keydown', this._previewKeyHandler);
     if (this._previewModalOpen) document.body.style.overflow = this._previewBodyOverflow || '';
   }
-  componentDidUpdate(prevProps, prevState) {
+  componentDidUpdate(prevProps, previousState) {
+    // DC's host supplies previous props only. Track the last rendered state here so navigation
+    // effects also work with that runtime, while accepting React's previous-state argument.
+    const prevState = previousState || this._previousRenderedState || {};
+    this._previousRenderedState = this.state;
     const enteredGenerate = this.state.view === 'calculator' && this.state.activeStep === 'generate'
       && (prevState.activeStep !== 'generate' || prevState.view !== 'calculator');
     const openedDocument = this.state.view !== prevState.view
@@ -3620,8 +3624,9 @@ class Component extends DCLogic {
       this.restoreManualLocationInput();
     }
     const location = this.state.customer;
+    const previousLocation = prevState.customer || {};
     if (this.state.activeStep === 'client' && typeof location.locationLat === 'number' && typeof location.locationLng === 'number'
-      && (location.locationLat !== prevState.customer.locationLat || location.locationLng !== prevState.customer.locationLng)) {
+      && (location.locationLat !== previousLocation.locationLat || location.locationLng !== previousLocation.locationLng)) {
       const lat = location.locationLat, lng = location.locationLng;
       if (this._map && this._marker) { this._map.setCenter({ lat, lng }); this._map.setZoom(18); this._marker.setPosition({ lat, lng }); }
       if (this._fallbackMap && this._fallbackMarker) { this._fallbackMap.setView([lat, lng], 18); this._fallbackMarker.setLatLng([lat, lng]); }

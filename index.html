@@ -334,7 +334,7 @@ html.js-ready .chapter.active .copy-panel{background:rgba(12,38,56,.74)}
       <p class="package-selection-note">Drawing reference only. Your proposal confirms the approved equipment, capacity and price for your property.</p>
     </aside>
     <p class="package-scene-disclaimer">Illustrative preview · equipment positions and cable routes are schematic.</p>
-    <div class="package-wiring-key" aria-label="Illustrative energy paths"><span class="package-wiring-key-label">Illustrative colors</span><span><i style="--wire-color:#e9ba63" aria-hidden="true"></i>Solar DC</span><span><i style="--wire-color:#66d0e2" aria-hidden="true"></i>AC</span><span><i style="--wire-color:#86d7a2" aria-hidden="true"></i>Battery / earth</span><span><i style="--wire-color:#c0a4e8" aria-hidden="true"></i>CT signal</span></div>
+    <div class="package-wiring-key" aria-label="Illustrative energy paths"><span class="package-wiring-key-label">Illustrative colors</span><span><i style="--wire-color:#e9ba63" aria-hidden="true"></i>Solar DC</span><span><i style="--wire-color:#66d0e2" aria-hidden="true"></i>AC</span><span><i style="--wire-color:#86d7a2" aria-hidden="true"></i>Battery / earth</span></div>
     <div class="package-house-hint"><p id="package-house-status" role="status" aria-live="polite">Preparing your interactive house…</p><button id="package-apply" type="button">Explore this house</button><span>Drag to rotate · scroll down for your next step</span></div>
   </div>
 </section>
@@ -2062,7 +2062,7 @@ function buildUtilityRoom(materials) {
   }
   branch('main-panel-to-house-circuits',[[4.60,2.96,1.65],[4.60,3.04,1.65],[4.10,3.04,1.65],[4.10,3.04,2.35],[-3.5,3.04,2.35]]);
   branch('house-lighting-branch',[[1.5,3.04,2.35],[1.5,3.04,-2.2],[-2.9,3.04,-2.2]]);
-  branch('essential-lighting-branch',[[4.60,2.375,1.62],[4.60,3.08,1.62],[3.5,3.08,1.62],[3.5,3.08,-2.2]]);
+  branch('essential-lighting-branch',[[4.10,3.04,1.65],[3.5,3.08,1.65],[3.5,3.08,-2.2]]);
   for (const [x,z] of [[-2.9,-2.2],[1.5,-2.2],[3.5,-2.2],[-3.5,2.35]]) {
     branch('ceiling-light-drop',[[x,3.04,z],[x,2.87,z]]);
     const fixture = Re(.28,.035,.28,materials.lampLens,x,2.85,z,{cast:false});
@@ -3416,14 +3416,11 @@ function qd(i, pkg) {
     ats=ge.ats, critical=ge.backup, meter=ge.meter;
   // Two independently protected inverter AC circuits follow the single-line
   // diagram. The grid feed and ATS reserve feed are never chained together.
-  const dcToInverter=pipe('dc-pv-breaker-to-inverter',[[wireX,top(dcBox),dcBox.z-.12],
-    [wireX,1.91,dcBox.z-.12],[wireX,1.91,inverter.z-.14],[wireX,inverter.y-inverter.h/2,inverter.z-.14]]);
   const inverterGrid=pipe('inverter-grid-to-ac-breaker',[[wireX,inverter.y-inverter.h/2,inverter.z+.06],
     [wireX,1.89,inverter.z+.06],[wireX,1.89,acBox.z+.13],[wireX,top(acBox),acBox.z+.13]]);
-  const inverterBackup=pipe('inverter-backup-to-ac-breaker',[[wireX+.045,inverter.y-inverter.h/2,inverter.z+.16],
-    [wireX+.045,1.84,inverter.z+.16],[wireX+.045,1.84,acBox.z-.12],[wireX+.045,top(acBox),acBox.z-.12]]);
-  const acGridToMain=pipe('ac-grid-breaker-to-main',[[wireX,acBox.y-acBox.h/2,acBox.z+.13],
-    [wireX,1.36,2.35],[wireX,3.04,2.35],[wireX,3.04,main.z],terminal(main)]);
+  // Short direct run from the main board's side to the AC distribution box.
+  const acGridToMain=pipe('ac-grid-breaker-to-main',[[wireX,2.64,main.z+main.w/2],
+    [wireX,2.64,2.13],[wireX,1.74,2.13],[wireX,1.74,acBox.z+acBox.w/2+.02]]);
   const acBackupToAts=pipe('ac-backup-breaker-to-ats-reserve',[[wireX+.045,top(acBox),acBox.z-.12],
     [wireX+.045,1.88,ats.z-.08],[wireX+.045,ats.y-ats.h/2,ats.z-.08]]);
   const mainToAts=pipe('main-spare-to-ats-normal',[[wireX+.075,main.y-main.h/2,main.z-.14],
@@ -3445,18 +3442,16 @@ function qd(i, pkg) {
   const breakerToInverter=pipe('dc-150at-breaker-to-inverter',[[wireX+.075,top(dcBox),dcBox.z+.12],
     [wireX+.075,1.98,dcBox.z+.12],[wireX+.075,1.98,inverter.z-.04],
     [wireX+.075,inverter.y-inverter.h/2,inverter.z-.04]],.023);
-  const ctSignal=pipe('ct-signal-to-inverter',[[wireX+.09,ct.y,ct.z],[wireX+.09,2.86,ct.z],
-    [wireX+.09,2.86,inverter.z],[wireX+.09,top(inverter),inverter.z]],.012,i.cable);
   const earth=pipe('service-ground-rod-and-bond',[[p,meter.y,meter.z+.12],[p,.52,meter.z+.12],
     [p,.52,meter.z+.4],[p,-.48,meter.z+.4]],.018,i.conduitGrey);
   const groundRod=Re(.025,.9,.025,i.steel,p,-.03,meter.z+.4);groundRod.name='service-ground-rod';e.add(groundRod);
   const groundClamp=Re(.065,.035,.055,i.steel,p,.42,meter.z+.4);groundClamp.name='ground-rod-clamp';e.add(groundClamp);
-  t.routes.dc=[dcToInverter];
+  t.routes.dc=[];
   t.routes.ac=[inverterGrid,acGridToMain];
-  t.routes.backup=[inverterBackup,acBackupToAts,mainToAts,atsToCritical];
+  t.routes.backup=[acBackupToAts,mainToAts,atsToCritical];
   t.routes.battery=[batteryToBreaker,breakerToInverter];
   t.routes.gridWall=[gridEntry,meterToMain];
-  t.routes.ct=[ctSignal];t.routes.earth=[earth];t.permanentConduits=permanentConduits;
+  t.routes.ct=[];t.routes.earth=[earth];t.permanentConduits=permanentConduits;
 
   const inspectionGroup=new St();inspectionGroup.name='utility-energy-paths';
   const inspectionMaterials=[];

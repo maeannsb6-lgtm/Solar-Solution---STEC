@@ -366,15 +366,16 @@ test('the source electrical topology retains separate circuits and a battery bre
     const scene=sceneHarness(),equipment=scene.equipment(packages.get(kw));
     const byName=Object.fromEntries(equipment.permanentConduits.map(mesh=>[mesh.name,mesh]));
     for(const name of ['battery-to-dc-150at-breaker','dc-150at-breaker-to-inverter',
-      'inverter-grid-to-ac-breaker','ac-grid-breaker-to-main','inverter-backup-to-ac-breaker',
+      'inverter-grid-to-ac-breaker','ac-grid-breaker-to-main',
       'ac-backup-breaker-to-ats-reserve','main-spare-to-ats-normal','ats-output-to-critical-loads',
-      'meter-through-ct-to-main','ct-signal-to-inverter','service-entrance-to-meter','service-ground-rod-and-bond']){
+      'meter-through-ct-to-main','service-entrance-to-meter','service-ground-rod-and-bond']){
       assert(byName[name],name);assert(byName[name].userData.curve.points.length>=2);
     }
-    assert.equal(equipment.routes.ac.length,2,'GRID is one inverter-to-main circuit');
-    assert.equal(equipment.routes.backup.length,4,'BACKUP, NORMAL and critical output remain distinct paths');
+    assert.equal(equipment.routes.ac.length,2,'inverter-to-AC-box is one tube, plus the short AC-box-to-main run');
+    assert.equal(equipment.routes.backup.length,3,'ATS RESERVE, NORMAL and critical output remain distinct paths');
     assert.equal(equipment.routes.battery.length,2,'both sides of the 150 AT battery breaker are wired');
-    assert.equal(equipment.routes.ct.length,1);
+    assert.equal(equipment.routes.ct.length,0,'the pink CT signal route is removed');
+    assert.equal(equipment.routes.dc.length,0,'the yellow DC route inside the utility room is removed');
     const objects=[];equipment.group.traverse(object=>objects.push(object));
     assert.equal(objects.filter(object=>object.name?.startsWith('pv-20at-breaker-')).length,kw===3?1:2);
     assert.equal(objects.filter(object=>object.name?.startsWith('dc-surge-protector-')).length,kw===3?1:2);

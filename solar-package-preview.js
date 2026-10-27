@@ -165,7 +165,7 @@
       `Inverter GRID → ${detail.acBreakerAt} AT AC grid breaker and surge protection → main distribution board.`,
       `Inverter BACKUP → separate ${detail.acBreakerAt} AT AC backup breaker and surge protection → ATS RESERVE.`,
       `Main board ${detail.acBreakerAt} AT spare → ATS NORMAL. ATS output → ${detail.criticalBreakerAt} AT critical-load panel → essential circuits.`,
-      'Service entrance → bidirectional meter → CT on the incoming main feed → 100 AT main breaker. CT signal wire connects to the inverter.',
+      'Service entrance → bidirectional meter → CT on the incoming main feed → 100 AT main breaker.',
       'Grounding and bonding connect to the service ground rod. House circuit branches are illustrative.'
     ].map(text => { const row = document.createElement('li'); row.textContent = text; return row; }));
     if (electricalDetails) electricalDetails.replaceChildren(
@@ -243,7 +243,7 @@
       house: 'Your selected solar system, fitted to one example home.',
       roof: 'Explore the rooftop panels and their mounting arrangement.',
       equipment: 'Utility room open. The covered room follows the equipment drawing: main board above critical loads and ATS, inverter on the right, AC/DC boxes and battery below.',
-      wiring: 'Utility room open. Colored paths trace the roof, protection boxes, battery, separate grid/backup circuits, CT signal and home. Colors are an illustrative guide.'
+      wiring: 'Utility room open. Colored paths trace the roof, protection boxes, battery, separate grid/backup circuits and home. Colors are an illustrative guide.'
     };
     if (viewDescription) viewDescription.textContent = descriptions[focus] || descriptions.house;
   }
